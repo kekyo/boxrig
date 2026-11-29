@@ -43,6 +43,14 @@ static bool config_defaults_and_environment_are_portable(void)
               &environment,
               default_child,
               &config) == BOXRIG_TERM_POSIX_CONFIG_OK);
+    CHECK(config.grid_alignment == BOXRIG_UI_GRID_AUTO);
+    environment.grid_alignment = "auto";
+    CHECK(boxrig_term_posix_configure(1, arguments, BOXRIG_TERM_POSIX_RENDERER_FRONTEND_NONE,
+        &environment, default_child, &config) == BOXRIG_TERM_POSIX_CONFIG_OK);
+    CHECK(config.grid_alignment == BOXRIG_UI_GRID_AUTO);
+    environment.grid_alignment = "top";
+    CHECK(boxrig_term_posix_configure(1, arguments, BOXRIG_TERM_POSIX_RENDERER_FRONTEND_NONE,
+        &environment, default_child, &config) == BOXRIG_TERM_POSIX_CONFIG_OK);
     CHECK(config.grid_alignment == BOXRIG_UI_GRID_TOP);
     environment.grid_alignment = "bottom";
     CHECK(boxrig_term_posix_configure(1, arguments, BOXRIG_TERM_POSIX_RENDERER_FRONTEND_NONE,
@@ -385,7 +393,7 @@ static bool font_width_environment(void)
 int main(void)
 {
     if (!font_width_environment()) return 1;
-    CHECK(config_defaults_and_environment_are_portable());
+    if (!config_defaults_and_environment_are_portable()) return 1;
     CHECK(argument_and_environment_errors_are_deterministic());
     CHECK(renderer_options_are_frontend_specific_and_bounded());
     CHECK(runtime_owns_portable_terminal_session_and_child());

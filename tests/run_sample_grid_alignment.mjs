@@ -18,10 +18,12 @@ import { fileURLToPath } from "node:url";
 
 const [frontend, binary, renderer] = process.argv.slice(2);
 if (frontend === "--pty") {
-  const paint = () => {
+  const paint = (scroll = false) => {
     const [columns, rows] = process.stdout.getWindowSize();
     process.stdout.write(
-      "\x1b[?25l\x1b[0m\x1b[2J\x1b[H\x1b[48;2;226;34;83m\x1b[2K" +
+      "\x1b[?25l\x1b[0m" +
+        (scroll ? "\x1b[S\x1b[" + (rows - 1) + ";1H\x1b[2K" : "\x1b[2J") +
+        "\x1b[H\x1b[48;2;226;34;83m\x1b[2K" +
         "\x1b[" +
         rows +
         ";1H\x1b[48;2;22;206;101m\x1b[2K\x1b[0m\x1b]2;boxrig-grid-bands\x07",
@@ -34,6 +36,8 @@ if (frontend === "--pty") {
   let blue = false;
   process.stdin.on("data", (bytes) => {
     appendFileSync(binary + ".input", bytes);
+    if (bytes.includes("s")) paint(true);
+    if (bytes.includes("t")) paint();
     if (!bytes.includes("u")) return;
     blue = !blue;
     const color = blue ? "48;101;221" : "22;206;101";
@@ -50,8 +54,16 @@ if (frontend === "--pty") {
 } else {
   const width = 653,
     height = 419;
+  // GTK3's kiosk window keeps its left, right and bottom resize handles.
+  const border = frontend === "gtk3" ? 6 : 0;
+  const contentWidth = width - 2 * border;
+  const contentHeight = height - border;
   const firstRowColor = Buffer.from([226, 34, 83]);
   const lastRowColor = Buffer.from([22, 206, 101]);
+  // GTK3 shades the top of the first row when scrollback is available.
+  const isFirstRow = (pixel, y) => pixel.equals(firstRowColor) ||
+    (frontend === "gtk3" && y < 2 && pixel[0] > 110 &&
+      pixel[0] > 2 * pixel[2] && pixel[2] > 2 * pixel[1]);
   const pixelAt = (frame, x, y) => {
     const offset = 3 * (width * y + x);
     return frame.subarray(offset, offset + 3);
@@ -117,7 +129,7 @@ if (frontend === "--pty") {
         );
       });
     }
-    for (const alignment of ["top", "bottom"]) {
+    for (const alignment of ["top", "bottom", "auto"]) {
       const mark = join(directory, alignment);
       const app = spawn(
         resolve(binary),
@@ -130,7 +142,7 @@ if (frontend === "--pty") {
           mark,
         ],
         {
-          env: { ...env, BOXRIG_GRID_ALIGNMENT: alignment },
+          env: { ...env, BOXRIG_GRID_ALIGNMENT: alignment === "auto" ? undefined : alignment },
           stdio: ["ignore", "ignore", "inherit"],
         },
       );
@@ -197,23 +209,23 @@ if (frontend === "--pty") {
           for (let y = 0; y < height; y++) {
             // The nested compositor may paint its pointer at the test click (x = 100).
             const pixel = pixelAt(pixels, 200, y);
-            if (pixel.equals(firstRowColor)) red.push(y);
+            if (isFirstRow(pixel, y)) red.push(y);
             if (pixel.equals(lastRowColor)) green.push(y);
           }
           if (
             red.length &&
             red.length === green.length &&
-            rows === Math.floor(height / red.length) &&
+            rows === Math.floor(contentHeight / red.length) &&
             green.at(-1) - red[0] + 1 === rows * red.length
           ) {
-            const gridWidth = columns * Math.floor(width / columns);
+            const gridWidth = columns * Math.floor(contentWidth / columns);
             assert(
-              gridWidth > 0 && gridWidth < width,
+              gridWidth > 0 && gridWidth < contentWidth,
               "fixture must leave a partial column",
             );
-            for (const x of [0, gridWidth - 1, gridWidth, width - 1]) {
+            for (const x of [0, gridWidth - 1, gridWidth, contentWidth - 1]) {
               assert.equal(
-                pixelAt(pixels, x, red[0]).equals(firstRowColor),
+                isFirstRow(pixelAt(pixels, border + x, red[0]), red[0]),
                 x < gridWidth,
                 "the complete columns start at the left edge and the remaining pixels stay on the right",
               );
@@ -225,7 +237,7 @@ if (frontend === "--pty") {
           "terminal did not paint the resized PTY",
           readBands,
         );
-        const spare = height % bands.cell;
+        const spare = contentHeight % bands.cell;
         assert(spare > 0);
         assert.equal(
           bands.first,
@@ -234,10 +246,10 @@ if (frontend === "--pty") {
         );
         assert.equal(
           bands.last,
-          height - 1 - (alignment === "top" ? spare : 0),
+          contentHeight - 1 - (alignment === "bottom" ? 0 : spare),
           frontend + " " + renderer + " " + alignment + " last row",
         );
-        if (frontend === "x11" && alignment === "bottom") {
+        if (frontend === "x11" && alignment !== "top") {
           const hints = spawnSync("xprop", ["-id", window, "WM_NORMAL_HINTS"], {
             env,
             encoding: "utf8",
@@ -249,6 +261,16 @@ if (frontend === "--pty") {
             "window manager must be able to assign the whole tile",
           );
         }
+        if (alignment === "auto") {
+          for (const [key, expectedTop] of [["s", spare], ["t", 0]]) {
+            assert.equal(spawnSync("xdotool", ["windowfocus", "--sync", window, "key", key], { env }).status, 0);
+            const moved = await until("grid did not move after " + key, () => {
+              const measured = readBands();
+              return measured?.first === expectedTop && measured;
+            });
+            assert.equal(moved.last, contentHeight - 1 - spare + expectedTop);
+          }
+        }
         if (alignment === "bottom") {
           const pointer = spawnSync(
             "xdotool",
@@ -259,14 +281,14 @@ if (frontend === "--pty") {
               "mousemove",
               "--window",
               window,
-              "100",
+              String(border + 100),
               "2",
               "click",
               "1",
               "mousemove",
               "--window",
               window,
-              "100",
+              String(border + 100),
               String(spare + 2),
               "click",
               "1",
@@ -300,13 +322,13 @@ if (frontend === "--pty") {
             const painted = await until("last row was not repainted", () => {
               const frame = capture();
               return (
-                pixelAt(frame, 100, height - bands.cell).equals(
+                pixelAt(frame, 100, contentHeight - bands.cell).equals(
                   Buffer.from(color),
                 ) && frame
               );
             });
             assert.deepEqual(
-              [...pixelAt(painted, 100, height - 1)],
+              [...pixelAt(painted, 100, contentHeight - 1)],
               color,
               "bottom pixel of the changed row",
             );
@@ -330,8 +352,8 @@ if (frontend === "--pty") {
                   if (ready) return measured;
                 },
               );
-              assert.equal(zoomed.first, height % zoomed.cell);
-              assert.equal(zoomed.last, height - 1);
+              assert.equal(zoomed.first, contentHeight % zoomed.cell);
+              assert.equal(zoomed.last, contentHeight - 1);
             }
           }
         }
