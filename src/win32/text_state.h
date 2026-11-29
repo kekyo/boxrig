@@ -187,6 +187,8 @@ struct boxrig_win32_renderer {
     size_t scratch_height;
     unsigned int surface_width;
     unsigned int surface_height;
+    unsigned int grid_origin_x;
+    unsigned int grid_origin_y;
     uint8_t background_opacity;
     bool premultiplied_argb32_target;
     bool full_surface_present;

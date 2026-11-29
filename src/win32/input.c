@@ -2053,40 +2053,44 @@ static uint32_t button_mask(boxrig_mouse_button button)
     }
 }
 
+static boxrig_ui_view *coordinate_view(const boxrig_win32_input_adapter *adapter)
+{
+    return adapter->mouse_view != NULL ? adapter->mouse_view : adapter->animation_view;
+}
+
 static int route_mouse_transition(
     boxrig_win32_input_adapter *adapter,
-    const boxrig_mouse_event *event,
+    boxrig_mouse_event *event,
     uint32_t button)
 {
-    boxrig_ui_hit_test_result hit;
-    boxrig_input_mouse_route route;
+    boxrig_ui_hit_test_result hit = {0};
+    boxrig_input_mouse_route route = BOXRIG_INPUT_MOUSE_ROUTE_TERMINAL;
     bool captured = button != 0
                         ? (adapter->application_buttons & button) != 0
                         : adapter->application_buttons != 0;
 
-    if (adapter->mouse_router == NULL) {
-        return 0;
-    }
+    boxrig_ui_view *view = coordinate_view(adapter);
+    boxrig_ui_layout_result layout = {0};
+    bool has_layout = boxrig_ui_view_get_layout(view, &layout) == BOXRIG_UI_OK;
+    int64_t x = event->x - adapter->viewport_x;
+    int64_t y = event->y - adapter->viewport_y;
+    if (has_layout && boxrig_ui_view_hit_test_with_composition(view, adapter->composition,
+            x * BOXRIG_UI_FIXED_ONE, y * BOXRIG_UI_FIXED_ONE, &hit) != BOXRIG_UI_OK) return -1;
+    event->x = x - layout.origin_x / BOXRIG_UI_FIXED_ONE;
+    event->y = y - layout.origin_y / BOXRIG_UI_FIXED_ONE;
+    size_t rows, columns;
+    boxrig_terminal_size(adapter->terminal, &rows, &columns);
+    event->row = event->y < 0 ? 0 : (size_t)event->y / adapter->cell_height;
+    event->column = event->x < 0 ? 0 : (size_t)event->x / adapter->cell_width;
+    if (event->row >= rows) event->row = rows - 1;
+    if (event->column >= columns) event->column = columns - 1;
     if (event->action == BOXRIG_MOUSE_RELEASE && !captured) {
         return 0;
     }
-    if (adapter->mouse_view == NULL ||
-        event->x > INT64_MAX / BOXRIG_UI_FIXED_ONE ||
-        event->x < INT64_MIN / BOXRIG_UI_FIXED_ONE ||
-        event->y > INT64_MAX / BOXRIG_UI_FIXED_ONE ||
-        event->y < INT64_MIN / BOXRIG_UI_FIXED_ONE ||
-        boxrig_ui_view_hit_test_with_composition(
-            adapter->mouse_view,
-            adapter->composition,
-            event->x * BOXRIG_UI_FIXED_ONE,
-            event->y * BOXRIG_UI_FIXED_ONE,
-            &hit) != BOXRIG_UI_OK) {
-        return -1;
+    if (adapter->mouse_router != NULL) {
+        if (!has_layout) return -1;
+        route = adapter->mouse_router(event, &hit, adapter->mouse_router_context);
     }
-    route = adapter->mouse_router(
-        event,
-        &hit,
-        adapter->mouse_router_context);
     if (route != BOXRIG_INPUT_MOUSE_ROUTE_TERMINAL &&
         route != BOXRIG_INPUT_MOUSE_ROUTE_APPLICATION &&
         route != BOXRIG_INPUT_MOUSE_ROUTE_ERROR) {
@@ -2102,7 +2106,8 @@ static int route_mouse_transition(
     if (captured) {
         return 1;
     }
-    if (route == BOXRIG_INPUT_MOUSE_ROUTE_APPLICATION) {
+    if (route == BOXRIG_INPUT_MOUSE_ROUTE_APPLICATION ||
+        (has_layout && boxrig_ui_input_hits_margin(&layout, &hit) && event->action != BOXRIG_MOUSE_RELEASE)) {
         if (event->action == BOXRIG_MOUSE_PRESS) {
             adapter->application_buttons |= button;
         }
@@ -2127,37 +2132,6 @@ static uint32_t mouse_modifiers(
         modifiers |= BOXRIG_MODIFIER_CONTROL;
     }
     return modifiers;
-}
-
-static void translate_coordinates(
-    boxrig_win32_input_adapter *adapter,
-    int x,
-    int y,
-    int64_t *local_x_out,
-    int64_t *local_y_out,
-    size_t *row_out,
-    size_t *column_out)
-{
-    size_t rows;
-    size_t columns;
-    int64_t local_x = (int64_t)x - adapter->viewport_x;
-    int64_t local_y = (int64_t)y - adapter->viewport_y;
-    size_t row =
-        local_y < 0 ? 0 : (size_t)local_y / adapter->cell_height;
-    size_t column =
-        local_x < 0 ? 0 : (size_t)local_x / adapter->cell_width;
-
-    boxrig_terminal_size(adapter->terminal, &rows, &columns);
-    if (row >= rows) {
-        row = rows - 1;
-    }
-    if (column >= columns) {
-        column = columns - 1;
-    }
-    *local_x_out = local_x;
-    *local_y_out = local_y;
-    *row_out = row;
-    *column_out = column;
 }
 
 static boxrig_mouse_button message_button(UINT message, WPARAM parameter)
@@ -2275,14 +2249,8 @@ static int process_mouse_button(
         adapter->pressed_mouse_buttons &= ~button_mask(event.button);
     }
     event.modifiers = mouse_modifiers(adapter, word_parameter);
-    translate_coordinates(
-        adapter,
-        x,
-        y,
-        &event.x,
-        &event.y,
-        &event.row,
-        &event.column);
+    event.x = x;
+    event.y = y;
     if (event.action == BOXRIG_MOUSE_PRESS) {
         event.click_count = press_click_count(
             adapter,
@@ -2313,14 +2281,8 @@ static int process_mouse_motion(
     event.action = BOXRIG_MOUSE_MOTION;
     event.pressed_buttons = mouse_buttons(word_parameter);
     event.modifiers = mouse_modifiers(adapter, word_parameter);
-    translate_coordinates(
-        adapter,
-        GET_X_LPARAM(long_parameter),
-        GET_Y_LPARAM(long_parameter),
-        &event.x,
-        &event.y,
-        &event.row,
-        &event.column);
+    event.x = GET_X_LPARAM(long_parameter);
+    event.y = GET_Y_LPARAM(long_parameter);
     route = route_mouse_transition(adapter, &event, 0);
     if (route != 0) {
         return route < 0 ? -1 : 0;
@@ -2382,14 +2344,8 @@ static int process_mouse_wheel(
     adapter->wheel_event.modifiers = mouse_modifiers(
         adapter,
         word_parameter);
-    translate_coordinates(
-        adapter,
-        point.x,
-        point.y,
-        &adapter->wheel_event.x,
-        &adapter->wheel_event.y,
-        &adapter->wheel_event.row,
-        &adapter->wheel_event.column);
+    adapter->wheel_event.x = point.x;
+    adapter->wheel_event.y = point.y;
     if (message == WM_MOUSEWHEEL) {
         adapter->vertical_wheel_delta += delta;
     } else {
@@ -2696,12 +2652,14 @@ static boxrig_win32_ime_placement_status synchronize_candidate(
         (void)ImmReleaseContext(adapter->window, input_context);
         return BOXRIG_WIN32_IME_PLACEMENT_OK;
     }
-    spot_x = (int64_t)view.candidate.spot_x + adapter->viewport_x;
-    spot_y = (int64_t)view.candidate.spot_y + adapter->viewport_y;
-    exclude_left =
-        (int64_t)view.candidate.exclude_x + adapter->viewport_x;
-    exclude_top =
-        (int64_t)view.candidate.exclude_y + adapter->viewport_y;
+    boxrig_ui_layout_result layout = {0};
+    (void)boxrig_ui_view_get_layout(coordinate_view(adapter), &layout);
+    int64_t origin_x = adapter->viewport_x + layout.origin_x / BOXRIG_UI_FIXED_ONE;
+    int64_t origin_y = adapter->viewport_y + layout.origin_y / BOXRIG_UI_FIXED_ONE;
+    spot_x = (int64_t)view.candidate.spot_x + origin_x;
+    spot_y = (int64_t)view.candidate.spot_y + origin_y;
+    exclude_left = (int64_t)view.candidate.exclude_x + origin_x;
+    exclude_top = (int64_t)view.candidate.exclude_y + origin_y;
     exclude_right = exclude_left + view.candidate.exclude_width;
     exclude_bottom = exclude_top + view.candidate.exclude_height;
     if (spot_x < LONG_MIN || spot_x > LONG_MAX || spot_y < LONG_MIN ||
