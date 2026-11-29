@@ -38,6 +38,18 @@ if (frontend === "--pty") {
     appendFileSync(binary + ".input", bytes);
     if (bytes.includes("s")) paint(true);
     if (bytes.includes("t")) paint();
+    if (bytes.includes("r")) {
+      // Keep the same output while the host grows and shrinks by one row.
+      process.stdout.removeListener("resize", paint);
+      const rows = process.stdout.rows;
+      let output = "\x1b[3J\x1b[2J\x1b[H";
+      for (let row = 0; row <= rows; row++) {
+        if (row) output += "\r\n";
+        const color = row < 2 ? "226;34;83" : row === rows ? "22;206;101" : "16;16;16";
+        output += "\x1b[48;2;" + color + "m   \x1b[0m";
+      }
+      process.stdout.write(output);
+    }
     if (!bytes.includes("u")) return;
     blue = !blue;
     const color = blue ? "48;101;221" : "22;206;101";
@@ -166,7 +178,7 @@ if (frontend === "--pty") {
             0,
           );
         }
-        const capture = () => {
+        const capture = (frameHeight = height) => {
           const frame = spawnSync(
             "ffmpeg",
             [
@@ -181,7 +193,7 @@ if (frontend === "--pty") {
               "-window_id",
               window,
               "-video_size",
-              width + "x" + height,
+              width + "x" + frameHeight,
               "-i",
               env.DISPLAY,
               "-frames:v",
@@ -194,7 +206,7 @@ if (frontend === "--pty") {
               "rawvideo",
               "pipe:1",
             ],
-            { env, maxBuffer: width * height * 4 },
+            { env, maxBuffer: width * frameHeight * 4 },
           );
           assert.equal(frame.status, 0, frame.stderr.toString());
           return frame.stdout;
@@ -269,6 +281,26 @@ if (frontend === "--pty") {
               return measured?.first === expectedTop && measured;
             });
             assert.equal(moved.last, contentHeight - 1 - spare + expectedTop);
+          }
+          if (frontend === "x11") {
+            assert.equal(spawnSync("xdotool", ["key", "r"], { env }).status, 0);
+            let currentHeight = height;
+            for (const frameHeight of [height, height + bands.cell, height]) {
+              if (currentHeight !== frameHeight) {
+                assert.equal(spawnSync("xdotool", ["windowsize", "--sync", window,
+                  String(width), String(frameHeight)], { env }).status, 0);
+                currentHeight = frameHeight;
+              }
+              const top = frameHeight === height ? spare : 0;
+              const bottom = frameHeight - 1 - (top === 0 ? spare : 0);
+              await until("unchanged output did not realign at height " + frameHeight, () => {
+                const frame = capture(frameHeight);
+                return pixelAt(frame, 3, top).equals(firstRowColor) &&
+                  pixelAt(frame, 3, bottom).equals(lastRowColor) &&
+                  (top === 0 || !pixelAt(frame, 3, top - 1).equals(firstRowColor)) &&
+                  (bottom === frameHeight - 1 || !pixelAt(frame, 3, bottom + 1).equals(lastRowColor));
+              });
+            }
           }
         }
         if (alignment === "bottom") {
