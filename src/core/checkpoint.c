@@ -7,7 +7,7 @@
 
 /* The eight-byte signature includes the incompatible wire-format version.
  * A little-endian CRC-32 of the entire payload follows the payload. */
-static const uint8_t signature[8] = { 'B', 'O', 'X', 'R', 'I', 'G', 2,
+static const uint8_t signature[8] = { 'B', 'O', 'X', 'R', 'I', 'G', 3,
     BOXRIG_FEATURE_ALT_SCREEN | (BOXRIG_FEATURE_KITTY_GRAPHICS << 1) |
     (BOXRIG_FEATURE_HISTORY_DEFLATE << 2) | (BOXRIG_FEATURE_EXTENDED_VT << 3) |
     (BOXRIG_FEATURE_TEXT_MONITOR << 4) | (BOXRIG_FEATURE_TEXT_RECOGNIZER << 5) |

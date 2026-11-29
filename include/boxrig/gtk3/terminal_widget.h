@@ -235,7 +235,7 @@ boxrig_ui_status boxrig_gtk3_terminal_widget_set_window_state(
 /**
  * Sets the vertical placement of the terminal grid without resizing the host.
  * @param widget Terminal widget to configure.
- * @param alignment Vertical grid alignment. Initially BOXRIG_UI_GRID_TOP.
+ * @param alignment Vertical grid alignment. Initially BOXRIG_UI_GRID_AUTO.
  * @return A portable UI status.
  */
 boxrig_ui_status boxrig_gtk3_terminal_widget_set_grid_alignment(BoxrigGtk3TerminalWidget *widget,

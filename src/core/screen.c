@@ -739,6 +739,10 @@ boxrig_status boxrig_screen_set_scrollback_capacity(
     screen->history_capacity = row_capacity;
     screen->history_start = 0;
     screen->history_count = retained_count;
+    if (screen->primary.output_origin_row < -(int32_t)retained_count) {
+        screen->primary.output_origin_row = -(int32_t)retained_count - 1;
+        screen->primary.output_origin_column = 0;
+    }
     screen->text_history_sync_start = 0;
     if (discarded_count != 0) {
         if (retained_count != 0) {
@@ -938,6 +942,21 @@ static boxrig_status copy_buffer_for_resize(
     }
     copy_buffer_state_for_resize(destination, source, old_rows, old_columns,
         rows, columns);
+    /* The alternate grid clips rows at the bottom and has no scrollback. */
+    if (rows == old_rows) {
+        destination->output_origin_row = source->output_origin_row;
+    } else if (rows < old_rows) {
+        if (source->output_origin_row < 0 || source->cursor.row >= rows)
+            destination->output_origin_row = -1;
+        for (size_t row = rows; row < old_rows && destination->output_origin_row == 0; row++) {
+            for (size_t column = 0; column < old_columns; column++) {
+                if (!cell_is_reflow_empty(&source->row_cells[row][column])) {
+                    destination->output_origin_row = -1;
+                    break;
+                }
+            }
+        }
+    }
     return BOXRIG_STATUS_OK;
 }
 #endif
@@ -1486,6 +1505,9 @@ static void transfer_reflowed_primary(
         reflow->rows[source_row].line.encoded = false;
     }
     destination->history_count = history_count;
+    /* One row beyond retained history suffices to distinguish discarded output
+     * from a screenful that fits exactly. */
+    destination->primary.output_origin_row = -(int32_t)history_count - (history_available > history_count);
     for (row = 0;
          row < destination->rows && visible_start + row < reflow->count;
          row++) {
@@ -1819,6 +1841,18 @@ boxrig_status boxrig_screen_resize_with_markers(
         boxrig_screen_mark_all(screen);
         return BOXRIG_STATUS_OK;
     }
+    int64_t origin = (int64_t)screen->history_count + screen->primary.output_origin_row;
+    boxrig_screen_reflow_marker local_origin;
+    bool map_origin = origin > 0 || (origin == 0 && screen->primary.output_origin_column != 0);
+    if (map_origin) {
+        /* Earlier scrollback can survive a screen erase. Follow the new output
+         * through the same wrapping and font measurements as other positions. */
+        if (markers == NULL) markers = &local_origin;
+        markers[marker_count++] = (boxrig_screen_reflow_marker){
+            .context = &replacement, .source_row = (size_t)origin,
+            .source_column = screen->primary.output_origin_column,
+        };
+    }
     if (marker_count > 1) {
         qsort(
             markers,
@@ -1906,6 +1940,17 @@ boxrig_status boxrig_screen_resize_with_markers(
         boxrig_screen_destroy(&replacement);
         return status;
     }
+    if (map_origin) {
+        for (size_t i = 0; i < marker_count; i++) {
+            if (markers[i].context != &replacement) continue;
+            int64_t row = markers[i].destination_row;
+            bool retained = row >= -(int64_t)replacement.history_count;
+            replacement.primary.output_origin_row = retained ? (int32_t)row : -(int32_t)replacement.history_count - 1;
+            replacement.primary.output_origin_column = retained ? markers[i].destination_column : 0;
+            memmove(markers + i, markers + i + 1, (marker_count - i - 1) * sizeof(*markers));
+            break;
+        }
+    }
     for (column = 0; column < copy_columns; column++) {
         replacement.tab_stops[column] = screen->tab_stops[column];
     }
@@ -1991,7 +2036,7 @@ boxrig_status boxrig_screen_resize(
     size_t rows,
     size_t columns)
 {
-    boxrig_screen_reflow_marker marker;
+    boxrig_screen_reflow_marker markers[2] = {0};
     bool preserve_viewport;
     boxrig_status status;
 
@@ -2005,15 +2050,15 @@ boxrig_status boxrig_screen_resize(
     }
     preserve_viewport = boxrig_screen_prepare_viewport_reflow_marker(
         screen,
-        &marker);
+        markers);
     status = boxrig_screen_resize_with_markers(
         screen,
         rows,
         columns,
-        preserve_viewport ? &marker : NULL,
+        markers,
         preserve_viewport ? 1 : 0);
     if (status == BOXRIG_STATUS_OK && preserve_viewport) {
-        boxrig_screen_apply_viewport_reflow_marker(screen, &marker);
+        boxrig_screen_apply_viewport_reflow_marker(screen, markers);
     }
     return status;
 }
@@ -2040,6 +2085,8 @@ static void reset_buffer(
     }
     buffer->cursor.row = 0;
     buffer->cursor.column = 0;
+    buffer->output_origin_row = 0;
+    buffer->output_origin_column = 0;
     buffer->saved_cursor.row = 0;
     buffer->saved_cursor.column = 0;
     buffer->saved_cursor.pending_wrap = false;
@@ -2075,6 +2122,10 @@ static void clear_history(boxrig_screen *screen)
     }
     screen->history_start = 0;
     screen->history_count = 0;
+    if (screen->primary.output_origin_row < 0) {
+        screen->primary.output_origin_row = -1;
+        screen->primary.output_origin_column = 0;
+    }
     screen->history_pack_pending = false;
     screen->text_history_sync_start = 0;
     screen->viewport_offset = 0;
@@ -2406,6 +2457,12 @@ static void scroll_up(
                 push_history_row(screen, top + row);
             }
         }
+        if (top == 0 && bottom + 1 == screen->rows) {
+            int64_t origin = (int64_t)screen->active->output_origin_row - (int64_t)count;
+            int32_t oldest = screen->alternate_active ? 0 : -(int32_t)screen->history_count;
+            screen->active->output_origin_row = origin < oldest ? oldest - 1 : (int32_t)origin;
+            if (origin < oldest) screen->active->output_origin_column = 0;
+        }
         boxrig_screen_delete_rows(screen, top, bottom, count);
         if (screen->graphics_sink.scroll_did_change != NULL) {
             screen->graphics_sink.scroll_did_change(screen->owner);
@@ -2698,6 +2755,12 @@ static void place_cluster(
         }
     }
     mark_cursor(screen);
+    if ((int64_t)screen->cursor_row < screen->active->output_origin_row ||
+        ((int64_t)screen->cursor_row == screen->active->output_origin_row &&
+         screen->cursor_column < screen->active->output_origin_column)) {
+        screen->active->output_origin_row = (int32_t)screen->cursor_row;
+        screen->active->output_origin_column = screen->cursor_column;
+    }
     if (screen->insert_mode) {
         boxrig_screen_insert_cells(
             screen,
@@ -3395,6 +3458,12 @@ static void erase_display(
 {
     size_t row;
 
+    if (!selective && (mode == 2 ||
+            (mode == 0 && screen->cursor_row == 0 && screen->cursor_column == 0) ||
+            (mode == 1 && screen->cursor_row + 1 == screen->rows && screen->cursor_column + 1 == screen->columns))) {
+        screen->active->output_origin_row = 0;
+        screen->active->output_origin_column = 0;
+    }
     if (mode == 3) {
         if (!selective) {
             if (screen->graphics_sink.erase_display != NULL) {

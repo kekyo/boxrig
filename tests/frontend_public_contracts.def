@@ -350,6 +350,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_terminal_resize "
     "boxrig_terminal_size "
     "boxrig_terminal_scrollback_rows "
+    "boxrig_terminal_output_overflows_viewport "
     "boxrig_terminal_scrollback_capacity "
     "boxrig_terminal_set_scrollback_capacity "
     "boxrig_terminal_scrollback_compression "
