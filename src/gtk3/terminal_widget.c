@@ -854,7 +854,13 @@ static gboolean render_gl_frame(GtkGLArea *area, GdkGLContext *context, gpointer
     }
     boxrig_gl_target previous = {0};
     (void)boxrig_gtk_gl_surface_get_target(widget->gl_surface, &previous);
-    if (widget->gl_presented && !input_geometry_ready(widget) &&
+    /* A zoom prepares the new font and page before requesting the window
+     * size. The first paint at that size can use them before GTK acknowledges
+     * the size command. Ordinary drag resizes still wait for the PTY. */
+    bool at_zoom_target = widget->surface_candidate_ready &&
+        destination.width == widget->surface_candidate_output_width &&
+        destination.height == widget->surface_candidate_output_height;
+    if (widget->gl_presented && !at_zoom_target && !input_geometry_ready(widget) &&
         previous.format == destination.format && previous.alpha_mode == destination.alpha_mode &&
         previous.origin == destination.origin) {
         /* This draw lets the host advance the PTY resize. Keep the accepted
