@@ -902,6 +902,33 @@ static void place_grid_vertically(boxrig_ui_view *view, boxrig_ui_fixed allocati
     layout->excess_bottom = remaining > layout->origin_y ? remaining - layout->origin_y : 0;
 }
 
+bool boxrig_ui_view_update_leading_row(const boxrig_ui_view *view, boxrig_ui_leading_row *previous)
+{
+    boxrig_ui_leading_row next = {0};
+    if (view != NULL && view->layout_configured && view->grid_alignment == BOXRIG_UI_GRID_AUTO &&
+        view->model->output_overflows) {
+        const boxrig_terminal *terminal = view->model->terminal;
+        boxrig_ui_fixed height = view->layout_result.origin_y - view->grid_padding;
+        size_t history = boxrig_terminal_scrollback_rows(terminal);
+        size_t offset = boxrig_terminal_viewport_offset(terminal);
+        boxrig_text_fragment_view fragment;
+        if (height > 0 && height < view->allocation_input.cell_height && offset < history &&
+            boxrig_terminal_active_text_screen(terminal) == BOXRIG_TEXT_SCREEN_PRIMARY &&
+            boxrig_terminal_get_text_fragment(terminal, BOXRIG_TEXT_SCREEN_PRIMARY,
+                history - offset - 1, &fragment) == BOXRIG_STATUS_OK) {
+            next.height = (unsigned int)(height / BOXRIG_UI_FIXED_ONE);
+            next.line = fragment.line_id;
+            next.column = fragment.logical_column_offset;
+            next.revision = fragment.line_revision;
+        }
+    }
+    bool changed = next.height != previous->height || next.line.epoch != previous->line.epoch ||
+        next.line.serial != previous->line.serial || next.column != previous->column ||
+        next.revision != previous->revision;
+    *previous = next;
+    return changed;
+}
+
 static bool set_layout_result(
     boxrig_ui_view *view,
     size_t rows,

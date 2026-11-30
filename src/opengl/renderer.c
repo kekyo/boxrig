@@ -177,6 +177,8 @@ struct boxrig_ogl_renderer {
     bool scrollbar_hovered;
     bool scrollbar_dragging;
     uint32_t origin_x, origin_y;
+    boxrig_ui_leading_row leading_row;
+    bool drawing_leading_row;
     bool drawing_grid;
     bool full_redraw;
     bool composition_state_valid;
@@ -990,6 +992,7 @@ static int emit_quad(
     if (renderer->drawing_grid) {
         x += renderer->origin_x;
         y += renderer->origin_y;
+        if (renderer->drawing_leading_row) y -= renderer->cell_height;
     }
     instance->destination[0] = -1.0f + 2.0f * x / target_width;
     instance->destination[1] = 1.0f - 2.0f * y / target_height;
@@ -3170,6 +3173,28 @@ static int draw_application_background(boxrig_ogl_renderer *renderer)
         cache->texture, BOXRIG_GL_BLEND_BEHIND);
 }
 
+static bool draw_leading_row(const boxrig_terminal *viewport, void *context)
+{
+    boxrig_ogl_renderer *renderer = context;
+    boxrig_ogl_row_shape shape;
+    if (boxrig_ogl_text_provider_shape_row(renderer->text_provider, viewport, 0, &shape) == -1) return false;
+    boxrig_ogl_row_shape visible = renderer->rows[0].shape;
+    renderer->rows[0].shape = shape;
+    const dirty_interval whole = {.dirty = true, .column_count = renderer->cached_columns};
+    memset(renderer->annotation_styles, 0, renderer->cached_columns * sizeof(*renderer->annotation_styles));
+    renderer->drawing_grid = true;
+    renderer->drawing_leading_row = true;
+    bool painted = prepare_row_colors(renderer, viewport, NULL, 0, true) == 0 &&
+        draw_row_background(renderer, viewport, 0, &shape, &whole) == 0 &&
+        draw_glyph_items(renderer, viewport, 0, &shape, &whole, NULL, NULL) == 0 &&
+        draw_decorations(renderer, viewport, 0, &shape, &whole) == 0;
+    renderer->drawing_leading_row = false;
+    renderer->drawing_grid = false;
+    renderer->rows[0].shape = visible;
+    boxrig_ogl_row_shape_destroy(&shape);
+    return painted;
+}
+
 static int draw_incremental_frame(
     boxrig_ogl_renderer *renderer,
     boxrig_ui_view *view,
@@ -3204,6 +3229,14 @@ static int draw_incremental_frame(
                 (void)end_clip(renderer, true);
             }
             return -1;
+        }
+        if (renderer->leading_row.height != 0) {
+            boxrig_gl_clip strip = {0, renderer->origin_y - renderer->leading_row.height,
+                renderer->target.width, renderer->leading_row.height};
+            if (end_clip(renderer, false) == -1 || begin_clip(renderer, &strip) == -1 ||
+                !boxrig_terminal_read_viewport(terminal, boxrig_terminal_viewport_offset(terminal) + 1,
+                    draw_leading_row, renderer) || end_clip(renderer, false) == -1 ||
+                begin_clip(renderer, &clip) == -1) return -1;
         }
         for (row = 0; row < renderer->cached_rows; row++) {
             if (renderer->dirty[row].dirty &&
@@ -3408,6 +3441,7 @@ static int render_frame(
     (void)boxrig_ui_view_get_layout(view, &layout);
     uint32_t origin_x = (uint32_t)(layout.origin_x / BOXRIG_UI_FIXED_ONE);
     uint32_t origin_y = (uint32_t)(layout.origin_y / BOXRIG_UI_FIXED_ONE);
+    if (boxrig_ui_view_update_leading_row(view, &renderer->leading_row)) renderer->full_redraw = true;
     renderer->drawing_grid = false;
     if (origin_x != renderer->origin_x || origin_y != renderer->origin_y) {
         renderer->origin_x = origin_x;

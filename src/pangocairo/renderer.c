@@ -235,6 +235,7 @@ struct boxrig_pango_cairo_renderer {
     size_t cached_rows;
     size_t cached_columns;
     int origin_x, origin_y;
+    boxrig_ui_leading_row leading_row;
     int surface_width;
     int surface_height;
     unsigned int composited_scrollbar_width;
@@ -4553,7 +4554,9 @@ static int draw_fitted_item_segment(
             !copy_glyph_underlay(renderer->cairo, underlay, cairo_get_group_target(renderer->cairo))) {
             cairo_pattern_t *ink = cairo_pattern_reference(cairo_get_source(renderer->cairo));
             cairo_set_operator(renderer->cairo, CAIRO_OPERATOR_SOURCE);
-            cairo_set_source_surface(renderer->cairo, underlay, -renderer->origin_x, -renderer->origin_y);
+            cairo_matrix_t position;
+            cairo_get_matrix(renderer->cairo, &position);
+            cairo_set_source_surface(renderer->cairo, underlay, -position.x0, -position.y0);
             renderer->render_statistics.glyph_underlay_paint_count++;
             cairo_paint(renderer->cairo);
             cairo_set_source(renderer->cairo, ink);
@@ -5420,6 +5423,26 @@ static int draw_terminal_row(
 cleanup:
     cairo_restore(renderer->cairo);
     return result;
+}
+
+static bool draw_leading_row(const boxrig_terminal *viewport, void *context)
+{
+    boxrig_pango_cairo_renderer *renderer = context;
+    boxrig_pango_cairo_row_shape shape;
+    if (shape_terminal_row(renderer, viewport, 0, &shape) == -1) return false;
+    memset(renderer->annotation_styles, 0, renderer->cached_columns * sizeof(*renderer->annotation_styles));
+    cairo_save(renderer->cairo);
+    cairo_rectangle(renderer->cairo, 0, -(double)renderer->leading_row.height,
+        renderer->cached_columns * (double)renderer->cell_width, renderer->leading_row.height);
+    cairo_clip(renderer->cairo);
+    cairo_translate(renderer->cairo, 0, -(double)renderer->cell_height);
+    renderer->row_cache[0].colors_valid = false;
+    bool painted = prepare_row_colors(renderer, viewport, NULL, 0, shape.layout, true) == 0 &&
+        draw_terminal_row(renderer, viewport, NULL, 0, 0, &shape, 0, renderer->cached_columns) == 0;
+    renderer->row_cache[0].colors_valid = false;
+    cairo_restore(renderer->cairo);
+    row_shape_destroy(&shape);
+    return painted;
 }
 
 static size_t view_overlay_ranges(
@@ -6612,6 +6635,7 @@ static int draw_renderer(
     (void)boxrig_ui_view_get_layout(view, &layout);
     int origin_x = (int)(layout.origin_x / BOXRIG_UI_FIXED_ONE);
     int origin_y = (int)(layout.origin_y / BOXRIG_UI_FIXED_ONE);
+    if (boxrig_ui_view_update_leading_row(view, &renderer->leading_row)) request_full_raster(renderer);
     if (origin_x != renderer->origin_x || origin_y != renderer->origin_y) {
         renderer->origin_x = origin_x;
         renderer->origin_y = origin_y;
@@ -6797,6 +6821,9 @@ static int draw_renderer(
     cairo_save(renderer->cairo);
     cairo_translate(renderer->cairo, origin_x, origin_y);
     grid_translated = true;
+    if (renderer->full_expose && renderer->leading_row.height != 0 &&
+        !boxrig_terminal_read_viewport(terminal, boxrig_terminal_viewport_offset(terminal) + 1,
+            draw_leading_row, renderer)) goto cleanup;
     for (row = 0; row < rows; row++) {
         const boxrig_pango_cairo_row_shape *shape;
 

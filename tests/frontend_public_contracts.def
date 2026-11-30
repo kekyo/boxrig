@@ -393,6 +393,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_terminal_text_recognizer_needs_rescan "
     "boxrig_terminal_rescan_text_recognizer "
     "boxrig_terminal_viewport_offset "
+    "boxrig_terminal_read_viewport "
     "boxrig_terminal_active_buffer_revision "
     "boxrig_terminal_active_text_screen "
     "boxrig_terminal_set_viewport_offset "

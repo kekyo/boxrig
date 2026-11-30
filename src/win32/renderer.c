@@ -2238,6 +2238,7 @@ static bool cell_rectangle(
     rectangle_out->top = (LONG)top;
     rectangle_out->right = (LONG)(left + renderer->cell_width * column_count);
     rectangle_out->bottom = (LONG)(top + renderer->cell_height);
+    if (renderer->drawing_leading_row) OffsetRect(rectangle_out, 0, -(int)renderer->cell_height);
     return true;
 }
 
@@ -3220,6 +3221,10 @@ static int draw_fitted_run_segment(
         baseline_x += (run->bidi_level & 1u) != 0 ? -inset : inset;
     }
     baseline_y = (FLOAT)run_rectangle.top + renderer->ascent;
+    if (renderer->drawing_leading_row) {
+        clip_rectangle.top = (LONG)(renderer->grid_origin_y - renderer->leading_row.height);
+        clip_opaque = true;
+    }
     if (renderer->sink.glyph != NULL) {
         RECT clipped;
         if (!canonical_rectangle(renderer, &clip_rectangle, &clipped)) return 0;
@@ -3966,6 +3971,7 @@ static int draw_terminal_row(
         renderer->render_statistics.cell_raster_count = SIZE_MAX;
     }
     saved_context = (renderer->sink.fill != NULL ? 1 : SaveDC(memory_context));
+    if (renderer->drawing_leading_row) clip.top = (LONG)(renderer->grid_origin_y - renderer->leading_row.height);
     if (saved_context == 0 ||
         (renderer->sink.fill == NULL && IntersectClipRect(
             memory_context,
@@ -4771,6 +4777,7 @@ static int copy_opaque_dirty_to_canonical(
                 &rectangle)) {
             continue;
         }
+        if (row == 0 && renderer->full_raster) rectangle.top -= (LONG)renderer->leading_row.height;
         if (!BitBlt(
                 renderer->compositing_context,
                 rectangle.left,
@@ -5158,6 +5165,21 @@ static int background_rectangle(boxrig_win32_renderer *renderer, RECT rectangle)
     return 0;
 }
 
+static bool draw_leading_row(const boxrig_terminal *viewport, void *context)
+{
+    boxrig_win32_renderer *renderer = context;
+    boxrig_win32_row_shape shape;
+    if (boxrig_win32_text_shape_terminal_row(renderer, viewport, 0, &shape) == -1) return false;
+    HDC dc = renderer->sink.fill != NULL ? NULL : IDWriteBitmapRenderTarget_GetMemoryDC(renderer->bitmap_target);
+    memset(renderer->annotation_styles, 0, renderer->cached_columns * sizeof(*renderer->annotation_styles));
+    renderer->drawing_leading_row = true;
+    bool painted = prepare_row_colors(renderer, viewport, NULL, 0, shape.layout, true) == 0 &&
+        draw_terminal_row(renderer, dc, viewport, NULL, 0, 0, &shape, 0, renderer->cached_columns) == 0;
+    renderer->drawing_leading_row = false;
+    boxrig_win32_text_row_shape_destroy(&shape);
+    return painted;
+}
+
 static int draw_application_background(boxrig_win32_renderer *renderer, bool full, bool scrollbar_dirty)
 {
     if (renderer->background_color.alpha == 0 && renderer->background_image.pixels == NULL) return 0;
@@ -5222,6 +5244,7 @@ static int update_renderer_core(
     (void)boxrig_ui_view_get_layout(view, &layout);
     boxrig_ui_fixed origin_x = layout.origin_x / BOXRIG_UI_FIXED_ONE;
     boxrig_ui_fixed origin_y = layout.origin_y / BOXRIG_UI_FIXED_ONE;
+    if (boxrig_ui_view_update_leading_row(view, &renderer->leading_row)) boxrig_win32_text_request_full_raster(renderer);
     if (origin_x < 0 || origin_x > INT_MAX || origin_y < 0 || origin_y > INT_MAX) return -1;
     if (renderer->grid_origin_x != origin_x || renderer->grid_origin_y != origin_y) {
         renderer->grid_origin_x = (unsigned int)origin_x;
@@ -5402,6 +5425,9 @@ static int update_renderer_core(
         renderer->frame_dirty[cursor.row].column < cursor_visual_column + cursor_visual_column_count)
         mark_dirty_interval(&renderer->frame_dirty[cursor.row], cursor_visual_column,
             cursor_visual_column_count, columns);
+    if (full_surface && renderer->leading_row.height != 0 &&
+        !boxrig_terminal_read_viewport(terminal, boxrig_terminal_viewport_offset(terminal) + 1,
+            draw_leading_row, renderer)) goto cleanup;
     for (row = 0; row < rows; row++) {
         const boxrig_win32_row_shape *shape;
 

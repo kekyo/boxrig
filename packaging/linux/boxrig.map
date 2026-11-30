@@ -113,6 +113,7 @@ BOXRIG_0 {
         boxrig_terminal_update_monotonic_time;
         boxrig_terminal_validate_cell_pixel_geometry;
         boxrig_terminal_viewport_offset;
+        boxrig_terminal_read_viewport;
         boxrig_text_recognizer_limits_default;
         boxrig_text_search_destroy;
         boxrig_text_search_resume;

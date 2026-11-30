@@ -3145,7 +3145,7 @@ static bool common_logical_cell_order_fixture(void)
     for (size_t i = 0; i < sizeof(alignments) / sizeof(alignments[0]); i++) {
         CHECK(boxrig_ui_view_set_grid_alignment(view, alignments[i]) == BOXRIG_UI_OK);
         if (i == 3) {
-            const char scroll[] = "\033[0m\033[S";
+            const char scroll[] = "\033[H\033[48;2;35;202;111m \033[0m\033[S";
             CHECK(feed_bytes(terminal, scroll, sizeof(scroll) - 1));
             CHECK(feed_bytes(terminal, mark, sizeof(mark) - 1));
             CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
@@ -3159,6 +3159,13 @@ static bool common_logical_cell_order_fixture(void)
         CHECK(get_platform_pixel(&renderer, 2, y - 1, &margin));
         CHECK(cell.red == 211 && cell.green == 41 && cell.blue == 37);
         CHECK(margin.red != 211);
+        if (i == 3) {
+            CHECK(margin.red == 35 && margin.green == 202 && margin.blue == 111);
+            CHECK(get_platform_pixel(&renderer, 2, 2, &margin));
+            CHECK(margin.green == 202);
+            CHECK(get_platform_pixel(&renderer, 2, 1, &margin));
+            CHECK(margin.green != 202);
+        }
     }
     boxrig_ui_view_destroy(view);
     boxrig_ui_model_destroy(model);

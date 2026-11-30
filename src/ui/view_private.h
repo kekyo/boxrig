@@ -13,6 +13,17 @@
 
 #include <stdint.h>
 
+/* Identifies the slice of history displayed above logical PTY row zero. */
+typedef struct boxrig_ui_leading_row {
+    unsigned int height;
+    boxrig_text_line_id line;
+    size_t column;
+    uint64_t revision;
+} boxrig_ui_leading_row;
+
+/* Returns true when the strip must be repainted or cleared. */
+bool boxrig_ui_view_update_leading_row(const boxrig_ui_view *view, boxrig_ui_leading_row *previous);
+
 /* Returns the monotonic revision for one retained dirty layer. */
 uint64_t boxrig_ui_view_dirty_revision(
     const boxrig_ui_view *view,
