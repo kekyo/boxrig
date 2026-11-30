@@ -107,7 +107,7 @@ The space immediately before `q` is required.
 | Environment variable | Feature to try | Toggle when enabled |
 | --- | --- | --- |
 | `BOXRIG_SCROLLBAR=always/auto/never` | Always show / show with history / hide the bar | Ctrl+Shift+F9 |
-| `BOXRIG_GRID_ALIGNMENT=auto/top/bottom` | Choose automatic, top, or bottom alignment on Linux (default `auto`) | Set at startup |
+| `BOXRIG_GRID_ALIGNMENT=auto/top` | Choose automatic or top alignment on Linux (default `auto`) | Set at startup |
 | `BOXRIG_SELECTION_STYLE_DEMO=1` | Selection decorations | Ctrl+Shift+F10 |
 | `BOXRIG_CURSOR_STYLE_DEMO=1` | Cursor decorations | Ctrl+Shift+F11 |
 | `BOXRIG_CURSOR_STYLE_DEMO=2` | Three focus-sensitive cursor boxes | Ctrl+Shift+F11 |
@@ -124,10 +124,10 @@ Try the two F11 demos separately.
 
 The default `auto` aligns rows to the top while all output fits. In a window that fits 25 rows with a few pixels to spare, the first 25 rows stay at the top. When a newline or a wrap needs row 26, the last row aligns with the bottom edge. Enlarging the window until all rows fit restores top alignment. Shrinking it until they overflow restores bottom alignment. Clearing the screen also restores top alignment.
 
-Use `top` or `bottom` to keep the grid at one edge. Unused width always stays on the right. In X11, both `auto` and `bottom` let the window manager assign the exact tile dimensions in pixels. The GTK3, GTK4 and native Wayland samples accept the same setting. In the GTK3 sample, the terminal area sits inside the window's resize border.
+For example, if a maximized window is one pixel shorter than 24 rows of output, the first row loses just its top pixel. Choose `top` to keep complete rows aligned to the top, with any spare pixels below them. Both modes show only complete columns, starting at the left edge.
 
 ```sh
-BOXRIG_GRID_ALIGNMENT=bottom ./build/boxrig_term/wayland/boxrig_term
+BOXRIG_GRID_ALIGNMENT=top ./build/boxrig_term/wayland/boxrig_term
 ```
 
 <a id="表示色の補正を試す"></a>

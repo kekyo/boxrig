@@ -890,8 +890,7 @@ static void queue_grid_resize(
 
 bool boxrig_ui_view_bottom_aligned(const boxrig_ui_view *view)
 {
-    return view->grid_alignment == BOXRIG_UI_GRID_BOTTOM ||
-        (view->grid_alignment == BOXRIG_UI_GRID_AUTO && view->model->output_overflows);
+    return view->grid_alignment == BOXRIG_UI_GRID_AUTO && view->model != NULL && view->model->output_overflows;
 }
 
 static void place_grid_vertically(boxrig_ui_view *view, boxrig_ui_fixed allocation_height)
@@ -3838,8 +3837,7 @@ boxrig_ui_status boxrig_ui_view_complete_size_command(
 
 boxrig_ui_status boxrig_ui_view_set_grid_alignment(boxrig_ui_view *view, boxrig_ui_grid_alignment alignment)
 {
-    if (view == NULL || (alignment != BOXRIG_UI_GRID_TOP && alignment != BOXRIG_UI_GRID_BOTTOM &&
-            alignment != BOXRIG_UI_GRID_AUTO))
+    if (view == NULL || (alignment != BOXRIG_UI_GRID_TOP && alignment != BOXRIG_UI_GRID_AUTO))
         return BOXRIG_UI_INVALID_ARGUMENT;
     if (view->grid_alignment == alignment) return BOXRIG_UI_OK;
     view->grid_alignment = alignment;

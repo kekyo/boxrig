@@ -3141,10 +3141,10 @@ static bool common_logical_cell_order_fixture(void)
     CHECK(feed_bytes(terminal, mark, sizeof(mark) - 1));
     CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
     const boxrig_ui_grid_alignment alignments[] = {
-        BOXRIG_UI_GRID_TOP, BOXRIG_UI_GRID_BOTTOM, BOXRIG_UI_GRID_AUTO, BOXRIG_UI_GRID_AUTO};
+        BOXRIG_UI_GRID_TOP, BOXRIG_UI_GRID_AUTO, BOXRIG_UI_GRID_AUTO};
     for (size_t i = 0; i < sizeof(alignments) / sizeof(alignments[0]); i++) {
         CHECK(boxrig_ui_view_set_grid_alignment(view, alignments[i]) == BOXRIG_UI_OK);
-        if (i == 3) {
+        if (i == 2) {
             const char scroll[] = "\033[H\033[48;2;35;202;111m \033[0m\033[S";
             CHECK(feed_bytes(terminal, scroll, sizeof(scroll) - 1));
             CHECK(feed_bytes(terminal, mark, sizeof(mark) - 1));
@@ -3153,13 +3153,13 @@ static bool common_logical_cell_order_fixture(void)
         CHECK(draw_platform_view(&renderer, view, NULL));
         CHECK(boxrig_ui_view_get_layout(view, &result) == BOXRIG_UI_OK);
         int y = (int)(result.origin_y / BOXRIG_UI_FIXED_ONE);
-        CHECK(y == (i == 1 || i == 3 ? (int)renderer.cell_height - 2 : 2));
+        CHECK(y == (i == 2 ? (int)renderer.cell_height - 2 : 2));
         platform_rgb cell, margin;
         CHECK(get_platform_pixel(&renderer, 2, y, &cell));
         CHECK(get_platform_pixel(&renderer, 2, y - 1, &margin));
         CHECK(cell.red == 211 && cell.green == 41 && cell.blue == 37);
         CHECK(margin.red != 211);
-        if (i == 3) {
+        if (i == 2) {
             CHECK(margin.red == 35 && margin.green == 202 && margin.blue == 111);
             CHECK(get_platform_pixel(&renderer, 2, 2, &margin));
             CHECK(margin.green == 202);

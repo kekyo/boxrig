@@ -107,7 +107,7 @@ Ctrl＋`+`／`-`で文字を拡大・縮小し、Ctrl＋`0`で既定へ戻しま
 | 環境変数 | 試す内容 | 有効時の切り替え |
 | --- | --- | --- |
 | `BOXRIG_SCROLLBAR=always/auto/never` | バーを常時表示／履歴がある場合／非表示 | Ctrl＋Shift＋F9 |
-| `BOXRIG_GRID_ALIGNMENT=auto/top/bottom` | Linuxで端末の行を自動、上寄せ、下寄せから選ぶ（既定は `auto`） | 起動時に指定 |
+| `BOXRIG_GRID_ALIGNMENT=auto/top` | Linuxで端末の行を自動配置または上寄せにする（既定は `auto`） | 起動時に指定 |
 | `BOXRIG_SELECTION_STYLE_DEMO=1` | 選択範囲の装飾 | Ctrl＋Shift＋F10 |
 | `BOXRIG_CURSOR_STYLE_DEMO=1` | カーソルの装飾 | Ctrl＋Shift＋F11 |
 | `BOXRIG_CURSOR_STYLE_DEMO=2` | フォーカスに応じて塗り分ける3形状の箱 | Ctrl＋Shift＋F11 |
@@ -124,10 +124,10 @@ F11を使う二つのデモは個別に試してください。
 
 既定の `auto` は、出力の全行が表示領域に収まる間は上寄せです。例えば25行と少しの余白があるウインドウでは、25行目までは上寄せのままです。改行や折り返しで26行目が必要になると下寄せに切り替わり、最終行の下の余白が消えます。ウインドウを広げて全行が収まると上寄せに戻り、狭めて再びあふれると下寄せになります。画面を消去した直後も上寄せです。
 
-常に上寄せにするには `top`、常に下寄せにするには `bottom` を指定します。横方向の端数はどの設定でも右に残ります。X11版では `auto` と `bottom` のどちらでも、ウインドウマネージャーがタイルの大きさをピクセル単位で割り当てられます。GTK3版、GTK4版、ネイティブWayland版も同じ環境変数を使います。GTK3版ではサイズ変更用の枠の内側が表示領域です。
+例えば、24行ぶんの出力がある端末を最大化し、表示領域の高さが24行ぶんより1ピクセル低くなると、上端では先頭行の上の1ピクセルだけが隠れます。常に上寄せにするには `top` を指定してください。この場合は行全体が収まるところまで表示し、下端に余白を残します。どちらの設定でも列は左から整数列だけ表示し、端数は右端の余白になります。
 
 ```sh
-BOXRIG_GRID_ALIGNMENT=bottom ./build/boxrig_term/wayland/boxrig_term
+BOXRIG_GRID_ALIGNMENT=top ./build/boxrig_term/wayland/boxrig_term
 ```
 
 <a id="表示色の補正を試す"></a>

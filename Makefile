@@ -6520,9 +6520,9 @@ test-gtk3-grid-resize-video: $(GTK3_EXAMPLE_BINARY) $(BUILD_DIR)/tests/allocate_
 	$(XVFB_RUN) -a node tests/gtk3/run_grid_resize_video.mjs $< opengl $(BUILD_DIR)/grid-resize-video $(BUILD_DIR)/tests/allocate_window
 
 test: test-sample-grid-alignment
-test-sample-grid-alignment: $(EXAMPLE_BINARY) $(GTK3_EXAMPLE_BINARY) $(GTK4_EXAMPLE_BINARY) $(WAYLAND_EXAMPLE_BINARY)
-	$(XVFB_RUN) -a node tests/run_sample_grid_alignment.mjs x11 $(EXAMPLE_BINARY) x11
-	$(XVFB_RUN) -a node tests/run_sample_grid_alignment.mjs x11 $(EXAMPLE_BINARY) opengl
+test-sample-grid-alignment: $(BUILD_DIR)/tests/allocate_window $(EXAMPLE_BINARY) $(GTK3_EXAMPLE_BINARY) $(GTK4_EXAMPLE_BINARY) $(WAYLAND_EXAMPLE_BINARY)
+	$(XVFB_RUN) -a node tests/run_sample_grid_alignment.mjs x11 $(EXAMPLE_BINARY) x11 $(BUILD_DIR)/tests/allocate_window
+	$(XVFB_RUN) -a node tests/run_sample_grid_alignment.mjs x11 $(EXAMPLE_BINARY) opengl $(BUILD_DIR)/tests/allocate_window
 	$(XVFB_RUN) -a node tests/run_sample_grid_alignment.mjs gtk3 $(GTK3_EXAMPLE_BINARY) cairo
 	$(XVFB_RUN) -a node tests/run_sample_grid_alignment.mjs gtk3 $(GTK3_EXAMPLE_BINARY) opengl
 	$(XVFB_RUN) -a node tests/run_sample_grid_alignment.mjs gtk4 $(GTK4_EXAMPLE_BINARY) cairo

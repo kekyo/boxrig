@@ -1517,18 +1517,17 @@ boxrig_ui_status boxrig_ui_view_complete_size_command(
     bool *applied_out,
     boxrig_ui_layout_result *result_out);
 
-/** Vertical placement of whole terminal rows within the available surface. */
+/** Vertical placement of terminal rows within the available surface. */
 typedef enum boxrig_ui_grid_alignment {
     /** Leave unused height below the grid. */
     BOXRIG_UI_GRID_TOP,
-    /** Leave unused height above the grid. */
-    BOXRIG_UI_GRID_BOTTOM,
-    /** Align to the top while the output fits and to the bottom on overflow (default). */
-    BOXRIG_UI_GRID_AUTO
+    /** Align to the top while output fits. On overflow, keep the last row at the bottom
+     * and show any visible portion of the preceding history row at the top (default). */
+    BOXRIG_UI_GRID_AUTO = 2
 } boxrig_ui_grid_alignment;
 
 /**
- * Selects the side on which unused height remains after fitting the cells.
+ * Selects how to align rows when the available height falls between cell boundaries.
  * @param view View to update.
  * @param alignment Vertical alignment of the terminal grid.
  * @return A portable UI status.

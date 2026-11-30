@@ -5123,8 +5123,6 @@ static bool run_resize_increment_contract(
     XSync(display, False);
     root_redirected = true;
     stage = "start managed sample";
-    /* Cell-sized WM increments are the contract of explicit top alignment. */
-    if (setenv("BOXRIG_GRID_ALIGNMENT", "top", 1) == -1) goto cleanup;
     sample_process = start_sample(
         sample_path,
         helper_arguments,
@@ -5132,7 +5130,6 @@ static bool run_resize_increment_contract(
         "xterm-256color",
         false,
         &sample_output);
-    if (unsetenv("BOXRIG_GRID_ALIGNMENT") == -1) goto cleanup;
     if (sample_process == -1 ||
         !wait_for_managed_window(display, sample_output, &window) ||
         !window_has_no_children(display, window)) {

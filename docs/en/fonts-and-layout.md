@@ -117,6 +117,8 @@ See [Basic concepts](./architecture.md) and the [platform guides](./index.md#int
 
 Use `boxrig_gtk3_terminal_widget_set_grid_padding` to set uniform padding in GTK logical pixels. The default is zero. The GTK3 sample accepts the same value in `BOXRIG_GRID_PADDING`. The padding displays the terminal background. Terminal mouse reports use coordinates relative to the first cell.
 
-The default `BOXRIG_UI_GRID_AUTO` aligns rows to the top while all output fits. When a newline or wrap causes overflow, the rows align to the bottom and any space smaller than a row moves above the grid. Changing the width or height reevaluates the fit using the newly wrapped rows. Padding stays on all four sides in either alignment.
+The default `BOXRIG_UI_GRID_AUTO` aligns rows to the top while all wrapped output fits. On overflow the last row aligns to the bottom. Any space above the first complete row shows the lower portion of the preceding scrollback row. Only complete rows count toward the height reported to the terminal application. Padding stays on all four sides.
 
-To keep the grid at one edge in GTK3, pass `BOXRIG_UI_GRID_TOP` or `BOXRIG_UI_GRID_BOTTOM` to `boxrig_gtk3_terminal_widget_set_grid_alignment`. Unused width always stays on the right.
+In GTK3, pass `BOXRIG_UI_GRID_TOP` to `boxrig_gtk3_terminal_widget_set_grid_alignment` to keep complete rows aligned to the top. Spare height remains below the last row. Both modes start at the left edge and draw only complete columns.
+
+To resize a normal GTK3 window in cell steps, pass the host window and the active terminal widget to `boxrig_gtk3_terminal_widget_set_geometry_hints`. Maximized and tiled windows use the dimensions assigned by the window manager.

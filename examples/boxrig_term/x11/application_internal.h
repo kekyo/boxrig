@@ -44,6 +44,7 @@ typedef struct boxrig_term_x11_application {
     Window host_clipboard_window;
     Atom delete_window;
     Atom wm_state;
+    Atom wm_fullscreen;
     Atom wm_maximized_vertical;
     Atom wm_maximized_horizontal;
     boxrig_x11_transparency_context *transparency;
@@ -74,7 +75,8 @@ typedef struct boxrig_term_x11_application {
     unsigned long pending_allocation_serial;
     unsigned int pending_allocation_width;
     unsigned int pending_allocation_height;
-    boxrig_ui_grid_alignment grid_alignment;
+    boxrig_ui_window_state window_state;
+    boxrig_ui_window_state hints_window_state;
     unsigned int resize_hints_scrollbar_width;
     bool pending_allocation;
     bool pending_size;

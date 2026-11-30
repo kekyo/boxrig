@@ -187,9 +187,7 @@ boxrig_term_posix_config_status boxrig_term_posix_configure(
     *config_out = boxrig_term_posix_config_default(child_arguments);
     config_out->renderer = renderer;
     if (environment->grid_alignment != NULL) {
-        if (strcmp(environment->grid_alignment, "bottom") == 0) {
-            config_out->grid_alignment = BOXRIG_UI_GRID_BOTTOM;
-        } else if (strcmp(environment->grid_alignment, "top") == 0) {
+        if (strcmp(environment->grid_alignment, "top") == 0) {
             config_out->grid_alignment = BOXRIG_UI_GRID_TOP;
         } else if (strcmp(environment->grid_alignment, "auto") != 0) {
             return BOXRIG_TERM_POSIX_CONFIG_INVALID_GRID_ALIGNMENT;
