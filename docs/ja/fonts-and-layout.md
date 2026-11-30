@@ -117,4 +117,6 @@ Waylandでは配置がsurfaceの論理座標、描画先が物理ピクセルと
 
 GTK3では、四辺のパディングを `boxrig_gtk3_terminal_widget_set_grid_padding` で指定できます。単位は論理ピクセルで、既定値は0です。付属のGTK3端末では環境変数 `BOXRIG_GRID_PADDING` で指定できます。余白には端末の背景が表示されます。セルのクリック位置は余白を除いた先頭セルを基準にします。
 
-`boxrig_gtk3_terminal_widget_set_grid_alignment` に `BOXRIG_UI_GRID_BOTTOM` を渡すと、行の高さで割り切れない余白を上に置きます。既定の `BOXRIG_UI_GRID_TOP` では下に置きます。横方向の端数は常に右に残ります。付属の端末では、X11版、GTK3版、GTK4版、ネイティブWayland版で `BOXRIG_GRID_ALIGNMENT=bottom` を指定できます。
+端末の行は、既定の `BOXRIG_UI_GRID_AUTO` では出力の全行が収まる間は上端に揃います。改行や折り返しで収まらなくなると下端に揃い、1行に満たない余白が上に移ります。表示領域の高さや幅を変えたときも、その大きさで折り返した行数で判定します。四辺に指定したパディングはどちらの配置でも保たれます。
+
+GTK3で配置を固定するには、`boxrig_gtk3_terminal_widget_set_grid_alignment` に `BOXRIG_UI_GRID_TOP` または `BOXRIG_UI_GRID_BOTTOM` を渡します。横方向の端数は常に右に残ります。

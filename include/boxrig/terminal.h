@@ -1650,6 +1650,15 @@ void boxrig_terminal_size(
 
 #if !BOXRIG_FEATURE_COMPACT_CELLS
 /**
+ * Reports whether the active screen's output has exceeded its live grid.
+ * @param terminal Terminal to inspect.
+ * @return True when output has overflowed, false when it fits or for NULL.
+ * @remarks Full-screen scrolling, clearing the screen and resizing update this
+ * state independently of scrollback capacity and the user's viewing position.
+ */
+bool boxrig_terminal_output_overflows_viewport(const boxrig_terminal *terminal);
+
+/**
  * Reads the number of primary-screen rows retained in scrollback.
  *
  * @param terminal Terminal to inspect.

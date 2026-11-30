@@ -963,7 +963,7 @@ static bool test_application_mouse_routing_captures_the_drag_series(void)
     CHECK(boxrig_ui_view_acquire_layout_authority(view) == BOXRIG_UI_OK);
     memset(&allocation, 0, sizeof(allocation));
     allocation.allocation_width = 40 * BOXRIG_UI_FIXED_ONE;
-    allocation.allocation_height = 60 * BOXRIG_UI_FIXED_ONE;
+    allocation.allocation_height = 67 * BOXRIG_UI_FIXED_ONE;
     allocation.cell_width = 10 * BOXRIG_UI_FIXED_ONE;
     allocation.cell_height = 20 * BOXRIG_UI_FIXED_ONE;
     allocation.cell_metrics_revision = 1;
@@ -1048,6 +1048,16 @@ static bool test_application_mouse_routing_captures_the_drag_series(void)
     CHECK(trace.count == 4);
     CHECK(trace.events[3].action == BOXRIG_MOUSE_PRESS);
     CHECK(trace.events[3].click_count == 2);
+
+    const uint8_t scroll[] = "\r\n\r\n\r\n";
+    CHECK(boxrig_terminal_feed(terminal, scroll, sizeof(scroll) - 1, &consumed) == BOXRIG_STATUS_OK);
+    CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+    CHECK(boxrig_win32_input_adapter_process_message(adapter, WM_LBUTTONDOWN, MK_LBUTTON,
+        MAKELPARAM(15, 33), &message_result) == 1);
+    CHECK(trace.count == 5 && trace.hits[4].inside_grid && trace.hits[4].row == 0);
+    CHECK(trace.events[4].row == 0 && trace.events[4].y == 15);
+    CHECK(boxrig_win32_input_adapter_process_message(adapter, WM_LBUTTONUP, 0,
+        MAKELPARAM(15, 33), &message_result) == 1);
 
     CHECK(boxrig_win32_input_adapter_set_input_enabled(adapter, true) == BOXRIG_UI_OK);
     CHECK(boxrig_win32_input_adapter_process_message(

@@ -126,6 +126,7 @@ struct boxrig_ui_model {
     uint64_t active_buffer_revision;
     uint64_t text_revision;
     size_t viewport_offset;
+    bool output_overflows;
     uint64_t color_revision;
     uint64_t image_revision;
     bool synchronized_output;
@@ -887,6 +888,20 @@ static void queue_grid_resize(
     view->grid_resize_pending = true;
 }
 
+static void place_grid_vertically(boxrig_ui_view *view, boxrig_ui_fixed allocation_height)
+{
+    boxrig_ui_layout_result *layout = &view->layout_result;
+    boxrig_ui_fixed remaining = allocation_height - layout->grid_height;
+    bool bottom = view->grid_alignment == BOXRIG_UI_GRID_BOTTOM ||
+        (view->grid_alignment == BOXRIG_UI_GRID_AUTO && view->model != NULL && view->model->output_overflows);
+    /* During a host size request the previous allocation may still be visible.
+     * Move only the space left by the actual constrained layout above the grid. */
+    layout->origin_y = view->grid_padding;
+    if (layout->constrained && bottom && remaining > 2 * view->grid_padding)
+        layout->origin_y = remaining - view->grid_padding;
+    layout->excess_bottom = remaining > layout->origin_y ? remaining - layout->origin_y : 0;
+}
+
 static bool set_layout_result(
     boxrig_ui_view *view,
     size_t rows,
@@ -914,18 +929,10 @@ static bool set_layout_result(
     view->layout_result.grid_width = grid_width;
     view->layout_result.grid_height = grid_height;
     view->layout_result.origin_x = view->grid_padding;
-    view->layout_result.origin_y = view->grid_padding;
     boxrig_ui_fixed right = allocation_width - grid_width;
-    boxrig_ui_fixed bottom = allocation_height - grid_height;
     view->layout_result.excess_right = right > view->grid_padding ? right - view->grid_padding : 0;
-    view->layout_result.excess_bottom = bottom > view->grid_padding ? bottom - view->grid_padding : 0;
-    /* During a host size request the previous allocation may still be visible.
-     * Move only the space left by the actual constrained layout above the grid. */
-    if (constrained && view->grid_alignment == BOXRIG_UI_GRID_BOTTOM && bottom > 2 * view->grid_padding) {
-        view->layout_result.origin_y = bottom - view->grid_padding;
-        view->layout_result.excess_bottom = view->grid_padding;
-    }
     view->layout_result.constrained = constrained;
+    place_grid_vertically(view, allocation_height);
     return true;
 }
 
@@ -2518,6 +2525,7 @@ boxrig_ui_status boxrig_ui_model_create(
         boxrig_terminal_active_buffer_revision(terminal);
     model->text_revision = boxrig_terminal_text_revision(terminal);
     model->viewport_offset = boxrig_terminal_viewport_offset(terminal);
+    model->output_overflows = boxrig_terminal_output_overflows_viewport(terminal);
     model->color_revision = boxrig_terminal_color_revision(terminal);
     model->image_revision = boxrig_terminal_image_revision(terminal);
     model->synchronized_output = boxrig_terminal_synchronized_output(terminal);
@@ -2619,6 +2627,19 @@ boxrig_ui_status boxrig_ui_model_synchronize(boxrig_ui_model *model)
         }
         model_dirty_seen = true;
         image_dirty_seen = true;
+    }
+    bool overflows = boxrig_terminal_output_overflows_viewport(model->terminal);
+    if (overflows != model->output_overflows) {
+        model->output_overflows = overflows;
+        for (view = model->first_view; view != NULL; view = view->next_view) {
+            if (!view->layout_configured || view->grid_alignment != BOXRIG_UI_GRID_AUTO) continue;
+            boxrig_ui_fixed previous_y = view->layout_result.origin_y;
+            place_grid_vertically(view, view->allocation_input.allocation_height);
+            if (previous_y != view->layout_result.origin_y) {
+                advance_layout_generation(view);
+                mark_full_dirty(view, BOXRIG_UI_DIRTY_PRESENT);
+            }
+        }
     }
     boxrig_scrollbar_model scrollbar;
     if (boxrig_scrollbar_model_read(model->terminal, &scrollbar) != 0) {
@@ -2947,6 +2968,7 @@ boxrig_ui_status boxrig_ui_view_create(
     view->maximum_copy_bytes = config->maximum_copy_bytes;
     view->rectangular_copy_policy = config->rectangular_copy_policy;
     view->block_glyph_mode = config->block_glyph_mode;
+    view->grid_alignment = BOXRIG_UI_GRID_AUTO;
     view->maximum_annotation_count = config->maximum_annotation_count;
     view->maximum_selection_rows = config->maximum_selection_rows;
     view->maximum_selection_ranges = config->maximum_selection_ranges;
@@ -3785,14 +3807,13 @@ boxrig_ui_status boxrig_ui_view_complete_size_command(
 
 boxrig_ui_status boxrig_ui_view_set_grid_alignment(boxrig_ui_view *view, boxrig_ui_grid_alignment alignment)
 {
-    if (view == NULL || (alignment != BOXRIG_UI_GRID_TOP && alignment != BOXRIG_UI_GRID_BOTTOM))
+    if (view == NULL || (alignment != BOXRIG_UI_GRID_TOP && alignment != BOXRIG_UI_GRID_BOTTOM &&
+            alignment != BOXRIG_UI_GRID_AUTO))
         return BOXRIG_UI_INVALID_ARGUMENT;
     if (view->grid_alignment == alignment) return BOXRIG_UI_OK;
     view->grid_alignment = alignment;
     if (view->layout_configured) {
-        set_layout_result(view, view->layout_result.rows, view->layout_result.columns,
-            view->allocation_input.allocation_width, view->allocation_input.allocation_height,
-            view->layout_result.constrained);
+        place_grid_vertically(view, view->allocation_input.allocation_height);
         advance_layout_generation(view);
         mark_full_dirty(view, BOXRIG_UI_DIRTY_PRESENT);
     }

@@ -1519,10 +1519,12 @@ boxrig_ui_status boxrig_ui_view_complete_size_command(
 
 /** Vertical placement of whole terminal rows within the available surface. */
 typedef enum boxrig_ui_grid_alignment {
-    /** Leave unused height below the grid (default). */
+    /** Leave unused height below the grid. */
     BOXRIG_UI_GRID_TOP,
     /** Leave unused height above the grid. */
-    BOXRIG_UI_GRID_BOTTOM
+    BOXRIG_UI_GRID_BOTTOM,
+    /** Align to the top while the output fits and to the bottom on overflow (default). */
+    BOXRIG_UI_GRID_AUTO
 } boxrig_ui_grid_alignment;
 
 /**

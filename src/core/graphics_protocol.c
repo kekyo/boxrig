@@ -7350,7 +7350,7 @@ boxrig_status boxrig_kitty_graphics_protocol_resize(
         return boxrig_screen_resize(&terminal->screen, rows, columns);
     }
     preserve_viewport = terminal->screen.viewport_offset != 0;
-    if (protocol->placement_count > SIZE_MAX - (preserve_viewport ? 1u : 0u)) {
+    if (protocol->placement_count > SIZE_MAX - 1u - (preserve_viewport ? 1u : 0u)) {
         return BOXRIG_STATUS_LIMIT_EXCEEDED;
     }
     marker_capacity = protocol->placement_count +
@@ -7361,13 +7361,13 @@ boxrig_status boxrig_kitty_graphics_protocol_resize(
          rows > SIZE_MAX / protocol->cell_pixel_height) ||
         rows > SIZE_MAX / columns ||
         rows > SIZE_MAX / sizeof(*dirty_start) ||
-        marker_capacity > SIZE_MAX / sizeof(*markers)) {
+        marker_capacity >= SIZE_MAX / sizeof(*markers)) {
         return BOXRIG_STATUS_LIMIT_EXCEEDED;
     }
     dirty_start = malloc(rows * sizeof(*dirty_start));
     dirty_end = malloc(rows * sizeof(*dirty_end));
     if (marker_capacity != 0) {
-        markers = malloc(marker_capacity * sizeof(*markers));
+        markers = malloc((marker_capacity + 1) * sizeof(*markers));
     }
     if (protocol->placeholder_instances != NULL) {
         size_t cell_count = rows * columns;

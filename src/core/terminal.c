@@ -505,6 +505,11 @@ void boxrig_terminal_size(
     *columns_out = terminal->screen.columns;
 }
 
+bool boxrig_terminal_output_overflows_viewport(const boxrig_terminal *terminal)
+{
+    return terminal != NULL && terminal->screen.active->output_origin_row < 0;
+}
+
 size_t boxrig_terminal_scrollback_rows(const boxrig_terminal *terminal)
 {
     return terminal == NULL ? 0 : terminal->screen.history_count;

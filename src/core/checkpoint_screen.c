@@ -150,13 +150,17 @@ static void buffer(boxrig_checkpoint_io *io, boxrig_terminal *terminal,
     boxrig_screen *screen = &terminal->screen;
     boxrig_cp_size(io, &buffer->cursor.row);
     boxrig_cp_size(io, &buffer->cursor.column);
+    boxrig_cp_i32(io, &buffer->output_origin_row);
+    boxrig_cp_size(io, &buffer->output_origin_column);
     boxrig_cp_size(io, &buffer->scroll_region_top);
     boxrig_cp_size(io, &buffer->scroll_region_bottom);
     boxrig_cp_size(io, &buffer->horizontal_margin_left);
     boxrig_cp_size(io, &buffer->horizontal_margin_right);
     boxrig_cp_bool(io, &buffer->pending_wrap);
     saved_cursor(io, &buffer->saved_cursor);
-    if (buffer->cursor.row >= screen->rows || buffer->cursor.column >= screen->columns ||
+    if (buffer->output_origin_row < -(int32_t)screen->history_count - 1 ||
+        buffer->output_origin_row >= (int32_t)screen->rows || buffer->output_origin_column >= screen->columns ||
+        buffer->cursor.row >= screen->rows || buffer->cursor.column >= screen->columns ||
         buffer->saved_cursor.row >= screen->rows || buffer->saved_cursor.column >= screen->columns ||
         buffer->scroll_region_top > buffer->scroll_region_bottom ||
         buffer->scroll_region_bottom >= screen->rows ||
