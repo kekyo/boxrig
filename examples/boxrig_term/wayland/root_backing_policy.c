@@ -8,6 +8,24 @@
 
 #include <stdint.h>
 
+unsigned int boxrig_term_wayland_snap_dimension(unsigned int requested, unsigned int reserved,
+    unsigned int cell, unsigned int scale)
+{
+    if (requested <= reserved || cell == 0 || scale == 0) return requested;
+    uint64_t pixels = ((uint64_t)requested * scale + 119) / 120;
+    uint64_t bar = ((uint64_t)reserved * scale + 119) / 120;
+    /* Fractional scaling can skip a physical pixel. Try whole cells in
+     * descending order until a logical extent maps back to the exact grid. */
+    for (uint64_t count = (pixels - bar) / cell; count > 0; count--) {
+        uint64_t target = bar + count * cell;
+        uint64_t logical = target * 120 / scale;
+        if (logical > requested) logical = requested;
+        if ((logical * scale + 119) / 120 == target) return (unsigned int)logical;
+    }
+    return requested;
+}
+
+
 boxrig_term_wayland_root_candidate_status
 boxrig_term_wayland_root_choose_candidate(
     const boxrig_term_wayland_root_slot *slots,

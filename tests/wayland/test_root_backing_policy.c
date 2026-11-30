@@ -21,6 +21,13 @@
 
 int main(void)
 {
+    CHECK(boxrig_term_wayland_snap_dimension(573, 14, 7, 120) == 567);
+    CHECK(boxrig_term_wayland_snap_dimension(339, 0, 14, 120) == 336);
+    /* At 125%, logical width 29 covers 37 physical pixels, skipping 36.
+     * A logical eight-pixel bar reserves ten of those physical pixels. */
+    CHECK(boxrig_term_wayland_snap_dimension(29, 8, 9, 150) == 29);
+    CHECK(boxrig_term_wayland_snap_dimension(28, 8, 9, 150) == 22);
+    CHECK(boxrig_term_wayland_snap_dimension(29, 0, 9, 150) == 21);
     boxrig_term_wayland_root_slot slots[2] = {{0}};
     boxrig_term_wayland_root_candidate candidate;
 
