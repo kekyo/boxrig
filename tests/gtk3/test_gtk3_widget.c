@@ -15,6 +15,7 @@
 #include <cairo/cairo.h>
 #include <fontconfig/fontconfig.h>
 #include <gtk/gtk.h>
+#include <gdk/gdkx.h>
 #include <pango/pangocairo.h>
 #include <pango/pangofc-fontmap.h>
 #include <X11/Xatom.h>
@@ -2175,6 +2176,60 @@ static void adjustment_signal_counted(GtkAdjustment *adjustment, gpointer user_d
     (*count)++;
 }
 
+static bool test_cell_resize_hints(void)
+{
+    if (!GDK_IS_X11_DISPLAY(gdk_display_get_default())) return true;
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    boxrig_terminal *terminal;
+    boxrig_ui_model *model;
+    BoxrigGtk3TerminalWidget *widget;
+    boxrig_gtk3_terminal_widget_config options = boxrig_gtk3_terminal_widget_config_default();
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    CHECK(boxrig_ui_model_create(terminal, &model) == BOXRIG_UI_OK);
+    CHECK(boxrig_gtk3_terminal_widget_create(model, &options, &widget) == BOXRIG_UI_OK);
+    GtkWidget *window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+    gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(widget));
+    gtk_widget_set_margin_start(GTK_WIDGET(widget), 13);
+    gtk_widget_set_margin_top(GTK_WIDGET(widget), 7);
+    CHECK(boxrig_gtk3_terminal_widget_set_grid_padding(widget, 2) == BOXRIG_UI_OK);
+    CHECK(boxrig_gtk3_terminal_widget_set_window_state(widget, BOXRIG_UI_WINDOW_NORMAL) == BOXRIG_UI_OK);
+    gtk_window_set_default_size(GTK_WINDOW(window), 430, 240);
+    CHECK(boxrig_gtk3_terminal_widget_set_geometry_hints(widget, GTK_WINDOW(window), true) == BOXRIG_UI_OK);
+    gtk_widget_show_all(window);
+    GdkWindow *native = gtk_widget_get_window(window);
+    boxrig_font_effective_metrics metrics;
+    CHECK(boxrig_gtk3_terminal_widget_get_effective_metrics(widget, &metrics) == BOXRIG_FONT_CATALOG_OK);
+    for (int pass = 0; pass < 3; pass++) {
+        if (pass == 1) gtk_widget_set_margin_start(GTK_WIDGET(widget), 23);
+        if (pass == 2)
+            CHECK(boxrig_gtk3_terminal_widget_set_window_state(widget, BOXRIG_UI_WINDOW_TILED) == BOXRIG_UI_OK);
+        gtk_widget_queue_draw(window);
+        gtk_test_widget_wait_for_draw(window);
+        gtk_widget_queue_draw(window);
+        gtk_test_widget_wait_for_draw(window);
+        XSizeHints hints;
+        long supplied;
+        CHECK(XGetWMNormalHints(GDK_WINDOW_XDISPLAY(native), GDK_WINDOW_XID(native), &hints, &supplied));
+        if (pass == 2) {
+            int scale = gtk_widget_get_scale_factor(window);
+            CHECK(!(hints.flags & PResizeInc) || (hints.width_inc == scale && hints.height_inc == scale));
+            continue;
+        }
+        CHECK((hints.flags & (PResizeInc | PBaseSize)) == (PResizeInc | PBaseSize));
+        int scale = gtk_widget_get_scale_factor(window);
+        int chrome_width = gtk_widget_get_allocated_width(window) - gtk_widget_get_allocated_width(GTK_WIDGET(widget));
+        int chrome_height = gtk_widget_get_allocated_height(window) - gtk_widget_get_allocated_height(GTK_WIDGET(widget));
+        CHECK(hints.width_inc > 0 && hints.width_inc % metrics.cell_width == 0);
+        CHECK(hints.height_inc > 0 && hints.height_inc % metrics.cell_height == 0);
+        CHECK((hints.base_width - (chrome_width + 4) * scale) % hints.width_inc == 0);
+        CHECK((hints.base_height - (chrome_height + 4) * scale) % hints.height_inc == 0);
+    }
+    gtk_widget_destroy(window);
+    boxrig_ui_model_destroy(model);
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
 static bool test_layout_frame_and_geometry_hints(void)
 {
     static const uint8_t first_text[] = "boxrig";
@@ -3488,7 +3543,7 @@ int main(int argc, char **argv)
         FcFini();
         return passed ? 0 : 1;
     }
-    bool passed = test_printable_key_router_precedes_native_ime() && (getenv("BOXRIG_TEST_RENDER_OPENGL") != NULL
+    bool passed = test_cell_resize_hints() && test_printable_key_router_precedes_native_ime() && (getenv("BOXRIG_TEST_RENDER_OPENGL") != NULL
         ? boxrig_test_run_frontend_component_fixture(&operations) &&
           test_grid_resize_tracks_runtime_output_scale() && test_clipboard_actions()
         : test_standard_scrollbar_visibility() && test_scrollbar_visibility_during_scale_change() &&
