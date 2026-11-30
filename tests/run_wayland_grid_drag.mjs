@@ -45,8 +45,9 @@ if (frontend === '--pty') {
   const config = join(runtime, 'weston.ini');
   writeFileSync(config, '[shell]\nbackground-image=\nbackground-color=0xff181818\npanel-position=none\nlocking=false\nanimation=none\n');
   const log = join(dir, 'weston.log');
-  const weston = spawn('weston', ['--debug', '--backend=x11', '--renderer=pixman', '--width=1400',
-    '--height=900', '--socket=grid-drag', '--idle-time=0', '--config=' + config, '--log=' + log], { env, stdio: 'ignore' });
+  const outputWidth = 1402, outputHeight = 901;
+  const weston = spawn('weston', ['--debug', '--backend=x11', '--renderer=pixman', '--width=' + outputWidth,
+    '--height=' + outputHeight, '--socket=grid-drag', '--idle-time=0', '--config=' + config, '--log=' + log], { env, stdio: 'ignore' });
   const trace = join(dir, 'client.log');
   const mark = join(runtime, 'pty');
   const fd = openSync(trace, 'w');
@@ -78,6 +79,9 @@ if (frontend === '--pty') {
   };
   const protocol = () => readFileSync(trace, 'utf8');
   const geometries = log => log.match(/xdg_surface[@#]\d+\.set_window_geometry\([^)]+\)/g) ?? [];
+  // xdg window geometry excludes decoration shadows in the compositor view.
+  const hasSize = (offset, width, height) =>
+    geometries(protocol().slice(offset)).at(-1)?.endsWith(', ' + width + ', ' + height + ')');
   const pty = () => JSON.parse(readFileSync(mark, 'utf8'));
   const grid = () => pty().grid;
   const acknowledge = async () => {
@@ -164,19 +168,29 @@ if (frontend === '--pty') {
           const normal = bounds();
           // Let Weston impose the desktop size, then return the choice of
           // geometry to the client. No application resize request is involved.
-          const toggleMaximized = () => run('xdotool', ['key', 'Super_L+Shift_L+m']);
-          toggleMaximized();
-          await until('maximized window and PTY', () =>
-            bounds().width > normal.width && bounds().height > normal.height &&
-            grid().every((size, i) => size > held.grid[i]));
-          await acknowledge();
-          toggleMaximized();
-          await until('restored window and PTY', () => bounds().width === normal.width &&
-            bounds().height === normal.height && grid().every((size, i) => size === held.grid[i]));
-          console.log('PASS', frontend, 'maximize and restore', normal.width, normal.height, grid());
+          for (const [key, mode] of [['m', 'maximize'], ['f', 'fullscreen']]) {
+            const offset = protocol().length;
+            run('xdotool', ['key', 'Super_L+Shift_L+' + key]);
+            await until(mode + ' window and PTY', () => hasSize(offset, outputWidth, outputHeight) &&
+              grid().every((size, i) => size > held.grid[i]));
+            await acknowledge();
+            run('xdotool', ['key', 'Super_L+Shift_L+' + key]);
+            await until('restored window and PTY', () => bounds().width === normal.width &&
+              bounds().height === normal.height && grid().every((size, i) => size === held.grid[i]));
+            console.log('PASS', frontend, mode + ' and restore', normal.width, normal.height, grid());
+          }
         }
       }
     }
+    const offset = protocol().length;
+    const before = grid();
+    const tileWidth = Math.floor(outputWidth / 2);
+    run('xdotool', ['key', 'Super_L+Shift_L+Left']);
+    await until('half-screen tile and PTY', () => hasSize(offset, tileWidth, outputHeight) &&
+      grid().every((size, i) => size > before[i]));
+    await acknowledge();
+    assert(hasSize(offset, tileWidth, outputHeight), 'tile must retain the size assigned by Weston');
+    console.log('PASS', frontend, 'left tile', tileWidth, outputHeight, grid());
   } finally {
     await stop(app);
     await stop(weston);
