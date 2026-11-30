@@ -2239,7 +2239,10 @@ static bool cell_rectangle(
     rectangle_out->top = (LONG)top;
     rectangle_out->right = (LONG)(left + renderer->cell_width * column_count);
     rectangle_out->bottom = (LONG)(top + renderer->cell_height);
-    if (renderer->drawing_leading_row) OffsetRect(rectangle_out, 0, -(int)renderer->cell_height);
+    if (renderer->drawing_leading_row) {
+        rectangle_out->bottom = rectangle_out->top;
+        rectangle_out->top -= (LONG)renderer->cell_height;
+    }
     return true;
 }
 
