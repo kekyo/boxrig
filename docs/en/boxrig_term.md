@@ -122,7 +122,9 @@ Ambiguous characters default to `narrow`, one column. Set `wide` for a fixed two
 Demo toggle keys are active only when their corresponding environment variables are set.
 Try the two F11 demos separately.
 
-The default `auto` aligns rows to the top while all output fits. In a window that fits 25 rows with a few pixels to spare, the first 25 rows stay at the top. When a newline or a wrap needs row 26, the last row aligns with the bottom edge. Enlarging the window until all rows fit restores top alignment. Shrinking it until they overflow restores bottom alignment. Clearing the screen also restores top alignment.
+In the GTK3, X11 and native Wayland samples, dragging the edge of a normal window changes the terminal width and height in cell steps. Maximized and tiled windows use the dimensions assigned by the window manager.
+
+The default `auto` aligns rows to the top while all output fits. When a newline or wrap causes overflow, the last row aligns with the bottom edge. Enlarging the window until all rows fit or clearing the screen restores top alignment.
 
 For example, if a maximized window is one pixel shorter than 24 rows of output, the first row loses just its top pixel. Choose `top` to keep complete rows aligned to the top, with any spare pixels below them. Both modes show only complete columns, starting at the left edge.
 
