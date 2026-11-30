@@ -867,7 +867,7 @@ static float srgb_component(uint8_t value, bool decode)
 }
 
 static void instance_color(
-    boxrig_ogl_renderer *renderer,
+    const boxrig_ogl_renderer *renderer,
     boxrig_gl_quad_instance *instance,
     uint32_t pixel,
     uint8_t alpha,
@@ -890,6 +890,14 @@ static void instance_color(
         instance->color[2] = 1.0f;
         instance->color[3] = 1.0f;
     }
+}
+
+void boxrig_ogl_renderer_surface_clear_color(const boxrig_ogl_renderer *renderer, float rgba[4])
+{
+    boxrig_gl_quad_instance quad;
+    instance_color(renderer, &quad, renderer->surface_background, renderer->background_opacity,
+        BOXRIG_GL_QUAD_SOLID);
+    memcpy(rgba, quad.color, sizeof(quad.color));
 }
 
 static int flush_batch(boxrig_ogl_renderer *renderer)

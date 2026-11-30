@@ -888,16 +888,20 @@ static void queue_grid_resize(
     view->grid_resize_pending = true;
 }
 
+bool boxrig_ui_view_bottom_aligned(const boxrig_ui_view *view)
+{
+    return view->grid_alignment == BOXRIG_UI_GRID_BOTTOM ||
+        (view->grid_alignment == BOXRIG_UI_GRID_AUTO && view->model->output_overflows);
+}
+
 static void place_grid_vertically(boxrig_ui_view *view, boxrig_ui_fixed allocation_height)
 {
     boxrig_ui_layout_result *layout = &view->layout_result;
     boxrig_ui_fixed remaining = allocation_height - layout->grid_height;
-    bool bottom = view->grid_alignment == BOXRIG_UI_GRID_BOTTOM ||
-        (view->grid_alignment == BOXRIG_UI_GRID_AUTO && view->model != NULL && view->model->output_overflows);
     /* During a host size request the previous allocation may still be visible.
      * Move only the space left by the actual constrained layout above the grid. */
     layout->origin_y = view->grid_padding;
-    if (layout->constrained && bottom && remaining > 2 * view->grid_padding)
+    if (layout->constrained && boxrig_ui_view_bottom_aligned(view) && remaining > 2 * view->grid_padding)
         layout->origin_y = remaining - view->grid_padding;
     layout->excess_bottom = remaining > layout->origin_y ? remaining - layout->origin_y : 0;
 }

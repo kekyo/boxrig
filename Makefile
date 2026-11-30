@@ -6509,6 +6509,16 @@ $(BUILD_DIR)/tests/test_pangocairo_paint_updates: tests/pangocairo/test_paint_up
 		$(PANGO_CANDIDATE_OBJECT) $(UI_LIBRARY) $(LIBRARY) $(PANGO_CAIRO_LIBS) $(SANITIZERS) -o $@
 
 .PHONY: test-sample-grid-alignment
+$(GTK3_SAMPLE_TEST_BINARY): tests/x11/fake_window_manager.h
+$(BUILD_DIR)/tests/allocate_window: tests/x11/allocate_window.c tests/x11/fake_window_manager.h | $(BUILD_DIR)/tests
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< -lX11 -o $@
+
+.PHONY: test-gtk3-grid-resize-video
+test: test-gtk3-grid-resize-video
+test-gtk3-grid-resize-video: $(GTK3_EXAMPLE_BINARY) $(BUILD_DIR)/tests/allocate_window
+	$(XVFB_RUN) -a node tests/gtk3/run_grid_resize_video.mjs $< cairo $(BUILD_DIR)/grid-resize-video $(BUILD_DIR)/tests/allocate_window
+	$(XVFB_RUN) -a node tests/gtk3/run_grid_resize_video.mjs $< opengl $(BUILD_DIR)/grid-resize-video $(BUILD_DIR)/tests/allocate_window
+
 test: test-sample-grid-alignment
 test-sample-grid-alignment: $(EXAMPLE_BINARY) $(GTK3_EXAMPLE_BINARY) $(GTK4_EXAMPLE_BINARY) $(WAYLAND_EXAMPLE_BINARY)
 	$(XVFB_RUN) -a node tests/run_sample_grid_alignment.mjs x11 $(EXAMPLE_BINARY) x11

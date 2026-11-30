@@ -30,6 +30,10 @@ boxrig_ui_status boxrig_gtk_gl_surface_draw(boxrig_gtk_gl_surface *surface,
 boxrig_ui_status boxrig_gtk_gl_surface_present(boxrig_gtk_gl_surface *surface,
     const boxrig_gl_target *destination, boxrig_gtk_render_state *state);
 
+/* Present the last accepted pixels at the stable edge until the PTY resize completes. */
+boxrig_ui_status boxrig_gtk_gl_surface_present_preview(boxrig_gtk_gl_surface *surface,
+    const boxrig_gl_target *destination, bool bottom, boxrig_gtk_render_state *state);
+
 boxrig_ui_status boxrig_gtk_gl_surface_get_target(
     const boxrig_gtk_gl_surface *surface, boxrig_gl_target *target_out);
 

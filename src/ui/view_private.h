@@ -21,6 +21,9 @@ typedef struct boxrig_ui_leading_row {
     uint64_t revision;
 } boxrig_ui_leading_row;
 
+/* The stable screen edge when resizing a presented terminal image. */
+bool boxrig_ui_view_bottom_aligned(const boxrig_ui_view *view);
+
 /* Returns true when the strip must be repainted or cleared. */
 bool boxrig_ui_view_update_leading_row(const boxrig_ui_view *view, boxrig_ui_leading_row *previous);
 

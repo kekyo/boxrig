@@ -850,16 +850,12 @@ static gboolean render_gl_frame(GtkGLArea *area, GdkGLContext *context, gpointer
     boxrig_gl_target previous = {0};
     (void)boxrig_gtk_gl_surface_get_target(widget->gl_surface, &previous);
     if (widget->gl_presented && !input_geometry_ready(widget) &&
-        previous.width == destination.width && previous.height == destination.height &&
         previous.format == destination.format && previous.alpha_mode == destination.alpha_mode &&
         previous.origin == destination.origin) {
-        /* A metrics-only allocation still needs its native draw boundary.
-         * Re-present the complete image at the unchanged extent until the
-         * host finishes resizing the grid. Replacing the font here would
-         * draw its new metrics against the old core rows and consume dirty
-         * before the matching layout is ready. */
-        if (boxrig_gtk_gl_surface_present(widget->gl_surface, &destination,
-                &widget->render_state) != BOXRIG_UI_OK) {
+        /* This draw lets the host advance the PTY resize. Keep the accepted
+         * pixels at their native scale until the new grid and metrics agree. */
+        if (boxrig_gtk_gl_surface_present_preview(widget->gl_surface, &destination,
+                boxrig_ui_view_bottom_aligned(widget->view), &widget->render_state) != BOXRIG_UI_OK) {
             gl_failed(widget);
             return TRUE;
         }
