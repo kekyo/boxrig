@@ -104,12 +104,12 @@ uint32_t boxrig_term_wayland_root_clear_pixel(bool argb);
 
 /**
  * Fits complete physical cells to a compositor's suggested logical dimension.
- * @param requested Maximum width or height in logical pixels.
+ * @param requested Suggested width or height in logical pixels.
  * @param reserved Logical pixels reserved for a sibling such as the scrollbar.
  * @param cell Cell dimension in physical pixels.
  * @param scale Output scale in units of 1/120.
- * @return The largest representable cell-aligned dimension, or the original
- * suggestion if there is insufficient space for one complete cell.
+ * @return The largest whole-cell extent within the suggestion, clamped to
+ * the first representable cell boundary. Invalid metrics retain the suggestion.
  */
 unsigned int boxrig_term_wayland_snap_dimension(unsigned int requested, unsigned int reserved,
     unsigned int cell, unsigned int scale);

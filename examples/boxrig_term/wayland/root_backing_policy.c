@@ -6,25 +6,43 @@
 
 #include "root_backing_policy.h"
 
+#include <limits.h>
 #include <stdint.h>
+
+static uint64_t physical_extent(unsigned int logical, unsigned int scale)
+{
+    return ((uint64_t)logical * scale + 119) / 120;
+}
 
 unsigned int boxrig_term_wayland_snap_dimension(unsigned int requested, unsigned int reserved,
     unsigned int cell, unsigned int scale)
 {
-    if (requested <= reserved || cell == 0 || scale == 0) return requested;
-    uint64_t pixels = ((uint64_t)requested * scale + 119) / 120;
-    uint64_t bar = ((uint64_t)reserved * scale + 119) / 120;
+    if (cell == 0 || scale == 0) return requested;
+    uint64_t pixels = physical_extent(requested, scale);
+    uint64_t bar = physical_extent(reserved, scale);
     /* Fractional scaling can skip a physical pixel. Try whole cells in
      * descending order until a logical extent maps back to the exact grid. */
-    for (uint64_t count = (pixels - bar) / cell; count > 0; count--) {
+    uint64_t count = pixels > bar ? (pixels - bar) / cell : 0;
+    while (count > 0) {
         uint64_t target = bar + count * cell;
         uint64_t logical = target * 120 / scale;
         if (logical > requested) logical = requested;
-        if ((logical * scale + 119) / 120 == target) return (unsigned int)logical;
+        uint64_t actual = physical_extent((unsigned int)logical, scale);
+        if (actual == target) return (unsigned int)logical;
+        count = (actual - bar) / cell;
+    }
+    /* Below the first whole-cell boundary, stop the drag at that boundary.
+     * Start at one cell and skip extents the output scale cannot represent. */
+    uint64_t limit = physical_extent(INT_MAX, scale);
+    uint64_t target = bar + cell;
+    while (target <= limit) {
+        uint64_t logical = (target - 1) * 120 / scale + 1;
+        uint64_t actual = physical_extent((unsigned int)logical, scale);
+        if (actual == target) return (unsigned int)logical;
+        target = bar + (actual - bar + cell - 1) / cell * cell;
     }
     return requested;
 }
-
 
 boxrig_term_wayland_root_candidate_status
 boxrig_term_wayland_root_choose_candidate(
