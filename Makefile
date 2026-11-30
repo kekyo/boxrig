@@ -6510,6 +6510,9 @@ $(BUILD_DIR)/tests/test_pangocairo_paint_updates: tests/pangocairo/test_paint_up
 
 .PHONY: test-sample-grid-alignment
 $(GTK3_SAMPLE_TEST_BINARY): tests/x11/fake_window_manager.h
+$(BUILD_DIR)/gtk3/gl_surface.o $(BUILD_DIR)/gtk4/gl_surface.o $(BUILD_DIR)/tests/gtk3_gl_surface \
+    $(BUILD_DIR)/gtk3/pangocairo_renderer.o $(BUILD_DIR)/gtk4/pangocairo_renderer.o \
+    $(BUILD_DIR)/wayland/pangocairo_renderer.o $(PANGO_CAIRO_FIXTURE_TEST_BINARY): src/ui/grid_preview.h
 $(BUILD_DIR)/tests/allocate_window: tests/x11/allocate_window.c tests/x11/fake_window_manager.h | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< -lX11 -o $@
 

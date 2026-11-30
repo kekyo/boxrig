@@ -6,6 +6,7 @@
 #include "gl_surface.h"
 #include "gl_area.h"
 #include "../opengl/renderer.h"
+#include "../ui/grid_preview.h"
 
 #include <epoxy/gl.h>
 #include <glib.h>
@@ -364,7 +365,7 @@ static void abort_frame(boxrig_gtk_gl_surface *surface)
 }
 
 static boxrig_ui_status present(boxrig_gtk_gl_surface *surface, const boxrig_gl_target *destination,
-    boxrig_gtk_render_state *state, bool preview, bool bottom)
+    boxrig_gtk_render_state *state, bool preview, bool bottom, int padding)
 {
     if (surface == NULL || destination == NULL || state == NULL) return BOXRIG_UI_INVALID_ARGUMENT;
     if (!current(surface)) {
@@ -405,11 +406,14 @@ static boxrig_ui_status present(boxrig_gtk_gl_surface *surface, const boxrig_gl_
         int trace_slot = trace_begin(surface, "copy");
         gint64 blit_started = g_get_monotonic_time();
 #endif
-        GLint width = (GLint)MIN(destination->width, surface->target.width);
-        GLint height = (GLint)MIN(destination->height, surface->target.height);
-        GLint source_y = bottom ? 0 : (GLint)surface->target.height - height;
-        GLint target_y = bottom ? 0 : (GLint)destination->height - height;
-        if (width < (GLint)destination->width || height < (GLint)destination->height) {
+        boxrig_ui_grid_copy copy = {0, 0, (int)surface->target.width, (int)surface->target.height};
+        if (resized) copy = boxrig_ui_grid_preview(copy.width, copy.height,
+            (int)destination->width, (int)destination->height,
+            (int)boxrig_ogl_renderer_cell_width(surface->renderer),
+            (int)boxrig_ogl_renderer_cell_height(surface->renderer), padding, bottom);
+        GLint source_y = (GLint)surface->target.height - copy.source_y - copy.height;
+        GLint target_y = (GLint)destination->height - copy.target_y - copy.height;
+        if (copy.width < (GLint)destination->width || copy.height < (GLint)destination->height) {
             GLfloat color[4];
             GLboolean mask[4];
             boxrig_ogl_renderer_surface_clear_color(surface->renderer, color);
@@ -418,8 +422,9 @@ static boxrig_ui_status present(boxrig_gtk_gl_surface *surface, const boxrig_gl_
             glClearBufferfv(GL_COLOR, 0, color);
             glColorMask(mask[0], mask[1], mask[2], mask[3]);
         }
-        glBlitFramebuffer(0, source_y, width, source_y + height, 0, target_y, width, target_y + height,
-            GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        if (copy.width > 0 && copy.height > 0)
+            glBlitFramebuffer(0, source_y, copy.width, source_y + copy.height,
+                0, target_y, copy.width, target_y + copy.height, GL_COLOR_BUFFER_BIT, GL_NEAREST);
 #ifdef BOXRIG_PLAN18_TRACE_BUILD
         trace_end(surface, trace_slot);
         if (g_getenv("BOXRIG_PLAN18_TRACE") != NULL)
@@ -456,13 +461,13 @@ static boxrig_ui_status present(boxrig_gtk_gl_surface *surface, const boxrig_gl_
 boxrig_ui_status boxrig_gtk_gl_surface_present(boxrig_gtk_gl_surface *surface,
     const boxrig_gl_target *destination, boxrig_gtk_render_state *state)
 {
-    return present(surface, destination, state, false, false);
+    return present(surface, destination, state, false, false, 0);
 }
 
 boxrig_ui_status boxrig_gtk_gl_surface_present_preview(boxrig_gtk_gl_surface *surface,
-    const boxrig_gl_target *destination, bool bottom, boxrig_gtk_render_state *state)
+    const boxrig_gl_target *destination, bool bottom, int padding, boxrig_gtk_render_state *state)
 {
-    return present(surface, destination, state, true, bottom);
+    return present(surface, destination, state, true, bottom, padding);
 }
 
 boxrig_ui_status boxrig_gtk_gl_surface_get_target(

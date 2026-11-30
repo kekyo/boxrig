@@ -5,6 +5,7 @@
  */
 
 #include "renderer.h"
+#include "../ui/grid_preview.h"
 #include "candidates.h"
 #include "glyph_fit.h"
 #include "boxrig/ui/image.h"
@@ -158,6 +159,7 @@ typedef struct boxrig_pango_cairo_frame_surface {
     unsigned long presented_background;
     uint8_t presented_background_opacity;
     bool presentation_valid;
+    bool presented_bottom_aligned;
 } boxrig_pango_cairo_frame_surface;
 
 /* Coverage is independent of the foreground and destination only in explicit
@@ -250,6 +252,7 @@ struct boxrig_pango_cairo_renderer {
     uint8_t presented_background_opacity;
     /* The image surface contains the last complete presentation generation. */
     bool presentation_valid;
+    bool presented_bottom_aligned;
     boxrig_pango_cairo_frame_surface retained_frame;
     bool surface_candidate_active;
     bool surface_candidate_ready;
@@ -1860,23 +1863,17 @@ static bool initialize_surface_preview(
     unsigned long background,
     uint8_t background_opacity)
 {
-    int copy_width;
-    int copy_height;
-
     cairo_set_operator(cairo, CAIRO_OPERATOR_SOURCE);
     set_cairo_source_encoded(cairo, background, background_opacity);
     cairo_paint(cairo);
     if (renderer->presentation_valid) {
-        copy_width = width < renderer->surface_width
-                         ? width
-                         : renderer->surface_width;
-        copy_height = height < renderer->surface_height
-                          ? height
-                          : renderer->surface_height;
+        boxrig_ui_grid_copy copy = boxrig_ui_grid_preview(renderer->surface_width, renderer->surface_height,
+            width, height, (int)renderer->cell_width, (int)renderer->cell_height, renderer->origin_x,
+            renderer->presented_bottom_aligned);
         cairo_surface_flush(renderer->backing_surface);
-        cairo_set_source_surface(cairo, renderer->backing_surface, 0, 0);
+        cairo_set_source_surface(cairo, renderer->backing_surface, 0, copy.target_y - copy.source_y);
         cairo_set_antialias(cairo, CAIRO_ANTIALIAS_NONE);
-        cairo_rectangle(cairo, 0, 0, copy_width, copy_height);
+        cairo_rectangle(cairo, 0, copy.target_y, copy.width, copy.height);
         cairo_fill(cairo);
     }
     return cairo_status(cairo) == CAIRO_STATUS_SUCCESS;
@@ -1907,6 +1904,7 @@ static void take_current_frame_surface(
     frame_out->presented_background_opacity =
         renderer->presented_background_opacity;
     frame_out->presentation_valid = renderer->presentation_valid;
+    frame_out->presented_bottom_aligned = renderer->presented_bottom_aligned;
     renderer->backing_surface = NULL;
     renderer->cairo = NULL;
 }
@@ -1923,6 +1921,7 @@ static void restore_current_frame_surface(
     renderer->presented_background_opacity =
         frame->presented_background_opacity;
     renderer->presentation_valid = frame->presentation_valid;
+    renderer->presented_bottom_aligned = frame->presented_bottom_aligned;
     memset(frame, 0, sizeof(*frame));
 }
 
@@ -6897,6 +6896,7 @@ static int draw_renderer(
         goto cleanup;
     }
     renderer->presented_background = renderer->default_background;
+    renderer->presented_bottom_aligned = view != NULL && boxrig_ui_view_bottom_aligned(view);
     renderer->candidate_extent = candidate_frame.layout.bounds;
     boxrig_ui_view_store_candidate_layout(view, &candidate_frame.layout);
     renderer->presented_background_opacity = renderer->background_opacity;

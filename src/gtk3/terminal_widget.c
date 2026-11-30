@@ -855,7 +855,8 @@ static gboolean render_gl_frame(GtkGLArea *area, GdkGLContext *context, gpointer
         /* This draw lets the host advance the PTY resize. Keep the accepted
          * pixels at their native scale until the new grid and metrics agree. */
         if (boxrig_gtk_gl_surface_present_preview(widget->gl_surface, &destination,
-                boxrig_ui_view_bottom_aligned(widget->view), &widget->render_state) != BOXRIG_UI_OK) {
+                boxrig_ui_view_bottom_aligned(widget->view), (int)(widget->grid_padding * widget->output_scale),
+                &widget->render_state) != BOXRIG_UI_OK) {
             gl_failed(widget);
             return TRUE;
         }
