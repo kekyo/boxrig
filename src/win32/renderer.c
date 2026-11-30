@@ -854,6 +854,7 @@ static int prepare_row_colors(
     boxrig_ui_view *view, size_t row, const boxrig_text_layout *layout,
     bool cursor_suppressed)
 {
+    size_t paint_row = view != NULL && terminal != boxrig_ui_view_terminal(view) ? BOXRIG_UI_HISTORY_ROW : row;
     bool filtered = boxrig_ui_view_has_color_filter(view);
     bool styled = boxrig_ui_view_selection_uses_cell_colors(view);
     bool resolve_paint = filtered || styled ||
@@ -883,13 +884,13 @@ static int prepare_row_colors(
                 &colors, (resolve_paint) ? &input : NULL) != BOXRIG_UI_OK) return -1;
         boxrig_ui_cell_paint paint = {0};
         if (resolve_paint) {
-            boxrig_ui_view_apply_color_state(view, row, logical_column,
+            boxrig_ui_view_apply_color_state(view, paint_row, logical_column,
                 cell.hyperlink_handle, cursor_suppressed, &input);
-            if (boxrig_ui_view_resolve_cell_paint(view, row, column, &input, &paint) !=
+            if (boxrig_ui_view_resolve_cell_paint(view, paint_row, column, &input, &paint) !=
                     BOXRIG_UI_OK) return -1;
             colors = paint.colors;
             if (filtered) renderer->row_filter_colors[column] =
-                (filtered_cell_colors){input, paint.underlay, row, column};
+                (filtered_cell_colors){input, paint.underlay, paint_row, column};
         }
         renderer->row_colors[column] = (resolved_cell_colors){
             color_pixel(renderer, colors.foreground),
@@ -5173,7 +5174,7 @@ static bool draw_leading_row(const boxrig_terminal *viewport, void *context)
     HDC dc = renderer->sink.fill != NULL ? NULL : IDWriteBitmapRenderTarget_GetMemoryDC(renderer->bitmap_target);
     memset(renderer->annotation_styles, 0, renderer->cached_columns * sizeof(*renderer->annotation_styles));
     renderer->drawing_leading_row = true;
-    bool painted = prepare_row_colors(renderer, viewport, NULL, 0, shape.layout, true) == 0 &&
+    bool painted = prepare_row_colors(renderer, viewport, renderer->color_view, 0, shape.layout, true) == 0 &&
         draw_terminal_row(renderer, dc, viewport, NULL, 0, 0, &shape, 0, renderer->cached_columns) == 0;
     renderer->drawing_leading_row = false;
     boxrig_win32_text_row_shape_destroy(&shape);

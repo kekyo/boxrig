@@ -6553,6 +6553,11 @@ void boxrig_ui_view_apply_color_state(
     size_t start, count;
     boxrig_cursor_view cursor;
     input->state_flags = view->focused ? BOXRIG_UI_COLOR_FOCUSED : 0;
+    if (hyperlink_handle != 0 && view->hyperlink_hover_active &&
+        hyperlink_handle == view->hyperlink_hover_handle) {
+        input->state_flags |= BOXRIG_UI_COLOR_HYPERLINK_HOVER;
+    }
+    if (row == BOXRIG_UI_HISTORY_ROW) return;
     if ((selected_logical_interval(view, row, &start, &count) &&
             logical_column >= start && logical_column - start < count) ||
         (view->selection_active &&
@@ -6564,10 +6569,6 @@ void boxrig_ui_view_apply_color_state(
     if (search_logical_interval(view, row, &start, &count) &&
         logical_column >= start && logical_column - start < count) {
         input->state_flags |= BOXRIG_UI_COLOR_SEARCH_MATCH;
-    }
-    if (hyperlink_handle != 0 && view->hyperlink_hover_active &&
-        hyperlink_handle == view->hyperlink_hover_handle) {
-        input->state_flags |= BOXRIG_UI_COLOR_HYPERLINK_HOVER;
     }
     boxrig_terminal_get_cursor(view->model->terminal, &cursor);
     boxrig_ui_view_apply_cursor_style(view, &cursor);
@@ -6646,6 +6647,7 @@ boxrig_ui_status boxrig_ui_view_resolve_paint_colors(
     const boxrig_ui_color_filter_input *input,
     boxrig_ui_color_filter_result *result_out)
 {
+    if (row == BOXRIG_UI_HISTORY_ROW) return boxrig_ui_view_resolve_colors(view, input, result_out);
     if (view == NULL) return BOXRIG_UI_INVALID_ARGUMENT;
     if (view->resolving_colors) return BOXRIG_UI_BUSY;
     view->resolving_colors = true;

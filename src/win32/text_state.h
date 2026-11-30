@@ -232,7 +232,7 @@ struct boxrig_win32_renderer {
     COLORREF surface_background;
     uint64_t color_revision;
     const boxrig_terminal *color_terminal;
-    const boxrig_ui_view *color_view;
+    boxrig_ui_view *color_view;
     uint64_t view_color_revision;
     bool color_focused;
     resolved_cell_colors *row_colors;

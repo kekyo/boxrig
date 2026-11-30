@@ -130,7 +130,7 @@ struct boxrig_ogl_renderer {
     boxrig_text_layout_range *overlay_ranges;
     resolved_colors *row_colors;
     filtered_cell_colors *row_filter_colors;
-    const boxrig_ui_view *color_view;
+    boxrig_ui_view *color_view;
     const boxrig_terminal *color_terminal;
     uint64_t color_revision;
     uint64_t terminal_color_revision;
@@ -687,6 +687,7 @@ static int prepare_row_colors(
     boxrig_ogl_renderer *renderer, const boxrig_terminal *terminal,
     boxrig_ui_view *view, size_t row, bool cursor_suppressed)
 {
+    size_t paint_row = view != NULL && terminal != boxrig_ui_view_terminal(view) ? BOXRIG_UI_HISTORY_ROW : row;
     bool filtered = boxrig_ui_view_has_color_filter(view);
     bool styled = boxrig_ui_view_selection_uses_cell_colors(view);
     bool resolve_paint = filtered || styled ||
@@ -712,13 +713,13 @@ static int prepare_row_colors(
                 renderer->background_opacity, &colors, (resolve_paint) ? &input : NULL) != BOXRIG_UI_OK) return -1;
         boxrig_ui_cell_paint paint = {0};
         if (resolve_paint) {
-            boxrig_ui_view_apply_color_state(view, row, logical_column,
+            boxrig_ui_view_apply_color_state(view, paint_row, logical_column,
                 cell.hyperlink_handle, cursor_suppressed, &input);
-            if (boxrig_ui_view_resolve_cell_paint(view, row, column, &input, &paint) !=
+            if (boxrig_ui_view_resolve_cell_paint(view, paint_row, column, &input, &paint) !=
                     BOXRIG_UI_OK) return -1;
             colors = paint.colors;
             if (filtered) renderer->row_filter_colors[column] =
-                (filtered_cell_colors){input, paint.underlay, row, column};
+                (filtered_cell_colors){input, paint.underlay, paint_row, column};
         }
         renderer->row_colors[column] = (resolved_colors){rgb_pixel(colors.foreground),
             rgb_pixel(colors.background), rgb_pixel(colors.underline),
@@ -3192,7 +3193,7 @@ static bool draw_leading_row(const boxrig_terminal *viewport, void *context)
     memset(renderer->annotation_styles, 0, renderer->cached_columns * sizeof(*renderer->annotation_styles));
     renderer->drawing_grid = true;
     renderer->drawing_leading_row = true;
-    bool painted = prepare_row_colors(renderer, viewport, NULL, 0, true) == 0 &&
+    bool painted = prepare_row_colors(renderer, viewport, renderer->color_view, 0, true) == 0 &&
         draw_row_background(renderer, viewport, 0, &shape, &whole) == 0 &&
         draw_glyph_items(renderer, viewport, 0, &shape, &whole, NULL, NULL) == 0 &&
         draw_decorations(renderer, viewport, 0, &shape, &whole) == 0;

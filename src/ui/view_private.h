@@ -13,6 +13,9 @@
 
 #include <stdint.h>
 
+/* Off-grid paint location, outside the interactive viewport and its color caches. */
+#define BOXRIG_UI_HISTORY_ROW SIZE_MAX
+
 /* Identifies the slice of history displayed above logical PTY row zero. */
 typedef struct boxrig_ui_leading_row {
     unsigned int height;

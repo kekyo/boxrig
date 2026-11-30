@@ -3049,6 +3049,14 @@ static bool opengl_4k_terminal_grid_fixture(void)
 }
 #endif
 
+static boxrig_ui_color_filter_result tint_history(const boxrig_ui_color_filter_input *input, void *context)
+{
+    (void)context;
+    boxrig_ui_color_filter_result colors = boxrig_ui_color_filter_result_default(input);
+    if (colors.background.green == 202) colors.background = (boxrig_rgb){49, 89, 205};
+    return colors;
+}
+
 static bool common_logical_cell_order_fixture(void)
 {
     boxrig_terminal_config config = boxrig_terminal_config_default();
@@ -3142,11 +3150,20 @@ static bool common_logical_cell_order_fixture(void)
     CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
     const boxrig_ui_grid_alignment alignments[] = {
         BOXRIG_UI_GRID_TOP, BOXRIG_UI_GRID_AUTO, BOXRIG_UI_GRID_AUTO};
+    platform_rgb *letter = calloc(renderer.cell_width * renderer.cell_height, sizeof(*letter));
+    CHECK(letter != NULL);
     for (size_t i = 0; i < sizeof(alignments) / sizeof(alignments[0]); i++) {
         CHECK(boxrig_ui_view_set_grid_alignment(view, alignments[i]) == BOXRIG_UI_OK);
         if (i == 2) {
-            const char scroll[] = "\033[H\033[48;2;35;202;111m \033[0m\033[S";
-            CHECK(feed_bytes(terminal, scroll, sizeof(scroll) - 1));
+            const char heading[] = "\033[H\033[48;2;35;202;111m H\033[0m";
+            CHECK(feed_bytes(terminal, heading, sizeof(heading) - 1));
+            CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+            CHECK(draw_platform_view(&renderer, view, NULL));
+            for (unsigned int dy = 0; dy < renderer.cell_height; dy++)
+                for (unsigned int dx = 0; dx < renderer.cell_width; dx++)
+                    CHECK(get_platform_pixel(&renderer, 2 + renderer.cell_width + dx, 2 + dy,
+                        &letter[dy * renderer.cell_width + dx]));
+            CHECK(feed_bytes(terminal, "\033[S", 3));
             CHECK(feed_bytes(terminal, mark, sizeof(mark) - 1));
             CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
         }
@@ -3160,13 +3177,29 @@ static bool common_logical_cell_order_fixture(void)
         CHECK(cell.red == 211 && cell.green == 41 && cell.blue == 37);
         CHECK(margin.red != 211);
         if (i == 2) {
+            size_t ink = 0;
+            for (int dy = 2; dy < y; dy++) {
+                for (unsigned int dx = 0; dx < renderer.cell_width; dx++) {
+                    platform_rgb actual;
+                    CHECK(get_platform_pixel(&renderer, 2 + renderer.cell_width + dx, dy, &actual));
+                    platform_rgb expected = letter[(renderer.cell_height - y + dy) * renderer.cell_width + dx];
+                    CHECK(actual.red == expected.red && actual.green == expected.green && actual.blue == expected.blue);
+                    if (actual.green != 202) ink++;
+                }
+            }
+            CHECK(ink > 0);
             CHECK(margin.red == 35 && margin.green == 202 && margin.blue == 111);
             CHECK(get_platform_pixel(&renderer, 2, 2, &margin));
             CHECK(margin.green == 202);
             CHECK(get_platform_pixel(&renderer, 2, 1, &margin));
             CHECK(margin.green != 202);
+            CHECK(boxrig_ui_view_set_color_filter(view, tint_history, NULL) == BOXRIG_UI_OK);
+            CHECK(draw_platform_view(&renderer, view, NULL));
+            CHECK(get_platform_pixel(&renderer, 2, y - 1, &margin));
+            CHECK(margin.red == 49 && margin.green == 89 && margin.blue == 205);
         }
     }
+    free(letter);
     boxrig_ui_view_destroy(view);
     boxrig_ui_model_destroy(model);
     boxrig_terminal_destroy(terminal);
