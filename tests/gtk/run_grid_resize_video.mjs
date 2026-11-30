@@ -34,7 +34,7 @@ if (binary === "--pty") {
     fileURLToPath(import.meta.url), "--pty", mark], {
     env: { ...process.env, GDK_BACKEND: "x11", GTK_THEME: "Adwaita", GDK_SCALE: "1",
       BOXRIG_GRID_ALIGNMENT: "auto", BOXRIG_SCROLLBAR: "never", LIBGL_ALWAYS_SOFTWARE: "1",
-      GTK_USE_PORTAL: "0", GIO_USE_VFS: "local", NO_AT_BRIDGE: "1", GTK_IM_MODULE: "gtk-im-context-simple" },
+      GTK_USE_PORTAL: "0", GIO_USE_VFS: "local", NO_AT_BRIDGE: "1", GTK_A11Y: "none", GTK_IM_MODULE: "gtk-im-context-simple" },
     stdio: ["ignore", "ignore", "inherit"],
   });
   const input = (...args) => execFileSync("xdotool", args, { encoding: "utf8" }).trim();
@@ -70,11 +70,13 @@ if (binary === "--pty") {
     // A maximized GtkWindow uses a different decoration height. Find an
     // exact row boundary before painting the stationary PTY markers.
     let height = Number(geometry.HEIGHT);
-    const rows = Number(readFileSync(mark, "utf8"));
+    let rows = Number(readFileSync(mark, "utf8"));
     for (let i = 0; i < 64; i++) {
       resize(--height);
       await delay(55);
-      if (Number(readFileSync(mark, "utf8")) === rows - 1) break;
+      const observed = Number(readFileSync(mark, "utf8"));
+      if (observed === rows - 1) break;
+      rows = observed;
     }
     assert.equal(Number(readFileSync(mark, "utf8")), rows - 1);
     resize(++height);
