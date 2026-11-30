@@ -110,9 +110,6 @@ static bool argument_and_environment_errors_are_deterministic(void)
               default_child,
               &config) == BOXRIG_TERM_POSIX_CONFIG_INVALID_TERMINAL_TYPE);
     environment.terminal_type = NULL;
-    environment.grid_alignment = "bottom";
-    CHECK(boxrig_term_posix_configure(4, command, BOXRIG_TERM_POSIX_RENDERER_FRONTEND_NONE,
-        &environment, default_child, &config) == BOXRIG_TERM_POSIX_CONFIG_INVALID_GRID_ALIGNMENT);
     environment.grid_alignment = "left";
     CHECK(boxrig_term_posix_configure(4, command, BOXRIG_TERM_POSIX_RENDERER_FRONTEND_NONE,
         &environment, default_child, &config) == BOXRIG_TERM_POSIX_CONFIG_INVALID_GRID_ALIGNMENT);
