@@ -6525,6 +6525,21 @@ test-gtk4-grid-resize-video: $(GTK4_EXAMPLE_BINARY) $(BUILD_DIR)/tests/allocate_
 	$(XVFB_RUN) -a node tests/gtk/run_grid_resize_video.mjs $< cairo $(BUILD_DIR)/grid-resize-video/gtk4 $(BUILD_DIR)/tests/allocate_window
 	$(XVFB_RUN) -a node tests/gtk/run_grid_resize_video.mjs $< opengl $(BUILD_DIR)/grid-resize-video/gtk4 $(BUILD_DIR)/tests/allocate_window
 
+.PHONY: test-gtk3-wayland-grid-drag test-gtk4-wayland-grid-drag test-wayland-grid-drag
+test: test-gtk4-wayland-grid-drag test-wayland-grid-drag
+# To include the GTK3 release check in the full suite, supply a sample
+# launcher using GDK with the Wayland floating-window restore fix.
+ifdef GTK3_WAYLAND_GRID_SAMPLE
+test: test-gtk3-wayland-grid-drag
+endif
+GTK3_WAYLAND_GRID_SAMPLE ?= $(GTK3_EXAMPLE_BINARY)
+test-gtk3-wayland-grid-drag: $(GTK3_EXAMPLE_BINARY)
+	$(XVFB_RUN) -a -s '-screen 0 1440x960x24' node tests/run_wayland_grid_drag.mjs gtk3 $(GTK3_WAYLAND_GRID_SAMPLE) $(BUILD_DIR)/test-results/wayland-grid-drag
+test-gtk4-wayland-grid-drag: $(GTK4_EXAMPLE_BINARY)
+	$(XVFB_RUN) -a -s '-screen 0 1440x960x24' node tests/run_wayland_grid_drag.mjs gtk4 $< $(BUILD_DIR)/test-results/wayland-grid-drag
+test-wayland-grid-drag: $(WAYLAND_EXAMPLE_BINARY)
+	$(XVFB_RUN) -a -s '-screen 0 1440x960x24' node tests/run_wayland_grid_drag.mjs wayland $< $(BUILD_DIR)/test-results/wayland-grid-drag
+
 test: test-sample-grid-alignment
 test-sample-grid-alignment: $(BUILD_DIR)/tests/allocate_window $(EXAMPLE_BINARY) $(GTK3_EXAMPLE_BINARY) $(GTK4_EXAMPLE_BINARY) $(WAYLAND_EXAMPLE_BINARY)
 	$(XVFB_RUN) -a node tests/run_sample_grid_alignment.mjs x11 $(EXAMPLE_BINARY) x11 $(BUILD_DIR)/tests/allocate_window
