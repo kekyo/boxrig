@@ -77,6 +77,7 @@ if (frontend === '--pty') {
     return m && { x: +m[1], y: +m[2], width: +m[3] - +m[1], height: +m[4] - +m[2] };
   };
   const protocol = () => readFileSync(trace, 'utf8');
+  const geometries = log => log.match(/xdg_surface[@#]\d+\.set_window_geometry\([^)]+\)/g) ?? [];
   const pty = () => JSON.parse(readFileSync(mark, 'utf8'));
   const grid = () => pty().grid;
   const acknowledge = async () => {
@@ -122,6 +123,7 @@ if (frontend === '--pty') {
         move(x, y);
         run('xdotool', clientGrip ? ['mousedown', '1'] : ['keydown', 'Super_L', 'mousedown', '3']);
         let held;
+        let releaseOffset;
         try {
           for (const distance of [28, 65]) {
             const old = bounds()[axis], previousGrid = grid()[component];
@@ -136,18 +138,26 @@ if (frontend === '--pty') {
           }
           held = { pixels: bounds()[axis], grid: grid() };
         } finally {
-          const offset = protocol().length;
+          releaseOffset = protocol().length;
           run('xdotool', clientGrip ? ['mouseup', '1'] : ['mouseup', '3', 'keyup', 'Super_L']);
           // Weston delegates the release dimensions back to the client. Wait
           // for its configure to be acknowledged before reading the final grid.
           await until('release acknowledgement', () =>
-            /xdg_toplevel[@#]\d+\.configure\(0, 0,[\s\S]*xdg_surface[@#]\d+\.ack_configure/.test(protocol().slice(offset)));
+            /xdg_toplevel[@#]\d+\.configure\(0, 0,[\s\S]*xdg_surface[@#]\d+\.ack_configure/.test(protocol().slice(releaseOffset)));
         }
         // A PTY round trip lets the terminal process all pending allocation
         // events; a geometry query alone can observe the last held buffer.
         await acknowledge();
         assert.equal(bounds()[axis], held.pixels, frontend + ' ' + axis + ' changed on release');
         assert.deepEqual(grid(), held.grid, frontend + ' PTY grid changed on release');
+        // A client could jump to the previous size and correct itself before
+        // the PTY replies. Check intermediate submissions as well.
+        const log = protocol();
+        const lastGeometry = geometries(log.slice(0, releaseOffset)).at(-1);
+        assert(lastGeometry, 'missing geometry while dragging');
+        for (const submitted of geometries(log.slice(releaseOffset))) {
+          assert.equal(submitted, lastGeometry, frontend + ' submitted an intermediate size on release');
+        }
         assert(Math.sign(held.grid[component] - before[component]) === sign);
         console.log('PASS', frontend, axis, sign, held);
         if (component === 1 && sign === 1) {
