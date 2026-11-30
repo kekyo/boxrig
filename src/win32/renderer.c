@@ -2224,12 +2224,12 @@ static bool cell_rectangle(
 
     if (column_count == 0 ||
         column_count > (size_t)INT_MAX / renderer->cell_width ||
-        column > (size_t)INT_MAX / renderer->cell_width ||
-        row > (size_t)INT_MAX / renderer->cell_height) {
+        column > (INT_MAX - renderer->grid_origin_x) / renderer->cell_width ||
+        row > (INT_MAX - renderer->grid_origin_y) / renderer->cell_height) {
         return false;
     }
-    left = column * renderer->cell_width;
-    top = row * renderer->cell_height;
+    left = renderer->grid_origin_x + column * renderer->cell_width;
+    top = renderer->grid_origin_y + row * renderer->cell_height;
     if (left > (size_t)INT_MAX - renderer->cell_width * column_count ||
         top > (size_t)INT_MAX - renderer->cell_height) {
         return false;
@@ -2674,12 +2674,8 @@ static int ensure_bitmap_target_size(
     size_t compositing_height;
     HDC memory_context;
 
-    if (columns > (size_t)LONG_MAX / renderer->cell_width ||
-        rows > (size_t)LONG_MAX / renderer->cell_height) {
-        return -1;
-    }
-    width = columns * renderer->cell_width;
-    height = rows * renderer->cell_height;
+    width = renderer->grid_origin_x + columns * renderer->cell_width;
+    height = renderer->grid_origin_y + rows * renderer->cell_height;
     if (FAILED(IDWriteBitmapRenderTarget_GetSize(
             renderer->bitmap_target,
             &current_size))) {
@@ -3223,7 +3219,7 @@ static int draw_fitted_run_segment(
         FLOAT inset = (allocated_width - natural_width * horizontal_scale) / 2;
         baseline_x += (run->bidi_level & 1u) != 0 ? -inset : inset;
     }
-    baseline_y = (FLOAT)(row * renderer->cell_height + renderer->ascent);
+    baseline_y = (FLOAT)run_rectangle.top + renderer->ascent;
     if (renderer->sink.glyph != NULL) {
         RECT clipped;
         if (!canonical_rectangle(renderer, &clip_rectangle, &clipped)) return 0;
@@ -3349,15 +3345,16 @@ static int draw_shaped_run_segment(
             size_t count = boxrig_ui_block_glyph_rectangles(span->block_character,
                 (unsigned int)span->column_count * renderer->cell_width,
                 renderer->cell_height, rectangles);
-            LONG clip_left = (LONG)(first * renderer->cell_width);
-            LONG clip_right = (LONG)(end * renderer->cell_width);
+            RECT cell, clip;
+            if (!cell_rectangle(renderer, row, span->visual_column, span->column_count, &cell) ||
+                !cell_rectangle(renderer, row, first, end - first, &clip)) return -1;
             for (size_t r = 0; r < count; r++) {
                 const boxrig_ui_block_rectangle *rectangle = &rectangles[r];
-                LONG left = (LONG)(span->visual_column * renderer->cell_width + rectangle->x);
-                LONG top = (LONG)(row * renderer->cell_height + rectangle->y);
+                LONG left = cell.left + (LONG)rectangle->x;
+                LONG top = cell.top + (LONG)rectangle->y;
                 RECT area = {left, top, left + (LONG)rectangle->width, top + (LONG)rectangle->height};
-                if (area.left < clip_left) area.left = clip_left;
-                if (area.right > clip_right) area.right = clip_right;
+                if (area.left < clip.left) area.left = clip.left;
+                if (area.right > clip.right) area.right = clip.right;
                 if (area.left < area.right && fill_opaque_rectangle(
                         renderer, memory_context, &area, foreground) == -1) return -1;
             }
@@ -3491,7 +3488,7 @@ static int draw_composition_fitted_run(
         FLOAT inset = (run->visual_column_count * renderer->cell_width - natural_width * horizontal_scale) / 2;
         baseline_x += (run->bidi_level & 1u) != 0 ? -inset : inset;
     }
-    baseline_y = (FLOAT)(row * renderer->cell_height + renderer->ascent);
+    baseline_y = (FLOAT)rectangle.top + renderer->ascent;
     glyph_run.fontFace = run->font_face;
     glyph_run.fontEmSize = run->font_em_size;
     glyph_run.glyphCount = run->glyph_count;
@@ -3730,12 +3727,12 @@ static bool placement_target(
             x_offset = placement->cell_x_offset + placement->clip_x;
         }
     }
-    if (visual_column > SIZE_MAX / renderer->cell_width ||
-        placement->visual_row > SIZE_MAX / renderer->cell_height) {
+    if (visual_column > (SIZE_MAX - renderer->grid_origin_x) / renderer->cell_width ||
+        placement->visual_row > (SIZE_MAX - renderer->grid_origin_y) / renderer->cell_height) {
         return false;
     }
-    x = visual_column * renderer->cell_width;
-    y = placement->visual_row * renderer->cell_height;
+    x = renderer->grid_origin_x + visual_column * renderer->cell_width;
+    y = renderer->grid_origin_y + placement->visual_row * renderer->cell_height;
     if (x_offset > SIZE_MAX - x || y_offset > SIZE_MAX - y) {
         return false;
     }
@@ -3766,15 +3763,12 @@ static int composite_image_layer_core(
     size_t index;
     size_t y;
 
-    if (visual_column > SIZE_MAX / renderer->cell_width ||
-        visual_column_count > SIZE_MAX / renderer->cell_width ||
-        row > SIZE_MAX / renderer->cell_height) {
-        return -1;
-    }
-    dirty.x = visual_column * renderer->cell_width;
-    dirty.y = row * renderer->cell_height;
-    dirty.width = visual_column_count * renderer->cell_width;
-    dirty.height = renderer->cell_height;
+    RECT cells;
+    if (!cell_rectangle(renderer, row, visual_column, visual_column_count, &cells)) return -1;
+    dirty.x = (size_t)cells.left;
+    dirty.y = (size_t)cells.top;
+    dirty.width = (size_t)(cells.right - cells.left);
+    dirty.height = (size_t)(cells.bottom - cells.top);
     if (dirty.x >= renderer->compositing_width ||
         dirty.y >= renderer->compositing_height) {
         return 0;
@@ -4128,6 +4122,7 @@ static int draw_view_overlay_role(
     boxrig_ui_fixed marker_x, marker_width;
     bool newline_marker = selection && boxrig_ui_view_selection_newline_marker(
         view, row, &marker_x, &marker_width);
+    if (newline_marker) marker_x += (boxrig_ui_fixed)renderer->grid_origin_x * BOXRIG_UI_FIXED_ONE;
     if (selection && style.marker_opacity == 0) return 0;
     uint8_t opacity = selection ? style.marker_opacity : 255;
     LONG stroke_x = selection ? (LONG)boxrig_ui_view_selection_stroke_pixels(view,
@@ -4163,8 +4158,8 @@ static int draw_view_overlay_role(
                     BOXRIG_UI_COLOR_UI, &color) == -1) return -1;
             COLORREF pixel = color_pixel(renderer, color);
             size_t span_end = filtered ? column + 1 : end;
-            int left = (int)(column * renderer->cell_width);
-            int right = (int)(span_end * renderer->cell_width);
+            int left = (int)(renderer->grid_origin_x + column * renderer->cell_width);
+            int right = (int)(renderer->grid_origin_x + span_end * renderer->cell_width);
             /* The LF strip and body outline share one alpha layer. */
             if (newline_marker && right > marker_x / BOXRIG_UI_FIXED_ONE)
                 right = (int)(marker_x / BOXRIG_UI_FIXED_ONE);
@@ -4214,9 +4209,9 @@ static int draw_view_overlay_role(
                     BOXRIG_UI_COLOR_UI, &color) == -1) return -1;
             RECT marker = {
                 (LONG)(marker_x / BOXRIG_UI_FIXED_ONE),
-                (LONG)(row * renderer->cell_height),
+                (LONG)(renderer->grid_origin_y + row * renderer->cell_height),
                 (LONG)((marker_x + marker_width) / BOXRIG_UI_FIXED_ONE),
-                (LONG)((row + 1) * renderer->cell_height)};
+                (LONG)(renderer->grid_origin_y + (row + 1) * renderer->cell_height)};
             if (composite_solid_rectangle(renderer, memory_context, &marker,
                     color_pixel(renderer, color), opacity) == -1) return -1;
             if (renderer->render_statistics.selection_raster_count != SIZE_MAX)
@@ -4726,13 +4721,12 @@ static int draw_composition_overlay(
         int caret_width = renderer->cell_width > 1 ? 2 : 1;
         RECT rectangle;
 
-        if (view->candidate.spot_x > (size_t)INT_MAX - caret_width ||
-            view->candidate.exclude_y >
-                (size_t)INT_MAX - renderer->cell_height) {
+        if (view->candidate.spot_x > (size_t)INT_MAX - renderer->grid_origin_x - caret_width ||
+            view->candidate.exclude_y > (size_t)INT_MAX - renderer->grid_origin_y - renderer->cell_height) {
             return -1;
         }
-        rectangle.left = (LONG)view->candidate.spot_x;
-        rectangle.top = (LONG)view->candidate.exclude_y;
+        rectangle.left = (LONG)(renderer->grid_origin_x + view->candidate.spot_x);
+        rectangle.top = (LONG)(renderer->grid_origin_y + view->candidate.exclude_y);
         rectangle.right = rectangle.left + caret_width;
         rectangle.bottom =
             rectangle.top + (LONG)renderer->cell_height;
@@ -5177,10 +5171,7 @@ static int draw_application_background(boxrig_win32_renderer *renderer, bool ful
     for (size_t row = 0; row < renderer->cached_rows; row++) {
         const boxrig_win32_dirty_interval *dirty = &renderer->frame_dirty[row];
         if (!dirty->dirty) continue;
-        rectangle = (RECT){(LONG)(dirty->column * renderer->cell_width),
-            (LONG)(row * renderer->cell_height),
-            (LONG)((dirty->column + dirty->column_count) * renderer->cell_width),
-            (LONG)((row + 1) * renderer->cell_height)};
+        if (!cell_rectangle(renderer, row, dirty->column, dirty->column_count, &rectangle)) return -1;
         if (scrollbar && rectangle.right > bar_x) rectangle.right = bar_x;
         if (background_rectangle(renderer, rectangle) == -1) return -1;
     }
@@ -5227,11 +5218,23 @@ static int update_renderer_core(
     if (boxrig_terminal_synchronized_output(terminal)) {
         return 0;
     }
+    boxrig_ui_layout_result layout = {0};
+    (void)boxrig_ui_view_get_layout(view, &layout);
+    boxrig_ui_fixed origin_x = layout.origin_x / BOXRIG_UI_FIXED_ONE;
+    boxrig_ui_fixed origin_y = layout.origin_y / BOXRIG_UI_FIXED_ONE;
+    if (origin_x < 0 || origin_x > INT_MAX || origin_y < 0 || origin_y > INT_MAX) return -1;
+    if (renderer->grid_origin_x != origin_x || renderer->grid_origin_y != origin_y) {
+        renderer->grid_origin_x = (unsigned int)origin_x;
+        renderer->grid_origin_y = (unsigned int)origin_y;
+        boxrig_win32_text_request_full_raster(renderer);
+    }
     if (synchronize_colors(renderer, terminal) == -1) {
         return -1;
     }
     boxrig_terminal_size(terminal, &rows, &columns);
     if (rows == 0 || columns == 0 ||
+        columns > (INT_MAX - renderer->grid_origin_x) / renderer->cell_width ||
+        rows > (INT_MAX - renderer->grid_origin_y) / renderer->cell_height ||
         ensure_render_state(renderer, rows, columns) == -1 ||
         (renderer->sink.fill == NULL &&
          ensure_bitmap_target_size(renderer, rows, columns) == -1)) {

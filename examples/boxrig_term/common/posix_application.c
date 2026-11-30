@@ -102,7 +102,7 @@ boxrig_term_posix_config boxrig_term_posix_config_default(
         NULL);
     config.transparency = boxrig_ui_transparency_config_default();
     config.renderer = BOXRIG_TERM_POSIX_RENDERER_AUTO;
-    config.grid_alignment = BOXRIG_UI_GRID_TOP;
+    config.grid_alignment = BOXRIG_UI_GRID_AUTO;
     config.enable_background_opacity_shortcuts = false;
     config.window_title = "boxrig";
     return config;
@@ -189,7 +189,9 @@ boxrig_term_posix_config_status boxrig_term_posix_configure(
     if (environment->grid_alignment != NULL) {
         if (strcmp(environment->grid_alignment, "bottom") == 0) {
             config_out->grid_alignment = BOXRIG_UI_GRID_BOTTOM;
-        } else if (strcmp(environment->grid_alignment, "top") != 0) {
+        } else if (strcmp(environment->grid_alignment, "top") == 0) {
+            config_out->grid_alignment = BOXRIG_UI_GRID_TOP;
+        } else if (strcmp(environment->grid_alignment, "auto") != 0) {
             return BOXRIG_TERM_POSIX_CONFIG_INVALID_GRID_ALIGNMENT;
         }
     }

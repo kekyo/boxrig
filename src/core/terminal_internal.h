@@ -192,6 +192,10 @@ typedef struct boxrig_screen_buffer {
     bool *line_soft_wrapped;
     boxrig_text_fragment_metadata *text_fragments;
     boxrig_cell_position cursor;
+    /* Start of the output since the last screen erase, relative to live row zero.
+     * A negative row records overflow even when scrollback is disabled. */
+    int32_t output_origin_row;
+    size_t output_origin_column;
     size_t scroll_region_top;
     size_t scroll_region_bottom;
     size_t horizontal_margin_left;
@@ -413,6 +417,7 @@ boxrig_status boxrig_screen_resize(
     boxrig_screen *screen,
     size_t rows,
     size_t columns);
+/* A non-NULL array reserves one additional marker for the screen's output origin. */
 boxrig_status boxrig_screen_resize_with_markers(
     boxrig_screen *screen,
     size_t rows,

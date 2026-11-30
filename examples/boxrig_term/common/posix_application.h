@@ -34,7 +34,7 @@ typedef struct boxrig_term_posix_environment {
     const char *terminal_type;
     /** Value of BOXRIG_BACKGROUND_OPACITY, or NULL when it is unset. */
     const char *background_opacity;
-    /** Value of BOXRIG_GRID_ALIGNMENT, or NULL for top alignment. */
+    /** Value of BOXRIG_GRID_ALIGNMENT, or NULL for automatic alignment. */
     const char *grid_alignment;
     /** Value of BOXRIG_ALLOW_GRAPHICS_EXTERNAL, or NULL when unset. */
     const char *allow_graphics_external;
@@ -97,7 +97,7 @@ typedef enum boxrig_term_posix_config_status {
     BOXRIG_TERM_POSIX_CONFIG_INVALID_TERMINAL_TYPE,
     /** BOXRIG_BACKGROUND_OPACITY was not an integer from 0 through 100. */
     BOXRIG_TERM_POSIX_CONFIG_INVALID_OPACITY,
-    /** BOXRIG_GRID_ALIGNMENT was neither top nor bottom. */
+    /** BOXRIG_GRID_ALIGNMENT was not auto, top or bottom. */
     BOXRIG_TERM_POSIX_CONFIG_INVALID_GRID_ALIGNMENT,
     /** --renderer did not name a renderer accepted by this frontend. */
     BOXRIG_TERM_POSIX_CONFIG_INVALID_RENDERER,

@@ -229,6 +229,15 @@ See the [third-party license guide](./packaging/licenses/README.md).
 
 ## History
 
+- 0.18.0
+  - Terminal grids now align to the top while all output rows fit and to the bottom when a newline or wrap causes overflow. Resizing the window updates the alignment even without new output. The Linux samples accept `auto` (the default), `top`, and `bottom` in `BOXRIG_GRID_ALIGNMENT`.
+  - Fixed Win32 text rendering, mouse coordinates, and IME candidate placement when alignment or padding shifts the grid.
+  - Checkpoint format v3 preserves the output position used for automatic alignment. Use boxrig 0.17.0 to restore v2 checkpoints.
+- 0.17.0
+  - Added build-time switches for Kitty graphics, text monitoring and recognition, scrollback compression, checkpoints, and the alternate screen. Installed SDK headers record the selected features.
+  - Added a smaller set of VT controls for log displays and a compact screen format that stores an ASCII character and 16-color attributes in two bytes per cell.
+  - Replaced the built-in Shift_JIS codec with per-terminal encoding hooks. Applications can register a converter for text fields or for the entire stream, including control sequences. [Encoding hook guide](./docs/en/encoding-hooks.md)
+  - Checkpoint format v2 requires matching terminal features in the saving and restoring builds. Use boxrig 0.16.0 to restore v1 checkpoints.
 - 0.16.0
   - Added versioned checkpoints for resuming a terminal session in another process with its screen, scrollback, pending output, and uploaded Kitty images intact. A Linux example transfers a running shell's PTY to another process and back.
   - Applications can reduce scrollback memory use by switching from the uncompressed default to packed rows or level 1 DEFLATE. The setting applies to existing and future history.

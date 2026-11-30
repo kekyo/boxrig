@@ -333,6 +333,107 @@ static bool fixed_grid_layout_hit_test_and_retained_mapping(void)
     return true;
 }
 
+static bool grid_edges_match(boxrig_ui_view *view, size_t rows, int top, int bottom)
+{
+    boxrig_ui_layout_result layout;
+    boxrig_ui_hit_test_result hit;
+    CHECK(boxrig_ui_view_get_layout(view, &layout) == BOXRIG_UI_OK);
+    CHECK(layout.rows == rows && layout.origin_y == pixels(top) && layout.excess_bottom == pixels(bottom));
+    CHECK(boxrig_ui_view_hit_test(view, pixels(0), pixels(top), &hit) == BOXRIG_UI_OK);
+    CHECK(hit.inside_grid && hit.row == 0);
+    CHECK(boxrig_ui_view_hit_test(view, pixels(0), pixels(top) + layout.grid_height - 1, &hit) == BOXRIG_UI_OK);
+    CHECK(hit.inside_grid && hit.row == rows - 1);
+    return true;
+}
+
+static bool automatic_grid_follows_output_and_resize(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    boxrig_ui_view_config options = boxrig_ui_view_config_default();
+    config.rows = 25;
+    config.columns = 4;
+    for (size_t capacity = 0; capacity <= 8; capacity += 8) {
+        boxrig_terminal *terminal;
+        boxrig_ui_model *model;
+        boxrig_ui_view *view;
+        boxrig_ui_layout_result layout;
+        boxrig_ui_allocation_input allocation = {
+            .allocation_width = pixels(32), .allocation_height = pixels(407),
+            .cell_width = pixels(8), .cell_height = pixels(16),
+            .cell_metrics_revision = 1, .window_state = BOXRIG_UI_WINDOW_NORMAL,
+        };
+        size_t consumed;
+        config.scrollback_capacity = capacity;
+        CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+        CHECK(boxrig_ui_model_create(terminal, &model) == BOXRIG_UI_OK);
+        CHECK(boxrig_ui_view_create(model, &options, &view) == BOXRIG_UI_OK);
+        CHECK(boxrig_ui_view_acquire_layout_authority(view) == BOXRIG_UI_OK);
+        CHECK(boxrig_ui_view_accept_allocation(view, &allocation, &layout) == BOXRIG_UI_OK);
+        for (size_t row = 0; row < 24; row++)
+            CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)"x\r\n", 3, &consumed) == BOXRIG_STATUS_OK);
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)"abcd", 4, &consumed) == BOXRIG_STATUS_OK);
+        CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+        CHECK(grid_edges_match(view, 25, 0, 7));
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)"e", 1, &consumed) == BOXRIG_STATUS_OK);
+        CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+        CHECK(grid_edges_match(view, 25, 7, 0));
+        CHECK(boxrig_terminal_scrollback_rows(terminal) == (capacity ? 1u : 0u));
+        CHECK(boxrig_ui_view_set_grid_alignment(view, BOXRIG_UI_GRID_TOP) == BOXRIG_UI_OK);
+        CHECK(grid_edges_match(view, 25, 0, 7));
+        CHECK(boxrig_ui_view_set_grid_alignment(view, BOXRIG_UI_GRID_AUTO) == BOXRIG_UI_OK);
+        CHECK(grid_edges_match(view, 25, 7, 0));
+
+        if (capacity != 0) {
+            /* Rewrap the last line, then change only the viewport height. No more output. */
+            const size_t sizes[][3] = {{25, 5, 0}, {25, 4, 7}, {26, 4, 0}, {25, 4, 7}};
+            for (size_t i = 0; i < sizeof(sizes) / sizeof(sizes[0]); i++) {
+                allocation.allocation_height = pixels((int64_t)sizes[i][0] * 16 + 7);
+                allocation.allocation_width = pixels((int64_t)sizes[i][1] * 8);
+                CHECK(boxrig_ui_view_accept_allocation(view, &allocation, &layout) == BOXRIG_UI_OK);
+                CHECK(boxrig_terminal_resize(terminal, layout.rows, layout.columns) == BOXRIG_STATUS_OK);
+                CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+                CHECK(grid_edges_match(view, sizes[i][0], (int)sizes[i][2], 7 - (int)sizes[i][2]));
+            }
+        }
+
+        const char clear[] = "\033[H\033[2J$ ";
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)clear, sizeof(clear) - 1, &consumed) == BOXRIG_STATUS_OK);
+        CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+        CHECK(grid_edges_match(view, 25, 0, 7));
+        allocation.allocation_width = pixels(48);
+        CHECK(boxrig_ui_view_accept_allocation(view, &allocation, &layout) == BOXRIG_UI_OK);
+        boxrig_ui_grid_resize resize;
+        CHECK(take_grid_resize_action(view, &resize));
+        CHECK(boxrig_terminal_resize(terminal, layout.rows, layout.columns) == BOXRIG_STATUS_OK);
+        CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+        CHECK(grid_edges_match(view, 25, 0, 7));
+
+        uint8_t newlines[24];
+        memset(newlines, '\n', sizeof(newlines));
+        CHECK(boxrig_terminal_feed(terminal, newlines, sizeof(newlines), &consumed) == BOXRIG_STATUS_OK);
+        CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+        CHECK(grid_edges_match(view, 25, 0, 7));
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)"\n", 1, &consumed) == BOXRIG_STATUS_OK);
+        CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+        CHECK(grid_edges_match(view, 25, 7, 0));
+        CHECK(!boxrig_ui_view_take_layout_action(view, &(boxrig_ui_layout_action){0}));
+#if BOXRIG_FEATURE_ALT_SCREEN
+        const char alternate[] = "\033[?1049h\033[1;5r\033[5;1H\r\n";
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)alternate, sizeof(alternate) - 1, &consumed) == BOXRIG_STATUS_OK);
+        CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+        CHECK(grid_edges_match(view, 25, 0, 7));
+        const char leave[] = "\033[?1049l";
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)leave, sizeof(leave) - 1, &consumed) == BOXRIG_STATUS_OK);
+        CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+        CHECK(grid_edges_match(view, 25, 7, 0));
+#endif
+        boxrig_ui_view_destroy(view);
+        boxrig_ui_model_destroy(model);
+        boxrig_terminal_destroy(terminal);
+    }
+    return true;
+}
+
 static bool allocation_observation_never_requests_native_size(void)
 {
     static const struct {
@@ -2176,6 +2277,7 @@ static bool block_glyph_mode_is_view_local(void)
 
 int main(void)
 {
+    if (!automatic_grid_follows_output_and_resize()) return 1;
     if (!block_glyph_mode_is_view_local()) return 1;
     if (!annotations_follow_wrapping_views_and_screen_changes() ||
         !annotations_clip_partially_evicted_logical_lines() ||

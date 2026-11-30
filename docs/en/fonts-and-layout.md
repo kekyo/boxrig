@@ -117,4 +117,6 @@ See [Basic concepts](./architecture.md) and the [platform guides](./index.md#int
 
 Use `boxrig_gtk3_terminal_widget_set_grid_padding` to set uniform padding in GTK logical pixels. The default is zero. The GTK3 sample accepts the same value in `BOXRIG_GRID_PADDING`. The padding displays the terminal background. Terminal mouse reports use coordinates relative to the first cell.
 
-Use `boxrig_gtk3_terminal_widget_set_grid_alignment` with `BOXRIG_UI_GRID_BOTTOM` to leave the height remaining after fitting whole rows above the grid. The default, `BOXRIG_UI_GRID_TOP`, leaves it below. Unused width stays on the right. The X11, GTK3, GTK4 and native Wayland samples accept `BOXRIG_GRID_ALIGNMENT=bottom`.
+The default `BOXRIG_UI_GRID_AUTO` aligns rows to the top while all output fits. When a newline or wrap causes overflow, the rows align to the bottom and any space smaller than a row moves above the grid. Changing the width or height reevaluates the fit using the newly wrapped rows. Padding stays on all four sides in either alignment.
+
+To keep the grid at one edge in GTK3, pass `BOXRIG_UI_GRID_TOP` or `BOXRIG_UI_GRID_BOTTOM` to `boxrig_gtk3_terminal_widget_set_grid_alignment`. Unused width always stays on the right.

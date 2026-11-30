@@ -159,7 +159,7 @@ static bool build_cell_resize_hints(
     memset(&hints, 0, sizeof(hints));
     hints.flags = PBaseSize | PMinSize;
     /* A tiling WM may apply resize increments before notifying the client.
-     * Bottom alignment keeps pixel-sized tiles and fits whole cells inside. */
+     * Automatic and bottom alignment keep pixel-sized tiles and fit whole cells inside. */
     if (alignment == BOXRIG_UI_GRID_TOP) hints.flags |= PResizeInc;
     hints.base_width = (int)scrollbar_width;
     hints.base_height = 0;

@@ -44,6 +44,8 @@ int main(void)
     assert(boxrig_terminal_import_checkpoint(checkpoint, length, 1024 * 1024,
         &restored) == BOXRIG_STATUS_OK);
     assert(boxrig_terminal_scrollback_rows(restored) == boxrig_terminal_scrollback_rows(original));
+    assert(boxrig_terminal_output_overflows_viewport(original));
+    assert(boxrig_terminal_output_overflows_viewport(restored));
     assert(boxrig_terminal_scrollback_compression(restored) ==
         BOXRIG_SCROLLBACK_COMPRESSION_DEFLATE_LEVEL_1);
     boxrig_text_range current;
