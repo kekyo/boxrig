@@ -124,6 +124,8 @@ Try the two F11 demos separately.
 
 In the GTK3, X11 and native Wayland samples, dragging the edge of a normal window changes the terminal width and height in cell steps. Maximized and tiled windows use the dimensions assigned by the window manager.
 
+On some Wayland setups, the GTK3 window can return to an earlier size from the same drag when you release the mouse button. We observed this on Ubuntu 24.04 with its GTK3 package `3.24.41-4ubuntu1.3` and Weston 13.0.0. [GTK3's Wayland window size handling](https://github.com/GNOME/gtk/blob/11ba24a1f643447d98c09cf71dfe5be305d94733/gdk/wayland/gdkwindow-wayland.c#L1693-L1731)
+
 The default `auto` aligns rows to the top while all output fits. When a newline or wrap causes overflow, the last row aligns with the bottom edge. Enlarging the window until all rows fit or clearing the screen restores top alignment.
 
 For example, if a maximized window is one pixel shorter than 24 rows of output, the first row loses just its top pixel. Choose `top` to keep complete rows aligned to the top, with any spare pixels below them. Both modes show only complete columns, starting at the left edge.
