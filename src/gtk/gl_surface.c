@@ -5,6 +5,8 @@
  */
 #include "gl_surface.h"
 #include "gl_area.h"
+#include "../opengl/renderer.h"
+#include "../ui/grid_preview.h"
 
 #include <epoxy/gl.h>
 #include <glib.h>
@@ -362,8 +364,8 @@ static void abort_frame(boxrig_gtk_gl_surface *surface)
     surface->complete = false;
 }
 
-boxrig_ui_status boxrig_gtk_gl_surface_present(boxrig_gtk_gl_surface *surface,
-    const boxrig_gl_target *destination, boxrig_gtk_render_state *state)
+static boxrig_ui_status present(boxrig_gtk_gl_surface *surface, const boxrig_gl_target *destination,
+    boxrig_gtk_render_state *state, bool preview, bool bottom, int padding)
 {
     if (surface == NULL || destination == NULL || state == NULL) return BOXRIG_UI_INVALID_ARGUMENT;
     if (!current(surface)) {
@@ -374,8 +376,10 @@ boxrig_ui_status boxrig_gtk_gl_surface_present(boxrig_gtk_gl_surface *surface,
         return failure(state, BOXRIG_GTK_RENDER_REASON_DRAW,
             "No complete GL image is available for presentation", GL_NO_ERROR);
     }
-    if (destination->draw_framebuffer == 0 || destination->width != surface->target.width ||
-        destination->height != surface->target.height || destination->samples != 0 ||
+    bool resized = destination->width != surface->target.width || destination->height != surface->target.height;
+    if (destination->draw_framebuffer == 0 || destination->width == 0 || destination->height == 0 ||
+        destination->width > INT_MAX || destination->height > INT_MAX ||
+        (resized && (!preview || surface->pending)) || destination->samples != 0 ||
         destination->generation < surface->target.generation ||
         destination->alpha_mode != surface->target.alpha_mode ||
         destination->format != surface->target.format) {
@@ -402,8 +406,25 @@ boxrig_ui_status boxrig_gtk_gl_surface_present(boxrig_gtk_gl_surface *surface,
         int trace_slot = trace_begin(surface, "copy");
         gint64 blit_started = g_get_monotonic_time();
 #endif
-        glBlitFramebuffer(0, 0, (GLint)surface->target.width, (GLint)surface->target.height,
-            0, 0, (GLint)destination->width, (GLint)destination->height, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        boxrig_ui_grid_copy copy = {0, 0, (int)surface->target.width, (int)surface->target.height};
+        if (resized) copy = boxrig_ui_grid_preview(copy.width, copy.height,
+            (int)destination->width, (int)destination->height,
+            (int)boxrig_ogl_renderer_cell_width(surface->renderer),
+            (int)boxrig_ogl_renderer_cell_height(surface->renderer), padding, bottom);
+        GLint source_y = (GLint)surface->target.height - copy.source_y - copy.height;
+        GLint target_y = (GLint)destination->height - copy.target_y - copy.height;
+        if (copy.width < (GLint)destination->width || copy.height < (GLint)destination->height) {
+            GLfloat color[4];
+            GLboolean mask[4];
+            boxrig_ogl_renderer_surface_clear_color(surface->renderer, color);
+            glGetBooleanv(GL_COLOR_WRITEMASK, mask);
+            glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+            glClearBufferfv(GL_COLOR, 0, color);
+            glColorMask(mask[0], mask[1], mask[2], mask[3]);
+        }
+        if (copy.width > 0 && copy.height > 0)
+            glBlitFramebuffer(0, source_y, copy.width, source_y + copy.height,
+                0, target_y, copy.width, target_y + copy.height, GL_COLOR_BUFFER_BIT, GL_NEAREST);
 #ifdef BOXRIG_PLAN18_TRACE_BUILD
         trace_end(surface, trace_slot);
         if (g_getenv("BOXRIG_PLAN18_TRACE") != NULL)
@@ -435,6 +456,18 @@ boxrig_ui_status boxrig_gtk_gl_surface_present(boxrig_gtk_gl_surface *surface,
     surface->pending = false;
     surface->complete = true;
     return BOXRIG_UI_OK;
+}
+
+boxrig_ui_status boxrig_gtk_gl_surface_present(boxrig_gtk_gl_surface *surface,
+    const boxrig_gl_target *destination, boxrig_gtk_render_state *state)
+{
+    return present(surface, destination, state, false, false, 0);
+}
+
+boxrig_ui_status boxrig_gtk_gl_surface_present_preview(boxrig_gtk_gl_surface *surface,
+    const boxrig_gl_target *destination, bool bottom, int padding, boxrig_gtk_render_state *state)
+{
+    return present(surface, destination, state, true, bottom, padding);
 }
 
 boxrig_ui_status boxrig_gtk_gl_surface_get_target(

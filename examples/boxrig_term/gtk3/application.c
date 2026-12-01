@@ -469,8 +469,13 @@ static void window_realized(GtkWidget *window, gpointer user_data)
 
 static void widget_mapped(GtkWidget *widget, gpointer user_data)
 {
-    (void)widget;
-    boxrig_term_gtk3_request_dispatch(user_data);
+    boxrig_term_gtk3_application *application = user_data;
+    if (boxrig_gtk3_terminal_widget_set_geometry_hints(BOXRIG_GTK3_TERMINAL_WIDGET(widget),
+            application->window, true) != BOXRIG_UI_OK) {
+        boxrig_term_gtk3_fail(application);
+        return;
+    }
+    boxrig_term_gtk3_request_dispatch(application);
 }
 
 void boxrig_term_gtk3_finish_if_ready(

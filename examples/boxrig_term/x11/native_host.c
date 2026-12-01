@@ -142,7 +142,7 @@ static bool fixed_to_unsigned(
 }
 
 static bool build_cell_resize_hints(
-    boxrig_ui_grid_alignment alignment,
+    boxrig_ui_window_state window_state,
     const boxrig_font_effective_metrics *metrics,
     unsigned int scrollbar_width,
     XSizeHints *hints_out)
@@ -158,9 +158,7 @@ static bool build_cell_resize_hints(
     }
     memset(&hints, 0, sizeof(hints));
     hints.flags = PBaseSize | PMinSize;
-    /* A tiling WM may apply resize increments before notifying the client.
-     * Automatic and bottom alignment keep pixel-sized tiles and fit whole cells inside. */
-    if (alignment == BOXRIG_UI_GRID_TOP) hints.flags |= PResizeInc;
+    if (window_state == BOXRIG_UI_WINDOW_NORMAL) hints.flags |= PResizeInc;
     hints.base_width = (int)scrollbar_width;
     hints.base_height = 0;
     hints.width_inc = (int)metrics->cell_width;
@@ -233,7 +231,7 @@ static boxrig_ui_window_state current_window_state(
         unsigned long remaining;
         unsigned char *property = NULL;
         unsigned long index;
-        bool maximized = false;
+        boxrig_ui_window_state result = BOXRIG_UI_WINDOW_NORMAL;
 
         if (XGetWindowProperty(application->display, application->window,
                 application->wm_state, offset, 32, False, XA_ATOM,
@@ -248,12 +246,16 @@ static boxrig_ui_window_state current_window_state(
             Atom state = ((Atom *)property)[index];
 
             /* A one-axis EWMH maximization also constrains the normal anchor. */
-            maximized = maximized || state == application->wm_maximized_vertical ||
-                        state == application->wm_maximized_horizontal;
+            if (state == application->wm_fullscreen) {
+                result = BOXRIG_UI_WINDOW_FULLSCREEN;
+                break;
+            }
+            if (state == application->wm_maximized_vertical || state == application->wm_maximized_horizontal)
+                result = BOXRIG_UI_WINDOW_MAXIMIZED;
         }
         XFree(property);
-        if (maximized) {
-            return BOXRIG_UI_WINDOW_MAXIMIZED;
+        if (result != BOXRIG_UI_WINDOW_NORMAL) {
+            return result;
         }
         if (remaining == 0 || count == 0 || count > (unsigned long)LONG_MAX ||
             offset > LONG_MAX - (long)count) {
@@ -338,7 +340,8 @@ int boxrig_term_x11_native_host_allocate(
     memset(&allocation, 0, sizeof(allocation));
     allocation.width = width;
     allocation.height = height;
-    allocation.window_state = current_window_state(application);
+    application->window_state = current_window_state(application);
+    allocation.window_state = application->window_state;
     if (boxrig_x11_terminal_component_allocate(
             application->component,
             &allocation,
@@ -375,12 +378,14 @@ int boxrig_term_x11_native_host_process_layout_action(
         /* A bar narrower than one cell can change without a grid resize.
          * Keep the WM's base size in step with that committed allocation. */
         if (!scrollbar.pending &&
-            application->resize_hints_scrollbar_width != scrollbar_width) {
+            (application->resize_hints_scrollbar_width != scrollbar_width ||
+             application->hints_window_state != application->window_state)) {
             if (boxrig_x11_terminal_component_get_effective_metrics(
                     application->component, &metrics) != BOXRIG_FONT_CATALOG_OK ||
-                !build_cell_resize_hints(application->grid_alignment, &metrics, scrollbar_width, &hints)) return -1;
+                !build_cell_resize_hints(application->window_state, &metrics, scrollbar_width, &hints)) return -1;
             XSetWMNormalHints(application->display, application->window, &hints);
             application->resize_hints_scrollbar_width = scrollbar_width;
+            application->hints_window_state = application->window_state;
         }
         return 0;
     }
@@ -407,9 +412,10 @@ int boxrig_term_x11_native_host_process_layout_action(
                 application->component, &scrollbar) != BOXRIG_UI_OK ||
             boxrig_x11_terminal_component_get_effective_metrics(
                 application->component, &metrics) != BOXRIG_FONT_CATALOG_OK ||
-            !build_cell_resize_hints(application->grid_alignment, &metrics, scrollbar.reserved_width, &hints)) return -1;
+            !build_cell_resize_hints(application->window_state, &metrics, scrollbar.reserved_width, &hints)) return -1;
         XSetWMNormalHints(application->display, application->window, &hints);
         application->resize_hints_scrollbar_width = scrollbar.reserved_width;
+        application->hints_window_state = application->window_state;
         if (application->pending_allocation)
             return boxrig_term_x11_native_host_allocate(application,
                 application->pending_allocation_serial, application->pending_allocation_width,
@@ -427,7 +433,7 @@ int boxrig_term_x11_native_host_process_layout_action(
             application->component,
             &metrics) != BOXRIG_FONT_CATALOG_OK ||
         !build_cell_resize_hints(
-            application->grid_alignment, &metrics,
+            application->window_state, &metrics,
             scrollbar_width,
             &hints)) {
         return -1;
@@ -445,6 +451,7 @@ int boxrig_term_x11_native_host_process_layout_action(
         &hints);
     application->pending_size = true;
     application->resize_hints_scrollbar_width = scrollbar_width;
+    application->hints_window_state = application->window_state;
     application->pending_size_revision = action.revision;
     application->pending_size_serial = NextRequest(application->display);
     application->pending_content_width = action.value.content_size.width;
@@ -772,7 +779,6 @@ int boxrig_term_x11_native_host_create(
     unsigned int height;
     bool transparency_changed = false;
 
-    application->grid_alignment = config->grid_alignment;
     application->display = XOpenDisplay(NULL);
     if (application->display == NULL) {
         return -1;
@@ -860,12 +866,13 @@ int boxrig_term_x11_native_host_create(
         XInternAtom(application->display, "_NET_WM_STATE", False);
     application->wm_maximized_vertical =
         XInternAtom(application->display, "_NET_WM_STATE_MAXIMIZED_VERT", False);
+    application->wm_fullscreen = XInternAtom(application->display, "_NET_WM_STATE_FULLSCREEN", False);
     application->wm_maximized_horizontal =
         XInternAtom(application->display, "_NET_WM_STATE_MAXIMIZED_HORZ", False);
     if (application->delete_window == None ||
         application->wm_state == None ||
         application->wm_maximized_vertical == None ||
-        application->wm_maximized_horizontal == None ||
+        application->wm_fullscreen == None || application->wm_maximized_horizontal == None ||
         boxrig_term_x11_wm_sync_initialize(
             &application->wm_sync,
             application->display,
@@ -921,7 +928,7 @@ int boxrig_term_x11_native_host_create(
         boxrig_x11_terminal_component_get_scrollbar_visibility(
             application->component, &scrollbar) != BOXRIG_UI_OK ||
         !build_cell_resize_hints(
-            application->grid_alignment, &metrics,
+            application->window_state, &metrics,
             scrollbar.reserved_width,
             &hints) ||
         !cell_client_extent(
@@ -943,6 +950,7 @@ int boxrig_term_x11_native_host_create(
         application->window,
         &hints);
     application->resize_hints_scrollbar_width = scrollbar.reserved_width;
+    application->hints_window_state = application->window_state;
     XResizeWindow(application->display, application->window, width, height);
     if (boxrig_term_x11_native_host_allocate(
             application,

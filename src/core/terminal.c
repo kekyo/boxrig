@@ -567,6 +567,19 @@ uint64_t boxrig_terminal_active_buffer_revision(
     return terminal == NULL ? 0 : terminal->screen.active_buffer_revision;
 }
 
+bool boxrig_terminal_read_viewport(const boxrig_terminal *terminal, size_t offset,
+    boxrig_viewport_reader reader, void *context)
+{
+    if (terminal == NULL || reader == NULL || terminal->screen.alternate_active ||
+        offset > terminal->screen.history_count) return false;
+    /* Text, palettes and the history decompression cache are borrowed just as
+     * in get_text_fragment_cell(). Only this reader's viewport position moves. */
+    boxrig_terminal viewport = *terminal;
+    viewport.screen.active = &viewport.screen.primary;
+    viewport.screen.viewport_offset = offset;
+    return reader(&viewport, context);
+}
+
 boxrig_text_screen boxrig_terminal_active_text_screen(
     const boxrig_terminal *terminal)
 {

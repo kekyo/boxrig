@@ -5,6 +5,7 @@
 #include "text_private.h"
 #include "boxrig/ui/image.h"
 #include "boxrig/ui/scrollbar.h"
+#include "../ui/view_private.h"
 
 #define BOXRIG_WIN32_REGISTERED_FONT_LIMIT 32
 
@@ -189,6 +190,8 @@ struct boxrig_win32_renderer {
     unsigned int surface_height;
     unsigned int grid_origin_x;
     unsigned int grid_origin_y;
+    boxrig_ui_leading_row leading_row;
+    bool drawing_leading_row;
     uint8_t background_opacity;
     bool premultiplied_argb32_target;
     bool full_surface_present;
@@ -229,7 +232,7 @@ struct boxrig_win32_renderer {
     COLORREF surface_background;
     uint64_t color_revision;
     const boxrig_terminal *color_terminal;
-    const boxrig_ui_view *color_view;
+    boxrig_ui_view *color_view;
     uint64_t view_color_revision;
     bool color_focused;
     resolved_cell_colors *row_colors;

@@ -356,6 +356,21 @@ static const struct xdg_wm_base_listener wm_base_listener = {
     .ping = wm_base_ping,
 };
 
+static void snap_normal_size(boxrig_term_wayland_application *application, int *width, int *height)
+{
+    boxrig_font_effective_metrics metrics;
+    boxrig_wayland_component_diagnostic diagnostic;
+    boxrig_ui_scrollbar_visibility_state scrollbar;
+    if (application->component == NULL ||
+        boxrig_wayland_terminal_component_get_diagnostic(application->component, &diagnostic) != BOXRIG_UI_OK ||
+        boxrig_wayland_terminal_component_get_effective_metrics(application->component, &metrics) != BOXRIG_FONT_CATALOG_OK ||
+        boxrig_wayland_terminal_component_get_scrollbar_visibility(application->component, &scrollbar) != BOXRIG_UI_OK) return;
+    *width = (int)boxrig_term_wayland_snap_dimension((unsigned int)*width, scrollbar.reserved_width,
+        metrics.cell_width, diagnostic.scale_numerator);
+    *height = (int)boxrig_term_wayland_snap_dimension((unsigned int)*height, 0,
+        metrics.cell_height, diagnostic.scale_numerator);
+}
+
 static void toplevel_configure(
     void *data,
     struct xdg_toplevel *toplevel,
@@ -367,8 +382,6 @@ static void toplevel_configure(
     boxrig_ui_window_state window_state;
 
     (void)toplevel;
-    application->proposed_resizing =
-        has_state(states, XDG_TOPLEVEL_STATE_RESIZING);
     if (has_state(states, XDG_TOPLEVEL_STATE_FULLSCREEN)) {
         window_state = BOXRIG_UI_WINDOW_FULLSCREEN;
     } else if (has_state(states, XDG_TOPLEVEL_STATE_MAXIMIZED)) {
@@ -382,6 +395,8 @@ static void toplevel_configure(
         window_state = BOXRIG_UI_WINDOW_NORMAL;
     }
     if (width > 0 && height > 0) {
+        if (window_state == BOXRIG_UI_WINDOW_NORMAL && has_state(states, XDG_TOPLEVEL_STATE_RESIZING))
+            snap_normal_size(application, &width, &height);
         application->proposed_width = (unsigned int)width;
         application->proposed_height = (unsigned int)height;
     } else if (window_state == BOXRIG_UI_WINDOW_NORMAL &&
@@ -537,19 +552,13 @@ static void libdecor_frame_configure(
         width = (int)application->proposed_width;
         height = (int)application->proposed_height;
     }
-    if (libdecor_configuration_get_content_size(
-            configuration,
-            frame,
-            &width,
-            &height) &&
-        (width <= 0 || height <= 0)) {
-        application->libdecor_failed = true;
-        return;
-    }
+    bool sized = libdecor_configuration_get_content_size(configuration, frame, &width, &height);
     if (width <= 0 || height <= 0) {
         application->libdecor_failed = true;
         return;
     }
+    if (sized && proposed_window_state == BOXRIG_UI_WINDOW_NORMAL)
+        snap_normal_size(application, &width, &height);
     state = libdecor_state_new(width, height);
     if (state == NULL) {
         application->libdecor_failed = true;
@@ -557,7 +566,6 @@ static void libdecor_frame_configure(
     }
     application->proposed_width = (unsigned int)width;
     application->proposed_height = (unsigned int)height;
-    application->proposed_resizing = false;
     application->proposed_window_state = proposed_window_state;
     libdecor_frame_commit(frame, state, configuration);
     libdecor_state_free(state);

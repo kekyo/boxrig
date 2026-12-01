@@ -261,7 +261,10 @@ boxrig_ui_status boxrig_gtk3_terminal_widget_set_grid_padding(BoxrigGtk3Terminal
  * geometry fields, otherwise a portable UI status.
  *
  * @remarks The helper never searches widget ancestors, resizes the window, or
- * makes hints a correctness requirement. Hints are cleared while the widget is
+ * makes hints a correctness requirement. Enabling it tracks the measured window
+ * decorations, sibling controls, padding, and cell metrics after allocation.
+ * When one cell is a fractional logical pixel step, the smallest whole-cell
+ * step representable by GTK is used. Hints are cleared while the widget is
  * maximized, fullscreen, tiled, or embedded. The application remains
  * responsible for passing every actual content allocation to the widget.
  */

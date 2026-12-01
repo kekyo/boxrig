@@ -2292,6 +2292,27 @@ boxrig_status boxrig_terminal_rescan_text_recognizer(
 size_t boxrig_terminal_viewport_offset(const boxrig_terminal *terminal);
 
 /**
+ * Reads terminal cells at a specific scrollback position.
+ * @param viewport Borrowed read-only terminal for cell, text and palette
+ * queries, valid only during the call.
+ * @param context Caller data.
+ * @return Whether inspection succeeded.
+ */
+typedef bool (*boxrig_viewport_reader)(const boxrig_terminal *viewport, void *context);
+
+/**
+ * Makes a primary-screen viewport available without scrolling the live terminal.
+ * @param terminal Terminal whose rows and colors are borrowed.
+ * @param offset Rows above live output, up to the retained scrollback length.
+ * @param reader Synchronous reader. The underlying terminal must remain
+ * unmodified until the reader returns.
+ * @param context Passed to the reader.
+ * @return The reader's result, or false for invalid arguments or an unavailable viewport.
+ */
+bool boxrig_terminal_read_viewport(const boxrig_terminal *terminal, size_t offset,
+    boxrig_viewport_reader reader, void *context);
+
+/**
  * Returns the revision of primary/alternate active-buffer transitions.
  *
  * @param terminal Terminal to inspect.

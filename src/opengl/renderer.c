@@ -130,7 +130,7 @@ struct boxrig_ogl_renderer {
     boxrig_text_layout_range *overlay_ranges;
     resolved_colors *row_colors;
     filtered_cell_colors *row_filter_colors;
-    const boxrig_ui_view *color_view;
+    boxrig_ui_view *color_view;
     const boxrig_terminal *color_terminal;
     uint64_t color_revision;
     uint64_t terminal_color_revision;
@@ -177,6 +177,8 @@ struct boxrig_ogl_renderer {
     bool scrollbar_hovered;
     bool scrollbar_dragging;
     uint32_t origin_x, origin_y;
+    boxrig_ui_leading_row leading_row;
+    bool drawing_leading_row;
     bool drawing_grid;
     bool full_redraw;
     bool composition_state_valid;
@@ -685,6 +687,7 @@ static int prepare_row_colors(
     boxrig_ogl_renderer *renderer, const boxrig_terminal *terminal,
     boxrig_ui_view *view, size_t row, bool cursor_suppressed)
 {
+    size_t paint_row = view != NULL && terminal != boxrig_ui_view_terminal(view) ? BOXRIG_UI_HISTORY_ROW : row;
     bool filtered = boxrig_ui_view_has_color_filter(view);
     bool styled = boxrig_ui_view_selection_uses_cell_colors(view);
     bool resolve_paint = filtered || styled ||
@@ -710,13 +713,13 @@ static int prepare_row_colors(
                 renderer->background_opacity, &colors, (resolve_paint) ? &input : NULL) != BOXRIG_UI_OK) return -1;
         boxrig_ui_cell_paint paint = {0};
         if (resolve_paint) {
-            boxrig_ui_view_apply_color_state(view, row, logical_column,
+            boxrig_ui_view_apply_color_state(view, paint_row, logical_column,
                 cell.hyperlink_handle, cursor_suppressed, &input);
-            if (boxrig_ui_view_resolve_cell_paint(view, row, column, &input, &paint) !=
+            if (boxrig_ui_view_resolve_cell_paint(view, paint_row, column, &input, &paint) !=
                     BOXRIG_UI_OK) return -1;
             colors = paint.colors;
             if (filtered) renderer->row_filter_colors[column] =
-                (filtered_cell_colors){input, paint.underlay, row, column};
+                (filtered_cell_colors){input, paint.underlay, paint_row, column};
         }
         renderer->row_colors[column] = (resolved_colors){rgb_pixel(colors.foreground),
             rgb_pixel(colors.background), rgb_pixel(colors.underline),
@@ -865,7 +868,7 @@ static float srgb_component(uint8_t value, bool decode)
 }
 
 static void instance_color(
-    boxrig_ogl_renderer *renderer,
+    const boxrig_ogl_renderer *renderer,
     boxrig_gl_quad_instance *instance,
     uint32_t pixel,
     uint8_t alpha,
@@ -888,6 +891,14 @@ static void instance_color(
         instance->color[2] = 1.0f;
         instance->color[3] = 1.0f;
     }
+}
+
+void boxrig_ogl_renderer_surface_clear_color(const boxrig_ogl_renderer *renderer, float rgba[4])
+{
+    boxrig_gl_quad_instance quad;
+    instance_color(renderer, &quad, renderer->surface_background, renderer->background_opacity,
+        BOXRIG_GL_QUAD_SOLID);
+    memcpy(rgba, quad.color, sizeof(quad.color));
 }
 
 static int flush_batch(boxrig_ogl_renderer *renderer)
@@ -990,6 +1001,7 @@ static int emit_quad(
     if (renderer->drawing_grid) {
         x += renderer->origin_x;
         y += renderer->origin_y;
+        if (renderer->drawing_leading_row) y -= renderer->cell_height;
     }
     instance->destination[0] = -1.0f + 2.0f * x / target_width;
     instance->destination[1] = 1.0f - 2.0f * y / target_height;
@@ -3170,6 +3182,28 @@ static int draw_application_background(boxrig_ogl_renderer *renderer)
         cache->texture, BOXRIG_GL_BLEND_BEHIND);
 }
 
+static bool draw_leading_row(const boxrig_terminal *viewport, void *context)
+{
+    boxrig_ogl_renderer *renderer = context;
+    boxrig_ogl_row_shape shape;
+    if (boxrig_ogl_text_provider_shape_row(renderer->text_provider, viewport, 0, &shape) == -1) return false;
+    boxrig_ogl_row_shape visible = renderer->rows[0].shape;
+    renderer->rows[0].shape = shape;
+    const dirty_interval whole = {.dirty = true, .column_count = renderer->cached_columns};
+    memset(renderer->annotation_styles, 0, renderer->cached_columns * sizeof(*renderer->annotation_styles));
+    renderer->drawing_grid = true;
+    renderer->drawing_leading_row = true;
+    bool painted = prepare_row_colors(renderer, viewport, renderer->color_view, 0, true) == 0 &&
+        draw_row_background(renderer, viewport, 0, &shape, &whole) == 0 &&
+        draw_glyph_items(renderer, viewport, 0, &shape, &whole, NULL, NULL) == 0 &&
+        draw_decorations(renderer, viewport, 0, &shape, &whole) == 0;
+    renderer->drawing_leading_row = false;
+    renderer->drawing_grid = false;
+    renderer->rows[0].shape = visible;
+    boxrig_ogl_row_shape_destroy(&shape);
+    return painted;
+}
+
 static int draw_incremental_frame(
     boxrig_ogl_renderer *renderer,
     boxrig_ui_view *view,
@@ -3204,6 +3238,14 @@ static int draw_incremental_frame(
                 (void)end_clip(renderer, true);
             }
             return -1;
+        }
+        if (renderer->leading_row.height != 0) {
+            boxrig_gl_clip strip = {0, renderer->origin_y - renderer->leading_row.height,
+                renderer->target.width, renderer->leading_row.height};
+            if (end_clip(renderer, false) == -1 || begin_clip(renderer, &strip) == -1 ||
+                !boxrig_terminal_read_viewport(terminal, boxrig_terminal_viewport_offset(terminal) + 1,
+                    draw_leading_row, renderer) || end_clip(renderer, false) == -1 ||
+                begin_clip(renderer, &clip) == -1) return -1;
         }
         for (row = 0; row < renderer->cached_rows; row++) {
             if (renderer->dirty[row].dirty &&
@@ -3408,6 +3450,7 @@ static int render_frame(
     (void)boxrig_ui_view_get_layout(view, &layout);
     uint32_t origin_x = (uint32_t)(layout.origin_x / BOXRIG_UI_FIXED_ONE);
     uint32_t origin_y = (uint32_t)(layout.origin_y / BOXRIG_UI_FIXED_ONE);
+    if (boxrig_ui_view_update_leading_row(view, &renderer->leading_row)) renderer->full_redraw = true;
     renderer->drawing_grid = false;
     if (origin_x != renderer->origin_x || origin_y != renderer->origin_y) {
         renderer->origin_x = origin_x;

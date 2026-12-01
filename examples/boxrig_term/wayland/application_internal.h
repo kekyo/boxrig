@@ -118,7 +118,6 @@ typedef struct boxrig_term_wayland_application {
     uint8_t pending_background_opacity;
     uint8_t pending_remembered_background_opacity;
     uint32_t effective_decoration_mode;
-    bool proposed_resizing;
     bool configured;
     bool configuration_pending;
     bool frame_requested;

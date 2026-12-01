@@ -58,6 +58,9 @@ typedef struct boxrig_gtk3_font_specification_storage {
 struct _BoxrigGtk3TerminalWidget {
     GtkContainer parent_instance;
     unsigned int grid_padding;
+    GdkGeometry geometry_hints;
+    GtkWindow *geometry_window;
+    gulong geometry_handler;
     boxrig_ui_model *model;
     bool accessibility_enabled;
     boxrig_ui_view *view;
@@ -145,6 +148,9 @@ struct _BoxrigGtk3TerminalWidget {
 
 static void boxrig_gtk3_terminal_widget_scrollable_init(
     GtkScrollableInterface *interface);
+static void unbind_geometry_window(BoxrigGtk3TerminalWidget *widget);
+static boxrig_ui_status apply_geometry_hints(BoxrigGtk3TerminalWidget *widget,
+    GtkWindow *window, bool enabled, bool force);
 
 G_DEFINE_FINAL_TYPE_WITH_CODE(
     BoxrigGtk3TerminalWidget,
@@ -848,16 +854,19 @@ static gboolean render_gl_frame(GtkGLArea *area, GdkGLContext *context, gpointer
     }
     boxrig_gl_target previous = {0};
     (void)boxrig_gtk_gl_surface_get_target(widget->gl_surface, &previous);
-    if (widget->gl_presented && !input_geometry_ready(widget) &&
-        previous.width == destination.width && previous.height == destination.height &&
+    /* A zoom prepares the new font and page before requesting the window
+     * size. The first paint at that size can use them before GTK acknowledges
+     * the size command. Ordinary drag resizes still wait for the PTY. */
+    bool at_zoom_target = widget->surface_candidate_ready &&
+        destination.width == widget->surface_candidate_output_width &&
+        destination.height == widget->surface_candidate_output_height;
+    if (widget->gl_presented && !at_zoom_target && !input_geometry_ready(widget) &&
         previous.format == destination.format && previous.alpha_mode == destination.alpha_mode &&
         previous.origin == destination.origin) {
-        /* A metrics-only allocation still needs its native draw boundary.
-         * Re-present the complete image at the unchanged extent until the
-         * host finishes resizing the grid. Replacing the font here would
-         * draw its new metrics against the old core rows and consume dirty
-         * before the matching layout is ready. */
-        if (boxrig_gtk_gl_surface_present(widget->gl_surface, &destination,
+        /* This draw lets the host advance the PTY resize. Keep the accepted
+         * pixels at their native scale until the new grid and metrics agree. */
+        if (boxrig_gtk_gl_surface_present_preview(widget->gl_surface, &destination,
+                boxrig_ui_view_bottom_aligned(widget->view), (int)(widget->grid_padding * widget->output_scale),
                 &widget->render_state) != BOXRIG_UI_OK) {
             gl_failed(widget);
             return TRUE;
@@ -2080,6 +2089,7 @@ static void boxrig_gtk3_terminal_widget_dispose(GObject *object)
     BoxrigGtk3TerminalWidget *widget = BOXRIG_GTK3_TERMINAL_WIDGET(object);
 
     if (!widget->disposed) {
+        unbind_geometry_window(widget);
         cancel_scheduled_cairo(widget);
         if (widget->gl_area != NULL) gtk_widget_destroy(widget->gl_area);
         if (widget->scroll_container != NULL) {
@@ -2615,7 +2625,10 @@ boxrig_ui_status boxrig_gtk3_terminal_widget_set_window_state(
     if (!accepts_calls(widget) || !valid_window_state(window_state)) {
         return BOXRIG_UI_INVALID_ARGUMENT;
     }
+    bool changed = widget->window_state != window_state;
     widget->window_state = window_state;
+    if (changed && widget->geometry_window != NULL)
+        (void)apply_geometry_hints(widget, widget->geometry_window, true, true);
     gtk_widget_queue_allocate(GTK_WIDGET(widget));
     return BOXRIG_UI_OK;
 }
@@ -2649,10 +2662,23 @@ boxrig_ui_status boxrig_gtk3_terminal_widget_set_grid_padding(BoxrigGtk3Terminal
     return BOXRIG_UI_OK;
 }
 
-boxrig_ui_status boxrig_gtk3_terminal_widget_set_geometry_hints(
+/* GTK expresses increments in integer logical pixels. At scale 2 an odd
+ * physical cell width therefore advances two cells at a time. */
+static unsigned int logical_cell_step(unsigned int pixels, unsigned int scale)
+{
+    unsigned int a = pixels;
+    while (scale != 0) {
+        unsigned int remainder = a % scale;
+        a = scale;
+        scale = remainder;
+    }
+    return pixels / a;
+}
+
+static boxrig_ui_status apply_geometry_hints(
     BoxrigGtk3TerminalWidget *widget,
     GtkWindow *window,
-    bool enabled)
+    bool enabled, bool force)
 {
     boxrig_font_effective_metrics metrics;
     GdkGeometry geometry;
@@ -2660,12 +2686,18 @@ boxrig_ui_status boxrig_gtk3_terminal_widget_set_geometry_hints(
     unsigned int cell_width;
     unsigned int cell_height;
 
-    if (!accepts_calls(widget) || !GTK_IS_WINDOW(window)) {
-        return BOXRIG_UI_INVALID_ARGUMENT;
-    }
+    GdkWindow *native = gtk_widget_get_window(GTK_WIDGET(window));
+    if (native == NULL) return BOXRIG_UI_OK;
     memset(&geometry, 0, sizeof(geometry));
+    GtkRequisition minimum;
+    gtk_widget_get_preferred_size(GTK_WIDGET(window), &minimum, NULL);
     if (!enabled || widget->window_state != BOXRIG_UI_WINDOW_NORMAL) {
-        gtk_window_set_geometry_hints(window, NULL, &geometry, 0);
+        if (force || widget->geometry_hints.width_inc != 0) {
+            geometry.min_width = minimum.width;
+            geometry.min_height = minimum.height;
+            gdk_window_set_geometry_hints(native, &geometry, GDK_HINT_MIN_SIZE);
+            widget->geometry_hints = geometry;
+        }
         return BOXRIG_UI_OK;
     }
     if (boxrig_pango_cairo_renderer_get_effective_metrics(
@@ -2686,18 +2718,69 @@ boxrig_ui_status boxrig_gtk3_terminal_widget_set_geometry_hints(
         return BOXRIG_UI_LIMIT_EXCEEDED;
     }
     unsigned int padding = 2 * widget->grid_padding;
-    if (cell_width > INT_MAX - padding || cell_height > INT_MAX - padding)
+    unsigned int chrome_width = MAX(0, gtk_widget_get_allocated_width(GTK_WIDGET(window)) -
+        gtk_widget_get_allocated_width(GTK_WIDGET(widget)));
+    unsigned int chrome_height = MAX(0, gtk_widget_get_allocated_height(GTK_WIDGET(window)) -
+        gtk_widget_get_allocated_height(GTK_WIDGET(widget)));
+    if (cell_width > INT_MAX - padding || cell_height > INT_MAX - padding ||
+        chrome_width > INT_MAX - padding - cell_width || chrome_height > INT_MAX - padding - cell_height ||
+        metrics.cell_width > INT_MAX || metrics.cell_height > INT_MAX)
         return BOXRIG_UI_LIMIT_EXCEEDED;
-    geometry.min_width = geometry.base_width = (int)(cell_width + padding);
-    geometry.min_height = geometry.base_height = (int)(cell_height + padding);
-    geometry.width_inc = (int)cell_width;
-    geometry.height_inc = (int)cell_height;
-    gtk_window_set_geometry_hints(
-        window,
-        GTK_WIDGET(widget),
-        &geometry,
-        GDK_HINT_MIN_SIZE | GDK_HINT_BASE_SIZE | GDK_HINT_RESIZE_INC);
+    geometry.base_width = (int)(chrome_width + padding);
+    geometry.base_height = (int)(chrome_height + padding);
+    geometry.min_width = MAX(minimum.width, geometry.base_width + (int)cell_width);
+    geometry.min_height = MAX(minimum.height, geometry.base_height + (int)cell_height);
+    geometry.width_inc = (int)logical_cell_step(metrics.cell_width, scale);
+    geometry.height_inc = (int)logical_cell_step(metrics.cell_height, scale);
+    if (force || memcmp(&geometry, &widget->geometry_hints, sizeof(geometry)) != 0) {
+        /* Constrain native drags without rounding GtkWindow's own size request
+         * on each scrollbar or tab-strip allocation. */
+        gdk_window_set_geometry_hints(native, &geometry,
+            GDK_HINT_MIN_SIZE | GDK_HINT_BASE_SIZE | GDK_HINT_RESIZE_INC);
+        widget->geometry_hints = geometry;
+    }
     return BOXRIG_UI_OK;
+}
+
+static void host_geometry_allocated(GtkWindow *window, GtkAllocation *allocation, BoxrigGtk3TerminalWidget *widget)
+{
+    (void)allocation;
+    if (accepts_calls(widget)) (void)apply_geometry_hints(widget, window, true, false);
+}
+
+static void unbind_geometry_window(BoxrigGtk3TerminalWidget *widget)
+{
+    GtkWindow *window = widget->geometry_window;
+    if (window == NULL) return;
+    (void)apply_geometry_hints(widget, window, false, true);
+    g_signal_handler_disconnect(window, widget->geometry_handler);
+    g_object_set_data(G_OBJECT(window), "boxrig-gtk3-geometry-owner", NULL);
+    g_object_remove_weak_pointer(G_OBJECT(window), (gpointer *)&widget->geometry_window);
+    widget->geometry_window = NULL;
+    widget->geometry_handler = 0;
+}
+
+boxrig_ui_status boxrig_gtk3_terminal_widget_set_geometry_hints(
+    BoxrigGtk3TerminalWidget *widget, GtkWindow *window, bool enabled)
+{
+    if (!accepts_calls(widget) || !GTK_IS_WINDOW(window)) return BOXRIG_UI_INVALID_ARGUMENT;
+    if (!enabled) {
+        if (widget->geometry_window == window) unbind_geometry_window(widget);
+        return BOXRIG_UI_OK;
+    }
+    if (widget->geometry_window != window) {
+        /* Only the active tab supplies a grid to the native window. */
+        const char *key = "boxrig-gtk3-geometry-owner";
+        BoxrigGtk3TerminalWidget *previous = g_object_get_data(G_OBJECT(window), key);
+        if (previous != NULL) unbind_geometry_window(previous);
+        unbind_geometry_window(widget);
+        widget->geometry_window = window;
+        g_object_add_weak_pointer(G_OBJECT(window), (gpointer *)&widget->geometry_window);
+        widget->geometry_handler = g_signal_connect_object(window, "size-allocate",
+            G_CALLBACK(host_geometry_allocated), widget, G_CONNECT_AFTER);
+        g_object_set_data(G_OBJECT(window), key, widget);
+    }
+    return apply_geometry_hints(widget, window, true, true);
 }
 
 boxrig_ui_status boxrig_gtk3_terminal_widget_get_layout(

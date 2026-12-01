@@ -313,7 +313,9 @@ static bool fixed_grid_layout_hit_test_and_retained_mapping(void)
     CHECK(result.rows == 2 && result.columns == 4);
     CHECK(result.origin_x == pixels(4) && result.origin_y == pixels(4));
     CHECK(result.excess_right == pixels(7) && result.excess_bottom == pixels(11));
-    CHECK(boxrig_ui_view_set_grid_alignment(view, BOXRIG_UI_GRID_BOTTOM) == BOXRIG_UI_OK);
+    size_t consumed;
+    CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)"\033[S", 3, &consumed) == BOXRIG_STATUS_OK);
+    CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
     CHECK(boxrig_ui_view_get_layout(view, &result) == BOXRIG_UI_OK);
     CHECK(result.rows == 2 && result.columns == 4 && result.origin_x == pixels(4));
     CHECK(result.origin_y == pixels(11) && result.excess_bottom == pixels(4));
@@ -565,7 +567,9 @@ static bool allocation_observation_never_requests_native_size(void)
     CHECK(rows == 25 && columns == 82);
 
     /* The old allocation is still on screen while a smaller font requests a new one. */
-    CHECK(boxrig_ui_view_set_grid_alignment(view, BOXRIG_UI_GRID_BOTTOM) == BOXRIG_UI_OK);
+    size_t consumed;
+    CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)"\033[S", 3, &consumed) == BOXRIG_STATUS_OK);
+    CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
     memset(&change, 0, sizeof(change));
     change.kind = BOXRIG_UI_LAYOUT_CHANGE_FONT_METRICS;
     change.cell_width = pixels(8);

@@ -795,6 +795,26 @@ static gboolean render_gl_frame(GtkGLArea *area, GdkGLContext *context, gpointer
     }
     boxrig_gl_target previous = {0};
     (void)boxrig_gtk_gl_surface_get_target(widget->gl_surface, &previous);
+    /* GtkGLArea also paints on allocation, before the host has finished the
+     * PTY resize. Keep the last grid at native scale during that interval.
+     * A prepared zoom already has the right font and grid at its target. */
+    bool at_zoom_target = widget->surface_candidate_ready &&
+        destination.width == widget->surface_candidate_output_width &&
+        destination.height == widget->surface_candidate_output_height;
+    if (widget->gl_presented && !at_zoom_target && grid_resize_waiting(widget) &&
+        previous.format == destination.format && previous.alpha_mode == destination.alpha_mode &&
+        previous.origin == destination.origin) {
+        boxrig_ui_layout_result layout;
+        if (boxrig_ui_view_get_layout(widget->view, &layout) != BOXRIG_UI_OK ||
+            boxrig_gtk_gl_surface_present_preview(widget->gl_surface, &destination,
+                boxrig_ui_view_bottom_aligned(widget->view), (int)(layout.origin_x / BOXRIG_UI_FIXED_ONE),
+                &widget->render_state) != BOXRIG_UI_OK) {
+            gl_failed(widget);
+            return TRUE;
+        }
+        widget->gl_pending = false;
+        return TRUE;
+    }
     bool replace = widget->gl_surface == NULL || previous.format != destination.format ||
         previous.alpha_mode != destination.alpha_mode || previous.origin != destination.origin ||
         widget->gl_font_revision != metrics.layout_revision ||
