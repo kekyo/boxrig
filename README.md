@@ -229,6 +229,11 @@ See the [third-party license guide](./packaging/licenses/README.md).
 
 ## History
 
+- 0.19.0
+  - Removed the fixed `bottom` alignment (`BOXRIG_UI_GRID_BOTTOM`). When output overflows, the default `auto` mode shows the visible part of the preceding scrollback row at the top. The `top` mode shows only complete rows. Both modes display only complete columns.
+  - In the GTK 3, X11, and native Wayland samples, dragging the edge of a normal window resizes the terminal in whole-cell steps. Maximized and tiled windows use the size assigned by the window manager. [Window sizing and the GTK 3 Wayland limitation](./docs/en/boxrig_term.md#change-fonts-and-appearance)
+  - Fixed rows jumping during live resizing in the GTK 3 and GTK 4 OpenGL renderers. GTK 3 also preserves the window width when the scrollbar appears or disappears and draws the new font on the first frame at the requested zoom size.
+  - Added `boxrig_terminal_read_viewport()` to read scrollback cells without scrolling the live terminal.
 - 0.18.0
   - Terminal grids now align to the top while all output rows fit and to the bottom when a newline or wrap causes overflow. Resizing the window updates the alignment even without new output. The Linux samples accept `auto` (the default), `top`, and `bottom` in `BOXRIG_GRID_ALIGNMENT`.
   - Fixed Win32 text rendering, mouse coordinates, and IME candidate placement when alignment or padding shifts the grid.
