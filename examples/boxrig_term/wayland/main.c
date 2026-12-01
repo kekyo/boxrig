@@ -46,7 +46,7 @@ int main(int argument_count, char **arguments)
         return 2;
     }
     if (status == BOXRIG_TERM_POSIX_CONFIG_INVALID_GRID_ALIGNMENT) {
-        fprintf(stderr, "boxrig_term: BOXRIG_GRID_ALIGNMENT must be auto, top or bottom\n");
+        fprintf(stderr, "boxrig_term: BOXRIG_GRID_ALIGNMENT must be auto or top\n");
         return 2;
     }
     if (status == BOXRIG_TERM_POSIX_CONFIG_INVALID_OPACITY) {

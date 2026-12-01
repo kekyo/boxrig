@@ -278,6 +278,7 @@ BOXRIG_PRIVATE_0 {
         boxrig_ui_view_animation_status;
         boxrig_ui_view_apply_color_state;
         boxrig_ui_view_apply_cursor_style;
+        boxrig_ui_view_bottom_aligned;
         boxrig_ui_view_cursor_base_color;
         boxrig_ui_view_cursor_filled;
         boxrig_ui_view_cursor_rectangles;
@@ -288,4 +289,5 @@ BOXRIG_PRIVATE_0 {
         boxrig_ui_view_selection_stroke_pixels;
         boxrig_ui_view_selection_uses_cell_colors;
         boxrig_ui_view_store_candidate_layout;
+        boxrig_ui_view_update_leading_row;
 } BOXRIG_0;

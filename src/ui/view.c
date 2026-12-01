@@ -888,18 +888,48 @@ static void queue_grid_resize(
     view->grid_resize_pending = true;
 }
 
+bool boxrig_ui_view_bottom_aligned(const boxrig_ui_view *view)
+{
+    return view->grid_alignment == BOXRIG_UI_GRID_AUTO && view->model != NULL && view->model->output_overflows;
+}
+
 static void place_grid_vertically(boxrig_ui_view *view, boxrig_ui_fixed allocation_height)
 {
     boxrig_ui_layout_result *layout = &view->layout_result;
     boxrig_ui_fixed remaining = allocation_height - layout->grid_height;
-    bool bottom = view->grid_alignment == BOXRIG_UI_GRID_BOTTOM ||
-        (view->grid_alignment == BOXRIG_UI_GRID_AUTO && view->model != NULL && view->model->output_overflows);
     /* During a host size request the previous allocation may still be visible.
      * Move only the space left by the actual constrained layout above the grid. */
     layout->origin_y = view->grid_padding;
-    if (layout->constrained && bottom && remaining > 2 * view->grid_padding)
+    if (layout->constrained && boxrig_ui_view_bottom_aligned(view) && remaining > 2 * view->grid_padding)
         layout->origin_y = remaining - view->grid_padding;
     layout->excess_bottom = remaining > layout->origin_y ? remaining - layout->origin_y : 0;
+}
+
+bool boxrig_ui_view_update_leading_row(const boxrig_ui_view *view, boxrig_ui_leading_row *previous)
+{
+    boxrig_ui_leading_row next = {0};
+    if (view != NULL && view->layout_configured && view->grid_alignment == BOXRIG_UI_GRID_AUTO &&
+        view->model->output_overflows) {
+        const boxrig_terminal *terminal = view->model->terminal;
+        boxrig_ui_fixed height = view->layout_result.origin_y - view->grid_padding;
+        size_t history = boxrig_terminal_scrollback_rows(terminal);
+        size_t offset = boxrig_terminal_viewport_offset(terminal);
+        boxrig_text_fragment_view fragment;
+        if (height > 0 && height < view->allocation_input.cell_height && offset < history &&
+            boxrig_terminal_active_text_screen(terminal) == BOXRIG_TEXT_SCREEN_PRIMARY &&
+            boxrig_terminal_get_text_fragment(terminal, BOXRIG_TEXT_SCREEN_PRIMARY,
+                history - offset - 1, &fragment) == BOXRIG_STATUS_OK) {
+            next.height = (unsigned int)(height / BOXRIG_UI_FIXED_ONE);
+            next.line = fragment.line_id;
+            next.column = fragment.logical_column_offset;
+            next.revision = fragment.line_revision;
+        }
+    }
+    bool changed = next.height != previous->height || next.line.epoch != previous->line.epoch ||
+        next.line.serial != previous->line.serial || next.column != previous->column ||
+        next.revision != previous->revision;
+    *previous = next;
+    return changed;
 }
 
 static bool set_layout_result(
@@ -3807,8 +3837,7 @@ boxrig_ui_status boxrig_ui_view_complete_size_command(
 
 boxrig_ui_status boxrig_ui_view_set_grid_alignment(boxrig_ui_view *view, boxrig_ui_grid_alignment alignment)
 {
-    if (view == NULL || (alignment != BOXRIG_UI_GRID_TOP && alignment != BOXRIG_UI_GRID_BOTTOM &&
-            alignment != BOXRIG_UI_GRID_AUTO))
+    if (view == NULL || (alignment != BOXRIG_UI_GRID_TOP && alignment != BOXRIG_UI_GRID_AUTO))
         return BOXRIG_UI_INVALID_ARGUMENT;
     if (view->grid_alignment == alignment) return BOXRIG_UI_OK;
     view->grid_alignment = alignment;
@@ -6524,6 +6553,11 @@ void boxrig_ui_view_apply_color_state(
     size_t start, count;
     boxrig_cursor_view cursor;
     input->state_flags = view->focused ? BOXRIG_UI_COLOR_FOCUSED : 0;
+    if (hyperlink_handle != 0 && view->hyperlink_hover_active &&
+        hyperlink_handle == view->hyperlink_hover_handle) {
+        input->state_flags |= BOXRIG_UI_COLOR_HYPERLINK_HOVER;
+    }
+    if (row == BOXRIG_UI_HISTORY_ROW) return;
     if ((selected_logical_interval(view, row, &start, &count) &&
             logical_column >= start && logical_column - start < count) ||
         (view->selection_active &&
@@ -6535,10 +6569,6 @@ void boxrig_ui_view_apply_color_state(
     if (search_logical_interval(view, row, &start, &count) &&
         logical_column >= start && logical_column - start < count) {
         input->state_flags |= BOXRIG_UI_COLOR_SEARCH_MATCH;
-    }
-    if (hyperlink_handle != 0 && view->hyperlink_hover_active &&
-        hyperlink_handle == view->hyperlink_hover_handle) {
-        input->state_flags |= BOXRIG_UI_COLOR_HYPERLINK_HOVER;
     }
     boxrig_terminal_get_cursor(view->model->terminal, &cursor);
     boxrig_ui_view_apply_cursor_style(view, &cursor);
@@ -6617,6 +6647,7 @@ boxrig_ui_status boxrig_ui_view_resolve_paint_colors(
     const boxrig_ui_color_filter_input *input,
     boxrig_ui_color_filter_result *result_out)
 {
+    if (row == BOXRIG_UI_HISTORY_ROW) return boxrig_ui_view_resolve_colors(view, input, result_out);
     if (view == NULL) return BOXRIG_UI_INVALID_ARGUMENT;
     if (view->resolving_colors) return BOXRIG_UI_BUSY;
     view->resolving_colors = true;

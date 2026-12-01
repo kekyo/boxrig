@@ -334,6 +334,20 @@ static gboolean render(GtkGLArea *area, GdkGLContext *context, gpointer data)
     CHECK(rgb_pixels[0] == 16 && rgb_pixels[1] == 16 && rgb_pixels[2] == 16 &&
         rgb_pixels[3] == 255);
     free(rgb_pixels);
+    feed(test, "\033[?25l\033[48;2;205;37;51m\033[2J");
+    CHECK(boxrig_gtk_gl_surface_draw(surface, test->view, NULL, &state) == BOXRIG_UI_OK);
+    CHECK(boxrig_gtk_gl_surface_present(surface, &rgb, &state) == BOXRIG_UI_OK);
+    boxrig_gl_target preview = rgb;
+    preview.height = cell_height * 2 - 1;
+    CHECK(boxrig_gtk_gl_surface_present_preview(surface, &preview, false, 0, &state) == BOXRIG_UI_OK);
+    uint8_t *preview_pixels = capture(&preview);
+    CHECK(preview_pixels[0] == 16 && preview_pixels[(preview.height - 1) * preview.width * 4] == 205);
+    free(preview_pixels);
+    preview.width = 1;
+    CHECK(boxrig_gtk_gl_surface_present_preview(surface, &preview, true, 0, &state) == BOXRIG_UI_OK);
+    preview_pixels = capture(&preview);
+    for (size_t n = 0; n < preview.height; n++) CHECK(preview_pixels[n * 4] == 16);
+    free(preview_pixels);
     boxrig_gtk_gl_surface_destroy(&surface);
     glDeleteFramebuffers(1, &rgb_framebuffer);
     glDeleteTextures(1, &rgb_texture);

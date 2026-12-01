@@ -226,11 +226,12 @@ try {
       command('xdotool', ['mousemove', String(x), String(y)]);
       command('xdotool', ['keydown', 'Super_L']);
       command('xdotool', ['mousedown', '3']);
-      command('xdotool', ['mousemove', String(x + width + 1 - geometry.width), String(y)]);
+      const intermediateWidth = width + state.width;
+      command('xdotool', ['mousemove', String(x + intermediateWidth - geometry.width), String(y)]);
       /* GDK retains the preceding interactive allocation for a subsequent
-       * compositor configure(0, 0). Give the drag two acknowledged motions
+       * compositor configure(0, 0). Give the drag two acknowledged cell steps
        * instead of teleporting directly from its initial size to release. */
-      await until(() => geometryOf(child.pid)?.width === width + 1,
+      await until(() => geometryOf(child.pid)?.width === intermediateWidth,
         'Wayland intermediate resize allocation');
       command('xdotool', ['mousemove', String(x + width - geometry.width), String(y)]);
       /* Keep the compositor resize grab until its allocation is presented;

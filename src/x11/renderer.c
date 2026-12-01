@@ -180,7 +180,7 @@ struct boxrig_x11_renderer {
     unsigned long cursor;
     unsigned long surface_background;
     const boxrig_terminal *color_terminal;
-    const boxrig_ui_view *color_view;
+    boxrig_ui_view *color_view;
     uint64_t view_color_revision;
     bool color_focused;
     resolved_cell_colors *row_colors;
@@ -201,6 +201,7 @@ struct boxrig_x11_renderer {
     boxrig_ui_text_annotation_style *annotation_styles;
     size_t annotation_range_capacity;
     int grid_origin_x, grid_origin_y;
+    boxrig_ui_leading_row leading_row;
     size_t cached_rows;
     size_t cached_columns;
     int target_width;
@@ -735,6 +736,7 @@ static int prepare_row_colors(
     boxrig_ui_view *view, size_t row, const boxrig_text_layout *layout,
     bool cursor_suppressed)
 {
+    size_t paint_row = view != NULL && terminal != boxrig_ui_view_terminal(view) ? BOXRIG_UI_HISTORY_ROW : row;
     bool filtered = boxrig_ui_view_has_color_filter(view);
     bool styled = boxrig_ui_view_selection_uses_cell_colors(view);
     bool resolve_paint = filtered || styled ||
@@ -764,13 +766,13 @@ static int prepare_row_colors(
                 &colors, (resolve_paint) ? &input : NULL) != BOXRIG_UI_OK) return -1;
         boxrig_ui_cell_paint paint = {0};
         if (resolve_paint) {
-            boxrig_ui_view_apply_color_state(view, row, logical_column,
+            boxrig_ui_view_apply_color_state(view, paint_row, logical_column,
                 cell.hyperlink_handle, cursor_suppressed, &input);
-            if (boxrig_ui_view_resolve_cell_paint(view, row, column, &input, &paint) !=
+            if (boxrig_ui_view_resolve_cell_paint(view, paint_row, column, &input, &paint) !=
                     BOXRIG_UI_OK) return -1;
             colors = paint.colors;
             if (filtered) renderer->row_filter_colors[column] =
-                (filtered_cell_colors){input, paint.underlay, row, column};
+                (filtered_cell_colors){input, paint.underlay, paint_row, column};
         }
         renderer->row_colors[column] = (resolved_cell_colors){
             color_pixel(renderer, colors.foreground),
@@ -4568,7 +4570,9 @@ static int draw_fitted_item_segment(
     cairo_pattern_t *ink = cairo_pattern_reference(cairo_get_source(renderer->cairo));
     cairo_push_group(renderer->cairo);
     cairo_set_operator(renderer->cairo, CAIRO_OPERATOR_SOURCE);
-    cairo_set_source_surface(renderer->cairo, underlay, -renderer->grid_origin_x, -renderer->grid_origin_y);
+    cairo_matrix_t position;
+    cairo_get_matrix(renderer->cairo, &position);
+    cairo_set_source_surface(renderer->cairo, underlay, -position.x0, -position.y0);
     cairo_paint(renderer->cairo);
     cairo_set_operator(renderer->cairo, CAIRO_OPERATOR_OVER);
     cairo_set_source(renderer->cairo, ink);
@@ -5216,6 +5220,24 @@ static int draw_terminal_row(
 cleanup:
     cairo_restore(renderer->cairo);
     return result;
+}
+
+static bool draw_leading_row(const boxrig_terminal *viewport, void *context)
+{
+    boxrig_x11_renderer *renderer = context;
+    boxrig_x11_row_shape shape;
+    if (shape_terminal_row(renderer, viewport, 0, &shape) == -1) return false;
+    memset(renderer->annotation_styles, 0, renderer->cached_columns * sizeof(*renderer->annotation_styles));
+    cairo_save(renderer->cairo);
+    cairo_rectangle(renderer->cairo, 0, -(double)renderer->leading_row.height,
+        renderer->cached_columns * (double)renderer->cell_width, renderer->leading_row.height);
+    cairo_clip(renderer->cairo);
+    cairo_translate(renderer->cairo, 0, -(double)renderer->cell_height);
+    bool painted = prepare_row_colors(renderer, viewport, renderer->color_view, 0, shape.layout, true) == 0 &&
+        draw_terminal_row(renderer, viewport, NULL, 0, 0, &shape, 0, renderer->cached_columns) == 0;
+    cairo_restore(renderer->cairo);
+    row_shape_destroy(&shape);
+    return painted;
 }
 
 static size_t view_overlay_ranges(
@@ -6560,6 +6582,7 @@ static int draw_renderer(
     (void)boxrig_ui_view_get_layout(view, &layout);
     int origin_x = (int)(layout.origin_x / BOXRIG_UI_FIXED_ONE);
     int origin_y = (int)(layout.origin_y / BOXRIG_UI_FIXED_ONE);
+    if (boxrig_ui_view_update_leading_row(view, &renderer->leading_row)) request_full_raster(renderer);
     if (renderer->grid_origin_x != origin_x || renderer->grid_origin_y != origin_y) {
         renderer->grid_origin_x = origin_x;
         renderer->grid_origin_y = origin_y;
@@ -6735,6 +6758,9 @@ static int draw_renderer(
     cairo_save(renderer->cairo);
     cairo_translate(renderer->cairo, origin_x, origin_y);
     grid_translated = true;
+    if (renderer->full_expose && renderer->leading_row.height != 0 &&
+        !boxrig_terminal_read_viewport(terminal, boxrig_terminal_viewport_offset(terminal) + 1,
+            draw_leading_row, renderer)) goto cleanup;
     for (row = 0; row < rows; row++) {
         const boxrig_x11_row_shape *shape;
 

@@ -16,13 +16,13 @@ import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-const [frontend, binary, renderer] = process.argv.slice(2);
+const [frontend, binary, renderer, allocator] = process.argv.slice(2);
 if (frontend === "--pty") {
   const paint = (scroll = false) => {
     const [columns, rows] = process.stdout.getWindowSize();
     process.stdout.write(
       "\x1b[?25l\x1b[0m" +
-        (scroll ? "\x1b[S\x1b[" + (rows - 1) + ";1H\x1b[2K" : "\x1b[2J") +
+        "\x1b[2J" + (scroll ? "\x1b[H\x1b[48;2;48;101;221m\x1b[2K\x1b[0m\x1b[S" : "") +
         "\x1b[H\x1b[48;2;226;34;83m\x1b[2K" +
         "\x1b[" +
         rows +
@@ -31,21 +31,23 @@ if (frontend === "--pty") {
     writeFileSync(binary + ".tmp", JSON.stringify({ columns, rows }));
     renameSync(binary + ".tmp", binary);
   };
-  process.stdout.on("resize", paint);
+  let overflowing = false;
+  const repaint = () => paint(overflowing);
+  process.stdout.on("resize", repaint);
   process.stdin.setRawMode(true);
   let blue = false;
   process.stdin.on("data", (bytes) => {
     appendFileSync(binary + ".input", bytes);
-    if (bytes.includes("s")) paint(true);
-    if (bytes.includes("t")) paint();
+    if (bytes.includes("s")) { overflowing = true; repaint(); }
+    if (bytes.includes("t")) { overflowing = false; repaint(); }
     if (bytes.includes("r")) {
       // Keep the same output while the host grows and shrinks by one row.
-      process.stdout.removeListener("resize", paint);
+      process.stdout.removeListener("resize", repaint);
       const rows = process.stdout.rows;
       let output = "\x1b[3J\x1b[2J\x1b[H";
       for (let row = 0; row <= rows; row++) {
         if (row) output += "\r\n";
-        const color = row < 2 ? "226;34;83" : row === rows ? "22;206;101" : "16;16;16";
+        const color = row === 0 ? "48;101;221" : row === 1 ? "226;34;83" : row === rows ? "22;206;101" : "16;16;16";
         output += "\x1b[48;2;" + color + "m   \x1b[0m";
       }
       process.stdout.write(output);
@@ -141,7 +143,7 @@ if (frontend === "--pty") {
         );
       });
     }
-    for (const alignment of ["top", "bottom", "auto"]) {
+    for (const alignment of ["top", "auto"]) {
       const mark = join(directory, alignment);
       const app = spawn(
         resolve(binary),
@@ -171,8 +173,8 @@ if (frontend === "--pty") {
           });
           assert.equal(
             spawnSync(
-              "xdotool",
-              ["windowsize", window, String(width), String(height)],
+              allocator,
+              [window, String(width), String(height)],
               { env },
             ).status,
             0,
@@ -253,28 +255,28 @@ if (frontend === "--pty") {
         assert(spare > 0);
         assert.equal(
           bands.first,
-          alignment === "bottom" ? spare : 0,
+          0,
           frontend + " " + renderer + " " + alignment + " first row",
         );
         assert.equal(
           bands.last,
-          contentHeight - 1 - (alignment === "bottom" ? 0 : spare),
+          contentHeight - 1 - spare,
           frontend + " " + renderer + " " + alignment + " last row",
         );
-        if (frontend === "x11" && alignment !== "top") {
+        if (frontend === "x11") {
           const hints = spawnSync("xprop", ["-id", window, "WM_NORMAL_HINTS"], {
             env,
             encoding: "utf8",
           });
           assert.equal(hints.status, 0);
-          assert.doesNotMatch(
+          assert.match(
             hints.stdout,
             /resize increment: (?!1 by 1\b)/,
-            "window manager must be able to assign the whole tile",
+            "normal windows advertise cell-sized drag increments",
           );
         }
         if (alignment === "auto") {
-          for (const [key, expectedTop] of [["s", spare], ["t", 0]]) {
+          for (const [key, expectedTop] of [["s", spare], ["t", 0], ["s", spare]]) {
             assert.equal(spawnSync("xdotool", ["windowfocus", "--sync", window, "key", key], { env }).status, 0);
             const moved = await until("grid did not move after " + key, () => {
               const measured = readBands();
@@ -282,28 +284,7 @@ if (frontend === "--pty") {
             });
             assert.equal(moved.last, contentHeight - 1 - spare + expectedTop);
           }
-          if (frontend === "x11") {
-            assert.equal(spawnSync("xdotool", ["key", "r"], { env }).status, 0);
-            let currentHeight = height;
-            for (const frameHeight of [height, height + bands.cell, height]) {
-              if (currentHeight !== frameHeight) {
-                assert.equal(spawnSync("xdotool", ["windowsize", "--sync", window,
-                  String(width), String(frameHeight)], { env }).status, 0);
-                currentHeight = frameHeight;
-              }
-              const top = frameHeight === height ? spare : 0;
-              const bottom = frameHeight - 1 - (top === 0 ? spare : 0);
-              await until("unchanged output did not realign at height " + frameHeight, () => {
-                const frame = capture(frameHeight);
-                return pixelAt(frame, 3, top).equals(firstRowColor) &&
-                  pixelAt(frame, 3, bottom).equals(lastRowColor) &&
-                  (top === 0 || !pixelAt(frame, 3, top - 1).equals(firstRowColor)) &&
-                  (bottom === frameHeight - 1 || !pixelAt(frame, 3, bottom + 1).equals(lastRowColor));
-              });
-            }
-          }
-        }
-        if (alignment === "bottom") {
+          const beforeClicks = readFileSync(mark + ".input", "utf8").length;
           const pointer = spawnSync(
             "xdotool",
             [
@@ -340,7 +321,7 @@ if (frontend === "--pty") {
             },
           );
           assert.equal(
-            input,
+            input.slice(beforeClicks),
             "\x1b[<0;101;3M\x1b[<0;101;3mq",
             frontend +
               " " +
@@ -386,6 +367,26 @@ if (frontend === "--pty") {
               );
               assert.equal(zoomed.first, contentHeight % zoomed.cell);
               assert.equal(zoomed.last, contentHeight - 1);
+            }
+          }
+          if (frontend === "x11") {
+            assert.equal(spawnSync("xdotool", ["key", "r"], { env }).status, 0);
+            let currentHeight = height;
+            for (const frameHeight of [height, height + bands.cell, height]) {
+              if (currentHeight !== frameHeight) {
+                assert.equal(spawnSync(allocator, [window,
+                  String(width), String(frameHeight)], { env }).status, 0);
+                currentHeight = frameHeight;
+              }
+              const top = frameHeight === height ? spare : 0;
+              const bottom = frameHeight - 1 - (top === 0 ? spare : 0);
+              await until("unchanged output did not realign at height " + frameHeight, () => {
+                const frame = capture(frameHeight);
+                return pixelAt(frame, 3, top).equals(top ? firstRowColor : Buffer.from([48, 101, 221])) &&
+                  pixelAt(frame, 3, bottom).equals(lastRowColor) &&
+                  (top === 0 || pixelAt(frame, 3, top - 1).equals(Buffer.from([48, 101, 221]))) &&
+                  (bottom === frameHeight - 1 || !pixelAt(frame, 3, bottom + 1).equals(lastRowColor));
+              });
             }
           }
         }
