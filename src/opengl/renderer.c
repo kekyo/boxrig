@@ -306,7 +306,6 @@ static int terminal_row_signatures(
     size_t column;
 
     shape_hash = hash_u64(shape_hash, columns);
-    presentation_hash = hash_u64(presentation_hash, columns);
     for (column = 0; column < columns; column++) {
         boxrig_cell_view cell;
         uint64_t render_style;
@@ -323,13 +322,8 @@ static int terminal_row_signatures(
             return -1;
         }
         shape_hash = hash_u64(shape_hash, cell.text_length);
-        presentation_hash = hash_u64(presentation_hash, cell.text_length);
         if (cell.text_length != 0) {
             shape_hash = hash_append(shape_hash, cell.text, cell.text_length);
-            presentation_hash = hash_append(
-                presentation_hash,
-                cell.text,
-                cell.text_length);
         }
         shape_hash = hash_u64(shape_hash, cell.column_width);
         shape_hash = hash_u64(shape_hash, cell.continuation ? 1u : 0u);
@@ -337,23 +331,8 @@ static int terminal_row_signatures(
             shape_hash,
             cell.attributes &
                 (BOXRIG_CELL_BOLD | BOXRIG_CELL_FAINT | BOXRIG_CELL_ITALIC));
-        presentation_hash = hash_u64(presentation_hash, cell.column_width);
-        presentation_hash = hash_u64(
-            presentation_hash,
-            cell.continuation ? 1u : 0u);
-        presentation_hash = hash_u64(presentation_hash, cell.attributes);
-        presentation_hash = hash_u64(
-            presentation_hash,
-            cell.underline_style);
-        presentation_hash = hash_u64(
-            presentation_hash,
-            cell.protected_cell ? 1u : 0u);
-        presentation_hash = color_hash(renderer, presentation_hash, cell.foreground);
-        presentation_hash = color_hash(renderer, presentation_hash, cell.background);
-        presentation_hash = color_hash(
-            renderer,
-            presentation_hash,
-            cell.underline_color);
+        /* Paint metadata is reused only after shape_hash matches. Its key
+         * therefore only needs the styles and links, in cell order. */
         render_style = cell_render_style_key(renderer, &cell);
         hyperlink = cell_hyperlink_key(&cell);
         presentation_hash = hash_u64(presentation_hash, render_style);
