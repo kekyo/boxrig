@@ -661,6 +661,7 @@ void boxrig_screen_text_reset_fragment(
     fragment->content_hash_b = UINT64_C(7809847782465536322);
     fragment->needs_sync = true;
     fragment->newly_created = true;
+    screen->text_sync_pending = true;
 }
 
 static bool sync_document(
@@ -831,6 +832,7 @@ void boxrig_screen_text_sync(boxrig_screen *screen)
     if (sync_document(screen, BOXRIG_TEXT_SCREEN_ALTERNATE)) {
         changed = true;
     }
+    screen->text_sync_pending = false;
     if (changed || screen->text_revision == 0) {
         screen->text_revision++;
         if (screen->text_revision == 0) {

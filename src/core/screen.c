@@ -428,6 +428,7 @@ static void mark_interval(
     if (screen->dirty_end[row] < end) {
         screen->dirty_end[row] = end;
     }
+    screen->text_sync_pending = true;
     screen->active->text_fragments[row].needs_sync = true;
     if (screen->graphics_sink.text_row_changed != NULL) {
         screen->graphics_sink.text_row_changed(screen->owner, row);
@@ -447,6 +448,7 @@ void boxrig_screen_mark_all(boxrig_screen *screen)
 {
     size_t row;
 
+    screen->text_sync_pending = true;
     for (row = 0; row < screen->rows; row++) {
         screen->dirty_start[row] = 0;
         screen->dirty_end[row] = screen->columns;
@@ -2133,6 +2135,7 @@ static void clear_history(boxrig_screen *screen)
     boxrig_history_forget_reads(screen->history_cache);
     boxrig_history_refresh_view(screen);
     if (screen->rows != 0) {
+        screen->text_sync_pending = true;
         screen->primary.text_fragments[0].needs_sync = true;
     }
 }

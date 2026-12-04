@@ -260,6 +260,9 @@ typedef struct boxrig_screen {
     uint64_t text_revision;
     uint64_t text_layout_revision;
     bool text_identity_limit;
+    /* Input changed text fragments since the last document sync. Structural
+     * operations such as resize and checkpoint restore can force a full sync. */
+    bool text_sync_pending;
     boxrig_cursor_shape cursor_shape;
     bool cursor_blinking;
     boxrig_history_line *history;

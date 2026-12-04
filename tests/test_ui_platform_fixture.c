@@ -2698,6 +2698,25 @@ static bool opengl_glyph_cache_pressure_fixture(void)
                 renderer.target.height, (int)(pixel % renderer.target.width),
                 (int)(pixel / renderer.target.width), reference + pixel * 4));
         }
+        if (pass == 0) {
+            /* A was drawn last in DCBA. Making room for E must keep A for
+             * the very next cell, even when all four used the same frame. */
+            CHECK(feed_bytes(terminal, "\033[HDCBA", 7));
+            CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+            CHECK(draw_platform_view(&renderer, view, NULL));
+            CHECK(opengl_host_read_pixel(renderer.host, renderer.target.draw_framebuffer,
+                renderer.target.height, 0, 0, rgba));
+            CHECK(boxrig_ogl_renderer_get_render_statistics(renderer.renderer, &before) == 0);
+            CHECK(feed_bytes(terminal, "\033[HEABA", 7));
+            CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+            CHECK(draw_platform_view(&renderer, view, NULL));
+            CHECK(boxrig_ogl_renderer_get_render_statistics(renderer.renderer, &after) == 0);
+            fprintf(stderr, "Glyph uploads for one new glyph at capacity: %zu\n",
+                after.grayscale_glyph_upload_count - before.grayscale_glyph_upload_count);
+            CHECK(after.grayscale_glyph_upload_count - before.grayscale_glyph_upload_count == 1);
+            CHECK(opengl_host_read_pixel(renderer.host, renderer.target.draw_framebuffer,
+                renderer.target.height, 0, 0, rgba));
+        }
         for (iteration = 0; iteration < 95; iteration++) {
             /* Striding through the glyph set also exercises colliding keys in
              * the small index, rather than only adjacent font glyph numbers. */
@@ -2835,7 +2854,9 @@ static bool opengl_4k_terminal_grid_fixture(void)
     fprintf(stderr, "OpenGL 4K color hash work: %zu bytes for %zu cells\n",
         before.row_color_hash_byte_count, cell_count);
     CHECK(before.row_color_hash_byte_count >= cell_count * 3);
-    CHECK(before.row_color_hash_byte_count <= cell_count * 48);
+    /* One packed color each for foreground, background and underline. */
+    const size_t color_hash_budget = cell_count * 3 * sizeof(uint64_t);
+    CHECK(before.row_color_hash_byte_count <= color_hash_budget);
     CHECK(before.glyph_lookup_comparison_count <= cell_count * 4);
     fprintf(stderr, "OpenGL 4K cold work: %zu font keys, %zu cluster comparisons, %zu cells\n",
         before.font_key_count, before.cluster_lookup_comparison_count, cell_count);
@@ -2859,7 +2880,7 @@ static bool opengl_4k_terminal_grid_fixture(void)
     CHECK(after.row_signature_cell_count - before.row_signature_cell_count ==
           cell_count);
     CHECK(after.row_color_hash_byte_count - before.row_color_hash_byte_count <=
-          cell_count * 48);
+          color_hash_budget);
     CHECK(after.row_shape_count == before.row_shape_count);
     CHECK(after.font_key_count == before.font_key_count);
     for (index = 0; index < 2; index++) {
@@ -3007,7 +3028,7 @@ static bool opengl_4k_terminal_grid_fixture(void)
             CHECK(boxrig_ogl_renderer_get_render_statistics(renderer.renderer, &after) == 0);
             CHECK(after.row_shape_count == before.row_shape_count);
             CHECK(after.row_color_hash_byte_count - before.row_color_hash_byte_count <=
-                  cell_count * 48);
+                  color_hash_budget);
             CHECK(boxrig_terminal_get_cell(terminal, 0, 95, &probe) == BOXRIG_STATUS_OK);
             CHECK(probe.text_length == 1 && probe.text[0] == ' ');
             CHECK(probe.background.kind == BOXRIG_COLOR_RGB &&
