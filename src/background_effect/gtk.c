@@ -237,7 +237,7 @@ boxrig_ui_status API(set)(adapter *effect, boxrig_ui_background_effect_request r
     return status;
 }
 boxrig_ui_background_effect_state API(get_state)(const adapter *effect)
-{ return effect == NULL ? (boxrig_ui_background_effect_state){0} : effect->state; }
+{ return effect != NULL ? effect->state : (boxrig_ui_background_effect_state){0}; }
 void API(destroy)(adapter *effect)
 {
     if (effect == NULL) return;

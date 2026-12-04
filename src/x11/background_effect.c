@@ -143,7 +143,7 @@ bool boxrig_x11_background_effect_process_event(boxrig_x11_background_effect *ef
 
 boxrig_ui_background_effect_state boxrig_x11_background_effect_get_state(const boxrig_x11_background_effect *effect)
 {
-    return effect == NULL ? (boxrig_ui_background_effect_state){0} : effect->state;
+    return effect != NULL ? effect->state : (boxrig_ui_background_effect_state){0};
 }
 
 void boxrig_x11_background_effect_destroy(boxrig_x11_background_effect *effect)

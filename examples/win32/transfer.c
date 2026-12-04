@@ -303,16 +303,18 @@ int main(int argument_count, char **arguments)
     terminal_config.rows = 24;
     terminal_config.columns = 80;
     wchar_t child_command[32790];
+    const wchar_t *command = L"cmd.exe";
     if (app.verify) {
         wchar_t module[32768];
         DWORD length = GetModuleFileNameW(NULL, module, 32768);
         if (length == 0 || length >= 32768 ||
             swprintf(child_command, 32790, L"\"%ls\" --child", module) < 0)
             goto done;
+        command = child_command;
     }
     if (boxrig_terminal_create(&terminal_config, &app.terminal) != BOXRIG_STATUS_OK ||
         boxrig_ui_model_create(app.terminal, &app.model) != BOXRIG_UI_OK ||
-        boxrig_win32_pty_spawn(app.verify ? child_command : L"cmd.exe",
+        boxrig_win32_pty_spawn(command,
             24, 80, &app.pty) != 0 ||
         boxrig_win32_pty_session_create(app.terminal, app.pty,
             &session_config, &app.session) != BOXRIG_SESSION_OK ||

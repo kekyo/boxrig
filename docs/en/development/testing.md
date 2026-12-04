@@ -22,6 +22,18 @@ npm ci --prefix tests/p2/win32
 If packages are missing, record their names and the tests that cannot run, then install them.
 An unavailable environment does not count as a passing test.
 
+## C/C++ static analysis
+
+The full test suite includes Cppcheck. To use the same version as CI, run `sudo apt install cppcheck` on Ubuntu 24.04.
+
+Cppcheck analyzes the libraries in `src/` and the examples in `examples/` and `docs/ja/step-by-step/` using separate 64-bit Linux and Windows configurations. Errors, warnings, performance findings, and portability findings fail the test.
+
+To run the analysis with just Make and Cppcheck, use the same command as CI from the repository root.
+
+```sh
+make test-cppcheck
+```
+
 ## Run the full suite
 
 Run from the repository root.

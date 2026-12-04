@@ -4876,21 +4876,20 @@ static bool rectangular_resolution_visual_bounds(
     size_t *start_out,
     size_t *end_out)
 {
-    size_t start = resolution->canonical_storage_column;
-    size_t end;
-    size_t offset;
-
     if (view == NULL || resolution == NULL || start_out == NULL ||
-        end_out == NULL ||
-        resolution->column_span == 0 ||
+        end_out == NULL || resolution->column_span == 0) {
+        return false;
+    }
+    size_t start = resolution->canonical_storage_column;
+    if (start >= view->column_count ||
         resolution->column_span > view->column_count - start) {
         return false;
     }
-    end = start + resolution->column_span;
+    size_t end = start + resolution->column_span;
     if (layout != NULL) {
         start = SIZE_MAX;
         end = 0;
-        for (offset = 0; offset < resolution->column_span; offset++) {
+        for (size_t offset = 0; offset < resolution->column_span; offset++) {
             size_t visual_column;
 
             if (boxrig_text_layout_logical_to_visual(
@@ -4933,7 +4932,7 @@ static boxrig_ui_status describe_rectangular_row(
     size_t blank_count = 0;
     size_t range_count = 0;
     size_t logical_column = 0;
-    boxrig_text_position previous_range_end;
+    boxrig_text_position previous_range_end = {0};
     bool have_previous_range = false;
     bool expanded;
 
@@ -6672,7 +6671,7 @@ boxrig_ui_status boxrig_ui_view_set_background_color(
 
 boxrig_ui_rgba boxrig_ui_view_get_background_color(const boxrig_ui_view *view)
 {
-    return view == NULL ? (boxrig_ui_rgba){0} : view->background_color;
+    return view != NULL ? view->background_color : (boxrig_ui_rgba){0};
 }
 
 boxrig_ui_status boxrig_ui_view_set_background_image(boxrig_ui_view *view,
@@ -6709,7 +6708,7 @@ boxrig_ui_status boxrig_ui_view_set_background_image(boxrig_ui_view *view,
 
 boxrig_ui_background_image_view boxrig_ui_view_get_background_image(const boxrig_ui_view *view)
 {
-    return view == NULL ? (boxrig_ui_background_image_view){0} : view->background_image;
+    return view != NULL ? view->background_image : (boxrig_ui_background_image_view){0};
 }
 
 boxrig_ui_status boxrig_ui_view_set_cell_background_mode(

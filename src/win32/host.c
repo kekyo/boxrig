@@ -853,6 +853,8 @@ static boxrig_host_request_result write_clipboard(
         (void)CloseClipboard();
     }
     if (!transferred) {
+        /* SetClipboardData takes ownership only on success. */
+        /* cppcheck-suppress doubleFree */
         (void)GlobalFree(allocation);
     }
     free(text);

@@ -71,6 +71,8 @@ static cardio::promise<output_result> observe_reader(cardio::promise<output_resu
     }
 }
 
+// The coroutine owns the request across suspension.
+// cppcheck-suppress passedByValue
 static cardio::promise<report> run(request command, std::shared_ptr<operation> state)
 {
     report result;
@@ -274,6 +276,7 @@ static cardio::promise<void> observe(std::shared_ptr<controller> owner, std::sha
         // may start the next operation from its finished callback.
         owner->notify(event::finished, finished);
     }
+    co_return;
 }
 
 std::shared_ptr<controller> create(std::function<void(event, const report &)> notify)
