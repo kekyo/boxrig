@@ -2944,6 +2944,8 @@ static int export_gpu_shape(boxrig_win32_renderer *renderer,
         boxrig_ogl_logical_cluster *cluster = &out->clusters[i];
         cluster->logical_column = source->logical_column;
         cluster->column_count = source->column_count;
+        if (source->column_count > out->max_cluster_width)
+            out->max_cluster_width = source->column_count;
         /* Text offsets are provider-private units (UTF-16 for DirectWrite). */
         cluster->text_offset = source->text_offset;
         cluster->text_length = source->text_length;
