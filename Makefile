@@ -6444,6 +6444,14 @@ $(BUILD_DIR)/tests/performance/terminal_geometry: tests/performance/terminal_geo
 .PHONY: notcurses-evaluation-tools
 notcurses-evaluation-tools: $(GTK3_EXAMPLE_BINARY) $(BUILD_DIR)/tests/performance/notcurses_replay $(BUILD_DIR)/tests/performance/terminal_geometry $(BUILD_DIR)/tests/performance/annotation_gl_vendor
 
+# Only this optional measurement probe needs the demo's matching headers.
+NOTCURSES_CPPFLAGS ?= $(shell pkg-config --cflags notcurses)
+.PHONY: notcurses-part-tools
+notcurses-part-tools: $(EXAMPLE_BINARY) $(BUILD_DIR)/tests/performance/notcurses_parts.so $(BUILD_DIR)/tests/performance/terminal_geometry $(BUILD_DIR)/tests/performance/annotation_gl_vendor
+
+$(BUILD_DIR)/tests/performance/notcurses_parts.so: tests/performance/notcurses_parts.c | $(BUILD_DIR)/tests/performance
+	$(CC) $(CPPFLAGS) $(NOTCURSES_CPPFLAGS) $(POSIX_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -shared -fPIC $< -ldl -o $@
+
 $(BUILD_DIR)/tests/performance/frame_latency: tests/performance/frame_latency.c | $(BUILD_DIR)/tests/performance
 	$(CC) $(CPPFLAGS) $(POSIX_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< $$(pkg-config --cflags --libs x11 xtst) -o $@
 
