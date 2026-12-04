@@ -2734,6 +2734,7 @@ static void place_cluster(
         screen->active->output_origin_row = (int32_t)screen->cursor_row;
         screen->active->output_origin_column = screen->cursor_column;
     }
+    cell = cell_at(screen, screen->cursor_row, screen->cursor_column);
     if (screen->insert_mode) {
         boxrig_screen_insert_cells(
             screen,
@@ -2741,14 +2742,16 @@ static void place_cluster(
             screen->cursor_column,
             right + 1,
             column_width);
-    } else {
+    } else if (column_width != 1 || cell->column_width != 1 || cell->continuation ||
+               screen->columns == 1) {
+        /* move_cell releases an overwritten single-width cluster. A full
+         * row erase also clears the soft-wrap flag on one-column screens. */
         boxrig_screen_erase_cells(
             screen,
             screen->cursor_row,
             screen->cursor_column,
             screen->cursor_column + column_width);
     }
-    cell = cell_at(screen, screen->cursor_row, screen->cursor_column);
     move_cell(screen->owner, cell, prepared);
     for (column = 1; column < column_width; column++) {
         boxrig_cell *continuation = cell_at(
@@ -3278,6 +3281,7 @@ static void expand_wide_range(
     size_t *start,
     size_t *end)
 {
+    boxrig_text_workload_observe_wide_range();
     if (*end > screen->columns) {
         *end = screen->columns;
     }

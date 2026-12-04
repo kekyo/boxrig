@@ -713,12 +713,14 @@ typedef struct boxrig_text_workload_counters {
     size_t recognizer_metadata_steps;
     size_t recognizer_finalize_steps;
     size_t hyperlink_scan_cells;
+    size_t wide_range_checks;
 } boxrig_text_workload_counters;
 
 void boxrig_text_workload_counters_reset(void);
 void boxrig_text_workload_counters_read(
     boxrig_text_workload_counters *counters_out);
 void boxrig_text_workload_observe_placeholder_cell(void);
+void boxrig_text_workload_observe_wide_range(void);
 void boxrig_text_workload_observe_ascii_batch(size_t count);
 void boxrig_text_workload_observe_recognizer_event_queue(size_t count);
 void boxrig_text_workload_observe_recognizer_prepare_step(bool budgeted);
@@ -731,6 +733,7 @@ void boxrig_text_workload_observe_recognizer_finalize(size_t count);
 void boxrig_text_workload_observe_hyperlink_scan_cells(size_t count);
 #else
 #define boxrig_text_workload_observe_placeholder_cell() ((void)0)
+#define boxrig_text_workload_observe_wide_range() ((void)0)
 #define boxrig_text_workload_observe_ascii_batch(count) ((void)(count))
 #define boxrig_text_workload_observe_recognizer_event_queue(count) \
     ((void)(count))

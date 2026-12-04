@@ -385,8 +385,29 @@ static bool test_wrapped_tail_edit(size_t fragments)
     return true;
 }
 
+static bool test_single_width_overwrite(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    boxrig_terminal *terminal;
+    config.rows = 2;
+    config.columns = 8;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    CHECK(feed_and_check(terminal, "abc"));
+    boxrig_text_workload_counters_reset();
+    CHECK(feed_and_check(terminal, "\033[1;2H\xc3\xa9"));
+    boxrig_text_workload_counters work;
+    boxrig_text_workload_counters_read(&work);
+    CHECK(work.wide_range_checks == 0);
+    boxrig_cell_view cell;
+    CHECK(boxrig_terminal_get_cell(terminal, 0, 2, &cell) == BOXRIG_STATUS_OK);
+    CHECK(cell.text_length == 1 && cell.text[0] == 'c');
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
 int main(void)
 {
+    if (!test_single_width_overwrite()) return 1;
     if (!test_wrapped_tail_edit(16) || !test_wrapped_tail_edit(96)) return 1;
     if (!test_image_payload_does_not_rescan_text()) {
         return 1;

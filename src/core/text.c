@@ -37,6 +37,11 @@ static void text_workload_sync_fragment(void)
     text_workload_add(&text_workload_counters.synced_fragments, 1u);
 }
 
+void boxrig_text_workload_observe_wide_range(void)
+{
+    text_workload_add(&text_workload_counters.wide_range_checks, 1u);
+}
+
 void boxrig_text_workload_observe_placeholder_cell(void)
 {
     text_workload_add(&text_workload_counters.placeholder_cells, 1u);
