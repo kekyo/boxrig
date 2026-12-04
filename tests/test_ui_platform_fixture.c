@@ -3514,6 +3514,70 @@ static bool common_block_presentation_fixture(void)
     return true;
 }
 
+#if defined(BOXRIG_TEST_ROW_READS)
+#include "ui/color_private.h"
+
+static size_t cell_reads;
+static size_t resolved_cells;
+
+boxrig_status __real_boxrig_terminal_get_cell(const boxrig_terminal *,
+    size_t, size_t, boxrig_cell_view *);
+boxrig_status __wrap_boxrig_terminal_get_cell(const boxrig_terminal *terminal,
+    size_t row, size_t column, boxrig_cell_view *cell)
+{
+    cell_reads++;
+    return __real_boxrig_terminal_get_cell(terminal, row, column, cell);
+}
+
+boxrig_ui_status __real_boxrig_ui_color_resolve_cell(const boxrig_terminal *,
+    const boxrig_cell_view *, const boxrig_ui_text_annotation_style *, uint8_t,
+    boxrig_ui_color_filter_result *, boxrig_ui_color_filter_input *);
+boxrig_ui_status __wrap_boxrig_ui_color_resolve_cell(const boxrig_terminal *terminal,
+    const boxrig_cell_view *cell, const boxrig_ui_text_annotation_style *style,
+    uint8_t opacity, boxrig_ui_color_filter_result *result, boxrig_ui_color_filter_input *input)
+{
+    resolved_cells++;
+    return __real_boxrig_ui_color_resolve_cell(terminal, cell, style, opacity, result, input);
+}
+
+static bool test_single_cell_overlay_reads(void)
+{
+    platform_renderer_fixture renderer;
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    boxrig_ui_view_config view_config = boxrig_ui_view_config_default();
+    boxrig_terminal *terminal;
+    boxrig_ui_model *model;
+    boxrig_ui_view *view;
+    const char input[] = "\033[?25l\033[3;3Hsample row";
+    config.rows = 45;
+    config.columns = 118;
+    CHECK(create_platform_renderer(&renderer));
+    CHECK(size_platform_renderer(&renderer, config.rows, config.columns));
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    CHECK(boxrig_ui_model_create(terminal, &model) == BOXRIG_UI_OK);
+    CHECK(boxrig_ui_view_create(model, &view_config, &view) == BOXRIG_UI_OK);
+    CHECK(feed_bytes(terminal, input, sizeof(input) - 1));
+    CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+    CHECK(draw_platform_view(&renderer, view, NULL));
+    for (size_t frame = 0; frame < 3; frame++) {
+        platform_rgb pixel;
+        CHECK(get_platform_pixel(&renderer, 0, 0, &pixel));
+        boxrig_ui_dirty dirty = {.row = 2, .row_count = 1, .column = 7, .column_count = 1};
+        cell_reads = resolved_cells = 0;
+        CHECK(boxrig_ui_view_invalidate(view, BOXRIG_UI_DIRTY_OVERLAY, dirty) == BOXRIG_UI_OK);
+        CHECK(draw_platform_view(&renderer, view, NULL));
+        printf("single-cell overlay: %zu cell reads, %zu color resolutions\n",
+            cell_reads, resolved_cells);
+        CHECK(cell_reads <= 24 && resolved_cells <= 5);
+    }
+    boxrig_ui_view_destroy(view);
+    boxrig_ui_model_destroy(model);
+    boxrig_terminal_destroy(terminal);
+    destroy_platform_renderer(&renderer);
+    return true;
+}
+#endif
+
 #if defined(BOXRIG_TEST_FRONTEND_D3D11)
 int boxrig_test_d3d11_fixture(D3D_DRIVER_TYPE driver)
 {
@@ -3529,6 +3593,9 @@ int boxrig_test_d3d11_fixture(D3D_DRIVER_TYPE driver)
 #else
 int main(void)
 {
+#if defined(BOXRIG_TEST_ROW_READS)
+    if (!test_single_cell_overlay_reads()) return 1;
+#endif
     if (!common_logical_cell_order_fixture()) return 1;
     if (!common_block_presentation_fixture()) return 1;
     if (!common_block_geometry_fixture()) return 1;

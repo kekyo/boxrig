@@ -191,9 +191,10 @@ static bool self_test(void)
             update_result result;
             CHECK(measure(modes[i], 3, 24, 3, cursor != 0, "-", &result));
             CHECK(result.work.row_raster_count == 9);
-            /* Every frame validates each visible row once, including the
-             * cursor row and rows already checked during model updates. */
-            CHECK(result.work.signature_cell_count == 3 * 24 * 3);
+            /* Repainting accepted content reuses its signatures. Each
+             * changed model row is still validated once, including cursors. */
+            size_t signature_cells = strcmp(modes[i], "expose") == 0 ? 0 : 3 * 24 * 3;
+            CHECK(result.work.signature_cell_count == signature_cells);
             CHECK(result.work.cluster_visit_count <= 3 * 24 * 3 * 8);
             CHECK(result.work.font_description_count <= 3 * 3);
             /* A paint slice may include neighboring ink for antialiasing,

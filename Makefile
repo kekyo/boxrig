@@ -2528,12 +2528,13 @@ $(OPENGL_RUNTIME_TEST_BINARY): tests/test_opengl_runtime.c \
 $(OPENGL_RENDERER_FIXTURE_TEST_BINARY): tests/test_ui_platform_fixture.c \
 		tests/opengl_host.c tests/opengl_host.h src/opengl/renderer.h \
 		$(OPENGL_RENDERER_LIBRARY) $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
-	$(CC) $(CPPFLAGS) -DBOXRIG_TEST_FRONTEND_OPENGL=1 -Isrc -Itests \
+	$(CC) $(CPPFLAGS) -DBOXRIG_TEST_FRONTEND_OPENGL=1 -DBOXRIG_TEST_ROW_READS -Isrc -Itests \
 		$(PROJECT_CPPFLAGS) $(POSIX_CPPFLAGS) $(OPENGL_RENDERER_CPPFLAGS) \
 		$(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) \
 		tests/test_ui_platform_fixture.c tests/opengl_host.c \
 		$(OPENGL_RENDERER_LIBRARY) $(UI_LIBRARY) $(LIBRARY) \
-		-Wl,--wrap=pango_shape_item $(OPENGL_RENDERER_LIBS) $(SANITIZERS) -o $@
+		-Wl,--wrap=pango_shape_item -Wl,--wrap=boxrig_terminal_get_cell \
+		-Wl,--wrap=boxrig_ui_color_resolve_cell $(OPENGL_RENDERER_LIBS) $(SANITIZERS) -o $@
 
 $(UI_TEST_BINARY): tests/test_ui.c $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) tests/test_ui.c $(UI_LIBRARY) $(LIBRARY) -Wl,--wrap=malloc $(SANITIZERS) -o $@
@@ -2802,8 +2803,9 @@ $(PANGO_CAIRO_FIXTURE_TEST_BINARY): tests/test_ui_platform_fixture.c \
 		$(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) -Isrc $(POSIX_CPPFLAGS) \
 		$(PANGO_CAIRO_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) \
-		-DBOXRIG_TEST_FRONTEND_PANGO_CAIRO $< \
+		-DBOXRIG_TEST_FRONTEND_PANGO_CAIRO -DBOXRIG_TEST_ROW_READS $< \
 		src/pangocairo/renderer.c $(PANGO_CANDIDATE_OBJECT) $(UI_LIBRARY) $(LIBRARY) \
+		-Wl,--wrap=boxrig_terminal_get_cell -Wl,--wrap=boxrig_ui_color_resolve_cell \
 		$(PANGO_CAIRO_LIBS) $(SANITIZERS) -o $@
 
 $(X11_COMPONENT_FIXTURE_TEST_BINARY): \
