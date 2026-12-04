@@ -417,6 +417,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_terminal_image_handle_at "
     "boxrig_terminal_get_image "
     "boxrig_terminal_image_placement_count "
+    "boxrig_terminal_next_image_placement "
     "boxrig_terminal_get_image_placement "
     "boxrig_terminal_take_image_dirty "
     "boxrig_terminal_invalidate "

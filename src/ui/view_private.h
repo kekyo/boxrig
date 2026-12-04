@@ -16,6 +16,12 @@
 /* Off-grid paint location, outside the interactive viewport and its color caches. */
 #define BOXRIG_UI_HISTORY_ROW SIZE_MAX
 
+/* Collect active placements in one pass and sort them in backend paint order.
+ * On success the caller owns the array; an empty or failed result is NULL. */
+int boxrig_ui_snapshot_image_placements(const boxrig_terminal *terminal,
+    boxrig_image_placement_view **placements_out, size_t *count_out,
+    int (*compare)(const void *, const void *));
+
 /* Identifies the slice of history displayed above logical PTY row zero. */
 typedef struct boxrig_ui_leading_row {
     unsigned int height;

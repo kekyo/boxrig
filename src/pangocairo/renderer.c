@@ -445,47 +445,6 @@ static int compare_image_placements(const void *left, const void *right)
     return 0;
 }
 
-static int snapshot_image_placements(
-    const boxrig_terminal *terminal,
-    boxrig_image_placement_view **placements_out,
-    size_t *placement_count_out)
-{
-    size_t count = boxrig_terminal_image_placement_count(terminal);
-    boxrig_image_placement_view *placements = NULL;
-    size_t index;
-
-    *placements_out = NULL;
-    *placement_count_out = 0;
-    if (count > SIZE_MAX / sizeof(*placements)) {
-        return -1;
-    }
-    if (count != 0) {
-        placements = malloc(count * sizeof(*placements));
-        if (placements == NULL) {
-            return -1;
-        }
-    }
-    for (index = 0; index < count; index++) {
-        if (boxrig_terminal_get_image_placement(
-                terminal,
-                index,
-                &placements[index]) != BOXRIG_STATUS_OK) {
-            free(placements);
-            return -1;
-        }
-    }
-    if (count > 1) {
-        qsort(
-            placements,
-            count,
-            sizeof(*placements),
-            compare_image_placements);
-    }
-    *placements_out = placements;
-    *placement_count_out = count;
-    return 0;
-}
-
 static void clear_outline_masks(boxrig_pango_cairo_renderer *renderer)
 {
     if (renderer->box_scratch != NULL) {
@@ -6648,10 +6607,8 @@ static int draw_renderer(
         for (row = 0; row < rows; row++) renderer->row_cache[row].verified_this_frame = false;
     }
     if (synchronize_image_cache(renderer, terminal) == -1 ||
-        snapshot_image_placements(
-            terminal,
-            &placements,
-            &placement_count) == -1) {
+        boxrig_ui_snapshot_image_placements(terminal, &placements, &placement_count,
+            compare_image_placements) == -1) {
         goto cleanup;
     }
     clear_dirty_intervals(renderer->logical_dirty, rows);

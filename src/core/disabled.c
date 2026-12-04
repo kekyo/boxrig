@@ -259,6 +259,14 @@ boxrig_status boxrig_terminal_get_image(
     return BOXRIG_STATUS_INVALID_ARGUMENT;
 }
 
+const boxrig_image_placement_view *boxrig_terminal_next_image_placement(
+    const boxrig_terminal *terminal, size_t *cursor)
+{
+    (void)terminal;
+    (void)cursor;
+    return NULL;
+}
+
 size_t boxrig_terminal_image_placement_count(
     const boxrig_terminal *terminal)
 {

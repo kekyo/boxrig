@@ -1677,42 +1677,6 @@ static int compare_placements(const void *left, const void *right)
                : a->placement_creation_serial > b->placement_creation_serial;
 }
 
-static int snapshot_placements(
-    const boxrig_terminal *terminal,
-    boxrig_image_placement_view **placements_out,
-    size_t *count_out)
-{
-    size_t count = boxrig_terminal_image_placement_count(terminal);
-    boxrig_image_placement_view *placements;
-    size_t index;
-
-    *placements_out = NULL;
-    *count_out = 0;
-    if (count == 0) {
-        return 0;
-    }
-    if (count > SIZE_MAX / sizeof(*placements)) {
-        return -1;
-    }
-    placements = malloc(count * sizeof(*placements));
-    if (placements == NULL) {
-        return -1;
-    }
-    for (index = 0; index < count; index++) {
-        if (boxrig_terminal_get_image_placement(
-                terminal,
-                index,
-                &placements[index]) != BOXRIG_STATUS_OK) {
-            free(placements);
-            return -1;
-        }
-    }
-    qsort(placements, count, sizeof(*placements), compare_placements);
-    *placements_out = placements;
-    *count_out = count;
-    return 0;
-}
-
 static bool placement_target(
     boxrig_ogl_renderer *renderer,
     const boxrig_terminal *terminal,
@@ -3512,7 +3476,8 @@ static int render_frame(
             composition,
             &composition_view) == -1 ||
         prepare_candidates(renderer, view, &composition_view, cursor, &candidate) == -1 ||
-        snapshot_placements(terminal, &placements, &placement_count) == -1) {
+        boxrig_ui_snapshot_image_placements(terminal, &placements, &placement_count,
+            compare_placements) == -1) {
         goto cleanup;
     }
 begin_frame:
