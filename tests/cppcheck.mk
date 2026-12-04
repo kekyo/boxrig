@@ -1,4 +1,4 @@
-# Run this target directly in CI without probing the native build dependencies.
+# Static analysis of the library and sample applications.
 CPPCHECK ?= cppcheck
 CPPCHECK_JOBS ?= 2
 BUILD_DIR ?= build
