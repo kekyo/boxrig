@@ -571,9 +571,10 @@ static void metrics_add_bytes(
 }
 
 static boxrig_text_line_metrics measure_logical_line(
-    const boxrig_screen *screen,
+    boxrig_screen *screen,
     boxrig_text_screen text_screen,
     size_t line_start,
+    size_t first_dirty,
     size_t line_end)
 {
     boxrig_text_line_metrics metrics;
@@ -583,7 +584,20 @@ static boxrig_text_line_metrics measure_logical_line(
     memset(&metrics, 0, sizeof(metrics));
     metrics.hash_a = UINT64_C(1469598103934665603);
     metrics.hash_b = UINT64_C(7809847782465536322);
-    for (fragment_index = line_start;
+    if (first_dirty > line_start) {
+        const boxrig_text_fragment_metadata *previous =
+            document_fragment_metadata(screen, text_screen, first_dirty - 1);
+        if (previous->prefix_valid) {
+            metrics.hash_a = previous->prefix.hash_a;
+            metrics.hash_b = previous->prefix.hash_b;
+            metrics.byte_length = previous->prefix.byte_length;
+            previous_end = previous->prefix.end_column;
+            metrics.has_text = previous_end != 0;
+        } else {
+            first_dirty = line_start;
+        }
+    }
+    for (fragment_index = first_dirty;
          fragment_index < line_end;
          fragment_index++) {
         size_t fragment_offset =
@@ -620,6 +634,13 @@ static boxrig_text_line_metrics measure_logical_line(
                 (const uint8_t *)boxrig_cell_text(cell),
                 cell->text_length);
             previous_end = logical_column + width;
+        }
+        if (fragment_index + 1 < line_end) {
+            boxrig_text_fragment_metadata *fragment =
+                mutable_document_fragment_metadata(screen, text_screen, fragment_index);
+            fragment->prefix = (boxrig_text_prefix){metrics.hash_a, metrics.hash_b,
+                metrics.byte_length, previous_end};
+            fragment->prefix_valid = !metrics.overflow;
         }
     }
     metrics.projected_end_column = previous_end;
@@ -710,7 +731,7 @@ static bool sync_document(
         boxrig_text_line_metrics metrics;
         bool preserve = line_id_valid(line_id) &&
                         first->logical_column_offset == 0;
-        bool needs_sync = false;
+        size_t first_dirty = line_end;
         bool newly_created = false;
         size_t fragment_index;
 
@@ -733,9 +754,7 @@ static bool sync_document(
                 candidate->logical_column_offset != expected_offset) {
                 preserve = false;
             }
-            if (candidate->needs_sync) {
-                needs_sync = true;
-            }
+            if (candidate->needs_sync && first_dirty == line_end) first_dirty = fragment_index;
             if (candidate->newly_created) {
                 newly_created = true;
             }
@@ -758,10 +777,9 @@ static bool sync_document(
                 line_id)) {
             preserve = false;
         }
-        if (!preserve) {
-            needs_sync = true;
-        }
-        if (!needs_sync && !newly_created) {
+        /* Splits, joins and reflow invalidate prefix positions. */
+        if (!preserve || newly_created) first_dirty = line_start;
+        if (first_dirty == line_end) {
             line_start = line_end;
             continue;
         }
@@ -769,6 +787,7 @@ static bool sync_document(
             screen,
             text_screen,
             line_start,
+            first_dirty,
             line_end);
         if (metrics.overflow) {
             screen->text_identity_limit = true;

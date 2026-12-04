@@ -54,6 +54,15 @@ static inline const char *boxrig_cell_text(const boxrig_cell *cell)
                ? cell->text_storage.bytes : cell->text_storage.heap;
 }
 
+/* Projection state at the end of a soft-wrapped fragment. The next
+ * fragment can resume hashing, including spaces between occupied cells. */
+typedef struct boxrig_text_prefix {
+    uint64_t hash_a;
+    uint64_t hash_b;
+    size_t byte_length;
+    size_t end_column;
+} boxrig_text_prefix;
+
 typedef struct boxrig_text_fragment_metadata {
     boxrig_text_line_id line_id;
     size_t logical_column_offset;
@@ -64,6 +73,8 @@ typedef struct boxrig_text_fragment_metadata {
     size_t projected_end_column;
     bool needs_sync;
     bool newly_created;
+    bool prefix_valid;
+    boxrig_text_prefix prefix;
 } boxrig_text_fragment_metadata;
 
 typedef struct boxrig_hyperlink_entry {
