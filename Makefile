@@ -1,5 +1,8 @@
 .DEFAULT_GOAL := all
 
+include tests/cppcheck.mk
+test: test-cppcheck
+
 .PHONY: test-package-licenses
 test-package-licenses:
 	sh tests/check_package_licenses.sh "$(MAKE)"

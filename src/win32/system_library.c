@@ -18,6 +18,8 @@ HMODULE boxrig_win32_load_system_library(
     /* An absolute path avoids requiring the Windows 7 loader-update flags. */
     path[length++] = L'\\';
     memcpy(path + length, name, (name_length + 1) * sizeof(WCHAR));
+    /* The loader returns a module handle independent of the path buffer. */
+    /* cppcheck-suppress returnDanglingLifetime */
     return load_library(path);
 }
 

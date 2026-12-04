@@ -185,7 +185,7 @@ boxrig_ui_status boxrig_wayland_background_effect_set(boxrig_wayland_background_
 bool boxrig_wayland_background_effect_ready(const boxrig_wayland_background_effect *owner)
 { return owner != NULL && owner->ready; }
 boxrig_ui_background_effect_state boxrig_wayland_background_effect_get_state(const boxrig_wayland_background_effect *owner)
-{ return owner == NULL ? (boxrig_ui_background_effect_state){0} : owner->state; }
+{ return owner != NULL ? owner->state : (boxrig_ui_background_effect_state){0}; }
 void boxrig_wayland_background_effect_destroy(boxrig_wayland_background_effect *owner)
 {
     if (owner == NULL) return;

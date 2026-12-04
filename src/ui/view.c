@@ -6671,7 +6671,7 @@ boxrig_ui_status boxrig_ui_view_set_background_color(
 
 boxrig_ui_rgba boxrig_ui_view_get_background_color(const boxrig_ui_view *view)
 {
-    return view == NULL ? (boxrig_ui_rgba){0} : view->background_color;
+    return view != NULL ? view->background_color : (boxrig_ui_rgba){0};
 }
 
 boxrig_ui_status boxrig_ui_view_set_background_image(boxrig_ui_view *view,
@@ -6708,7 +6708,7 @@ boxrig_ui_status boxrig_ui_view_set_background_image(boxrig_ui_view *view,
 
 boxrig_ui_background_image_view boxrig_ui_view_get_background_image(const boxrig_ui_view *view)
 {
-    return view == NULL ? (boxrig_ui_background_image_view){0} : view->background_image;
+    return view != NULL ? view->background_image : (boxrig_ui_background_image_view){0};
 }
 
 boxrig_ui_status boxrig_ui_view_set_cell_background_mode(
