@@ -56,6 +56,8 @@ typedef struct boxrig_ogl_row_shape {
     boxrig_text_layout *layout;
     boxrig_text_direction direction;
     bool logical_order;
+    /* Some spans have rectangle geometry only; font mode needs a new shape. */
+    bool has_unshaped_blocks;
     size_t glyph_count;
     size_t missing_glyph_count;
 } boxrig_ogl_row_shape;
@@ -125,6 +127,7 @@ int boxrig_ogl_text_provider_shape_row(
     boxrig_ogl_text_provider *provider,
     const boxrig_terminal *terminal,
     size_t row,
+    boxrig_ui_block_glyph_mode block_mode,
     boxrig_ogl_row_shape *shape_out);
 
 /* Analyze a retained fragment without producing glyphs or touching the viewport.
