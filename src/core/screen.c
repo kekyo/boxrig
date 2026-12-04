@@ -2230,14 +2230,12 @@ static void reverse_row_pointers(
     }
 }
 
-static void rotate_full_screen_rows(
-    boxrig_screen *screen,
+static void rotate_row_pointers(
+    boxrig_cell **row_cells,
+    size_t rows,
     size_t shift,
     bool downward)
 {
-    boxrig_cell **row_cells = screen->active->row_cells;
-    size_t rows = screen->rows;
-
     if (shift == 1) {
         boxrig_cell *recycled = downward ? row_cells[rows - 1] : row_cells[0];
 
@@ -2267,46 +2265,18 @@ static void move_rows(
     size_t count)
 {
     size_t row;
-    size_t column;
     boxrig_cell **row_cells = screen->active->row_cells;
 
     if (count == 0 || destination == source) {
         return;
     }
-    if (destination == 0 && source + count == screen->rows) {
-        rotate_full_screen_rows(screen, source, false);
-    } else if (source == 0 && destination + count == screen->rows) {
-        rotate_full_screen_rows(screen, destination, true);
+    /* The caller erases the recycled rows, releasing their owned cells. */
+    if (destination < source) {
+        size_t shift = source - destination;
+        rotate_row_pointers(row_cells + destination, count + shift, shift, false);
     } else {
-        /* Partial regions keep their row mapping and move owned cells in
-         * overwrite-safe order. Only destinations outside the source range
-         * still own text that must be released. */
-        for (row = destination; row < destination + count; row++) {
-            if (row < source || row >= source + count) {
-                for (column = 0; column < screen->columns; column++) {
-                    cell_destroy(screen->owner, &row_cells[row][column]);
-                }
-            }
-        }
-        for (size_t offset = 0; offset < count; offset++) {
-            size_t position = destination < source ? offset : count - 1 - offset;
-            boxrig_cell *target = row_cells[destination + position];
-            boxrig_cell *origin = row_cells[source + position];
-
-            memmove(target, origin, screen->columns * sizeof(*target));
-        }
-        /* These source slots now alias the moved text, so clear them without
-         * releasing their pointers. The caller erases their row metadata. */
-        for (row = source; row < source + count; row++) {
-            if (row < destination || row >= destination + count) {
-                boxrig_cell *vacated = row_cells[row];
-
-                memset(vacated, 0, screen->columns * sizeof(*vacated));
-                for (column = 0; column < screen->columns; column++) {
-                    vacated[column].column_width = 1;
-                }
-            }
-        }
+        size_t shift = destination - source;
+        rotate_row_pointers(row_cells + source, count + shift, shift, true);
     }
     memmove(
         &screen->active->line_soft_wrapped[destination],
