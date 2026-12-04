@@ -315,8 +315,44 @@ static bool test_reflow_preserves_moved_line_identity(void)
     return true;
 }
 
+static bool test_image_payload_does_not_rescan_text(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    size_t consumed;
+    CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)"A", 1, &consumed) ==
+          BOXRIG_STATUS_OK && consumed == 1);
+    uint64_t revision = boxrig_terminal_text_revision(terminal);
+    boxrig_text_workload_counters_reset();
+
+    const char *chunks[] = {"\033_Ga=t,f=32,s=1,v=1,i=42,q=2;", "AQID", "BA==", "\033\\"};
+    for (size_t i = 0; i < sizeof(chunks) / sizeof(chunks[0]); i++) {
+        size_t length = strlen(chunks[i]);
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)chunks[i], length,
+            &consumed) == BOXRIG_STATUS_OK && consumed == length);
+    }
+    CHECK(boxrig_terminal_image_count(terminal) == 1);
+    CHECK(boxrig_terminal_text_revision(terminal) == revision);
+    boxrig_text_workload_counters work;
+    boxrig_text_workload_counters_read(&work);
+    fprintf(stderr, "text fragments scanned during image transfer: %zu\n",
+        work.synced_fragments);
+    CHECK(work.synced_fragments == 0);
+
+    CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)"B", 1, &consumed) ==
+          BOXRIG_STATUS_OK && consumed == 1);
+    CHECK(boxrig_terminal_text_revision(terminal) != revision);
+    CHECK(check_against_full_sync(terminal));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
 int main(void)
 {
+    if (!test_image_payload_does_not_rescan_text()) {
+        return 1;
+    }
     if (!test_reflow_preserves_moved_line_identity()) {
         return 1;
     }

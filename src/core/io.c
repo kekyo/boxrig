@@ -31,7 +31,7 @@ boxrig_status boxrig_terminal_feed(
 #if BOXRIG_FEATURE_KITTY_GRAPHICS
     boxrig_kitty_graphics_refresh_placeholders(terminal);
 #endif
-    boxrig_screen_text_sync(&terminal->screen);
+    if (terminal->screen.text_sync_pending) boxrig_screen_text_sync(&terminal->screen);
 #endif
     return status;
 }
@@ -118,7 +118,7 @@ boxrig_status boxrig_terminal_finish_input(boxrig_terminal *terminal)
 #if BOXRIG_FEATURE_KITTY_GRAPHICS
     boxrig_kitty_graphics_refresh_placeholders(terminal);
 #endif
-    boxrig_screen_text_sync(&terminal->screen);
+    if (terminal->screen.text_sync_pending) boxrig_screen_text_sync(&terminal->screen);
 #endif
     return status;
 }
