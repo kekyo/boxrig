@@ -2698,6 +2698,25 @@ static bool opengl_glyph_cache_pressure_fixture(void)
                 renderer.target.height, (int)(pixel % renderer.target.width),
                 (int)(pixel / renderer.target.width), reference + pixel * 4));
         }
+        if (pass == 0) {
+            /* A was drawn last in DCBA. Making room for E must keep A for
+             * the very next cell, even when all four used the same frame. */
+            CHECK(feed_bytes(terminal, "\033[HDCBA", 7));
+            CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+            CHECK(draw_platform_view(&renderer, view, NULL));
+            CHECK(opengl_host_read_pixel(renderer.host, renderer.target.draw_framebuffer,
+                renderer.target.height, 0, 0, rgba));
+            CHECK(boxrig_ogl_renderer_get_render_statistics(renderer.renderer, &before) == 0);
+            CHECK(feed_bytes(terminal, "\033[HEABA", 7));
+            CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+            CHECK(draw_platform_view(&renderer, view, NULL));
+            CHECK(boxrig_ogl_renderer_get_render_statistics(renderer.renderer, &after) == 0);
+            fprintf(stderr, "Glyph uploads for one new glyph at capacity: %zu\n",
+                after.grayscale_glyph_upload_count - before.grayscale_glyph_upload_count);
+            CHECK(after.grayscale_glyph_upload_count - before.grayscale_glyph_upload_count == 1);
+            CHECK(opengl_host_read_pixel(renderer.host, renderer.target.draw_framebuffer,
+                renderer.target.height, 0, 0, rgba));
+        }
         for (iteration = 0; iteration < 95; iteration++) {
             /* Striding through the glyph set also exercises colliding keys in
              * the small index, rather than only adjacent font glyph numbers. */
