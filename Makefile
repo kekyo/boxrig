@@ -2527,7 +2527,7 @@ $(OPENGL_RENDERER_FIXTURE_TEST_BINARY): tests/test_ui_platform_fixture.c \
 		$(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) \
 		tests/test_ui_platform_fixture.c tests/opengl_host.c \
 		$(OPENGL_RENDERER_LIBRARY) $(UI_LIBRARY) $(LIBRARY) \
-		$(OPENGL_RENDERER_LIBS) $(SANITIZERS) -o $@
+		-Wl,--wrap=pango_shape_item $(OPENGL_RENDERER_LIBS) $(SANITIZERS) -o $@
 
 $(UI_TEST_BINARY): tests/test_ui.c $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) tests/test_ui.c $(UI_LIBRARY) $(LIBRARY) -Wl,--wrap=malloc $(SANITIZERS) -o $@

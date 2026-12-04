@@ -30,6 +30,7 @@ static D3D_DRIVER_TYPE d3d11_fixture_driver;
 #include <GL/glext.h>
 #include <cairo/cairo.h>
 #include <fontconfig/fontconfig.h>
+#include <pango/pango.h>
 #else
 #error A platform fixture frontend must be selected
 #endif
@@ -3319,6 +3320,21 @@ static bool common_block_geometry_fixture(void)
     return true;
 }
 
+#if defined(BOXRIG_TEST_FRONTEND_OPENGL)
+static size_t isolated_block_shapes;
+
+void __real_pango_shape_item(PangoItem *, const char *, int, PangoLogAttr *,
+    PangoGlyphString *, PangoShapeFlags);
+void __wrap_pango_shape_item(PangoItem *item, const char *text, int length,
+    PangoLogAttr *attrs, PangoGlyphString *glyphs, PangoShapeFlags flags)
+{
+    if (text != NULL && length >= 3 && item->offset == 0 &&
+        item->length == 3 && memcmp(text, "█", 3) == 0)
+        isolated_block_shapes++;
+    __real_pango_shape_item(item, text, length, attrs, glyphs, flags);
+}
+#endif
+
 static bool common_block_mode_switch_fixture(void)
 {
     boxrig_terminal_config config = boxrig_terminal_config_default();
@@ -3329,14 +3345,13 @@ static bool common_block_mode_switch_fixture(void)
     boxrig_ui_view *view = NULL;
     config.rows = 2;
     config.columns = 8;
-    options.block_glyph_mode = BOXRIG_UI_BLOCK_GLYPH_FONT;
     CHECK(create_platform_renderer(&renderer));
 #if defined(BOXRIG_TEST_FRONTEND_OPENGL)
     CHECK(boxrig_ogl_renderer_set_composited_scrollbar(renderer.renderer, false, 0) == 0);
 #endif
     CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
     const char content[] = "\033[?25l\033[38;2;136;136;136;48;2;32;32;32m\033[2J"
-        "████\033[2;1HA░▒▓█\xcc\x81";
+        "█\033[38;2;192;192;192m█\033[38;2;136;136;136m██\033[2;1HA░▒▓█\xcc\x81";
     CHECK(feed_bytes(terminal, content, sizeof(content) - 1));
     CHECK(boxrig_ui_model_create(terminal, &model) == BOXRIG_UI_OK);
     CHECK(boxrig_ui_view_create(model, &options, &view) == BOXRIG_UI_OK);
@@ -3345,11 +3360,28 @@ static bool common_block_mode_switch_fixture(void)
     size_t height = config.rows * renderer.cell_height;
     platform_rgb *font = calloc(width * height, sizeof(*font));
     CHECK(font != NULL);
+#if defined(BOXRIG_TEST_FRONTEND_OPENGL)
+    /* The first block is a whole paint run. Rectangle drawing already has
+     * everything it needs from the cell, even with a different color next to it. */
+    isolated_block_shapes = 0;
+    CHECK(draw_platform_view(&renderer, view, NULL));
+    fprintf(stderr, "Isolated block font shapes in rectangle mode: %zu\n", isolated_block_shapes);
+    CHECK(isolated_block_shapes == 0);
+    for (size_t column = 0; column < 2; column++) {
+        platform_rgb pixel;
+        CHECK(get_platform_pixel(&renderer, (int)(column * renderer.cell_width), 0, &pixel));
+        uint8_t expected = column == 0 ? 136 : 192;
+        CHECK(pixel.red == expected && pixel.green == expected && pixel.blue == expected);
+    }
+#endif
     for (size_t phase = 0; phase < 4; phase++) {
         boxrig_ui_block_glyph_mode mode = phase % 2 == 0
             ? BOXRIG_UI_BLOCK_GLYPH_FONT : BOXRIG_UI_BLOCK_GLYPH_RECTANGLES;
         CHECK(boxrig_ui_view_set_block_glyph_mode(view, mode) == BOXRIG_UI_OK);
         CHECK(draw_platform_view(&renderer, view, NULL));
+#if defined(BOXRIG_TEST_FRONTEND_OPENGL)
+        if (phase == 0) CHECK(isolated_block_shapes > 0);
+#endif
         /* A partial repaint must not reintroduce font edges or old pixels. */
         if (phase == 3) {
             CHECK(boxrig_ui_view_invalidate(view, BOXRIG_UI_DIRTY_OVERLAY,
@@ -3365,6 +3397,7 @@ static bool common_block_mode_switch_fixture(void)
                     pixel.green == font[y * width + x].green && pixel.blue == font[y * width + x].blue);
             } else {
                 uint8_t expected = x < 4 * renderer.cell_width ? 136 : 32;
+                if (x >= renderer.cell_width && x < 2 * renderer.cell_width) expected = 192;
                 CHECK(pixel.red == expected && pixel.green == expected && pixel.blue == expected);
             }
         }

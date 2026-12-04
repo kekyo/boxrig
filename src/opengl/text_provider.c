@@ -996,9 +996,28 @@ static int build_layout(
     return 0;
 }
 
-static int shape_items(boxrig_ogl_row_shape *shape)
+/* A fallback font can split a grapheme. Only skip shaping when the paint
+ * run covers exactly one complete, independently drawable block. Both the
+ * Pango items and the terminal clusters are in logical byte order. */
+static uint32_t isolated_rectangle_block(const boxrig_ogl_row_shape *shape,
+    const PangoItem *item, size_t *cluster_index)
+{
+    size_t offset = (size_t)item->offset;
+    uint32_t block = boxrig_ui_block_glyph_utf8(shape->text + offset, (size_t)item->length);
+    if (block == 0) return 0;
+    while (*cluster_index + 1 < shape->cluster_count &&
+           shape->clusters[*cluster_index + 1].text_offset <= offset) {
+        (*cluster_index)++;
+    }
+    const boxrig_ogl_logical_cluster *cluster = &shape->clusters[*cluster_index];
+    return cluster->text_offset == offset && cluster->text_length == (size_t)item->length
+        ? block : 0;
+}
+
+static int shape_items(boxrig_ogl_row_shape *shape, boxrig_ui_block_glyph_mode block_mode)
 {
     size_t item_index;
+    size_t cluster_index = 0;
 
     for (item_index = 0; item_index < shape->item_count; item_index++) {
         boxrig_ogl_shaped_item *shaped = &shape->items[item_index];
@@ -1007,17 +1026,6 @@ static int shape_items(boxrig_ogl_row_shape *shape)
         size_t visual_end = 0;
         int glyph_index;
 
-        ((PangoGlyphItem *)shaped->native_item)->glyphs = pango_glyph_string_new();
-        if (((PangoGlyphItem *)shaped->native_item)->glyphs == NULL) {
-            return -1;
-        }
-        pango_shape_item(
-            item,
-            shape->text,
-            (int)shape->text_length,
-            NULL,
-            ((PangoGlyphItem *)shaped->native_item)->glyphs,
-            PANGO_SHAPE_NONE);
         for (size_t offset = 0; offset < shaped->logical_column_count; offset++) {
             size_t visual;
             if (boxrig_text_layout_logical_to_visual(shape->layout,
@@ -1031,6 +1039,31 @@ static int shape_items(boxrig_ogl_row_shape *shape)
         }
         shaped->visual_column = visual_begin;
         shaped->visual_column_count = visual_end - visual_begin;
+        if (block_mode == BOXRIG_UI_BLOCK_GLYPH_RECTANGLES) {
+            uint32_t block = isolated_rectangle_block(shape, item, &cluster_index);
+            if (block != 0) {
+                shaped->spans = malloc(sizeof(*shaped->spans));
+                if (shaped->spans == NULL) return -1;
+                shaped->spans[0] = (boxrig_ui_glyph_span){
+                    .text_offset = (size_t)item->offset, .text_length = (size_t)item->length,
+                    .visual_column = visual_begin, .column_count = visual_end - visual_begin,
+                    .block_character = block};
+                shaped->span_count = 1;
+                shape->has_unshaped_blocks = true;
+                continue;
+            }
+        }
+        ((PangoGlyphItem *)shaped->native_item)->glyphs = pango_glyph_string_new();
+        if (((PangoGlyphItem *)shaped->native_item)->glyphs == NULL) {
+            return -1;
+        }
+        pango_shape_item(
+            item,
+            shape->text,
+            (int)shape->text_length,
+            NULL,
+            ((PangoGlyphItem *)shaped->native_item)->glyphs,
+            PANGO_SHAPE_NONE);
         {
             PangoGlyphString *glyphs = ((PangoGlyphItem *)shaped->native_item)->glyphs;
             shaped->glyph_count = (size_t)glyphs->num_glyphs;
@@ -1184,7 +1217,7 @@ int boxrig_ogl_text_provider_refresh_row_metadata(
 static int shape_collected_clusters(
     boxrig_ogl_text_provider *provider,
     boxrig_text_direction_policy direction_policy,
-    boxrig_ogl_row_shape *shape_out, bool render_glyphs)
+    boxrig_ogl_row_shape *shape_out, bool render_glyphs, boxrig_ui_block_glyph_mode block_mode)
 {
     PangoAttrList *attributes = NULL;
     GList *items = NULL;
@@ -1217,7 +1250,7 @@ static int shape_collected_clusters(
     shape_out->logical_order = direction_policy == BOXRIG_TEXT_DIRECTION_LOGICAL;
     if (prepare_items(provider, shape_out, items) == -1 ||
         build_layout(shape_out, direction, &shape_out->layout) == -1 ||
-        (render_glyphs && shape_items(shape_out) == -1)) {
+        (render_glyphs && shape_items(shape_out, block_mode) == -1)) {
         goto cleanup;
     }
     shape_out->direction = direction;
@@ -1244,6 +1277,7 @@ int boxrig_ogl_text_provider_shape_row(
     boxrig_ogl_text_provider *provider,
     const boxrig_terminal *terminal,
     size_t row,
+    boxrig_ui_block_glyph_mode block_mode,
     boxrig_ogl_row_shape *shape_out)
 {
     size_t rows;
@@ -1260,7 +1294,7 @@ int boxrig_ogl_text_provider_shape_row(
         boxrig_ogl_row_shape_destroy(shape_out);
         return -1;
     }
-    return shape_collected_clusters(provider, provider->direction_policy, shape_out, true);
+    return shape_collected_clusters(provider, provider->direction_policy, shape_out, true, block_mode);
 }
 
 boxrig_ui_status boxrig_ogl_text_provider_fragment_layout(
@@ -1274,7 +1308,8 @@ boxrig_ui_status boxrig_ogl_text_provider_fragment_layout(
     (void)rows;
     boxrig_ogl_row_shape shape = {0};
     if (collect_clusters(terminal, screen, fragment_index, columns, &shape) == -1 ||
-        shape_collected_clusters(provider, provider->direction_policy, &shape, false) == -1) {
+        shape_collected_clusters(provider, provider->direction_policy, &shape, false,
+            BOXRIG_UI_BLOCK_GLYPH_FONT) == -1) {
         boxrig_ogl_row_shape_destroy(&shape);
         return BOXRIG_UI_UNAVAILABLE;
     }
@@ -1337,7 +1372,7 @@ int boxrig_ogl_text_provider_shape_composition(
     return shape_collected_clusters(provider,
         direction == BOXRIG_TEXT_DIRECTION_RTL ? BOXRIG_TEXT_DIRECTION_FORCE_RTL
                                               : BOXRIG_TEXT_DIRECTION_FORCE_LTR,
-        shape, true);
+        shape, true, BOXRIG_UI_BLOCK_GLYPH_FONT);
 failure:
     boxrig_ogl_row_shape_destroy(shape);
     return -1;

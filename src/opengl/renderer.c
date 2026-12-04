@@ -539,6 +539,7 @@ static int update_row_shape(
     boxrig_ogl_renderer *renderer,
     const boxrig_terminal *terminal,
     size_t row,
+    boxrig_ui_block_glyph_mode block_mode,
     bool *changed_out)
 {
     row_cache *cache = &renderer->rows[row];
@@ -576,6 +577,7 @@ static int update_row_shape(
                 renderer->text_provider,
                 terminal,
                 row,
+                block_mode,
                 &replacement) == -1) {
             return -1;
         }
@@ -610,6 +612,7 @@ int boxrig_ogl_renderer_layout_line(
             renderer->text_provider,
             terminal,
             row,
+            BOXRIG_UI_BLOCK_GLYPH_FONT,
             &shape) == -1) {
         return -1;
     }
@@ -2776,15 +2779,19 @@ static int ensure_frame_shapes(
     bool validate_all)
 {
     size_t row;
+    boxrig_ui_block_glyph_mode block_mode = boxrig_ui_view_get_block_glyph_mode(renderer->color_view);
 
     for (row = 0; row < renderer->cached_rows; row++) {
         bool changed;
 
+        if (block_mode == BOXRIG_UI_BLOCK_GLYPH_FONT && renderer->rows[row].shape.has_unshaped_blocks) {
+            renderer->rows[row].valid = false;
+        }
         if (renderer->rows[row].valid && !validate_all &&
             !renderer->shape_dirty[row].dirty) {
             continue;
         }
-        if (update_row_shape(renderer, terminal, row, &changed) == -1) {
+        if (update_row_shape(renderer, terminal, row, block_mode, &changed) == -1) {
             return -1;
         }
         if (changed) {
@@ -3187,7 +3194,8 @@ static bool draw_leading_row(const boxrig_terminal *viewport, void *context)
 {
     boxrig_ogl_renderer *renderer = context;
     boxrig_ogl_row_shape shape;
-    if (boxrig_ogl_text_provider_shape_row(renderer->text_provider, viewport, 0, &shape) == -1) return false;
+    if (boxrig_ogl_text_provider_shape_row(renderer->text_provider, viewport, 0,
+            boxrig_ui_view_get_block_glyph_mode(renderer->color_view), &shape) == -1) return false;
     boxrig_ogl_row_shape visible = renderer->rows[0].shape;
     renderer->rows[0].shape = shape;
     const dirty_interval whole = {.dirty = true, .column_count = renderer->cached_columns};
