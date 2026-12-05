@@ -7,6 +7,13 @@
 #include "boxrig/ui/image.h"
 #include "boxrig/ui/pixel.h"
 #include "pixel_rows.h"
+#include "../simd.h"
+
+#if BOXRIG_ENABLE_SIMD && defined(__SSE2__)
+#include <emmintrin.h>
+#elif defined(BOXRIG_SIMD_NEON)
+#include <arm_neon.h>
+#endif
 
 #include <limits.h>
 #include <stdlib.h>
@@ -134,6 +141,7 @@ static bool sample_coordinate(
     return true;
 }
 
+#if !(BOXRIG_ENABLE_SIMD && defined(__SSE2__)) && !defined(BOXRIG_SIMD_NEON)
 static uint8_t pixel_channel(uint32_t pixel, unsigned int shift)
 {
     return (uint8_t)((pixel >> shift) & UINT32_C(0xff));
@@ -162,6 +170,7 @@ static uint8_t bilinear_channel(
 
     return (uint8_t)((sum + UINT32_C(32768)) / UINT32_C(65536));
 }
+#endif
 
 static uint32_t bilinear_pixel(
     const uint32_t *upper,
@@ -174,6 +183,33 @@ static uint32_t bilinear_pixel(
     size_t right = left + 1 < source_width ? left + 1 : left;
     uint32_t top_left = upper[left], top_right = upper[right];
     uint32_t bottom_left = lower[left], bottom_right = lower[right];
+#if BOXRIG_ENABLE_SIMD && defined(__SSE2__)
+    __m128i zero = _mm_setzero_si128();
+    __m128i l = _mm_unpacklo_epi8(_mm_unpacklo_epi32(_mm_cvtsi32_si128((int)top_left),
+        _mm_cvtsi32_si128((int)bottom_left)), zero);
+    __m128i r = _mm_unpacklo_epi8(_mm_unpacklo_epi32(_mm_cvtsi32_si128((int)top_right),
+        _mm_cvtsi32_si128((int)bottom_right)), zero);
+    __m128i rows = _mm_add_epi16(_mm_mullo_epi16(l, _mm_set1_epi16((short)(256 - horizontal))),
+        _mm_mullo_epi16(r, _mm_set1_epi16((short)horizontal)));
+    /* Horizontal sums are unsigned 16-bit. Bias them for signed multiply-add,
+     * then restore the bias (32768 * 256) together with the final rounding. */
+    rows = _mm_xor_si128(rows, _mm_set1_epi16(INT16_MIN));
+    __m128i pairs = _mm_unpacklo_epi16(rows, _mm_srli_si128(rows, 8));
+    __m128i factors = _mm_set1_epi32((int)((vertical << 16) | (256 - vertical)));
+    __m128i sums = _mm_add_epi32(_mm_madd_epi16(pairs, factors), _mm_set1_epi32(0x808000));
+    __m128i words = _mm_packs_epi32(_mm_srli_epi32(sums, 16), zero);
+    return (uint32_t)_mm_cvtsi128_si32(_mm_packus_epi16(words, zero));
+#elif defined(BOXRIG_SIMD_NEON)
+    uint32x2_t left_pair = vset_lane_u32(bottom_left, vdup_n_u32(top_left), 1);
+    uint32x2_t right_pair = vset_lane_u32(bottom_right, vdup_n_u32(top_right), 1);
+    uint16x8_t l = vmovl_u8(vreinterpret_u8_u32(left_pair));
+    uint16x8_t r = vmovl_u8(vreinterpret_u8_u32(right_pair));
+    uint16x8_t rows = vmlaq_n_u16(vmulq_n_u16(l, (uint16_t)(256 - horizontal)), r, (uint16_t)horizontal);
+    uint32x4_t sums = vmlal_n_u16(vmull_n_u16(vget_low_u16(rows), (uint16_t)(256 - vertical)),
+        vget_high_u16(rows), (uint16_t)vertical);
+    uint16x4_t rounded = vrshrn_n_u32(sums, 16);
+    return vget_lane_u32(vreinterpret_u32_u8(vmovn_u16(vcombine_u16(rounded, rounded))), 0);
+#else
     uint32_t alpha = bilinear_channel(
         top_left,
         top_right,
@@ -208,6 +244,7 @@ static uint32_t bilinear_pixel(
         vertical);
 
     return (alpha << 24) | (red << 16) | (green << 8) | blue;
+#endif
 }
 
 bool boxrig_premultiplied_image_create(
