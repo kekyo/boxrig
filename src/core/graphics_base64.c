@@ -5,17 +5,17 @@
  */
 
 #include "graphics.h"
+#include "../simd.h"
 
 #include <string.h>
 
-#if (defined(__x86_64__) || defined(__i386__)) && (defined(__GNUC__) || defined(__clang__))
-#define BOXRIG_HAVE_SSSE3_DECODER 1
+#ifdef BOXRIG_SIMD_SSSE3
 #include <tmmintrin.h>
 
 /* The high nibble selects one of four alphabet ranges. The low nibble
  * lists the ranges that accept it. A zero intersection marks an invalid
  * byte, including padding. Leave that block to the scalar decoder. */
-__attribute__((target("ssse3")))
+BOXRIG_TARGET_SSSE3
 static size_t decode_blocks(const uint8_t *input, size_t count, uint8_t *output)
 {
     const __m128i high_ranges = _mm_setr_epi8(0, 0, 1, 2, 4, 8, 4, 8, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -47,7 +47,8 @@ static size_t decode_blocks(const uint8_t *input, size_t count, uint8_t *output)
 }
 #endif
 
-size_t boxrig_graphics_decode_quartets(const uint8_t *input, size_t count, uint8_t *output)
+size_t boxrig_graphics_decode_quartets(const uint8_t *input, size_t count,
+    uint8_t *output, bool expand_rgb)
 {
     /* Zero means invalid; valid sextets are stored plus one. Neither
      * '=' nor a control byte can be swallowed by this fast path. */
@@ -62,8 +63,8 @@ size_t boxrig_graphics_decode_quartets(const uint8_t *input, size_t count, uint8
         ['4']=57, ['5']=58, ['6']=59, ['7']=60, ['8']=61, ['9']=62, ['+']=63, ['/']=64
     };
     size_t done = 0;
-#ifdef BOXRIG_HAVE_SSSE3_DECODER
-    if (count >= 4 && __builtin_cpu_supports("ssse3"))
+#ifdef BOXRIG_SIMD_SSSE3
+    if (!expand_rgb && count >= 4 && boxrig_has_ssse3())
         done = decode_blocks(input, count, output);
 #endif
     for (; done < count; done++) {
@@ -71,10 +72,11 @@ size_t boxrig_graphics_decode_quartets(const uint8_t *input, size_t count, uint8
         unsigned int a = values[p[0]], b = values[p[1]], c = values[p[2]], d = values[p[3]];
         if (a == 0 || b == 0 || c == 0 || d == 0) break;
         a--; b--; c--; d--;
-        uint8_t *decoded = output + done * 3;
+        uint8_t *decoded = output + done * (expand_rgb ? 4u : 3u);
         decoded[0] = (uint8_t)((a << 2) | (b >> 4));
         decoded[1] = (uint8_t)((b << 4) | (c >> 2));
         decoded[2] = (uint8_t)((c << 6) | d);
+        if (expand_rgb) decoded[3] = 255;
     }
     return done;
 }

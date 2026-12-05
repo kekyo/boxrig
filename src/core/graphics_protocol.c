@@ -5770,7 +5770,8 @@ static boxrig_status protocol_put_run(
 
     if (state->active && state->uses_upload &&
         upload->result == BOXRIG_KITTY_GRAPHICS_RESULT_OK &&
-        upload->command.format == 32 && !upload->compressed && !upload->base64_ended) {
+        (upload->command.format == 32 || upload->command.format == 24) &&
+        !upload->compressed && !upload->base64_ended) {
         /* Complete a quartet carried from the preceding feed before writing
          * whole RGBA spans. Padding and malformed input retain scalar rules. */
         while (index < length && upload->quartet_length != 0 &&
@@ -5778,18 +5779,21 @@ static boxrig_status protocol_put_run(
                !upload->base64_ended) {
             protocol_put(context, bytes[index++]);
         }
-        if (upload->result == BOXRIG_KITTY_GRAPHICS_RESULT_OK &&
-            !upload->base64_ended && upload->quartet_length == 0) {
-            size_t available = upload->raw_expected - upload->raw_received;
-            if (available > upload->rgba_length - upload->rgba_offset)
-                available = upload->rgba_length - upload->rgba_offset;
+        /* Independently padded APCs can leave part of an RGB pixel pending. */
+        if (upload->result == BOXRIG_KITTY_GRAPHICS_RESULT_OK && !upload->base64_ended &&
+            upload->quartet_length == 0 && upload->channel_count == 0) {
+            bool expand_rgb = upload->command.format == 24;
+            size_t output_step = expand_rgb ? 4 : 3;
+            size_t raw_quartets = (upload->raw_expected - upload->raw_received) / 3;
+            size_t output_quartets = (upload->rgba_length - upload->rgba_offset) / output_step;
             size_t quartets = (length - index) / 4;
-            if (quartets > available / 3) quartets = available / 3;
+            if (quartets > raw_quartets) quartets = raw_quartets;
+            if (quartets > output_quartets) quartets = output_quartets;
             size_t written = boxrig_graphics_decode_quartets(bytes + index,
-                quartets, upload->rgba + upload->rgba_offset);
+                quartets, upload->rgba + upload->rgba_offset, expand_rgb);
             index += written * 4;
             upload->raw_received += written * 3;
-            upload->rgba_offset += written * 3;
+            upload->rgba_offset += written * output_step;
             upload->chunk_encoded_length += written * 4;
             state->payload_length += written * 4;
         }

@@ -13,9 +13,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Decode at most count unpadded quartets into 3 * count available bytes.
+/* Decode at most count unpadded quartets into 3 bytes each, or 4 including
+ * an opaque alpha byte when expanding one RGB pixel per quartet.
  * Return the number decoded, stopping before the first invalid quartet. */
-size_t boxrig_graphics_decode_quartets(const uint8_t *input, size_t count, uint8_t *output);
+size_t boxrig_graphics_decode_quartets(const uint8_t *input, size_t count,
+    uint8_t *output, bool expand_rgb);
 
 enum {
     BOXRIG_KITTY_GRAPHICS_HEADER_CAPACITY = 1024,
