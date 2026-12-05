@@ -81,22 +81,27 @@ void boxrig_ui_premultiply_row(const uint8_t *source, void *destination,
 #elif defined(BOXRIG_SIMD_NEON) || defined(BOXRIG_SIMD_RVV) || defined(BOXRIG_SIMD_MULTIVERSION)
     if (width >= 8 && boxrig_has_vector()) i = boxrig_ui_premultiply_vector(source, out, width, opacity, format);
 #endif
-    source += i * 4;
-    out += i * 4;
-    for (; i < width; i++, source += 4, out += 4) {
-        uint8_t alpha = boxrig_scale_channel(source[3], opacity);
-        uint8_t red = boxrig_scale_channel(source[0], alpha);
-        uint8_t green = boxrig_scale_channel(source[1], alpha);
-        uint8_t blue = boxrig_scale_channel(source[2], alpha);
-        if (format == BOXRIG_ROW_RGBA8) {
-            out[0] = red;
-            out[1] = green;
-            out[2] = blue;
-            out[3] = alpha;
-        } else {
-            uint32_t pixel = (uint32_t)alpha << 24 | (uint32_t)red << 16 |
-                (uint32_t)green << 8 | blue;
-            memcpy(out, &pixel, sizeof(pixel));
+    if (i == width) return;
+    const uint8_t *restrict p = source + i * 4;
+    uint8_t *restrict d = out + i * 4;
+    if (format == BOXRIG_ROW_RGBA8) {
+        for (; i < width; i++, p += 4, d += 4) {
+            uint8_t alpha = opacity == 255 ? p[3] : boxrig_scale_channel(p[3], opacity);
+            d[0] = boxrig_scale_channel(p[0], alpha);
+            d[1] = boxrig_scale_channel(p[1], alpha);
+            d[2] = boxrig_scale_channel(p[2], alpha);
+            d[3] = alpha;
+        }
+    } else if (opacity == 255) {
+        for (; i < width; i++, p += 4, d += 4) {
+            uint32_t pixel = boxrig_premultiply_argb(p[0], p[1], p[2], p[3]);
+            memcpy(d, &pixel, sizeof(pixel));
+        }
+    } else {
+        for (; i < width; i++, p += 4, d += 4) {
+            uint8_t alpha = boxrig_scale_channel(p[3], opacity);
+            uint32_t pixel = boxrig_premultiply_argb(p[0], p[1], p[2], alpha);
+            memcpy(d, &pixel, sizeof(pixel));
         }
     }
 }

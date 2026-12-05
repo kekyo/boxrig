@@ -16,6 +16,12 @@ static inline uint8_t boxrig_scale_channel(uint8_t channel, uint8_t alpha)
     return (uint8_t)(((unsigned)channel * alpha + 127u) / 255u);
 }
 
+static inline uint32_t boxrig_premultiply_argb(uint8_t red, uint8_t green, uint8_t blue, uint8_t alpha)
+{
+    return (uint32_t)alpha << 24 | (uint32_t)boxrig_scale_channel(red, alpha) << 16 |
+        (uint32_t)boxrig_scale_channel(green, alpha) << 8 | boxrig_scale_channel(blue, alpha);
+}
+
 /* Input and output rows are disjoint. Round opacity before multiplying RGB. */
 void boxrig_ui_premultiply_row(const uint8_t *source, void *destination,
     size_t width, uint8_t opacity, boxrig_row_format format);

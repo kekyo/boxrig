@@ -35,5 +35,5 @@ $(SIMD_STAMP):
 
 SIMD_OBJECTS := core/graphics_base64.o core/graphics_base64_vector.o core/compact.o core/compact_vector.o core/parser.o core/printable_vector.o ui/image.o ui/pixel_rows.o ui/pixel_rows_vector.o
 $(foreach dir,$(BUILD_DIR) $(MINGW_AMD64_BUILD_DIR) $(MINGW_I686_BUILD_DIR),$(addprefix $(dir)/,$(SIMD_OBJECTS))) $(PARSER_TEST_BINARY): src/simd.h $(SIMD_STAMP)
-$(foreach dir,$(BUILD_DIR) $(MINGW_AMD64_BUILD_DIR) $(MINGW_I686_BUILD_DIR),$(addprefix $(dir)/,ui/pixel_rows.o ui/pixel_rows_vector.o ui/image.o ui/view.o opengl/renderer.o)): src/ui/pixel_rows.h
+$(foreach dir,$(BUILD_DIR) $(MINGW_AMD64_BUILD_DIR) $(MINGW_I686_BUILD_DIR),$(addprefix $(dir)/,ui/pixel.o ui/pixel_rows.o ui/pixel_rows_vector.o ui/image.o ui/view.o opengl/renderer.o)): src/ui/pixel_rows.h
 $(foreach dir,$(BUILD_DIR) $(MINGW_AMD64_BUILD_DIR) $(MINGW_I686_BUILD_DIR),$(addprefix $(dir)/,core/compact.o core/compact_vector.o)): src/core/compact_vector.h
