@@ -17,8 +17,8 @@ ifdef SIMD_VECTOR_FLAGS
 # Older toolchains can build the scalar library without vector intrinsics.
 SIMD_CAN_BUILD := $(shell printf '%s\n' '#include "$(abspath src/simd.h)"' '#include <$(SIMD_VECTOR_HEADER)>' '#if !defined(BOXRIG_SIMD_NEON) && !defined(BOXRIG_SIMD_RVV)' '#error unsupported intrinsic API' '#endif' | $(CC) $(CPPFLAGS) $(CFLAGS) $(SIMD_VECTOR_FLAGS) -x c -fsyntax-only - >/dev/null 2>&1 && echo 1)
 ifeq ($(SIMD_CAN_BUILD),1)
-$(BUILD_DIR)/core/graphics_base64_vector.o $(BUILD_DIR)/core/printable_vector.o $(BUILD_DIR)/ui/pixel_rows_vector.o: private override CFLAGS += $(SIMD_VECTOR_FLAGS)
-$(BUILD_DIR)/core/graphics_base64.o $(BUILD_DIR)/core/parser.o $(BUILD_DIR)/ui/pixel_rows.o: private override CPPFLAGS += -DBOXRIG_SIMD_MULTIVERSION=1
+$(BUILD_DIR)/core/graphics_base64_vector.o $(BUILD_DIR)/core/compact_vector.o $(BUILD_DIR)/core/printable_vector.o $(BUILD_DIR)/ui/pixel_rows_vector.o: private override CFLAGS += $(SIMD_VECTOR_FLAGS)
+$(BUILD_DIR)/core/graphics_base64.o $(BUILD_DIR)/core/compact.o $(BUILD_DIR)/core/parser.o $(PARSER_TEST_BINARY) $(BUILD_DIR)/ui/pixel_rows.o: private override CPPFLAGS += -DBOXRIG_SIMD_MULTIVERSION=1
 endif
 endif
 
@@ -33,6 +33,7 @@ $(SIMD_STAMP):
 	@mkdir -p $(@D)
 	@printf '%s\n' '$(strip $(SIMD_SETTINGS))' > $@
 
-SIMD_OBJECTS := core/graphics_base64.o core/graphics_base64_vector.o core/parser.o core/printable_vector.o ui/pixel_rows.o ui/pixel_rows_vector.o
+SIMD_OBJECTS := core/graphics_base64.o core/graphics_base64_vector.o core/compact.o core/compact_vector.o core/parser.o core/printable_vector.o ui/image.o ui/pixel_rows.o ui/pixel_rows_vector.o
 $(foreach dir,$(BUILD_DIR) $(MINGW_AMD64_BUILD_DIR) $(MINGW_I686_BUILD_DIR),$(addprefix $(dir)/,$(SIMD_OBJECTS))) $(PARSER_TEST_BINARY): src/simd.h $(SIMD_STAMP)
 $(foreach dir,$(BUILD_DIR) $(MINGW_AMD64_BUILD_DIR) $(MINGW_I686_BUILD_DIR),$(addprefix $(dir)/,ui/pixel_rows.o ui/pixel_rows_vector.o ui/image.o ui/view.o opengl/renderer.o)): src/ui/pixel_rows.h
+$(foreach dir,$(BUILD_DIR) $(MINGW_AMD64_BUILD_DIR) $(MINGW_I686_BUILD_DIR),$(addprefix $(dir)/,core/compact.o core/compact_vector.o)): src/core/compact_vector.h

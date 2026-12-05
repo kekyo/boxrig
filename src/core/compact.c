@@ -1,6 +1,8 @@
 /* boxrig - Under MIT. */
 #include "terminal_internal.h"
 #include "log_controls.h"
+#include "compact_vector.h"
+#include "../simd.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -87,8 +89,16 @@ static boxrig_status print_run(void *context, const uint8_t *bytes, size_t lengt
         size_t count = length - *consumed;
         if (count > terminal->columns - start) count = terminal->columns - start;
         struct boxrig_compact_cell *cells = terminal->cells + terminal->row * terminal->columns + start;
-        for (size_t i = 0; i < count; i++)
-            cells[i] = (struct boxrig_compact_cell){bytes[*consumed + i], terminal->colors};
+        size_t i = 0;
+        const uint8_t *text = bytes + *consumed;
+        if (sizeof(*cells) == 2 && count >= 16) {
+#ifdef BOXRIG_SIMD_SSE2
+            if (boxrig_has_sse2()) i = boxrig_compact_store_vector((uint8_t *)cells, text, count, terminal->colors);
+#elif defined(BOXRIG_SIMD_NEON) || defined(BOXRIG_SIMD_RVV) || defined(BOXRIG_SIMD_MULTIVERSION)
+            if (boxrig_has_vector()) i = boxrig_compact_store_vector((uint8_t *)cells, text, count, terminal->colors);
+#endif
+        }
+        for (; i < count; i++) cells[i] = (struct boxrig_compact_cell){text[i], terminal->colors};
         size_t end = start + count;
         terminal->pending_wrap = end == terminal->columns;
         terminal->column = terminal->pending_wrap ? end - 1 : end;

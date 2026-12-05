@@ -20,12 +20,12 @@ static boxrig_cell_view cell(boxrig_terminal *terminal, size_t row, size_t colum
 }
 
 #if BOXRIG_FEATURE_COMPACT_CELLS
-static void check_chunked_text(void)
+static void check_chunked_text(size_t columns)
 {
-    const char *chunks[] = {"\033[91;44mABC", "DE\xc2", "abcdefghijklmno", "\rxyz", "\n123456789"};
+    const char *chunks[] = {"\033[91;44mABC", "DE\xc2", "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", "\rxyz", "\n123456789"};
     boxrig_terminal_config config = boxrig_terminal_config_default();
     config.rows = 2;
-    config.columns = 5;
+    config.columns = columns;
     boxrig_terminal *batched, *single;
     assert(boxrig_terminal_create(&config, &batched) == BOXRIG_STATUS_OK);
     assert(boxrig_terminal_create(&config, &single) == BOXRIG_STATUS_OK);
@@ -58,7 +58,8 @@ static void check_chunked_text(void)
 int main(void)
 {
 #if BOXRIG_FEATURE_COMPACT_CELLS
-    check_chunked_text();
+    check_chunked_text(5);
+    check_chunked_text(33);
 #endif
     boxrig_terminal_config config = boxrig_terminal_config_default();
     config.rows = 2;

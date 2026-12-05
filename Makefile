@@ -227,9 +227,9 @@ ifneq ($(filter BOXRIG_FEATURE_CHECKPOINT=0,$(BOXRIG_FEATURE_SETTINGS)),)
 CORE_SOURCES := $(filter-out src/core/checkpoint%.c,$(CORE_SOURCES))
 endif
 ifneq ($(filter BOXRIG_FEATURE_COMPACT_CELLS=1,$(BOXRIG_FEATURE_SETTINGS)),)
-CORE_SOURCES := $(addprefix src/core/,compact.c codec.c encoding.c io.c log_controls.c parser.c utf8.c)
+CORE_SOURCES := $(addprefix src/core/,compact.c compact_vector.c codec.c encoding.c io.c log_controls.c parser.c printable_vector.c utf8.c)
 else
-CORE_SOURCES := $(filter-out src/core/compact.c,$(CORE_SOURCES))
+CORE_SOURCES := $(filter-out src/core/compact.c src/core/compact_vector.c,$(CORE_SOURCES))
 endif
 CORE_OBJECTS := $(patsubst src/core/%.c,$(BUILD_DIR)/core/%.o,$(CORE_SOURCES))
 TEXT_MEASUREMENT_BUILD_DIR := $(BUILD_DIR)/text-measurement
@@ -2476,8 +2476,8 @@ $(TEXT_MEASUREMENT_BUILD_DIR)/measure_text_workloads_unwrapped: \
 		$(PROJECT_CFLAGS) -DBOXRIG_MEASURE_TEXT_WORKLOADS \
 		-DBOXRIG_MEASURE_UNWRAPPED $< $(TEXT_MEASUREMENT_LIBRARY) -o $@
 
-$(PARSER_TEST_BINARY): tests/test_parser.c src/core/parser.c src/core/parser.h | $(BUILD_DIR)/tests
-	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) tests/test_parser.c src/core/parser.c $(SANITIZERS) -o $@
+$(PARSER_TEST_BINARY): tests/test_parser.c src/core/parser.c src/core/parser.h $(BUILD_DIR)/core/printable_vector.o | $(BUILD_DIR)/tests
+	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) tests/test_parser.c src/core/parser.c $(BUILD_DIR)/core/printable_vector.o $(SANITIZERS) -o $@
 
 $(GRAPHICS_TEST_BINARY): tests/test_graphics.c $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) $< $(LIBRARY) $(SANITIZERS) -o $@

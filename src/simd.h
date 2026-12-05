@@ -14,6 +14,16 @@
 
 #if BOXRIG_ENABLE_SIMD
 #if (defined(__i386__) || defined(__x86_64__)) && (defined(__GNUC__) || defined(__clang__))
+#define BOXRIG_SIMD_SSE2 1
+#define BOXRIG_TARGET_SSE2 __attribute__((target("sse2")))
+static inline bool boxrig_has_sse2(void)
+{
+#ifdef __SSE2__
+    return true;
+#else
+    return __builtin_cpu_supports("sse2");
+#endif
+}
 #define BOXRIG_SIMD_SSSE3 1
 #define BOXRIG_TARGET_SSSE3 __attribute__((target("ssse3")))
 static inline bool boxrig_has_ssse3(void)
