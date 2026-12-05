@@ -16,12 +16,15 @@
  * lists the ranges that accept it. A zero intersection marks an invalid
  * byte, including padding. Leave that block to the scalar decoder. */
 BOXRIG_TARGET_SSSE3
-static size_t decode_blocks(const uint8_t *input, size_t count, uint8_t *output)
+static size_t decode_blocks(const uint8_t *input, size_t count, uint8_t *output,
+    bool expand_rgb)
 {
     const __m128i high_ranges = _mm_setr_epi8(0, 0, 1, 2, 4, 8, 4, 8, 0, 0, 0, 0, 0, 0, 0, 0);
     const __m128i low_ranges = _mm_setr_epi8(10, 14, 14, 14, 14, 14, 14, 14, 14, 14, 12, 5, 4, 4, 4, 5);
     const __m128i offsets = _mm_setr_epi8(0, 0, 19, 4, -65, -65, -71, -71, 0, 0, 0, 0, 0, 0, 0, 0);
-    const __m128i order = _mm_setr_epi8(2, 1, 0, 6, 5, 4, 10, 9, 8, 14, 13, 12, -1, -1, -1, -1);
+    const __m128i order = expand_rgb ?
+        _mm_setr_epi8(2, 1, 0, -1, 6, 5, 4, -1, 10, 9, 8, -1, 14, 13, 12, -1) :
+        _mm_setr_epi8(2, 1, 0, 6, 5, 4, 10, 9, 8, 14, 13, 12, -1, -1, -1, -1);
     const __m128i nibbles = _mm_set1_epi8(15);
     size_t done = 0;
     while (count - done >= 4) {
@@ -40,7 +43,15 @@ static size_t decode_blocks(const uint8_t *input, size_t count, uint8_t *output)
         __m128i pairs = _mm_maddubs_epi16(sextets, _mm_set1_epi32(0x01400140));
         __m128i words = _mm_madd_epi16(pairs, _mm_set1_epi32(0x00011000));
         __m128i packed = _mm_shuffle_epi8(words, order);
-        memcpy(output + done * 3, &packed, 12);
+        if (expand_rgb) {
+            packed = _mm_or_si128(packed, _mm_set1_epi32(-16777216));
+            memcpy(output + done * 4, &packed, 16);
+        } else {
+            /* Store exactly 12 bytes, without spilling the packed vector. */
+            uint8_t *decoded = output + done * 3;
+            _mm_storeu_si64(decoded, packed);
+            _mm_storeu_si32(decoded + 8, _mm_srli_si128(packed, 8));
+        }
         done += 4;
     }
     return done;
@@ -64,8 +75,11 @@ size_t boxrig_graphics_decode_quartets(const uint8_t *input, size_t count,
     };
     size_t done = 0;
 #ifdef BOXRIG_SIMD_SSSE3
-    if (!expand_rgb && count >= 4 && boxrig_has_ssse3())
-        done = decode_blocks(input, count, output);
+    if (count >= 4 && boxrig_has_ssse3())
+        done = decode_blocks(input, count, output, expand_rgb);
+#elif BOXRIG_ENABLE_SIMD && (defined(BOXRIG_SIMD_NEON) || defined(BOXRIG_SIMD_RVV) || defined(BOXRIG_SIMD_MULTIVERSION))
+    if (count >= 8 && boxrig_has_vector())
+        done = boxrig_graphics_decode_vector(input, count, output, expand_rgb, values);
 #endif
     for (; done < count; done++) {
         const uint8_t *p = input + done * 4;

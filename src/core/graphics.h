@@ -19,6 +19,11 @@
 size_t boxrig_graphics_decode_quartets(const uint8_t *input, size_t count,
     uint8_t *output, bool expand_rgb);
 
+/* NEON/RVV block decoder built for the selected ISA. The scalar decoder
+ * resumes at the returned quartet (invalid block or short tail). */
+size_t boxrig_graphics_decode_vector(const uint8_t *input, size_t count,
+    uint8_t *output, bool expand_rgb, const uint8_t values[256]);
+
 enum {
     BOXRIG_KITTY_GRAPHICS_HEADER_CAPACITY = 1024,
     BOXRIG_KITTY_GRAPHICS_PAYLOAD_CAPACITY = 4096,

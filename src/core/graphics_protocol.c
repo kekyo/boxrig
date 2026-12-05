@@ -5785,7 +5785,8 @@ static boxrig_status protocol_put_run(
             bool expand_rgb = upload->command.format == 24;
             size_t output_step = expand_rgb ? 4 : 3;
             size_t raw_quartets = (upload->raw_expected - upload->raw_received) / 3;
-            size_t output_quartets = (upload->rgba_length - upload->rgba_offset) / output_step;
+            size_t available = upload->rgba_length - upload->rgba_offset;
+            size_t output_quartets = expand_rgb ? available / 4 : available / 3;
             size_t quartets = (length - index) / 4;
             if (quartets > raw_quartets) quartets = raw_quartets;
             if (quartets > output_quartets) quartets = output_quartets;
