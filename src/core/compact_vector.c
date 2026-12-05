@@ -40,8 +40,14 @@ size_t boxrig_compact_store_vector(uint8_t *pairs, const uint8_t *text, size_t c
     for (size_t i = 0; i < count;) {
         size_t vl = __riscv_vsetvl_e8m1(count - i);
         vuint8m1_t chars = __riscv_vle8_v_u8m1(text + i, vl);
-        vuint8m1x2_t cells = __riscv_vcreate_v_u8m1x2(chars, __riscv_vmv_v_x_u8m1(color, vl));
+        vuint8m1_t colors = __riscv_vmv_v_x_u8m1(color, vl);
+#ifdef BOXRIG_RVV_TUPLE_CREATE
+        vuint8m1x2_t cells = __riscv_vcreate_v_u8m1x2(chars, colors);
         __riscv_vsseg2e8_v_u8m1x2(pairs + i * 2, cells, vl);
+#else
+        __riscv_vsse8_v_u8m1(pairs + i * 2, 2, chars, vl);
+        __riscv_vsse8_v_u8m1(pairs + i * 2 + 1, 2, colors, vl);
+#endif
         i += vl;
     }
     return count;

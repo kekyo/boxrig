@@ -39,6 +39,11 @@ static inline bool boxrig_has_ssse3(void)
 #elif defined(__riscv_v) && defined(__riscv_v_intrinsic) && __riscv_v_intrinsic >= 12000
 /* The tuple load/store intrinsics are present from API v0.12. */
 #define BOXRIG_SIMD_RVV 1
+/* Clang 17 supports segment loads and stores, but not vcreate for tuples. */
+#if __riscv_v_intrinsic >= 1000000 || (defined(__clang__) && __clang_major__ >= 18) || \
+    (!defined(__clang__) && defined(__GNUC__) && __GNUC__ >= 14)
+#define BOXRIG_RVV_TUPLE_CREATE 1
+#endif
 #endif
 
 #if defined(BOXRIG_SIMD_NEON) || defined(BOXRIG_SIMD_RVV)

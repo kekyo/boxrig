@@ -80,12 +80,21 @@ size_t boxrig_graphics_decode_vector(const uint8_t *input, size_t count,
             __riscv_vsll_vx_u8m1(b, 4, vl), __riscv_vsrl_vx_u8m1(c, 2, vl), vl);
         vuint8m1_t blue = __riscv_vor_vv_u8m1(__riscv_vsll_vx_u8m1(c, 6, vl), d, vl);
         if (expand_rgb) {
-            vuint8m1_t alpha = __riscv_vmv_v_x_u8m1(255, vl);
-            __riscv_vsseg4e8_v_u8m1x4(output + done * 4,
-                __riscv_vcreate_v_u8m1x4(red, green, blue, alpha), vl);
+            chars = __riscv_vset_v_u8m1_u8m1x4(chars, 0, red);
+            chars = __riscv_vset_v_u8m1_u8m1x4(chars, 1, green);
+            chars = __riscv_vset_v_u8m1_u8m1x4(chars, 2, blue);
+            chars = __riscv_vset_v_u8m1_u8m1x4(chars, 3, __riscv_vmv_v_x_u8m1(255, vl));
+            __riscv_vsseg4e8_v_u8m1x4(output + done * 4, chars, vl);
         } else {
+#ifdef BOXRIG_RVV_TUPLE_CREATE
             __riscv_vsseg3e8_v_u8m1x3(output + done * 3,
                 __riscv_vcreate_v_u8m1x3(red, green, blue), vl);
+#else
+            uint8_t *raw = output + done * 3;
+            __riscv_vsse8_v_u8m1(raw, 3, red, vl);
+            __riscv_vsse8_v_u8m1(raw + 1, 3, green, vl);
+            __riscv_vsse8_v_u8m1(raw + 2, 3, blue, vl);
+#endif
         }
         done += vl;
     }
