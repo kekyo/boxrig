@@ -242,13 +242,12 @@ TEXT_MEASUREMENT_INTERPRETER_OBJECT := \
 	$(TEXT_MEASUREMENT_BUILD_DIR)/interpreter.o
 TEXT_MEASUREMENT_TERMINAL_OBJECT := $(TEXT_MEASUREMENT_BUILD_DIR)/terminal.o
 TEXT_MEASUREMENT_SCREEN_OBJECT := $(TEXT_MEASUREMENT_BUILD_DIR)/screen.o
-TEXT_MEASUREMENT_CORE_OBJECTS := $(filter-out \
-	$(BUILD_DIR)/core/text.o $(BUILD_DIR)/core/recognizer.o \
-	$(BUILD_DIR)/core/graphics_protocol.o $(BUILD_DIR)/core/interpreter.o \
-	$(BUILD_DIR)/core/terminal.o $(BUILD_DIR)/core/screen.o,$(CORE_OBJECTS)) \
-	$(TEXT_MEASUREMENT_TEXT_OBJECT) $(TEXT_MEASUREMENT_RECOGNIZER_OBJECT) \
+# Instrument only the modules enabled in the selected core profile.
+TEXT_MEASUREMENT_OVERRIDES := $(TEXT_MEASUREMENT_TEXT_OBJECT) $(TEXT_MEASUREMENT_RECOGNIZER_OBJECT) \
 	$(TEXT_MEASUREMENT_GRAPHICS_OBJECT) $(TEXT_MEASUREMENT_INTERPRETER_OBJECT) \
 	$(TEXT_MEASUREMENT_TERMINAL_OBJECT) $(TEXT_MEASUREMENT_SCREEN_OBJECT)
+TEXT_MEASUREMENT_CORE_OBJECTS := $(filter-out $(addprefix $(BUILD_DIR)/core/,$(notdir $(TEXT_MEASUREMENT_OVERRIDES))),$(CORE_OBJECTS)) \
+	$(filter $(addprefix $(TEXT_MEASUREMENT_BUILD_DIR)/,$(notdir $(CORE_OBJECTS))),$(TEXT_MEASUREMENT_OVERRIDES))
 UI_SOURCES := $(wildcard src/ui/*.c)
 UI_OBJECTS := $(patsubst src/ui/%.c,$(BUILD_DIR)/ui/%.o,$(UI_SOURCES))
 UI_HEADERS := include/boxrig/ui.h $(wildcard include/boxrig/ui/*.h)
@@ -6579,6 +6578,11 @@ test-sample-grid-alignment: $(BUILD_DIR)/tests/allocate_window $(EXAMPLE_BINARY)
 
 $(CORE_OBJECTS) $(MINGW_AMD64_CORE_OBJECTS) $(MINGW_I686_CORE_OBJECTS) $(UI_OBJECTS) $(SESSION_OBJECTS) $(TEXT_MEASUREMENT_CORE_OBJECTS): $(BOXRIG_CONFIG_STAMP)
 include src/simd.mk
+
+.PHONY: test-simd-build
+test-simd-build:
+	+sh tests/check_simd_build.sh "$(MAKE)" "$(BUILD_DIR)/simd-build"
+test: test-simd-build
 install-common-licenses test-core-ui-boundary: $(SDK_CONFIG)
 
 .PHONY: install-core test-encoding-hooks
