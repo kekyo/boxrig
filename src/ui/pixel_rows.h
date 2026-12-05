@@ -3,6 +3,7 @@
 #define BOXRIG_UI_PIXEL_ROWS_H
 
 #include <stddef.h>
+#include <stdbool.h>
 #include <stdint.h>
 
 typedef enum boxrig_row_format {
@@ -21,5 +22,9 @@ void boxrig_ui_premultiply_row(const uint8_t *source, void *destination,
 
 size_t boxrig_ui_premultiply_vector(const uint8_t *source, uint8_t *out,
     size_t width, uint8_t opacity, boxrig_row_format format);
+
+/* Preserve left-to-right compositing when source and destination overlap. */
+void boxrig_ui_composite_row(uint32_t *out, const uint32_t *source, size_t width, bool behind);
+size_t boxrig_ui_composite_vector(uint32_t *out, const uint32_t *source, size_t width, bool behind);
 
 #endif

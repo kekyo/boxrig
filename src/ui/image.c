@@ -271,23 +271,6 @@ void boxrig_premultiplied_image_destroy(boxrig_premultiplied_image *image)
     }
 }
 
-static void composite_unscaled_row(uint32_t *destination, const uint32_t *source,
-    size_t width, bool behind)
-{
-    for (size_t x = 0; x < width; x++) {
-        uint32_t pixel = source[x];
-        if (pixel == 0) continue;
-        if (behind) {
-            uint32_t foreground = destination[x];
-            if ((foreground >> 24) == 255) continue;
-            if (foreground != 0) pixel = boxrig_ui_argb32_source_over(foreground, pixel);
-        } else if ((pixel >> 24) != 255) {
-            pixel = boxrig_ui_argb32_source_over(pixel, destination[x]);
-        }
-        destination[x] = pixel;
-    }
-}
-
 static bool composite_image(
     uint32_t *destination,
     size_t destination_width,
@@ -390,7 +373,7 @@ static bool composite_image(
         if (unscaled) {
             const uint32_t *source = image->pixels +
                 (operation->source_y + scaled_y) * image->stride + operation->source_x + first_x;
-            composite_unscaled_row(destination + (size_t)y * destination_stride + (size_t)left,
+            boxrig_ui_composite_row(destination + (size_t)y * destination_stride + (size_t)left,
                 source, width, behind);
             continue;
         }

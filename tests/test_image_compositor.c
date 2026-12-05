@@ -5,6 +5,7 @@
  */
 
 #include "boxrig/ui/image.h"
+#include "boxrig/ui/pixel.h"
 #include "../src/ui/pixel_rows.h"
 
 #include <stdbool.h>
@@ -234,9 +235,41 @@ static bool row_formats_match_with_opacity_and_padding(void)
     return true;
 }
 
+static bool composite_rows_keep_order_and_bounds(void)
+{
+    uint32_t source[67], original[67], out[67], expected[67];
+    for (size_t i = 0; i < 67; i++) {
+        uint8_t a = i < 16 ? 0 : i < 32 ? 255 : (uint8_t)(67 * i);
+        source[i] = boxrig_ui_argb32_premultiply(32, (uint8_t)i, 217, a);
+        original[i] = boxrig_ui_argb32_premultiply(151, 201, 7, (uint8_t)(255 - a));
+    }
+    for (size_t width = 0; width <= 65; width++) {
+        for (unsigned behind = 0; behind <= 1; behind++) {
+            memcpy(out, original, sizeof(out));
+            memcpy(expected, original, sizeof(expected));
+            for (size_t i = 1; i <= width; i++) {
+                expected[i] = behind ? __real_boxrig_ui_argb32_source_over(out[i], source[i]) :
+                    __real_boxrig_ui_argb32_source_over(source[i], out[i]);
+            }
+            boxrig_ui_composite_row(out + 1, source + 1, width, behind);
+            CHECK(memcmp(out, expected, sizeof(out)) == 0);
+        }
+    }
+    /* The public image and destination can refer to overlapping storage. */
+    memcpy(out, source, sizeof(out));
+    memcpy(expected, source, sizeof(expected));
+    for (size_t i = 1; i < 67; i++) {
+        expected[i] = __real_boxrig_ui_argb32_source_over(expected[i - 1], expected[i]);
+    }
+    boxrig_ui_composite_row(out + 1, out, 66, false);
+    CHECK(memcmp(out, expected, sizeof(out)) == 0);
+    return true;
+}
+
 int main(void)
 {
-    if (!row_formats_match_with_opacity_and_padding() ||
+    if (!composite_rows_keep_order_and_bounds() ||
+        !row_formats_match_with_opacity_and_padding() ||
         !premultiply_and_source_over_are_exact() ||
         !bilinear_scale_and_dirty_clip_are_exact() ||
         !unscaled_crop_blends_only_visible_translucent_pixels()) return 1;

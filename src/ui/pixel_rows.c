@@ -1,6 +1,7 @@
 /* boxrig - Under MIT. */
 #include "pixel_rows.h"
 #include "../simd.h"
+#include "boxrig/ui/pixel.h"
 #include <string.h>
 
 #ifdef BOXRIG_SIMD_SSSE3
@@ -41,6 +42,33 @@ static size_t premultiply_ssse3(const uint8_t *source, uint8_t *out,
     }
     return i;
 }
+
+BOXRIG_TARGET_SSSE3
+static size_t composite_ssse3(uint32_t *out, const uint32_t *source, size_t width, bool behind)
+{
+    const __m128i order = _mm_setr_epi8(3,3,3,3,7,7,7,7,11,11,11,11,15,15,15,15);
+    const __m128i zero = _mm_setzero_si128();
+    size_t i = 0;
+    for (; width - i >= 4; i += 4) {
+        __m128i front;
+        memcpy(&front, (behind ? out : source) + i, sizeof(front));
+        __m128i inverse = _mm_xor_si128(_mm_shuffle_epi8(front, order), _mm_set1_epi8(-1));
+        if (_mm_movemask_epi8(_mm_cmpeq_epi8(inverse, zero)) == 0xffff) {
+            if (!behind) memcpy(out + i, &front, sizeof(front));
+            continue;
+        }
+        if (!behind && _mm_movemask_epi8(_mm_cmpeq_epi8(front, zero)) == 0xffff) continue;
+        __m128i back;
+        memcpy(&back, (behind ? source : out) + i, sizeof(back));
+        if (behind && _mm_movemask_epi8(_mm_cmpeq_epi8(back, zero)) == 0xffff) continue;
+        __m128i scaled = _mm_packus_epi16(
+            scale_words(_mm_unpacklo_epi8(back, zero), _mm_unpacklo_epi8(inverse, zero)),
+            scale_words(_mm_unpackhi_epi8(back, zero), _mm_unpackhi_epi8(inverse, zero)));
+        front = _mm_adds_epu8(front, scaled);
+        memcpy(out + i, &front, sizeof(front));
+    }
+    return i;
+}
 #endif
 
 void boxrig_ui_premultiply_row(const uint8_t *source, void *destination,
@@ -70,5 +98,31 @@ void boxrig_ui_premultiply_row(const uint8_t *source, void *destination,
                 (uint32_t)green << 8 | blue;
             memcpy(out, &pixel, sizeof(pixel));
         }
+    }
+}
+
+void boxrig_ui_composite_row(uint32_t *out, const uint32_t *source, size_t width, bool behind)
+{
+    size_t x = 0;
+    /* A store into a later source pixel must be visible to the next iteration. */
+    if (width >= 4 && ((uintptr_t)out <= (uintptr_t)source ||
+        ((uintptr_t)out - (uintptr_t)source) / sizeof(*source) >= width)) {
+#ifdef BOXRIG_SIMD_SSSE3
+        if (boxrig_has_ssse3()) x = composite_ssse3(out, source, width, behind);
+#elif defined(BOXRIG_SIMD_NEON) || defined(BOXRIG_SIMD_RVV) || defined(BOXRIG_SIMD_MULTIVERSION)
+        if (boxrig_has_vector()) x = boxrig_ui_composite_vector(out, source, width, behind);
+#endif
+    }
+    for (; x < width; x++) {
+        uint32_t pixel = source[x];
+        if (pixel == 0) continue;
+        if (behind) {
+            uint32_t foreground = out[x];
+            if ((foreground >> 24) == 255) continue;
+            if (foreground != 0) pixel = boxrig_ui_argb32_source_over(foreground, pixel);
+        } else if ((pixel >> 24) != 255) {
+            pixel = boxrig_ui_argb32_source_over(pixel, out[x]);
+        }
+        out[x] = pixel;
     }
 }
