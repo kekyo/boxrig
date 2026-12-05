@@ -94,7 +94,12 @@ int main(void)
         {.name = "behind mixed", .behind = true},
         {.name = "scaled", .scaled = true},
         {.name = "scaled 3px", .scaled = true, .narrow = true},
-        {.name = "front 3px", .narrow = true}
+        {.name = "front 3px", .narrow = true},
+        {.name = "behind mixed 3px", .behind = true, .narrow = true},
+        {.name = "front opaque 3px", .alpha = opaque, .narrow = true},
+        {.name = "behind opaque target 3px", .behind = true, .alpha = opaque, .narrow = true},
+        {.name = "front transparent 3px", .alpha = transparent, .narrow = true},
+        {.name = "behind transparent source 3px", .behind = true, .alpha = transparent, .narrow = true}
     };
     puts("operation\tmedian CPU ms/frame");
     for (size_t i = 0; i < sizeof(cases) / sizeof(*cases); i++) {
