@@ -266,9 +266,35 @@ static bool composite_rows_keep_order_and_bounds(void)
     return true;
 }
 
+static bool scaled_clip_matches_sampling_each_pixel(void)
+{
+    uint32_t source[3][5];
+    for (size_t y = 0; y < 3; y++) for (size_t x = 0; x < 5; x++) {
+        source[y][x] = boxrig_ui_argb32_premultiply(37 * x, 99 * y, 21 * (x + y), 35 * (1 + x + y));
+    }
+    boxrig_premultiplied_image image = {5, 3, 5, &source[0][0]};
+    uint32_t whole[11][99], clipped[11][99];
+    boxrig_image_composite_operation op = {.source_x = 1, .source_width = 4, .source_height = 3,
+        .destination_width = 97, .destination_height = 11, .destination_clip_width = 97,
+        .destination_clip_height = 11, .dirty = {3, 1, 92, 9}};
+    memset(whole, 0x30, sizeof(whole));
+    memcpy(clipped, whole, sizeof(whole));
+    size_t count;
+    CHECK(boxrig_composite_premultiplied_image(&whole[0][0], 97, 11, 99, &image, &op, &count));
+    CHECK(count == 92 * 9);
+    for (size_t y = 1; y < 10; y++) for (size_t x = 3; x < 95; x++) {
+        op.dirty = (boxrig_pixel_rectangle){x, y, 1, 1};
+        CHECK(boxrig_composite_premultiplied_image(&clipped[0][0], 97, 11, 99, &image, &op, &count));
+        CHECK(count == 1);
+    }
+    CHECK(memcmp(clipped, whole, sizeof(whole)) == 0);
+    return true;
+}
+
 int main(void)
 {
-    if (!composite_rows_keep_order_and_bounds() ||
+    if (!scaled_clip_matches_sampling_each_pixel() ||
+        !composite_rows_keep_order_and_bounds() ||
         !row_formats_match_with_opacity_and_padding() ||
         !premultiply_and_source_over_are_exact() ||
         !bilinear_scale_and_dirty_clip_are_exact() ||
