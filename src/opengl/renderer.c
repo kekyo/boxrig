@@ -672,7 +672,8 @@ static int synchronize_view_colors(
 
 static int prepare_row_colors(
     boxrig_ogl_renderer *renderer, const boxrig_terminal *terminal,
-    boxrig_ui_view *view, size_t row, bool cursor_suppressed)
+    boxrig_ui_view *view, size_t row, bool cursor_suppressed,
+    const dirty_interval *dirty)
 {
     size_t paint_row = view != NULL && terminal != boxrig_ui_view_terminal(view) ? BOXRIG_UI_HISTORY_ROW : row;
     bool filtered = boxrig_ui_view_has_color_filter(view);
@@ -688,7 +689,14 @@ static int prepare_row_colors(
         free(renderer->row_filter_colors);
         renderer->row_filter_colors = NULL;
     }
-    for (size_t column = 0; column < renderer->cached_columns; column++) {
+    /* Glyph drawing includes one neighbor on either side and uses the
+     * leading visual cell for the color of a whole intersecting cluster. */
+    size_t padding = renderer->rows[row].shape.max_cluster_width;
+    size_t begin = !filtered && dirty->column > padding ? dirty->column - padding : 0;
+    size_t end = dirty->column + dirty->column_count;
+    if (filtered) end = renderer->cached_columns;
+    else if (end < renderer->cached_columns) end++;
+    for (size_t column = begin; column < end; column++) {
         size_t logical_column;
         boxrig_cell_view cell;
         boxrig_ui_color_filter_input input;
@@ -1669,42 +1677,6 @@ static int compare_placements(const void *left, const void *right)
                : a->placement_creation_serial > b->placement_creation_serial;
 }
 
-static int snapshot_placements(
-    const boxrig_terminal *terminal,
-    boxrig_image_placement_view **placements_out,
-    size_t *count_out)
-{
-    size_t count = boxrig_terminal_image_placement_count(terminal);
-    boxrig_image_placement_view *placements;
-    size_t index;
-
-    *placements_out = NULL;
-    *count_out = 0;
-    if (count == 0) {
-        return 0;
-    }
-    if (count > SIZE_MAX / sizeof(*placements)) {
-        return -1;
-    }
-    placements = malloc(count * sizeof(*placements));
-    if (placements == NULL) {
-        return -1;
-    }
-    for (index = 0; index < count; index++) {
-        if (boxrig_terminal_get_image_placement(
-                terminal,
-                index,
-                &placements[index]) != BOXRIG_STATUS_OK) {
-            free(placements);
-            return -1;
-        }
-    }
-    qsort(placements, count, sizeof(*placements), compare_placements);
-    *placements_out = placements;
-    *count_out = count;
-    return 0;
-}
-
 static bool placement_target(
     boxrig_ogl_renderer *renderer,
     const boxrig_terminal *terminal,
@@ -2387,9 +2359,14 @@ static int draw_cursor(
     x = visual_column * (float)renderer->cell_width;
     y = cursor->row * (float)renderer->cell_height;
     if (boxrig_ui_view_cursor_filled(view, cursor)) {
-        for (size_t offset = 0; offset < range.column_count; offset++)
+        const dirty_interval *dirty = &renderer->dirty[cursor->row];
+        for (size_t offset = 0; offset < range.column_count; offset++) {
+            size_t column = visual_column + offset;
+            if (renderer->row_filter_colors == NULL &&
+                (column < dirty->column || column - dirty->column >= dirty->column_count)) continue;
             if (draw_filled_cursor(renderer, view, terminal, cursor,
-                    visual_column + offset, pixel) == -1) return -1;
+                    column, pixel) == -1) return -1;
+        }
     } else {
         boxrig_ui_cursor_rectangle rectangles[4];
         size_t count = boxrig_ui_view_cursor_rectangles(view, cursor,
@@ -2946,9 +2923,7 @@ static int update_composition_dirty(
 
 static int draw_row_background(
     boxrig_ogl_renderer *renderer,
-    const boxrig_terminal *terminal,
     size_t row,
-    const boxrig_ogl_row_shape *shape,
     const dirty_interval *dirty)
 {
     size_t visual_column = dirty->column;
@@ -2962,22 +2937,7 @@ static int draw_row_background(
         visual_end = renderer->cached_columns;
     }
     for (; visual_column < visual_end; visual_column++) {
-        size_t logical_column;
-        boxrig_cell_view cell;
-        resolved_colors colors;
-
-        if (boxrig_text_layout_visual_to_logical(
-                shape->layout,
-                visual_column,
-                &logical_column) != BOXRIG_TEXT_LAYOUT_OK ||
-            boxrig_terminal_get_cell(
-                terminal,
-                row,
-                logical_column,
-                &cell) != BOXRIG_STATUS_OK) {
-            return -1;
-        }
-        colors = renderer->row_colors[visual_column];
+        resolved_colors colors = renderer->row_colors[visual_column];
         bool changed = colors.background != run_color || colors.background_opacity != run_opacity;
         if (have_run && changed) {
             if (emit_solid(
@@ -3048,8 +3008,8 @@ static int draw_row(
 
     renderer->drawing_grid = true;
     if (collect_annotation_styles(renderer, view, row) == -1 ||
-        prepare_row_colors(renderer, terminal, view, row, composition_view->visible) == -1 ||
-        draw_row_background(renderer, terminal, row, shape, dirty) == -1 ||
+        prepare_row_colors(renderer, terminal, view, row, composition_view->visible, dirty) == -1 ||
+        draw_row_background(renderer, row, dirty) == -1 ||
         draw_image_layer(
             renderer,
             terminal,
@@ -3202,8 +3162,8 @@ static bool draw_leading_row(const boxrig_terminal *viewport, void *context)
     memset(renderer->annotation_styles, 0, renderer->cached_columns * sizeof(*renderer->annotation_styles));
     renderer->drawing_grid = true;
     renderer->drawing_leading_row = true;
-    bool painted = prepare_row_colors(renderer, viewport, renderer->color_view, 0, true) == 0 &&
-        draw_row_background(renderer, viewport, 0, &shape, &whole) == 0 &&
+    bool painted = prepare_row_colors(renderer, viewport, renderer->color_view, 0, true, &whole) == 0 &&
+        draw_row_background(renderer, 0, &whole) == 0 &&
         draw_glyph_items(renderer, viewport, 0, &shape, &whole, NULL, NULL) == 0 &&
         draw_decorations(renderer, viewport, 0, &shape, &whole) == 0;
     renderer->drawing_leading_row = false;
@@ -3516,7 +3476,8 @@ static int render_frame(
             composition,
             &composition_view) == -1 ||
         prepare_candidates(renderer, view, &composition_view, cursor, &candidate) == -1 ||
-        snapshot_placements(terminal, &placements, &placement_count) == -1) {
+        boxrig_ui_snapshot_image_placements(terminal, &placements, &placement_count,
+            compare_placements) == -1) {
         goto cleanup;
     }
 begin_frame:

@@ -58,6 +58,7 @@ BOXRIG_0 {
         boxrig_terminal_image_count;
         boxrig_terminal_image_handle_at;
         boxrig_terminal_image_placement_count;
+        boxrig_terminal_next_image_placement;
         boxrig_terminal_image_revision;
         boxrig_terminal_invalidate;
         boxrig_terminal_measure_text_cluster;

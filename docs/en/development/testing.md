@@ -127,8 +127,7 @@ For display and input tests, sign in to the local console and unlock the desktop
 Run the agent on that interactive desktop.
 Do not use a Windows service or an RDP-only session to verify the physical display.
 
-Use the same agent-rover version on the controller and the physical machine.
-The current pinned version is 0.10.0 in the [Win32 P2 package.json](../../../tests/p2/win32/package.json), and the default connection section is `win11`.
+Use agent-rover 0.11.0 on both the controller and the physical machine. The default connection section is `win11`. [Win32 P2 dependencies](../../../tests/p2/win32/package.json)
 Configure the endpoint in an untracked `.agent-rover` file.
 
 ```ini
@@ -138,9 +137,9 @@ windows-test.example.invalid=<access-token>
 
 The SDK searches the working directory first, then the home directory if the file or requested section is absent.
 P2 tests run through npm have `tests/p2/win32/` as their working directory.
-See the [official agent-rover configuration guide](https://github.com/kekyo/agent-rover/blob/0.10.0/README_ja.md#接続設定ファイル) for details.
+The agent-rover guide describes how to configure the connection. [Connection configuration](https://github.com/kekyo/agent-rover/blob/0.11.0/README.md#connection-configuration)
 The default port is 39397, and protocol messages are not encrypted.
-Use an environment consistent with the [upstream transport requirements](https://github.com/kekyo/agent-rover/blob/0.10.0/README_ja.md#特徴), such as an access-controlled LAN or VPN, and keep tokens out of logs and screen recordings.
+Use an access-controlled LAN or VPN and keep tokens out of logs and screen recordings. [agent-rover transport](https://github.com/kekyo/agent-rover/blob/0.11.0/README.md#features)
 
 Record the OS build, GPU and driver, display scaling, font, and IME, and check that the target window is in the foreground and receives input.
 After preparation, run from the repository root.

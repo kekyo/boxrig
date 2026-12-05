@@ -3566,6 +3566,11 @@ static bool shape_without_gdi_target(void)
         &layout, &statistics) == 0);
     CHECK(boxrig_text_layout_column_count(layout) == 12);
     boxrig_text_layout_destroy(layout);
+    CHECK(feed_text(terminal, "A\xe7\x95\x8c"));
+    boxrig_ogl_row_shape gpu_shape;
+    CHECK(boxrig_win32_text_shape(renderer, terminal, 0, &gpu_shape) == 0);
+    CHECK(gpu_shape.max_cluster_width == 2);
+    boxrig_win32_text_shape_destroy(&gpu_shape);
     boxrig_terminal_destroy(terminal);
     boxrig_win32_renderer_destroy(renderer);
     CHECK(GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS) == before);

@@ -7562,11 +7562,18 @@ static bool test_virtual_parent_relative_lifecycle(void)
     CHECK(boxrig_terminal_image_placement_count(terminal) == 2);
     found_child = false;
     found_placeholder = false;
+    size_t cursor = 0;
     for (index = 0; index < 2; index++) {
         CHECK(boxrig_terminal_get_image_placement(
                   terminal,
                   index,
                   &placement) == BOXRIG_STATUS_OK);
+        const boxrig_image_placement_view *next =
+            boxrig_terminal_next_image_placement(terminal, &cursor);
+        CHECK(next != NULL && next->kind == placement.kind &&
+              next->image_handle == placement.image_handle &&
+              next->visual_row == placement.visual_row && next->visual_column == placement.visual_column &&
+              next->clip_width == placement.clip_width && next->clip_height == placement.clip_height);
         if (placement.kind == BOXRIG_IMAGE_PLACEMENT_PLACEHOLDER) {
             CHECK(placement.visual_row == 3 && placement.visual_column == 4);
             found_placeholder = true;
@@ -7576,6 +7583,7 @@ static bool test_virtual_parent_relative_lifecycle(void)
         }
     }
     CHECK(found_child && found_placeholder);
+    CHECK(boxrig_terminal_next_image_placement(terminal, &cursor) == NULL);
     while (boxrig_terminal_take_image_dirty(terminal, &dirty)) {
     }
     consumed = 0;

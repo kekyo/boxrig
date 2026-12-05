@@ -614,6 +614,7 @@ static int collect_clusters(
             return -1;
         }
         text_capacity += bytes;
+        if (width > shape->max_cluster_width) shape->max_cluster_width = width;
         shape->cluster_count++;
         column += width;
     }

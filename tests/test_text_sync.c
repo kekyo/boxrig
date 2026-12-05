@@ -61,8 +61,16 @@ static bool check_against_full_sync(boxrig_terminal *terminal)
                   &snapshots[screen_index]) == BOXRIG_STATUS_OK);
     }
 
-    /* A zero start forces the original complete-history synchronization. */
+    /* Force a fresh measurement of every cell, including clean prefixes. */
     terminal->screen.text_history_sync_start = 0;
+    for (size_t i = 0; i < terminal->screen.history_count; i++) {
+        size_t slot = (terminal->screen.history_start + i) % terminal->screen.history_capacity;
+        terminal->screen.history[slot].text.needs_sync = true;
+    }
+    for (size_t i = 0; i < terminal->screen.rows; i++) {
+        terminal->screen.primary.text_fragments[i].needs_sync = true;
+        terminal->screen.alternate.text_fragments[i].needs_sync = true;
+    }
     boxrig_screen_text_sync(&terminal->screen);
     CHECK(boxrig_terminal_text_revision(terminal) == revision);
     CHECK(terminal->screen.text_layout_revision == layout_revision);
@@ -348,8 +356,59 @@ static bool test_image_payload_does_not_rescan_text(void)
     return true;
 }
 
+static bool test_wrapped_tail_edit(size_t fragments)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    boxrig_terminal *terminal;
+    char seed[8 * 96];
+    size_t consumed;
+    config.rows = 3;
+    config.columns = 8;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    memset(seed, 'a', sizeof(seed));
+    CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)seed, fragments * 8,
+        &consumed) == BOXRIG_STATUS_OK && consumed == fragments * 8);
+    CHECK(boxrig_terminal_scrollback_rows(terminal) == fragments - 3);
+    const char edit[] = "\033[3;8HB";
+    boxrig_text_workload_counters_reset();
+    CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)edit, sizeof(edit)-1,
+        &consumed) == BOXRIG_STATUS_OK);
+    boxrig_text_workload_counters work;
+    boxrig_text_workload_counters_read(&work);
+    printf("%zu wrapped fragments: %zu cells read for tail edit\n", fragments, work.visited_cells);
+    CHECK(work.visited_cells <= config.columns);
+    CHECK(check_against_full_sync(terminal));
+    /* Leave a gap before the wide glyph, then edit the next fragment. */
+    CHECK(feed_and_check(terminal, "\033[2;1H\033[5X\033[2;6H\xe7\x95\x8c"));
+    CHECK(feed_and_check(terminal, "\033[3;8HC"));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
+static bool test_single_width_overwrite(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    boxrig_terminal *terminal;
+    config.rows = 2;
+    config.columns = 8;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    CHECK(feed_and_check(terminal, "abc"));
+    boxrig_text_workload_counters_reset();
+    CHECK(feed_and_check(terminal, "\033[1;2H\xc3\xa9"));
+    boxrig_text_workload_counters work;
+    boxrig_text_workload_counters_read(&work);
+    CHECK(work.wide_range_checks == 0);
+    boxrig_cell_view cell;
+    CHECK(boxrig_terminal_get_cell(terminal, 0, 2, &cell) == BOXRIG_STATUS_OK);
+    CHECK(cell.text_length == 1 && cell.text[0] == 'c');
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
 int main(void)
 {
+    if (!test_single_width_overwrite()) return 1;
+    if (!test_wrapped_tail_edit(16) || !test_wrapped_tail_edit(96)) return 1;
     if (!test_image_payload_does_not_rescan_text()) {
         return 1;
     }

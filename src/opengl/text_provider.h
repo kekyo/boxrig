@@ -51,6 +51,7 @@ typedef struct boxrig_ogl_row_shape {
     size_t text_length;
     boxrig_ogl_logical_cluster *clusters;
     size_t cluster_count;
+    size_t max_cluster_width;
     boxrig_ogl_shaped_item *items;
     size_t item_count;
     boxrig_text_layout *layout;
