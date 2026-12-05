@@ -28,13 +28,17 @@ AoS（Array of Structures）では、1画素の R・G・B・A のように、一
 
 ## 命令セットの選択
 
-scalar 実装と intrinsic 実装で、メモリ上の配置と内部関数の引数をそろえる。画素変換なら入力行・出力行・画素数を渡す。手書き SIMD を一括で無効にするビルド設定として `BOXRIG_ENABLE_SIMD=0` を提案する。この設定でもコンパイラによる通常の最適化は使える。`#if` は対象実装をビルドに含めるかを決める。複数の CPU へ配るバイナリでは、実行する CPU が対応する実装を行やブロックの処理に入る前に選ぶ。
+scalar 実装と intrinsic 実装で、メモリ上の配置と内部関数の引数をそろえる。画素変換なら入力行・出力行・画素数を渡す。対象 CPU がビルド時に決まる場合は、その翻訳単位で使える命令セットをコンパイラの定義済みマクロで判定する。`#if defined(...)` で対応する intrinsic 実装を選び、該当するものがなければ scalar 実装を使う。手書き SIMD を一括で無効にするビルド設定として `BOXRIG_ENABLE_SIMD=0` を提案する。これにより、同じ CPU・最適化オプションで、自動ベクトル化を許した C 実装と手書き実装を比較できる。
+
+自動ベクトル化の有効・無効を直接示す GCC・Clang 共通の定義済みマクロはない。x86-64 の `-O2` で、GCC 13.3 の `-ftree-vectorize` と `-fno-tree-vectorize` を切り替え、`-dM -E -x c /dev/null` でマクロ一覧を比較した。Clang 18.1.3 でも `-fvectorize -fslp-vectorize` と `-fno-vectorize -fno-slp-vectorize` を比較した。どちらのコンパイラでも有効時と無効時の一覧は一致し、自動ベクトル化を無効にしたまま `-mssse3` を指定すると `__SSSE3__` が定義された。[GCC の最適化オプション](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)・[LLVM の自動ベクトル化](https://llvm.org/docs/Vectorizers.html)
 
 | 対象 | intrinsic 実装と scalar への切り替え |
 | --- | --- |
-| i686 / amd64 | 画素の並べ替えと Base64 復号には SSSE3、ASCII の判定には SSE2 が候補。既存の復号は GCC・Clang の x86 用コードで関数に `target("ssse3")` を指定し、`__builtin_cpu_supports("ssse3")` で選択する。i686 汎用版では SSE2 も使用条件を確認する。追加の命令セットを有効にするコンパイル設定は対象関数か専用の翻訳単位に限る。[既存の選択処理](../../../src/core/graphics_base64.c#L11)・[GCC の x86 CPU 判定](https://gcc.gnu.org/onlinedocs/gcc/x86-Built-in-Functions.html) |
-| armv7 / arm64 | NEON を有効にした翻訳単位は `__ARM_NEON` で切り分ける。`vld4q_u8` なら、連続する16画素を R・G・B・A の4レジスタに読み分けられる。NEON の有無が混在する armv7 向け配布物では汎用コードから実行時に選ぶ。[Arm Neon Intrinsics Reference](https://arm-software.github.io/acle/neon_intrinsics/advsimd.html) |
-| riscv64 | V 拡張と対応する C intrinsic を使えるビルドで RVV 実装を加える。RGBA の読み込みには4成分のセグメントロードが候補。ループごとに残りの画素数や4文字組数から処理要素数 `vl` を決める。汎用パッケージでは V 対応部分を別の翻訳単位に置き、V を使える環境で選択する。[RISC-V Vector C Intrinsics](https://docs.riscv.org/reference/vector-c-intrinsics/v1.0/rvv-intrinsic-spec.html) |
+| i686 / amd64 | ASCII の判定には SSE2（`__SSE2__`、設定例 `-msse2`）、画素の並べ替えと Base64 復号には SSSE3（`__SSSE3__`、設定例 `-mssse3`）が候補。i686 汎用版では SSE2 も実行する CPU の対応を確認する。 |
+| armv7 / arm64 | NEON は `__ARM_NEON` で判定する。armv7 の設定例は `-mfpu=neon`。`vld4q_u8` なら連続する16画素を R・G・B・A の4レジスタに読み分けられる。NEON の有無が混在する armv7 向け配布物では汎用コードから実行時に選ぶ。[Arm の機能判定マクロ](https://arm-software.github.io/acle/main/acle.html#advanced-simd-architecture-extension-neon)・[Arm Neon Intrinsics Reference](https://arm-software.github.io/acle/neon_intrinsics/advsimd.html) |
+| riscv64 | フルの V 拡張を使う実装には `__riscv_v`（設定例 `-march=rv64gcv`）と対応する C intrinsic を使う。`__riscv_vector` は V の一部の機能を持つ Zve 系拡張でも定義される。RGBA の読み込みには4成分のセグメントロードが候補。ループごとに残りの画素数や4文字組数から処理要素数 `vl` を決める。汎用パッケージでは V 対応部分を別の翻訳単位に置き、V を使える環境で選択する。[RISC-V の定義済みマクロ](https://github.com/riscv-non-isa/riscv-c-api-doc/blob/main/src/c-api.adoc#preprocessor-definitions)・[RISC-V Vector C Intrinsics](https://docs.riscv.org/reference/vector-c-intrinsics/v1.0/rvv-intrinsic-spec.html) |
+
+複数の CPU 向けに配るバイナリでは、追加の命令セットを有効にする範囲を対象関数か専用の翻訳単位に限り、行やブロックを処理する前に実行時の CPU 判定で実装を選ぶ。既存の x86 Base64 復号は、翻訳単位全体で `__SSSE3__` が未定義でも、復号関数の `target("ssse3")` 属性で SSSE3 版をビルドできる。この経路では従来どおり `__builtin_cpu_supports("ssse3")` で SSSE3 版か scalar 版を選ぶ。[関数単位の SSSE3 指定](../../../src/core/graphics_base64.c#L18)・[実行時の選択](../../../src/core/graphics_base64.c#L65)・[GCC の x86 CPU 判定](https://gcc.gnu.org/onlinedocs/gcc/x86-Built-in-Functions.html)
 
 ## 36.1 乗算済み画素への行変換
 
