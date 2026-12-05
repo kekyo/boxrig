@@ -128,8 +128,7 @@ Windows 11のamd64 PCと、試験で使うGPU・モニターを用意します�
 agentはその対話デスクトップで起動してください。
 物理画面の確認には、WindowsサービスやRDP専用セッションを使いません。
 
-agent-roverはcontrollerと実機で同じ版を使います。
-現在の固定版は[Win32 P2のpackage.json](../../../tests/p2/win32/package.json)にある0.10.0、既定の接続セクションは`win11`です。
+コントローラーと実機の両方でagent-rover 0.11.0を使います。既定の接続セクションは`win11`です。[Win32 P2の依存設定](../../../tests/p2/win32/package.json)
 バージョン管理外の`.agent-rover`へ接続先を設定します。
 
 ```ini
@@ -139,9 +138,9 @@ windows-test.example.invalid=<access-token>
 
 SDKは作業ディレクトリを先に探し、ファイルや対象セクションがなければホームディレクトリを調べます。
 npmで実行するP2の作業ディレクトリは`tests/p2/win32/`です。
-接続設定の詳細は[agent-roverの公式説明](https://github.com/kekyo/agent-rover/blob/0.10.0/README_ja.md#接続設定ファイル)を参照してください。
+接続設定の詳細はagent-roverの公式説明にあります。[接続設定ファイル](https://github.com/kekyo/agent-rover/blob/0.11.0/README_ja.md#接続設定ファイル)
 既定portは39397で、通信本文は暗号化されません。
-接続元を制限したLANやVPNなど、[上流の通信条件](https://github.com/kekyo/agent-rover/blob/0.10.0/README_ja.md#特徴)に合う環境を使い、tokenをログや画面記録へ含めないでください。
+接続元を制限したLANやVPNなどを使い、tokenをログや画面記録へ含めないでください。[agent-roverの通信方式](https://github.com/kekyo/agent-rover/blob/0.11.0/README_ja.md#特徴)
 
 OS build、GPU・driver、画面の倍率、使用するfontとIMEを記録し、対象ウィンドウが前景にあることと実際の入力先を確認します。
 準備を終えたら、リポジトリのルートで実行します。

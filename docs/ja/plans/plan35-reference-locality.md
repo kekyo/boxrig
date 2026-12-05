@@ -157,3 +157,13 @@ Cppcheckを取り込んだ `42699c9` を起点に、5件すべてを実装した
 この実行で失敗した個別ターゲットは `test-ime-clause` の1件だった。GTK 4のWayland試験の終了時に、LeakSanitizerがPangoからFontconfigを経由した割り当てを報告した。同じバイナリとリーク検査設定でこのターゲット全体を再実行し、終了コード0を確認した。その後、保留されていた `test` 本体を先頭から最後まで実行し、終了コード0を確認した。設定を直してから全体の完了まで97分49秒だった。[GTK 4のテスト](../../../tests/gtk4/test_gtk4_widget.c)・[全体テストの定義](../../../Makefile)
 
 Windows実機を必要とするD3D11とConPTYの一部、および追加のGTKランタイムを指定する試験は、既定の条件でスキップされた。作業環境の `artifacts/reference-locality/` に各試行の測定値（`measurements.tsv`）、セルとカーソルの比較記録、端末応答、Cppcheckと全体テストのログを保存した。[試験環境と実機試験](../development/testing.md)
+
+## Windows 11実機での検証
+
+`be0a96a` からビルドした64ビット版（amd64）と32ビット版（i686）を、agent-roverの接続先 `win11` で実行した。端末コア、Kitty画像、DirectWriteの3本は両方の版で終了コード0だった。可視の画像配置を順に列挙できることと、DirectWriteが `A界` の最大字形幅を2列と返すことを実機でも確認した。[端末コアの試験](../../../tests/test_terminal.c)・[Kitty画像の試験](../../../tests/test_graphics.c)・[DirectWriteの試験](../../../tests/win32/test_win32_renderer.c)
+
+実機のagent-roverは0.11.0で、当時のWin32 P2が使用したコントローラー0.10.0では接続できなかった。同じコミットの試験一式を一時ディレクトリに取り出し、コントローラーを0.11.0にそろえた。そのディレクトリを `P2_WIN32_TEST_DIR` に指定して `make test-p2-win32` を実行した。`5e640fd` でリポジトリ側も0.11.0に固定し、試験に使った各パッケージの版とチェックサムが更新後のロックファイルに一致することを確かめた。[実機試験の手順](../development/testing.md)・[Win32 P2のロックファイル](../../../tests/p2/win32/package-lock.json)
+
+実機はWindows 11 Pro（ビルド26200）で、GPUはIntel HD Graphics 5500（ドライバー20.19.15.4624）。ローカルコンソールで1920×1080、96 DPIのモニターを1台使用した。両方の版でOpenGL 3.3の描画試験が通り、D3D11はハードウェアとソフトウェア描画（WARP）の計24件がすべて通った。ConPTYの試験では両方の版で端末入出力を、64ビット版では `MORE` のCtrl+Cによる中断も確認した。[OpenGLの実機判定](../../../tests/p2/win32/src/win32-opengl-probe.test.ts)・[ConPTYの実機試験](../../../tests/p2/win32/src/win32-conpty-transport.test.ts)
+
+背景ぼかしの動画試験3件は、倍率の異なる2台目のモニターを探す段階で失敗した。今回は1画面での結果を記録し、Win32・OpenGL・D3D11の背景ぼかしを画面間で比較する試験は未実施とした。[背景ぼかしの動画試験](../../../tests/p2/win32/src/win32-background-video.test.ts)
