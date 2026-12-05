@@ -19,8 +19,47 @@ static boxrig_cell_view cell(boxrig_terminal *terminal, size_t row, size_t colum
     return view;
 }
 
+#if BOXRIG_FEATURE_COMPACT_CELLS
+static void check_chunked_text(void)
+{
+    const char *chunks[] = {"\033[91;44mABC", "DE\xc2", "abcdefghijklmno", "\rxyz", "\n123456789"};
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.rows = 2;
+    config.columns = 5;
+    boxrig_terminal *batched, *single;
+    assert(boxrig_terminal_create(&config, &batched) == BOXRIG_STATUS_OK);
+    assert(boxrig_terminal_create(&config, &single) == BOXRIG_STATUS_OK);
+    for (size_t i = 0; i < sizeof(chunks) / sizeof(*chunks); i++) {
+        size_t used, length = strlen(chunks[i]);
+        assert(boxrig_terminal_feed(batched, (const uint8_t *)chunks[i], length, &used) == BOXRIG_STATUS_OK);
+        assert(used == length);
+        feed(single, chunks[i]);
+        for (size_t y = 0; y < config.rows; y++) for (size_t x = 0; x < config.columns; x++) {
+            boxrig_cell_view a = cell(batched, y, x), b = cell(single, y, x);
+            assert(a.text_length == b.text_length && memcmp(a.text, b.text, a.text_length) == 0);
+            assert(a.foreground.index == b.foreground.index && a.background.index == b.background.index);
+        }
+        boxrig_cursor_view a, b;
+        boxrig_terminal_get_cursor(batched, &a);
+        boxrig_terminal_get_cursor(single, &b);
+        assert(a.row == b.row && a.column == b.column);
+        boxrig_dirty first, second;
+        while (boxrig_terminal_take_dirty(single, &first)) {
+            assert(boxrig_terminal_take_dirty(batched, &second));
+            assert(first.row == second.row && first.column == second.column && first.column_count == second.column_count);
+        }
+        assert(!boxrig_terminal_take_dirty(batched, &second));
+    }
+    boxrig_terminal_destroy(single);
+    boxrig_terminal_destroy(batched);
+}
+#endif
+
 int main(void)
 {
+#if BOXRIG_FEATURE_COMPACT_CELLS
+    check_chunked_text();
+#endif
     boxrig_terminal_config config = boxrig_terminal_config_default();
     config.rows = 2;
     config.columns = 4;

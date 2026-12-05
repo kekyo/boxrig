@@ -67,6 +67,37 @@ static boxrig_status print(void *context, uint8_t byte)
     return boxrig_unicode_decoder_put(&terminal->decoder, byte, put_scalar, terminal);
 }
 
+static boxrig_status print_run(void *context, const uint8_t *bytes, size_t length, size_t *consumed)
+{
+    boxrig_terminal *terminal = context;
+    *consumed = 0;
+    if (terminal->decoder.length != 0 && length != 0) {
+        /* An ASCII byte following an incomplete scalar also emits U+FFFD. */
+        boxrig_status status = print(context, bytes[0]);
+        if (status != BOXRIG_STATUS_OK) return status;
+        *consumed = 1;
+    }
+    while (*consumed < length) {
+        if (terminal->pending_wrap) {
+            terminal->column = 0;
+            linefeed(terminal);
+            terminal->pending_wrap = false;
+        }
+        size_t start = terminal->column;
+        size_t count = length - *consumed;
+        if (count > terminal->columns - start) count = terminal->columns - start;
+        struct boxrig_compact_cell *cells = terminal->cells + terminal->row * terminal->columns + start;
+        for (size_t i = 0; i < count; i++)
+            cells[i] = (struct boxrig_compact_cell){bytes[*consumed + i], terminal->colors};
+        size_t end = start + count;
+        terminal->pending_wrap = end == terminal->columns;
+        terminal->column = terminal->pending_wrap ? end - 1 : end;
+        mark(terminal, terminal->row, start, terminal->column + 1);
+        *consumed += count;
+    }
+    return BOXRIG_STATUS_OK;
+}
+
 static boxrig_status flush(void *context)
 {
     boxrig_terminal *terminal = context;
@@ -192,7 +223,7 @@ boxrig_status boxrig_terminal_create(const boxrig_terminal_config *config, boxri
         free(terminal);
         return status;
     }
-    boxrig_parser_actions actions = {.context = terminal, .print = print, .flush_print = flush,
+    boxrig_parser_actions actions = {.context = terminal, .print = print, .print_run = print_run, .flush_print = flush,
         .execute = execute, .dispatch_csi = boxrig_log_dispatch_csi};
     boxrig_parser_initialize(&terminal->parser, &actions, config->control_string_capacity);
     *terminal_out = terminal;
