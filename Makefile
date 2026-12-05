@@ -15,6 +15,9 @@ AR ?= ar
 NM ?= nm
 INSTALL ?= install
 CPPFLAGS ?=
+ifdef BOXRIG_ENABLE_SIMD
+override CPPFLAGS += -DBOXRIG_ENABLE_SIMD=$(BOXRIG_ENABLE_SIMD)
+endif
 CFLAGS ?= -O2 -g
 PREFIX ?= /usr/local
 LIBDIR ?= $(PREFIX)/lib
@@ -218,7 +221,7 @@ ifneq ($(filter BOXRIG_FEATURE_TEXT_RECOGNIZER=0,$(BOXRIG_FEATURE_SETTINGS)),)
 CORE_SOURCES := $(filter-out src/core/recognizer.c,$(CORE_SOURCES))
 endif
 ifneq ($(filter BOXRIG_FEATURE_KITTY_GRAPHICS=0,$(BOXRIG_FEATURE_SETTINGS)),)
-CORE_SOURCES := $(filter-out src/core/graphics.c src/core/graphics_protocol.c src/core/graphics_base64.c,$(CORE_SOURCES))
+CORE_SOURCES := $(filter-out src/core/graphics.c src/core/graphics_protocol.c src/core/graphics_base64%.c,$(CORE_SOURCES))
 endif
 ifneq ($(filter BOXRIG_FEATURE_CHECKPOINT=0,$(BOXRIG_FEATURE_SETTINGS)),)
 CORE_SOURCES := $(filter-out src/core/checkpoint%.c,$(CORE_SOURCES))
@@ -6568,6 +6571,7 @@ test-sample-grid-alignment: $(BUILD_DIR)/tests/allocate_window $(EXAMPLE_BINARY)
 	$(XVFB_RUN) -a node tests/run_sample_grid_alignment.mjs wayland $(WAYLAND_EXAMPLE_BINARY) opengl
 
 $(CORE_OBJECTS) $(MINGW_AMD64_CORE_OBJECTS) $(MINGW_I686_CORE_OBJECTS) $(UI_OBJECTS) $(SESSION_OBJECTS) $(TEXT_MEASUREMENT_CORE_OBJECTS): $(BOXRIG_CONFIG_STAMP)
+include src/simd.mk
 install-common-licenses test-core-ui-boundary: $(SDK_CONFIG)
 
 .PHONY: install-core test-encoding-hooks

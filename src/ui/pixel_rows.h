@@ -19,4 +19,7 @@ static inline uint8_t boxrig_scale_channel(uint8_t channel, uint8_t alpha)
 void boxrig_ui_premultiply_row(const uint8_t *source, void *destination,
     size_t width, uint8_t opacity, boxrig_row_format format);
 
+size_t boxrig_ui_premultiply_vector(const uint8_t *source, uint8_t *out,
+    size_t width, uint8_t opacity, boxrig_row_format format);
+
 #endif
