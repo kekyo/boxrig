@@ -7,6 +7,7 @@
 #include "boxrig/ui/view.h"
 #include "boxrig/ui/animation.h"
 #include "boxrig/ui/pixel.h"
+#include "pixel_rows.h"
 #include "blink_private.h"
 #include "view_private.h"
 #include "candidates_private.h"
@@ -6692,10 +6693,9 @@ boxrig_ui_status boxrig_ui_view_set_background_image(boxrig_ui_view *view,
         if (bytes > view->maximum_background_image_bytes) return BOXRIG_UI_LIMIT_EXCEEDED;
         uint32_t *pixels = malloc(bytes);
         if (pixels == NULL) return BOXRIG_UI_OUT_OF_MEMORY;
-        for (size_t y = 0; y < image->height; y++) for (size_t x = 0; x < image->width; x++) {
-            const uint8_t *p = image->rgba + y * image->stride + x * 4;
-            uint8_t alpha = (uint8_t)(((unsigned int)p[3] * image->opacity + 127u) / 255u);
-            pixels[y * image->width + x] = boxrig_ui_argb32_premultiply(p[0], p[1], p[2], alpha);
+        for (size_t y = 0; y < image->height; y++) {
+            boxrig_ui_premultiply_row(image->rgba + y * image->stride,
+                pixels + y * image->width, image->width, image->opacity, BOXRIG_ROW_ARGB32);
         }
         next = (boxrig_ui_background_image_view){image->width, image->height, pixels, image->fit, 0};
     }

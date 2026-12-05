@@ -6,6 +6,7 @@
 
 #include "boxrig/ui/image.h"
 #include "boxrig/ui/pixel.h"
+#include "pixel_rows.h"
 
 #include <limits.h>
 #include <stdlib.h>
@@ -255,16 +256,8 @@ bool boxrig_premultiplied_image_create(
     image.stride = view->width;
     for (row = 0; row < view->height; row++) {
         const uint8_t *source = view->rgba + row * view->stride;
-        size_t column;
-
-        for (column = 0; column < view->width; column++) {
-            image.pixels[row * image.stride + column] =
-                boxrig_ui_argb32_premultiply(
-                    source[column * 4],
-                    source[column * 4 + 1],
-                    source[column * 4 + 2],
-                    source[column * 4 + 3]);
-        }
+        boxrig_ui_premultiply_row(source, image.pixels + row * image.stride,
+            view->width, 255, BOXRIG_ROW_ARGB32);
     }
     *image_out = image;
     return true;

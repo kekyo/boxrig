@@ -275,6 +275,7 @@ BOXRIG_PRIVATE_0 {
         boxrig_ui_scrollbar_visibility_initialize;
         boxrig_ui_scrollbar_visibility_prepare;
         boxrig_ui_utf8_decode_scalar;
+        boxrig_ui_premultiply_row;
         boxrig_ui_snapshot_image_placements;
         boxrig_ui_view_animation_status;
         boxrig_ui_view_apply_color_state;

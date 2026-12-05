@@ -5,6 +5,7 @@
  */
 
 #include "boxrig/ui/image.h"
+#include "../src/ui/pixel_rows.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -196,9 +197,47 @@ static bool unscaled_crop_blends_only_visible_translucent_pixels(void)
     return true;
 }
 
+static bool row_formats_match_with_opacity_and_padding(void)
+{
+    uint8_t source[1 + 4 * 65];
+    const uint8_t alpha[] = {0, 1, 127, 254, 255};
+    for (size_t i = 0; i < 65; i++) {
+        uint8_t *p = source + 1 + 4 * i;
+        p[0] = (uint8_t)(71 * i + 19);
+        p[1] = (uint8_t)(83 * i + 17);
+        p[2] = (uint8_t)(97 * i + 3);
+        p[3] = alpha[i % sizeof(alpha)];
+    }
+    for (size_t width = 0; width <= 65; width++) {
+        for (size_t op = 0; op < sizeof(alpha); op++) {
+            uint32_t argb[66];
+            uint8_t rgba[2 + 4 * 65];
+            memset(argb, 0xab, sizeof(argb));
+            memset(rgba, 0xab, sizeof(rgba));
+            boxrig_ui_premultiply_row(source + 1, argb, width, alpha[op], BOXRIG_ROW_ARGB32);
+            boxrig_ui_premultiply_row(source + 1, rgba + 1, width, alpha[op], BOXRIG_ROW_RGBA8);
+            for (size_t i = 0; i < width; i++) {
+                const uint8_t *p = source + 1 + i * 4;
+                unsigned a = (p[3] * alpha[op] + 127u) / 255u;
+                uint32_t packed = (uint32_t)a << 24;
+                for (size_t c = 0; c < 3; c++) {
+                    unsigned v = (p[c] * a + 127u) / 255u;
+                    CHECK(rgba[1 + i * 4 + c] == v);
+                    packed |= (uint32_t)v << (16 - 8 * c);
+                }
+                CHECK(rgba[1 + i * 4 + 3] == a && argb[i] == packed);
+            }
+            CHECK(argb[width] == UINT32_C(0xabababab));
+            CHECK(rgba[0] == 0xab && rgba[1 + width * 4] == 0xab);
+        }
+    }
+    return true;
+}
+
 int main(void)
 {
-    if (!premultiply_and_source_over_are_exact() ||
+    if (!row_formats_match_with_opacity_and_padding() ||
+        !premultiply_and_source_over_are_exact() ||
         !bilinear_scale_and_dirty_clip_are_exact() ||
         !unscaled_crop_blends_only_visible_translucent_pixels()) return 1;
     printf("PASS portable image compositor premultiplies scales and blends\n");

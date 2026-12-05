@@ -1,0 +1,22 @@
+/* boxrig - Under MIT. Internal CPU image conversion. */
+#ifndef BOXRIG_UI_PIXEL_ROWS_H
+#define BOXRIG_UI_PIXEL_ROWS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+typedef enum boxrig_row_format {
+    BOXRIG_ROW_ARGB32, /* Native-endian 0xAARRGGBB. */
+    BOXRIG_ROW_RGBA8   /* RGBA bytes in texture order. */
+} boxrig_row_format;
+
+static inline uint8_t boxrig_scale_channel(uint8_t channel, uint8_t alpha)
+{
+    return (uint8_t)(((unsigned)channel * alpha + 127u) / 255u);
+}
+
+/* Input and output rows are disjoint. Round opacity before multiplying RGB. */
+void boxrig_ui_premultiply_row(const uint8_t *source, void *destination,
+    size_t width, uint8_t opacity, boxrig_row_format format);
+
+#endif
