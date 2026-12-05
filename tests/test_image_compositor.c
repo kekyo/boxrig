@@ -14,6 +14,13 @@
 #include <string.h>
 
 static size_t blend_calls;
+static bool refuse_allocations;
+
+void *__real_malloc(size_t size);
+void *__wrap_malloc(size_t size)
+{
+    return refuse_allocations ? NULL : __real_malloc(size);
+}
 
 uint32_t __real_boxrig_ui_argb32_source_over(uint32_t source, uint32_t target);
 
@@ -288,12 +295,42 @@ static bool scaled_clip_matches_sampling_each_pixel(void)
         CHECK(count == 1);
     }
     CHECK(memcmp(clipped, whole, sizeof(whole)) == 0);
+
+    /* The clipped image is also drawable when the column cache cannot be allocated. */
+    op.dirty = (boxrig_pixel_rectangle){3, 1, 92, 9};
+    memset(clipped, 0x30, sizeof(clipped));
+    refuse_allocations = true;
+    bool ok = boxrig_composite_premultiplied_image(&clipped[0][0], 97, 11, 99, &image, &op, &count);
+    refuse_allocations = false;
+    CHECK(ok && count == 92 * 9 && memcmp(clipped, whole, sizeof(whole)) == 0);
+    return true;
+}
+
+static bool downscale_rounds_all_four_channels_once(void)
+{
+    uint32_t source[] = {
+        0xffaa1180, 0x80402010, 0x00000000,
+        0x40203010, 0x90506070, 0xf0700dd0,
+        0x100c0705, 0xfe9047b6, 0x70501112
+    };
+    boxrig_premultiplied_image image = {3, 3, 3, source};
+    boxrig_image_composite_operation op = {
+        .source_width = 3, .source_height = 3, .destination_width = 2, .destination_height = 2,
+        .destination_clip_width = 2, .destination_clip_height = 2, .dirty = {0, 0, 2, 2}
+    };
+    /* The four centers sample at 1/4 and 1+3/4 on each axis. */
+    const uint32_t expected[] = {0xbc771f55, 0x4e260e31, 0x4e2d202f, 0xa5621f5a};
+    uint32_t result[4] = {0};
+    size_t count;
+    CHECK(boxrig_composite_premultiplied_image(result, 2, 2, 2, &image, &op, &count));
+    CHECK(count == 4 && memcmp(result, expected, sizeof(result)) == 0);
     return true;
 }
 
 int main(void)
 {
-    if (!scaled_clip_matches_sampling_each_pixel() ||
+    if (!downscale_rounds_all_four_channels_once() ||
+        !scaled_clip_matches_sampling_each_pixel() ||
         !composite_rows_keep_order_and_bounds() ||
         !row_formats_match_with_opacity_and_padding() ||
         !premultiply_and_source_over_are_exact() ||
