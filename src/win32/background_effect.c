@@ -107,7 +107,7 @@ boxrig_ui_status boxrig_win32_background_effect_refresh(boxrig_win32_background_
 
 boxrig_ui_background_effect_state boxrig_win32_background_effect_get_state(const boxrig_win32_background_effect *effect)
 {
-    return effect == NULL ? (boxrig_ui_background_effect_state){0} : effect->state;
+    return effect != NULL ? effect->state : (boxrig_ui_background_effect_state){0};
 }
 
 boxrig_ui_status boxrig_win32_background_effect_destroy(boxrig_win32_background_effect **address)

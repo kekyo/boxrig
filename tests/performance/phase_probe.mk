@@ -12,7 +12,7 @@ $(BUILD_DIR)/tests/performance:
 
 $(PHASE_STATE_TEST): tests/performance/test_phase_state.c \
 	tests/performance/phase_state.c tests/performance/phase_state.h \
-	| $(BUILD_DIR)/tests/performance
+	tests/performance/phase_probe.mk $(TEST_CONFIG_FILES) | $(BUILD_DIR)/tests/performance
 	$(CC) -std=c99 -O2 -Wall -Wextra -Wpedantic -Werror \
 		tests/performance/test_phase_state.c \
 		tests/performance/phase_state.c -o $@
@@ -33,7 +33,7 @@ $(PHASE_PROBE_BINARY) $(PHASE_TRACE_BINARY): $(GTK3_EXAMPLE_SOURCES) tests/perfo
 	tests/performance/phase_state.c tests/performance/phase_state.h \
 	$(GTK3_LIBRARY) $(NOTIFICATION_LIBRARY) $(POSIX_LIBRARY) \
 	$(SESSION_LIBRARY) $(UI_LIBRARY) $(LIBRARY) \
-	| $(BUILD_DIR)/tests/performance
+	tests/performance/phase_probe.mk $(TEST_CONFIG_FILES) | $(BUILD_DIR)/tests/performance
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(POSIX_URI_CPPFLAGS) \
 		$(POSIX_CPPFLAGS) $(GTK3_CPPFLAGS) $(CFLAGS) $(GTK3_PROJECT_CFLAGS) \
 		$(GTK3_EXAMPLE_SOURCES) tests/performance/phase_probe.c \

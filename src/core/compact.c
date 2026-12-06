@@ -1,6 +1,8 @@
 /* boxrig - Under MIT. */
 #include "terminal_internal.h"
 #include "log_controls.h"
+#include "compact_vector.h"
+#include "../simd.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -65,6 +67,45 @@ static boxrig_status print(void *context, uint8_t byte)
 {
     boxrig_terminal *terminal = context;
     return boxrig_unicode_decoder_put(&terminal->decoder, byte, put_scalar, terminal);
+}
+
+static boxrig_status print_run(void *context, const uint8_t *bytes, size_t length, size_t *consumed)
+{
+    boxrig_terminal *terminal = context;
+    *consumed = 0;
+    if (terminal->decoder.length != 0 && length != 0) {
+        /* An ASCII byte following an incomplete scalar also emits U+FFFD. */
+        boxrig_status status = print(context, bytes[0]);
+        if (status != BOXRIG_STATUS_OK) return status;
+        *consumed = 1;
+    }
+    while (*consumed < length) {
+        if (terminal->pending_wrap) {
+            terminal->column = 0;
+            linefeed(terminal);
+            terminal->pending_wrap = false;
+        }
+        size_t start = terminal->column;
+        size_t count = length - *consumed;
+        if (count > terminal->columns - start) count = terminal->columns - start;
+        struct boxrig_compact_cell *cells = terminal->cells + terminal->row * terminal->columns + start;
+        size_t i = 0;
+        const uint8_t *text = bytes + *consumed;
+        if (sizeof(*cells) == 2 && count >= 16) {
+#ifdef BOXRIG_SIMD_SSE2
+            if (boxrig_has_sse2()) i = boxrig_compact_store_vector((uint8_t *)cells, text, count, terminal->colors);
+#elif defined(BOXRIG_SIMD_NEON) || defined(BOXRIG_SIMD_RVV) || defined(BOXRIG_SIMD_MULTIVERSION)
+            if (boxrig_has_vector()) i = boxrig_compact_store_vector((uint8_t *)cells, text, count, terminal->colors);
+#endif
+        }
+        for (; i < count; i++) cells[i] = (struct boxrig_compact_cell){text[i], terminal->colors};
+        size_t end = start + count;
+        terminal->pending_wrap = end == terminal->columns;
+        terminal->column = terminal->pending_wrap ? end - 1 : end;
+        mark(terminal, terminal->row, start, terminal->column + 1);
+        *consumed += count;
+    }
+    return BOXRIG_STATUS_OK;
 }
 
 static boxrig_status flush(void *context)
@@ -192,7 +233,7 @@ boxrig_status boxrig_terminal_create(const boxrig_terminal_config *config, boxri
         free(terminal);
         return status;
     }
-    boxrig_parser_actions actions = {.context = terminal, .print = print, .flush_print = flush,
+    boxrig_parser_actions actions = {.context = terminal, .print = print, .print_run = print_run, .flush_print = flush,
         .execute = execute, .dispatch_csi = boxrig_log_dispatch_csi};
     boxrig_parser_initialize(&terminal->parser, &actions, config->control_string_capacity);
     *terminal_out = terminal;

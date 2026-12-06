@@ -5770,7 +5770,8 @@ static boxrig_status protocol_put_run(
 
     if (state->active && state->uses_upload &&
         upload->result == BOXRIG_KITTY_GRAPHICS_RESULT_OK &&
-        upload->command.format == 32 && !upload->compressed && !upload->base64_ended) {
+        (upload->command.format == 32 || upload->command.format == 24) &&
+        !upload->compressed && !upload->base64_ended) {
         /* Complete a quartet carried from the preceding feed before writing
          * whole RGBA spans. Padding and malformed input retain scalar rules. */
         while (index < length && upload->quartet_length != 0 &&
@@ -5778,18 +5779,22 @@ static boxrig_status protocol_put_run(
                !upload->base64_ended) {
             protocol_put(context, bytes[index++]);
         }
-        if (upload->result == BOXRIG_KITTY_GRAPHICS_RESULT_OK &&
-            !upload->base64_ended && upload->quartet_length == 0) {
-            size_t available = upload->raw_expected - upload->raw_received;
-            if (available > upload->rgba_length - upload->rgba_offset)
-                available = upload->rgba_length - upload->rgba_offset;
+        /* Independently padded APCs can leave part of an RGB pixel pending. */
+        if (upload->result == BOXRIG_KITTY_GRAPHICS_RESULT_OK && !upload->base64_ended &&
+            upload->quartet_length == 0 && upload->channel_count == 0) {
+            bool expand_rgb = upload->command.format == 24;
+            size_t output_step = expand_rgb ? 4 : 3;
+            size_t raw_quartets = (upload->raw_expected - upload->raw_received) / 3;
+            size_t available = upload->rgba_length - upload->rgba_offset;
+            size_t output_quartets = expand_rgb ? available / 4 : available / 3;
             size_t quartets = (length - index) / 4;
-            if (quartets > available / 3) quartets = available / 3;
+            if (quartets > raw_quartets) quartets = raw_quartets;
+            if (quartets > output_quartets) quartets = output_quartets;
             size_t written = boxrig_graphics_decode_quartets(bytes + index,
-                quartets, upload->rgba + upload->rgba_offset);
+                quartets, upload->rgba + upload->rgba_offset, expand_rgb);
             index += written * 4;
             upload->raw_received += written * 3;
-            upload->rgba_offset += written * 3;
+            upload->rgba_offset += written * output_step;
             upload->chunk_encoded_length += written * 4;
             state->payload_length += written * 4;
         }
@@ -6737,35 +6742,34 @@ boxrig_status boxrig_terminal_get_image(
     return BOXRIG_STATUS_INVALID_ARGUMENT;
 }
 
-size_t boxrig_terminal_image_placement_count(
-    const boxrig_terminal *terminal)
+const boxrig_image_placement_view *boxrig_terminal_next_image_placement(
+    const boxrig_terminal *terminal, size_t *cursor)
+{
+    if (terminal == NULL || cursor == NULL) return NULL;
+    const boxrig_kitty_graphics_protocol_state *protocol = &terminal->graphics_protocol;
+    for (size_t slot = *cursor; slot < protocol->placement_count; slot++) {
+        const boxrig_image_placement_state *placement = protocol->placements[slot];
+        if (!placement_is_active(terminal, placement)) continue;
+        *cursor = slot + 1;
+        return &placement->view;
+    }
+    size_t first = *cursor > protocol->placement_count ? *cursor - protocol->placement_count : 0;
+    for (size_t slot = first; slot < protocol->placeholder_cell_capacity; slot++) {
+        const boxrig_placeholder_instance_state *instance = &protocol->placeholder_instances[slot];
+        if (!instance->matched || instance->view.clip_width == 0 || instance->view.clip_height == 0)
+            continue;
+        *cursor = protocol->placement_count + slot + 1;
+        return &instance->view;
+    }
+    *cursor = protocol->placement_count + protocol->placeholder_cell_capacity;
+    return NULL;
+}
+
+size_t boxrig_terminal_image_placement_count(const boxrig_terminal *terminal)
 {
     size_t count = 0;
-    size_t index;
-
-    if (terminal == NULL) {
-        return 0;
-    }
-    for (index = 0;
-         index < terminal->graphics_protocol.placement_count;
-         index++) {
-        if (placement_is_active(
-                terminal,
-                terminal->graphics_protocol.placements[index])) {
-            count++;
-        }
-    }
-    for (index = 0;
-         index < terminal->graphics_protocol.placeholder_cell_capacity;
-         index++) {
-        const boxrig_placeholder_instance_state *instance =
-            &terminal->graphics_protocol.placeholder_instances[index];
-
-        if (instance->matched && instance->view.clip_width != 0 &&
-            instance->view.clip_height != 0) {
-            count++;
-        }
-    }
+    size_t cursor = 0;
+    while (boxrig_terminal_next_image_placement(terminal, &cursor) != NULL) count++;
     return count;
 }
 
@@ -6774,40 +6778,12 @@ boxrig_status boxrig_terminal_get_image_placement(
     size_t index,
     boxrig_image_placement_view *placement_out)
 {
-    size_t placement_index;
-
-    if (terminal == NULL || placement_out == NULL) {
-        return BOXRIG_STATUS_INVALID_ARGUMENT;
-    }
-    for (placement_index = 0;
-         placement_index < terminal->graphics_protocol.placement_count;
-         placement_index++) {
-        const boxrig_image_placement_state *placement =
-            terminal->graphics_protocol.placements[placement_index];
-
-        if (!placement_is_active(terminal, placement)) {
-            continue;
-        }
+    if (placement_out == NULL) return BOXRIG_STATUS_INVALID_ARGUMENT;
+    size_t cursor = 0;
+    const boxrig_image_placement_view *placement;
+    while ((placement = boxrig_terminal_next_image_placement(terminal, &cursor)) != NULL) {
         if (index == 0) {
-            *placement_out = placement->view;
-            return BOXRIG_STATUS_OK;
-        }
-        index--;
-    }
-    for (placement_index = 0;
-         placement_index <
-             terminal->graphics_protocol.placeholder_cell_capacity;
-         placement_index++) {
-        const boxrig_placeholder_instance_state *instance =
-            &terminal->graphics_protocol
-                 .placeholder_instances[placement_index];
-
-        if (!instance->matched || instance->view.clip_width == 0 ||
-            instance->view.clip_height == 0) {
-            continue;
-        }
-        if (index == 0) {
-            *placement_out = instance->view;
+            *placement_out = *placement;
             return BOXRIG_STATUS_OK;
         }
         index--;

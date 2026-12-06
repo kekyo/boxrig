@@ -261,7 +261,7 @@ static bool test_history_resize_and_snapshot(void)
     return true;
 }
 
-static bool test_scroll_copies_only_row_metadata(void)
+static bool test_scroll_copies_only_row_metadata(bool partial)
 {
     boxrig_terminal_config config = boxrig_terminal_config_default();
     boxrig_terminal *terminal = NULL;
@@ -270,6 +270,9 @@ static bool test_scroll_copies_only_row_metadata(void)
     config.columns = 128;
     config.scrollback_capacity = 0;
     CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    if (partial) {
+        CHECK(feed(terminal, "\x1b[2;31r"));
+    }
     memmove_bytes = 0;
     count_memmove = true;
     CHECK(feed(terminal, "\x1b[S"));
@@ -281,8 +284,8 @@ static bool test_scroll_copies_only_row_metadata(void)
     count_memmove = false;
     size_t downward_bytes = memmove_bytes;
     boxrig_terminal_destroy(terminal);
-    printf("full-screen scroll copied up=%zu down=%zu bytes\n",
-           upward_bytes, downward_bytes);
+    printf("%s scroll copied up=%zu down=%zu bytes\n",
+           partial ? "partial" : "full-screen", upward_bytes, downward_bytes);
     /* Pointer rows and their metadata fit easily below a full-cell move. */
     CHECK(upward_bytes <= 16u * 1024u);
     CHECK(downward_bytes <= 16u * 1024u);
@@ -381,7 +384,8 @@ int main(void)
         !test_partial_region_after_rotation() ||
         !test_horizontal_margins_after_rotation() ||
         !test_history_resize_and_snapshot() ||
-        !test_scroll_copies_only_row_metadata() ||
+        !test_scroll_copies_only_row_metadata(false) ||
+        !test_scroll_copies_only_row_metadata(true) ||
         !test_virtual_placeholder_row_scan() ||
         !test_row_pointer_allocation_failure()) {
         return 1;

@@ -5,6 +5,7 @@
  */
 
 #include "renderer.h"
+#include "../ui/pixel_rows.h"
 #include "text_provider.h"
 
 #include "boxrig/ui/image.h"
@@ -53,6 +54,9 @@ typedef struct glyph_entry {
     glyph_key key;
     /* Bucket links encode dense-array indices plus one; zero ends a chain. */
     size_t hash_next;
+    /* The entry limit fits in 32 bits. Recency links use the same encoding. */
+    uint32_t older;
+    uint32_t newer;
     size_t page;
     uint32_t x;
     uint32_t y;
@@ -142,6 +146,8 @@ struct boxrig_ogl_renderer {
     size_t atlas_page_count;
     glyph_entry *glyphs;
     size_t glyph_count;
+    uint32_t oldest_glyph;
+    uint32_t newest_glyph;
     size_t *glyph_buckets;
     size_t glyph_bucket_count;
     image_entry *images;
@@ -306,7 +312,6 @@ static int terminal_row_signatures(
     size_t column;
 
     shape_hash = hash_u64(shape_hash, columns);
-    presentation_hash = hash_u64(presentation_hash, columns);
     for (column = 0; column < columns; column++) {
         boxrig_cell_view cell;
         uint64_t render_style;
@@ -323,13 +328,8 @@ static int terminal_row_signatures(
             return -1;
         }
         shape_hash = hash_u64(shape_hash, cell.text_length);
-        presentation_hash = hash_u64(presentation_hash, cell.text_length);
         if (cell.text_length != 0) {
             shape_hash = hash_append(shape_hash, cell.text, cell.text_length);
-            presentation_hash = hash_append(
-                presentation_hash,
-                cell.text,
-                cell.text_length);
         }
         shape_hash = hash_u64(shape_hash, cell.column_width);
         shape_hash = hash_u64(shape_hash, cell.continuation ? 1u : 0u);
@@ -337,23 +337,8 @@ static int terminal_row_signatures(
             shape_hash,
             cell.attributes &
                 (BOXRIG_CELL_BOLD | BOXRIG_CELL_FAINT | BOXRIG_CELL_ITALIC));
-        presentation_hash = hash_u64(presentation_hash, cell.column_width);
-        presentation_hash = hash_u64(
-            presentation_hash,
-            cell.continuation ? 1u : 0u);
-        presentation_hash = hash_u64(presentation_hash, cell.attributes);
-        presentation_hash = hash_u64(
-            presentation_hash,
-            cell.underline_style);
-        presentation_hash = hash_u64(
-            presentation_hash,
-            cell.protected_cell ? 1u : 0u);
-        presentation_hash = color_hash(renderer, presentation_hash, cell.foreground);
-        presentation_hash = color_hash(renderer, presentation_hash, cell.background);
-        presentation_hash = color_hash(
-            renderer,
-            presentation_hash,
-            cell.underline_color);
+        /* Paint metadata is reused only after shape_hash matches. Its key
+         * therefore only needs the styles and links, in cell order. */
         render_style = cell_render_style_key(renderer, &cell);
         hyperlink = cell_hyperlink_key(&cell);
         presentation_hash = hash_u64(presentation_hash, render_style);
@@ -555,6 +540,7 @@ static int update_row_shape(
     boxrig_ogl_renderer *renderer,
     const boxrig_terminal *terminal,
     size_t row,
+    boxrig_ui_block_glyph_mode block_mode,
     bool *changed_out)
 {
     row_cache *cache = &renderer->rows[row];
@@ -592,6 +578,7 @@ static int update_row_shape(
                 renderer->text_provider,
                 terminal,
                 row,
+                block_mode,
                 &replacement) == -1) {
             return -1;
         }
@@ -626,6 +613,7 @@ int boxrig_ogl_renderer_layout_line(
             renderer->text_provider,
             terminal,
             row,
+            BOXRIG_UI_BLOCK_GLYPH_FONT,
             &shape) == -1) {
         return -1;
     }
@@ -685,7 +673,8 @@ static int synchronize_view_colors(
 
 static int prepare_row_colors(
     boxrig_ogl_renderer *renderer, const boxrig_terminal *terminal,
-    boxrig_ui_view *view, size_t row, bool cursor_suppressed)
+    boxrig_ui_view *view, size_t row, bool cursor_suppressed,
+    const dirty_interval *dirty)
 {
     size_t paint_row = view != NULL && terminal != boxrig_ui_view_terminal(view) ? BOXRIG_UI_HISTORY_ROW : row;
     bool filtered = boxrig_ui_view_has_color_filter(view);
@@ -701,7 +690,14 @@ static int prepare_row_colors(
         free(renderer->row_filter_colors);
         renderer->row_filter_colors = NULL;
     }
-    for (size_t column = 0; column < renderer->cached_columns; column++) {
+    /* Glyph drawing includes one neighbor on either side and uses the
+     * leading visual cell for the color of a whole intersecting cluster. */
+    size_t padding = renderer->rows[row].shape.max_cluster_width;
+    size_t begin = !filtered && dirty->column > padding ? dirty->column - padding : 0;
+    size_t end = dirty->column + dirty->column_count;
+    if (filtered) end = renderer->cached_columns;
+    else if (end < renderer->cached_columns) end++;
+    for (size_t column = begin; column < end; column++) {
         size_t logical_column;
         boxrig_cell_view cell;
         boxrig_ui_color_filter_input input;
@@ -1148,6 +1144,20 @@ static size_t find_glyph(
     return SIZE_MAX;
 }
 
+static void link_glyph_neighbors(boxrig_ogl_renderer *renderer, uint32_t older, uint32_t newer)
+{
+    if (older != 0) renderer->glyphs[older - 1].newer = newer;
+    else renderer->oldest_glyph = newer;
+    if (newer != 0) renderer->glyphs[newer - 1].older = older;
+    else renderer->newest_glyph = older;
+}
+
+static void append_newest_glyph(boxrig_ogl_renderer *renderer, uint32_t link)
+{
+    link_glyph_neighbors(renderer, renderer->newest_glyph, link);
+    link_glyph_neighbors(renderer, link, 0);
+}
+
 static void remove_glyph_entry(boxrig_ogl_renderer *renderer, size_t index)
 {
     size_t *link = &renderer->glyph_buckets[
@@ -1158,6 +1168,7 @@ static void remove_glyph_entry(boxrig_ogl_renderer *renderer, size_t index)
         link = &renderer->glyphs[*link - 1].hash_next;
     }
     *link = renderer->glyphs[index].hash_next;
+    link_glyph_neighbors(renderer, renderer->glyphs[index].older, renderer->glyphs[index].newer);
     if (index != last) {
         /* Repair the moved entry's incoming link before overwriting its
          * destination, including when both entries share the same bucket. */
@@ -1168,6 +1179,10 @@ static void remove_glyph_entry(boxrig_ogl_renderer *renderer, size_t index)
         }
         *link = index + 1;
         renderer->glyphs[index] = renderer->glyphs[last];
+        /* Both neighbors of the moved glyph still refer to its old slot. */
+        uint32_t moved = (uint32_t)(index + 1);
+        link_glyph_neighbors(renderer, renderer->glyphs[index].older, moved);
+        link_glyph_neighbors(renderer, moved, renderer->glyphs[index].newer);
     }
     renderer->glyph_count--;
     renderer->statistics.glyph_eviction_count = saturated_add(
@@ -1177,28 +1192,19 @@ static void remove_glyph_entry(boxrig_ogl_renderer *renderer, size_t index)
 
 static int reserve_glyph_entry(boxrig_ogl_renderer *renderer)
 {
-    size_t candidate = SIZE_MAX;
-    uint64_t oldest = UINT64_MAX;
-    size_t index;
-
     if (renderer->glyph_count <
         renderer->config.limits.maximum_glyph_entries) {
         return 0;
     }
-    for (index = 0; index < renderer->glyph_count; index++) {
-        if (!resource_in_flight(
-                renderer,
-                renderer->glyphs[index].last_used_serial) &&
-            renderer->glyphs[index].last_used_serial < oldest) {
-            oldest = renderer->glyphs[index].last_used_serial;
-            candidate = index;
+    for (uint32_t link = renderer->oldest_glyph; link != 0;
+         link = renderer->glyphs[link - 1].newer) {
+        size_t index = link - 1;
+        if (!resource_in_flight(renderer, renderer->glyphs[index].last_used_serial)) {
+            remove_glyph_entry(renderer, index);
+            return 0;
         }
     }
-    if (candidate == SIZE_MAX) {
-        return -1;
-    }
-    remove_glyph_entry(renderer, candidate);
-    return 0;
+    return -1;
 }
 
 static bool page_place(
@@ -1447,6 +1453,7 @@ static int create_glyph_entry(
     entry.hash_next = renderer->glyph_buckets[glyph_bucket(renderer, key)];
     renderer->glyphs[renderer->glyph_count] = entry;
     renderer->glyph_buckets[glyph_bucket(renderer, key)] = renderer->glyph_count + 1;
+    append_newest_glyph(renderer, (uint32_t)(renderer->glyph_count + 1));
     *entry_out = renderer->glyph_count++;
     return 0;
 }
@@ -1580,16 +1587,20 @@ static int upload_image(
             size_t width = view->width - x;
             if (width > tile_width) width = tile_width;
             for (size_t row = 0; row < height; row++) {
+                const uint8_t *source = view->rgba + (y + row) * view->stride + x * 4;
+                uint8_t *destination = staging + row * width * 4;
+                if (renderer->target.format != BOXRIG_GL_TARGET_SRGB8_ALPHA8) {
+                    boxrig_ui_premultiply_row(source, destination, width, 255, BOXRIG_ROW_RGBA8);
+                    continue;
+                }
                 for (size_t column = 0; column < width; column++) {
-                    const uint8_t *source = view->rgba + (y + row) * view->stride + (x + column) * 4;
-                    uint8_t *destination = staging + (row * width + column) * 4;
                     uint8_t alpha = source[3];
                     for (size_t channel = 0; channel < 3; channel++) {
-                        destination[channel] = renderer->target.format == BOXRIG_GL_TARGET_SRGB8_ALPHA8
-                            ? linear_premultiplied(source[channel], alpha)
-                            : (uint8_t)(((unsigned int)source[channel] * alpha + 127u) / 255u);
+                        destination[channel] = linear_premultiplied(source[channel], alpha);
                     }
                     destination[3] = alpha;
+                    source += 4;
+                    destination += 4;
                 }
             }
             if (consume_failure(renderer, BOXRIG_OGL_FAILURE_UPLOAD) ||
@@ -1669,42 +1680,6 @@ static int compare_placements(const void *left, const void *right)
     return a->placement_creation_serial < b->placement_creation_serial
                ? -1
                : a->placement_creation_serial > b->placement_creation_serial;
-}
-
-static int snapshot_placements(
-    const boxrig_terminal *terminal,
-    boxrig_image_placement_view **placements_out,
-    size_t *count_out)
-{
-    size_t count = boxrig_terminal_image_placement_count(terminal);
-    boxrig_image_placement_view *placements;
-    size_t index;
-
-    *placements_out = NULL;
-    *count_out = 0;
-    if (count == 0) {
-        return 0;
-    }
-    if (count > SIZE_MAX / sizeof(*placements)) {
-        return -1;
-    }
-    placements = malloc(count * sizeof(*placements));
-    if (placements == NULL) {
-        return -1;
-    }
-    for (index = 0; index < count; index++) {
-        if (boxrig_terminal_get_image_placement(
-                terminal,
-                index,
-                &placements[index]) != BOXRIG_STATUS_OK) {
-            free(placements);
-            return -1;
-        }
-    }
-    qsort(placements, count, sizeof(*placements), compare_placements);
-    *placements_out = placements;
-    *count_out = count;
-    return 0;
 }
 
 static bool placement_target(
@@ -1904,6 +1879,12 @@ static int draw_atlas_glyph(
     } else {
         renderer->statistics.glyph_cache_hit_count = saturated_add(
             renderer->statistics.glyph_cache_hit_count, 1);
+        uint32_t link = (uint32_t)(cache_index + 1);
+        if (link != renderer->newest_glyph) {
+            entry = &renderer->glyphs[cache_index];
+            link_glyph_neighbors(renderer, entry->older, entry->newer);
+            append_newest_glyph(renderer, link);
+        }
     }
     entry = &renderer->glyphs[cache_index];
     entry->last_used_serial = renderer->frame_serial;
@@ -2383,9 +2364,14 @@ static int draw_cursor(
     x = visual_column * (float)renderer->cell_width;
     y = cursor->row * (float)renderer->cell_height;
     if (boxrig_ui_view_cursor_filled(view, cursor)) {
-        for (size_t offset = 0; offset < range.column_count; offset++)
+        const dirty_interval *dirty = &renderer->dirty[cursor->row];
+        for (size_t offset = 0; offset < range.column_count; offset++) {
+            size_t column = visual_column + offset;
+            if (renderer->row_filter_colors == NULL &&
+                (column < dirty->column || column - dirty->column >= dirty->column_count)) continue;
             if (draw_filled_cursor(renderer, view, terminal, cursor,
-                    visual_column + offset, pixel) == -1) return -1;
+                    column, pixel) == -1) return -1;
+        }
     } else {
         boxrig_ui_cursor_rectangle rectangles[4];
         size_t count = boxrig_ui_view_cursor_rectangles(view, cursor,
@@ -2775,15 +2761,19 @@ static int ensure_frame_shapes(
     bool validate_all)
 {
     size_t row;
+    boxrig_ui_block_glyph_mode block_mode = boxrig_ui_view_get_block_glyph_mode(renderer->color_view);
 
     for (row = 0; row < renderer->cached_rows; row++) {
         bool changed;
 
+        if (block_mode == BOXRIG_UI_BLOCK_GLYPH_FONT && renderer->rows[row].shape.has_unshaped_blocks) {
+            renderer->rows[row].valid = false;
+        }
         if (renderer->rows[row].valid && !validate_all &&
             !renderer->shape_dirty[row].dirty) {
             continue;
         }
-        if (update_row_shape(renderer, terminal, row, &changed) == -1) {
+        if (update_row_shape(renderer, terminal, row, block_mode, &changed) == -1) {
             return -1;
         }
         if (changed) {
@@ -2938,9 +2928,7 @@ static int update_composition_dirty(
 
 static int draw_row_background(
     boxrig_ogl_renderer *renderer,
-    const boxrig_terminal *terminal,
     size_t row,
-    const boxrig_ogl_row_shape *shape,
     const dirty_interval *dirty)
 {
     size_t visual_column = dirty->column;
@@ -2954,22 +2942,7 @@ static int draw_row_background(
         visual_end = renderer->cached_columns;
     }
     for (; visual_column < visual_end; visual_column++) {
-        size_t logical_column;
-        boxrig_cell_view cell;
-        resolved_colors colors;
-
-        if (boxrig_text_layout_visual_to_logical(
-                shape->layout,
-                visual_column,
-                &logical_column) != BOXRIG_TEXT_LAYOUT_OK ||
-            boxrig_terminal_get_cell(
-                terminal,
-                row,
-                logical_column,
-                &cell) != BOXRIG_STATUS_OK) {
-            return -1;
-        }
-        colors = renderer->row_colors[visual_column];
+        resolved_colors colors = renderer->row_colors[visual_column];
         bool changed = colors.background != run_color || colors.background_opacity != run_opacity;
         if (have_run && changed) {
             if (emit_solid(
@@ -3040,8 +3013,8 @@ static int draw_row(
 
     renderer->drawing_grid = true;
     if (collect_annotation_styles(renderer, view, row) == -1 ||
-        prepare_row_colors(renderer, terminal, view, row, composition_view->visible) == -1 ||
-        draw_row_background(renderer, terminal, row, shape, dirty) == -1 ||
+        prepare_row_colors(renderer, terminal, view, row, composition_view->visible, dirty) == -1 ||
+        draw_row_background(renderer, row, dirty) == -1 ||
         draw_image_layer(
             renderer,
             terminal,
@@ -3186,15 +3159,16 @@ static bool draw_leading_row(const boxrig_terminal *viewport, void *context)
 {
     boxrig_ogl_renderer *renderer = context;
     boxrig_ogl_row_shape shape;
-    if (boxrig_ogl_text_provider_shape_row(renderer->text_provider, viewport, 0, &shape) == -1) return false;
+    if (boxrig_ogl_text_provider_shape_row(renderer->text_provider, viewport, 0,
+            boxrig_ui_view_get_block_glyph_mode(renderer->color_view), &shape) == -1) return false;
     boxrig_ogl_row_shape visible = renderer->rows[0].shape;
     renderer->rows[0].shape = shape;
     const dirty_interval whole = {.dirty = true, .column_count = renderer->cached_columns};
     memset(renderer->annotation_styles, 0, renderer->cached_columns * sizeof(*renderer->annotation_styles));
     renderer->drawing_grid = true;
     renderer->drawing_leading_row = true;
-    bool painted = prepare_row_colors(renderer, viewport, renderer->color_view, 0, true) == 0 &&
-        draw_row_background(renderer, viewport, 0, &shape, &whole) == 0 &&
+    bool painted = prepare_row_colors(renderer, viewport, renderer->color_view, 0, true, &whole) == 0 &&
+        draw_row_background(renderer, 0, &whole) == 0 &&
         draw_glyph_items(renderer, viewport, 0, &shape, &whole, NULL, NULL) == 0 &&
         draw_decorations(renderer, viewport, 0, &shape, &whole) == 0;
     renderer->drawing_leading_row = false;
@@ -3507,7 +3481,8 @@ static int render_frame(
             composition,
             &composition_view) == -1 ||
         prepare_candidates(renderer, view, &composition_view, cursor, &candidate) == -1 ||
-        snapshot_placements(terminal, &placements, &placement_count) == -1) {
+        boxrig_ui_snapshot_image_placements(terminal, &placements, &placement_count,
+            compare_placements) == -1) {
         goto cleanup;
     }
 begin_frame:

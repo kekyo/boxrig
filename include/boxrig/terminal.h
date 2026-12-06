@@ -2657,6 +2657,18 @@ size_t boxrig_terminal_image_placement_count(
     const boxrig_terminal *terminal);
 
 /**
+ * Visits resolved drawing instances in the order used by indexed queries.
+ * @param terminal Terminal to inspect.
+ * @param cursor Opaque position. Initialize to zero before the first call
+ *        and restart at zero after any terminal mutation.
+ * @return Borrowed view valid until the terminal is mutated, or NULL at the
+ *         end of the sequence or if either argument is NULL.
+ * @remarks One complete traversal examines each placement slot at most once.
+ */
+const boxrig_image_placement_view *boxrig_terminal_next_image_placement(
+    const boxrig_terminal *terminal, size_t *cursor);
+
+/**
  * Reads one resolved active-viewport image drawing instance.
  *
  * @param terminal Terminal to inspect.

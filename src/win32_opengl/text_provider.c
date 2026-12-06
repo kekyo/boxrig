@@ -160,8 +160,10 @@ boxrig_ui_status boxrig_ogl_text_provider_fragment_layout(
 }
 
 int boxrig_ogl_text_provider_shape_row(boxrig_ogl_text_provider *provider,
-    const boxrig_terminal *terminal, size_t row, boxrig_ogl_row_shape *shape)
+    const boxrig_terminal *terminal, size_t row, boxrig_ui_block_glyph_mode block_mode,
+    boxrig_ogl_row_shape *shape)
 {
+    (void)block_mode; /* DirectWrite supplies font glyphs for both modes. */
     if (provider == NULL || terminal == NULL || shape == NULL ||
         boxrig_win32_text_shape(provider->renderer, terminal, row, shape) == -1) return -1;
     return retain_shape_faces(provider, shape);

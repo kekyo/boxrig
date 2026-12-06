@@ -5,6 +5,7 @@
  */
 
 #include "boxrig/ui/pixel.h"
+#include "pixel_rows.h"
 
 #include <stddef.h>
 
@@ -51,15 +52,7 @@ uint32_t boxrig_ui_argb32_premultiply(
     uint8_t blue,
     uint8_t alpha)
 {
-    uint32_t premultiplied_red =
-        ((uint32_t)red * alpha + UINT32_C(127)) / UINT32_C(255);
-    uint32_t premultiplied_green =
-        ((uint32_t)green * alpha + UINT32_C(127)) / UINT32_C(255);
-    uint32_t premultiplied_blue =
-        ((uint32_t)blue * alpha + UINT32_C(127)) / UINT32_C(255);
-
-    return ((uint32_t)alpha << 24) | (premultiplied_red << 16) |
-           (premultiplied_green << 8) | premultiplied_blue;
+    return boxrig_premultiply_argb(red, green, blue, alpha);
 }
 
 uint32_t boxrig_ui_argb32_source_over(uint32_t source, uint32_t target)

@@ -5,8 +5,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const [workload, source, destination] = process.argv.slice(2);
-assert(['grid', 'btop', 'xray'].includes(workload) && source && destination,
-  'usage: node extract_capture_updates.mjs grid|btop|xray SCRIPT-OUTPUT NEW-DIRECTORY');
+assert(['grid', 'btop', 'xray', 'view'].includes(workload) && source && destination,
+  'usage: node extract_capture_updates.mjs grid|btop|xray|view SCRIPT-OUTPUT NEW-DIRECTORY');
 const capture = readFileSync(source);
 const first = capture.indexOf(10) + 1;
 const footer = capture.lastIndexOf(Buffer.from('\nScript done on '));
@@ -24,7 +24,9 @@ for (;;) {
   offset = stop + end.length;
 }
 const imageReplay = workload === 'xray';
-const warmFrames = imageReplay ? ranges.length - 23 : workload === 'btop' ? 42 : 8;
+// Sample the middle of view's movie after the introductory still images.
+const warmFrames = { grid: 8, btop: 42, xray: ranges.length - 23,
+  view: Math.floor(ranges.length / 2) }[workload];
 const selected = ranges.slice(warmFrames, warmFrames + 24);
 assert(warmFrames > 0 && selected.length === (imageReplay ? 23 : 24));
 const warmup = raw.subarray(0, selected[0].offset);

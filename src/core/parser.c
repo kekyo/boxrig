@@ -5,9 +5,14 @@
  */
 
 #include "parser.h"
+#include "../simd.h"
 
 #include <limits.h>
 #include <string.h>
+
+#ifdef BOXRIG_SIMD_SSE2
+#include <emmintrin.h>
+#endif
 
 static void clear_sequence(boxrig_parser *parser)
 {
@@ -25,7 +30,7 @@ static bool is_c0(uint8_t byte)
  * increased by 0x60, and keep it clear when increased by one. For 7-bit
  * input neither addition carries into the next byte. Any high input bit
  * already rejects the word. memcpy permits unaligned input on all hosts. */
-static size_t printable_string_prefix(const uint8_t *bytes, size_t limit)
+static size_t printable_word_prefix(const uint8_t *bytes, size_t limit)
 {
     size_t length = 0;
     while (limit - length >= sizeof(uint64_t)) {
@@ -38,6 +43,35 @@ static size_t printable_string_prefix(const uint8_t *bytes, size_t limit)
     }
     while (length < limit && bytes[length] >= 0x20 && bytes[length] <= 0x7e) length++;
     return length;
+}
+
+#ifdef BOXRIG_SIMD_SSE2
+BOXRIG_TARGET_SSE2
+static size_t printable_sse2_prefix(const uint8_t *bytes, size_t limit)
+{
+    size_t offset = 0;
+    while (limit - offset >= 16) {
+        __m128i chars;
+        memcpy(&chars, bytes + offset, sizeof(chars));
+        /* Adding 0x60 maps the printable interval to signed [-128, -34]. */
+        __m128i biased = _mm_add_epi8(chars, _mm_set1_epi8(0x60));
+        unsigned int invalid = (unsigned int)_mm_movemask_epi8(
+            _mm_cmpgt_epi8(biased, _mm_set1_epi8(-34)));
+        if (invalid != 0) return offset + (size_t)__builtin_ctz(invalid);
+        offset += 16;
+    }
+    return offset + printable_word_prefix(bytes + offset, limit - offset);
+}
+#endif
+
+size_t boxrig_parser_printable_prefix(const uint8_t *bytes, size_t limit)
+{
+#ifdef BOXRIG_SIMD_SSE2
+    if (limit >= 16 && boxrig_has_sse2()) return printable_sse2_prefix(bytes, limit);
+#elif BOXRIG_ENABLE_SIMD && (defined(BOXRIG_SIMD_NEON) || defined(BOXRIG_SIMD_RVV) || defined(BOXRIG_SIMD_MULTIVERSION))
+    if (limit >= 16 && boxrig_has_vector()) return boxrig_parser_vector_prefix(bytes, limit);
+#endif
+    return printable_word_prefix(bytes, limit);
 }
 
 static bool is_final(uint8_t byte)
@@ -70,21 +104,44 @@ static bool append_parameter(boxrig_parser *parser, bool subparameter)
     return true;
 }
 
-static bool append_digit(boxrig_parser *parser, uint8_t byte)
+static bool is_parameter_byte(uint8_t byte)
 {
-    boxrig_parser_parameter *parameter;
-    uint32_t digit = (uint32_t)(byte - (uint8_t)'0');
+    /* The ASCII digits, colon, and semicolon are consecutive. */
+    return byte >= (uint8_t)'0' && byte <= (uint8_t)';';
+}
 
-    if (parser->parameter_count == 0 && !append_parameter(parser, false)) {
-        return false;
+/* The first byte belongs to the parameter list. Leave its terminator to the
+ * state machine so a blocked dispatch can retry that byte alone. */
+static size_t feed_parameters(boxrig_parser *parser, const uint8_t *bytes, size_t length,
+                              boxrig_parser_state active, boxrig_parser_state ignore)
+{
+    if (parser->parameter_count == 0) {
+        (void)append_parameter(parser, false);
     }
-    parameter = &parser->parameters[parser->parameter_count - 1];
-    if (parameter->value > (UINT32_MAX - digit) / 10u) {
-        return false;
-    }
-    parameter->value = parameter->value * 10u + digit;
-    parameter->has_value = true;
-    return true;
+    boxrig_parser_parameter *parameter = &parser->parameters[parser->parameter_count - 1];
+    parser->state = active;
+    size_t used = 0;
+    do {
+        uint8_t byte = bytes[used++];
+        if (byte <= (uint8_t)'9') {
+            uint32_t digit = (uint32_t)(byte - (uint8_t)'0');
+            uint32_t value = parameter->value;
+            if (value > UINT32_MAX / 10u ||
+                (value == UINT32_MAX / 10u && digit > UINT32_MAX % 10u)) {
+                parser->state = ignore;
+                break;
+            }
+            parameter->value = value * 10u + digit;
+            parameter->has_value = true;
+        } else {
+            if (!append_parameter(parser, byte == (uint8_t)':')) {
+                parser->state = ignore;
+                break;
+            }
+            parameter++;
+        }
+    } while (used < length && is_parameter_byte(bytes[used]));
+    return used;
 }
 
 static boxrig_status begin_string(
@@ -302,28 +359,10 @@ static boxrig_status feed_dcs_selector_byte(
     if (is_c0(byte) || byte == 0x7f) {
         return BOXRIG_STATUS_OK;
     }
-    if (byte >= (uint8_t)'0' && byte <= (uint8_t)'9' &&
+    if (is_parameter_byte(byte) &&
         (parser->state == BOXRIG_PARSER_DCS_ENTRY ||
          parser->state == BOXRIG_PARSER_DCS_PARAMETER)) {
-        parser->state = BOXRIG_PARSER_DCS_PARAMETER;
-        if (!append_digit(parser, byte)) {
-            parser->state = BOXRIG_PARSER_DCS_IGNORE;
-        }
-        return BOXRIG_STATUS_OK;
-    }
-    if ((byte == (uint8_t)';' || byte == (uint8_t)':') &&
-        (parser->state == BOXRIG_PARSER_DCS_ENTRY ||
-         parser->state == BOXRIG_PARSER_DCS_PARAMETER)) {
-        if (parser->parameter_count == 0 &&
-            !append_parameter(parser, false)) {
-            parser->state = BOXRIG_PARSER_DCS_IGNORE;
-            return BOXRIG_STATUS_OK;
-        }
-        if (!append_parameter(parser, byte == (uint8_t)':')) {
-            parser->state = BOXRIG_PARSER_DCS_IGNORE;
-            return BOXRIG_STATUS_OK;
-        }
-        parser->state = BOXRIG_PARSER_DCS_PARAMETER;
+        feed_parameters(parser, &byte, 1, BOXRIG_PARSER_DCS_PARAMETER, BOXRIG_PARSER_DCS_IGNORE);
         return BOXRIG_STATUS_OK;
     }
     if (byte >= 0x3c && byte <= 0x3f &&
@@ -538,8 +577,10 @@ static boxrig_status dispatch_csi(boxrig_parser *parser, uint8_t byte)
     return status;
 }
 
-static boxrig_status feed_csi_byte(boxrig_parser *parser, uint8_t byte)
+static boxrig_status feed_csi(boxrig_parser *parser, const uint8_t *bytes, size_t length,
+                              size_t *used)
 {
+    uint8_t byte = bytes[0];
     if (parser->state == BOXRIG_PARSER_CSI_IGNORE) {
         if (is_final(byte)) {
             parser->state = BOXRIG_PARSER_GROUND;
@@ -551,28 +592,11 @@ static boxrig_status feed_csi_byte(boxrig_parser *parser, uint8_t byte)
     if (is_final(byte)) {
         return dispatch_csi(parser, byte);
     }
-    if (byte >= (uint8_t)'0' && byte <= (uint8_t)'9' &&
+    if (is_parameter_byte(byte) &&
         (parser->state == BOXRIG_PARSER_CSI_ENTRY ||
          parser->state == BOXRIG_PARSER_CSI_PARAMETER)) {
-        parser->state = BOXRIG_PARSER_CSI_PARAMETER;
-        if (!append_digit(parser, byte)) {
-            parser->state = BOXRIG_PARSER_CSI_IGNORE;
-        }
-        return BOXRIG_STATUS_OK;
-    }
-    if ((byte == (uint8_t)';' || byte == (uint8_t)':') &&
-        (parser->state == BOXRIG_PARSER_CSI_ENTRY ||
-         parser->state == BOXRIG_PARSER_CSI_PARAMETER)) {
-        if (parser->parameter_count == 0 &&
-            !append_parameter(parser, false)) {
-            parser->state = BOXRIG_PARSER_CSI_IGNORE;
-            return BOXRIG_STATUS_OK;
-        }
-        if (!append_parameter(parser, byte == (uint8_t)':')) {
-            parser->state = BOXRIG_PARSER_CSI_IGNORE;
-            return BOXRIG_STATUS_OK;
-        }
-        parser->state = BOXRIG_PARSER_CSI_PARAMETER;
+        *used = feed_parameters(parser, bytes, length, BOXRIG_PARSER_CSI_PARAMETER,
+                                BOXRIG_PARSER_CSI_IGNORE);
         return BOXRIG_STATUS_OK;
     }
     if (byte >= 0x3c && byte <= 0x3f &&
@@ -637,6 +661,7 @@ boxrig_status boxrig_parser_feed(
 
     while (consumed < length) {
         uint8_t byte = bytes[consumed];
+        size_t used = 1;
         boxrig_status status;
 
         if (!parser->ground_print_flushed &&
@@ -664,7 +689,7 @@ boxrig_status boxrig_parser_feed(
 
                 /* Exclude every control and bound lookahead on retries.
                  * Leave limit cancellation to the first excess byte. */
-                size_t run_length = printable_string_prefix(bytes + consumed, limit);
+                size_t run_length = boxrig_parser_printable_prefix(bytes + consumed, limit);
                 status = parser->actions.string_put_run(
                     parser->actions.context, bytes + consumed,
                     run_length, &accepted);
@@ -702,17 +727,14 @@ boxrig_status boxrig_parser_feed(
                            length - consumed > 1 &&
                            bytes[consumed + 1] >= 0x20 &&
                            bytes[consumed + 1] <= 0x7e) {
-                    size_t run_length = 2;
+                    size_t limit = length - consumed;
                     size_t accepted = 0;
 
                     /* Bound repeated lookahead when a consumer must retry
                      * near the beginning of a long printable run. */
-                    while (run_length < 1024 &&
-                           run_length < length - consumed &&
-                           bytes[consumed + run_length] >= 0x20 &&
-                           bytes[consumed + run_length] <= 0x7e) {
-                        run_length++;
-                    }
+                    if (limit > 1024) limit = 1024;
+                    size_t run_length = 2 + boxrig_parser_printable_prefix(
+                        bytes + consumed + 2, limit - 2);
                     status = parser->actions.print_run(
                         parser->actions.context,
                         bytes + consumed,
@@ -742,7 +764,7 @@ boxrig_status boxrig_parser_feed(
             case BOXRIG_PARSER_CSI_PARAMETER:
             case BOXRIG_PARSER_CSI_INTERMEDIATE:
             case BOXRIG_PARSER_CSI_IGNORE:
-                status = feed_csi_byte(parser, byte);
+                status = feed_csi(parser, bytes + consumed, length - consumed, &used);
                 break;
             case BOXRIG_PARSER_DCS_ENTRY:
             case BOXRIG_PARSER_DCS_PARAMETER:
@@ -766,7 +788,7 @@ boxrig_status boxrig_parser_feed(
         }
         parser->ground_print_flushed = false;
         parser->last_input_was_cr = byte == 0x0d;
-        consumed++;
+        consumed += used;
     }
     *consumed_out = consumed;
     return BOXRIG_STATUS_OK;

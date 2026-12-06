@@ -27,33 +27,36 @@ boxrig_status __wrap_boxrig_kitty_graphics_put(boxrig_kitty_graphics_state *stat
     return __real_boxrig_kitty_graphics_put(state, byte);
 }
 
-static void check_quartets(void)
+static void check_quartets(bool expand_rgb)
 {
     const char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    uint8_t encoded[64], expected[48], output[50];
+    size_t step = expand_rgb ? 4 : 3;
+    uint8_t encoded[64], expected[64], output[66];
     for (size_t i = 0; i < sizeof(encoded); i++) encoded[i] = (uint8_t)alphabet[i];
     for (unsigned int i = 0; i < 16; i++) {
         unsigned int a = 4 * i, b = a + 1, c = a + 2, d = a + 3;
-        expected[3 * i] = (uint8_t)((a << 2) | (b >> 4));
-        expected[3 * i + 1] = (uint8_t)((b << 4) | (c >> 2));
-        expected[3 * i + 2] = (uint8_t)((c << 6) | d);
+        expected[step * i] = (uint8_t)((a << 2) | (b >> 4));
+        expected[step * i + 1] = (uint8_t)((b << 4) | (c >> 2));
+        expected[step * i + 2] = (uint8_t)((c << 6) | d);
+        if (expand_rgb) expected[step * i + 3] = 255;
     }
     /* Limit the output at every quartet, including within a vector block. */
     for (size_t count = 0; count <= sizeof(encoded) / 4; count++) {
         memset(output, 0x5a, sizeof(output));
-        assert(boxrig_graphics_decode_quartets(encoded, count, output + 1) == count);
-        assert(memcmp(output + 1, expected, count * 3) == 0);
-        assert(output[0] == 0x5a && output[1 + count * 3] == 0x5a);
+        assert(boxrig_graphics_decode_quartets(encoded, count, output + 1, expand_rgb) == count);
+        assert(memcmp(output + 1, expected, count * step) == 0);
+        assert(output[0] == 0x5a && output[1 + count * step] == 0x5a);
     }
     const uint8_t invalid[] = {'=', ' ', 0x1b, 0x7f, 0x80, 0xff};
     for (size_t offset = 0; offset < sizeof(encoded); offset++) {
         for (size_t i = 0; i < sizeof(invalid); i++) {
             encoded[offset] = invalid[i];
             memset(output, 0x5a, sizeof(output));
-            size_t count = boxrig_graphics_decode_quartets(encoded, sizeof(encoded) / 4, output + 1);
-            assert(count == offset / 4 && memcmp(output + 1, expected, count * 3) == 0);
+            size_t count = boxrig_graphics_decode_quartets(encoded, sizeof(encoded) / 4,
+                output + 1, expand_rgb);
+            assert(count == offset / 4 && memcmp(output + 1, expected, count * step) == 0);
             assert(output[0] == 0x5a);
-            for (size_t j = 1 + count * 3; j < sizeof(output); j++) assert(output[j] == 0x5a);
+            for (size_t j = 1 + count * step; j < sizeof(output); j++) assert(output[j] == 0x5a);
         }
         encoded[offset] = (uint8_t)alphabet[offset];
     }
@@ -104,24 +107,23 @@ static void check_split_uploads(void)
     }
 }
 
-int main(void)
+static void check_large_direct_image(unsigned int format)
 {
-    check_split_uploads();
-    check_quartets();
     boxrig_terminal_config config = boxrig_terminal_config_default();
     boxrig_terminal *terminal = NULL;
     assert(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
     assert(boxrig_terminal_set_cell_pixel_geometry(terminal, 7, 14) == BOXRIG_STATUS_OK);
-    const char prefix[] = "\033_Ga=T,i=1,p=1,f=32,s=24,v=24,C=1,q=2;";
-    char input[sizeof(prefix) + 24 * 24 * 4 / 3 * 4 + 2];
-    size_t length = sizeof(prefix) - 1;
-    memcpy(input, prefix, length);
-    /* Opaque white RGBA has a padding-free Base64 payload at these dimensions. */
-    memset(input + length, '/', 3072);
-    length += 3072;
+    char input[64 + 24 * 24 * 4 / 3 * 4 + 2];
+    size_t length = (size_t)snprintf(input, sizeof(input),
+        "\033_Ga=T,i=1,p=1,f=%u,s=24,v=24,C=1,q=2;", format);
+    /* Both opaque white RGB and RGBA are padding-free at these dimensions. */
+    size_t payload = 24 * 24 * (format / 8) / 3 * 4;
+    memset(input + length, '/', payload);
+    length += payload;
     memcpy(input + length, "\033\\", 2);
     length += 2;
     size_t consumed;
+    scalar_calls = 0;
     assert(boxrig_terminal_feed(terminal, (const uint8_t *)input, length,
         &consumed) == BOXRIG_STATUS_OK);
     assert(consumed == length);
@@ -160,6 +162,47 @@ int main(void)
         assert(boxrig_terminal_output_peek(terminal, &reply) == 0);
         boxrig_terminal_destroy(terminal);
     }
+}
+
+/* One decoded byte is carried into the next APC. The Base64 boundary and
+ * the first channel of an RGB pixel need not coincide in the second chunk. */
+static void check_unaligned_rgb_chunk(void)
+{
+    static const uint8_t input[] =
+        "\033_Ga=t,i=7,f=24,s=32,v=1,m=1;AA==\033\\"
+        "\033_Gm=0;AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkq"
+        "KywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8=\033\\";
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    for (size_t split = 0; split < sizeof(input); split++) {
+        boxrig_terminal *terminal;
+        size_t consumed;
+        assert(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+        assert(boxrig_terminal_feed(terminal, input, split, &consumed) == BOXRIG_STATUS_OK &&
+            consumed == split);
+        size_t rest = sizeof(input) - 1 - split;
+        assert(boxrig_terminal_feed(terminal, input + split, rest, &consumed) == BOXRIG_STATUS_OK &&
+            consumed == rest);
+        boxrig_image_handle handle;
+        boxrig_image_view image;
+        assert(boxrig_terminal_image_handle_at(terminal, 0, &handle) == BOXRIG_STATUS_OK);
+        assert(boxrig_terminal_get_image(terminal, handle, &image) == BOXRIG_STATUS_OK);
+        assert(image.rgba_length == 32u * 4u);
+        for (size_t i = 0; i < 32; i++) {
+            for (size_t c = 0; c < 3; c++) assert(image.rgba[4 * i + c] == 3 * i + c);
+            assert(image.rgba[4 * i + 3] == 255);
+        }
+        boxrig_terminal_destroy(terminal);
+    }
+}
+
+int main(void)
+{
+    check_split_uploads();
+    check_quartets(false);
+    check_quartets(true);
+    check_unaligned_rgb_chunk();
+    check_large_direct_image(32);
+    check_large_direct_image(24);
     puts("PASS direct image pixels and bounded scalar dispatch");
     return 0;
 }

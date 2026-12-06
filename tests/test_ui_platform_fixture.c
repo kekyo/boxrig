@@ -30,6 +30,7 @@ static D3D_DRIVER_TYPE d3d11_fixture_driver;
 #include <GL/glext.h>
 #include <cairo/cairo.h>
 #include <fontconfig/fontconfig.h>
+#include <pango/pango.h>
 #else
 #error A platform fixture frontend must be selected
 #endif
@@ -2698,6 +2699,25 @@ static bool opengl_glyph_cache_pressure_fixture(void)
                 renderer.target.height, (int)(pixel % renderer.target.width),
                 (int)(pixel / renderer.target.width), reference + pixel * 4));
         }
+        if (pass == 0) {
+            /* A was drawn last in DCBA. Making room for E must keep A for
+             * the very next cell, even when all four used the same frame. */
+            CHECK(feed_bytes(terminal, "\033[HDCBA", 7));
+            CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+            CHECK(draw_platform_view(&renderer, view, NULL));
+            CHECK(opengl_host_read_pixel(renderer.host, renderer.target.draw_framebuffer,
+                renderer.target.height, 0, 0, rgba));
+            CHECK(boxrig_ogl_renderer_get_render_statistics(renderer.renderer, &before) == 0);
+            CHECK(feed_bytes(terminal, "\033[HEABA", 7));
+            CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+            CHECK(draw_platform_view(&renderer, view, NULL));
+            CHECK(boxrig_ogl_renderer_get_render_statistics(renderer.renderer, &after) == 0);
+            fprintf(stderr, "Glyph uploads for one new glyph at capacity: %zu\n",
+                after.grayscale_glyph_upload_count - before.grayscale_glyph_upload_count);
+            CHECK(after.grayscale_glyph_upload_count - before.grayscale_glyph_upload_count == 1);
+            CHECK(opengl_host_read_pixel(renderer.host, renderer.target.draw_framebuffer,
+                renderer.target.height, 0, 0, rgba));
+        }
         for (iteration = 0; iteration < 95; iteration++) {
             /* Striding through the glyph set also exercises colliding keys in
              * the small index, rather than only adjacent font glyph numbers. */
@@ -2835,7 +2855,9 @@ static bool opengl_4k_terminal_grid_fixture(void)
     fprintf(stderr, "OpenGL 4K color hash work: %zu bytes for %zu cells\n",
         before.row_color_hash_byte_count, cell_count);
     CHECK(before.row_color_hash_byte_count >= cell_count * 3);
-    CHECK(before.row_color_hash_byte_count <= cell_count * 48);
+    /* One packed color each for foreground, background and underline. */
+    const size_t color_hash_budget = cell_count * 3 * sizeof(uint64_t);
+    CHECK(before.row_color_hash_byte_count <= color_hash_budget);
     CHECK(before.glyph_lookup_comparison_count <= cell_count * 4);
     fprintf(stderr, "OpenGL 4K cold work: %zu font keys, %zu cluster comparisons, %zu cells\n",
         before.font_key_count, before.cluster_lookup_comparison_count, cell_count);
@@ -2859,7 +2881,7 @@ static bool opengl_4k_terminal_grid_fixture(void)
     CHECK(after.row_signature_cell_count - before.row_signature_cell_count ==
           cell_count);
     CHECK(after.row_color_hash_byte_count - before.row_color_hash_byte_count <=
-          cell_count * 48);
+          color_hash_budget);
     CHECK(after.row_shape_count == before.row_shape_count);
     CHECK(after.font_key_count == before.font_key_count);
     for (index = 0; index < 2; index++) {
@@ -3007,7 +3029,7 @@ static bool opengl_4k_terminal_grid_fixture(void)
             CHECK(boxrig_ogl_renderer_get_render_statistics(renderer.renderer, &after) == 0);
             CHECK(after.row_shape_count == before.row_shape_count);
             CHECK(after.row_color_hash_byte_count - before.row_color_hash_byte_count <=
-                  cell_count * 48);
+                  color_hash_budget);
             CHECK(boxrig_terminal_get_cell(terminal, 0, 95, &probe) == BOXRIG_STATUS_OK);
             CHECK(probe.text_length == 1 && probe.text[0] == ' ');
             CHECK(probe.background.kind == BOXRIG_COLOR_RGB &&
@@ -3298,6 +3320,21 @@ static bool common_block_geometry_fixture(void)
     return true;
 }
 
+#if defined(BOXRIG_TEST_FRONTEND_OPENGL)
+static size_t isolated_block_shapes;
+
+void __real_pango_shape_item(PangoItem *, const char *, int, PangoLogAttr *,
+    PangoGlyphString *, PangoShapeFlags);
+void __wrap_pango_shape_item(PangoItem *item, const char *text, int length,
+    PangoLogAttr *attrs, PangoGlyphString *glyphs, PangoShapeFlags flags)
+{
+    if (text != NULL && length >= 3 && item->offset == 0 &&
+        item->length == 3 && memcmp(text, "█", 3) == 0)
+        isolated_block_shapes++;
+    __real_pango_shape_item(item, text, length, attrs, glyphs, flags);
+}
+#endif
+
 static bool common_block_mode_switch_fixture(void)
 {
     boxrig_terminal_config config = boxrig_terminal_config_default();
@@ -3308,14 +3345,13 @@ static bool common_block_mode_switch_fixture(void)
     boxrig_ui_view *view = NULL;
     config.rows = 2;
     config.columns = 8;
-    options.block_glyph_mode = BOXRIG_UI_BLOCK_GLYPH_FONT;
     CHECK(create_platform_renderer(&renderer));
 #if defined(BOXRIG_TEST_FRONTEND_OPENGL)
     CHECK(boxrig_ogl_renderer_set_composited_scrollbar(renderer.renderer, false, 0) == 0);
 #endif
     CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
     const char content[] = "\033[?25l\033[38;2;136;136;136;48;2;32;32;32m\033[2J"
-        "████\033[2;1HA░▒▓█\xcc\x81";
+        "█\033[38;2;192;192;192m█\033[38;2;136;136;136m██\033[2;1HA░▒▓█\xcc\x81";
     CHECK(feed_bytes(terminal, content, sizeof(content) - 1));
     CHECK(boxrig_ui_model_create(terminal, &model) == BOXRIG_UI_OK);
     CHECK(boxrig_ui_view_create(model, &options, &view) == BOXRIG_UI_OK);
@@ -3324,11 +3360,28 @@ static bool common_block_mode_switch_fixture(void)
     size_t height = config.rows * renderer.cell_height;
     platform_rgb *font = calloc(width * height, sizeof(*font));
     CHECK(font != NULL);
+#if defined(BOXRIG_TEST_FRONTEND_OPENGL)
+    /* The first block is a whole paint run. Rectangle drawing already has
+     * everything it needs from the cell, even with a different color next to it. */
+    isolated_block_shapes = 0;
+    CHECK(draw_platform_view(&renderer, view, NULL));
+    fprintf(stderr, "Isolated block font shapes in rectangle mode: %zu\n", isolated_block_shapes);
+    CHECK(isolated_block_shapes == 0);
+    for (size_t column = 0; column < 2; column++) {
+        platform_rgb pixel;
+        CHECK(get_platform_pixel(&renderer, (int)(column * renderer.cell_width), 0, &pixel));
+        uint8_t expected = column == 0 ? 136 : 192;
+        CHECK(pixel.red == expected && pixel.green == expected && pixel.blue == expected);
+    }
+#endif
     for (size_t phase = 0; phase < 4; phase++) {
         boxrig_ui_block_glyph_mode mode = phase % 2 == 0
             ? BOXRIG_UI_BLOCK_GLYPH_FONT : BOXRIG_UI_BLOCK_GLYPH_RECTANGLES;
         CHECK(boxrig_ui_view_set_block_glyph_mode(view, mode) == BOXRIG_UI_OK);
         CHECK(draw_platform_view(&renderer, view, NULL));
+#if defined(BOXRIG_TEST_FRONTEND_OPENGL)
+        if (phase == 0) CHECK(isolated_block_shapes > 0);
+#endif
         /* A partial repaint must not reintroduce font edges or old pixels. */
         if (phase == 3) {
             CHECK(boxrig_ui_view_invalidate(view, BOXRIG_UI_DIRTY_OVERLAY,
@@ -3344,6 +3397,7 @@ static bool common_block_mode_switch_fixture(void)
                     pixel.green == font[y * width + x].green && pixel.blue == font[y * width + x].blue);
             } else {
                 uint8_t expected = x < 4 * renderer.cell_width ? 136 : 32;
+                if (x >= renderer.cell_width && x < 2 * renderer.cell_width) expected = 192;
                 CHECK(pixel.red == expected && pixel.green == expected && pixel.blue == expected);
             }
         }
@@ -3460,6 +3514,70 @@ static bool common_block_presentation_fixture(void)
     return true;
 }
 
+#if defined(BOXRIG_TEST_ROW_READS)
+#include "ui/color_private.h"
+
+static size_t cell_reads;
+static size_t resolved_cells;
+
+boxrig_status __real_boxrig_terminal_get_cell(const boxrig_terminal *,
+    size_t, size_t, boxrig_cell_view *);
+boxrig_status __wrap_boxrig_terminal_get_cell(const boxrig_terminal *terminal,
+    size_t row, size_t column, boxrig_cell_view *cell)
+{
+    cell_reads++;
+    return __real_boxrig_terminal_get_cell(terminal, row, column, cell);
+}
+
+boxrig_ui_status __real_boxrig_ui_color_resolve_cell(const boxrig_terminal *,
+    const boxrig_cell_view *, const boxrig_ui_text_annotation_style *, uint8_t,
+    boxrig_ui_color_filter_result *, boxrig_ui_color_filter_input *);
+boxrig_ui_status __wrap_boxrig_ui_color_resolve_cell(const boxrig_terminal *terminal,
+    const boxrig_cell_view *cell, const boxrig_ui_text_annotation_style *style,
+    uint8_t opacity, boxrig_ui_color_filter_result *result, boxrig_ui_color_filter_input *input)
+{
+    resolved_cells++;
+    return __real_boxrig_ui_color_resolve_cell(terminal, cell, style, opacity, result, input);
+}
+
+static bool test_single_cell_overlay_reads(void)
+{
+    platform_renderer_fixture renderer;
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    boxrig_ui_view_config view_config = boxrig_ui_view_config_default();
+    boxrig_terminal *terminal;
+    boxrig_ui_model *model;
+    boxrig_ui_view *view;
+    const char input[] = "\033[?25l\033[3;3Hsample row";
+    config.rows = 45;
+    config.columns = 118;
+    CHECK(create_platform_renderer(&renderer));
+    CHECK(size_platform_renderer(&renderer, config.rows, config.columns));
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    CHECK(boxrig_ui_model_create(terminal, &model) == BOXRIG_UI_OK);
+    CHECK(boxrig_ui_view_create(model, &view_config, &view) == BOXRIG_UI_OK);
+    CHECK(feed_bytes(terminal, input, sizeof(input) - 1));
+    CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+    CHECK(draw_platform_view(&renderer, view, NULL));
+    for (size_t frame = 0; frame < 3; frame++) {
+        platform_rgb pixel;
+        CHECK(get_platform_pixel(&renderer, 0, 0, &pixel));
+        boxrig_ui_dirty dirty = {.row = 2, .row_count = 1, .column = 7, .column_count = 1};
+        cell_reads = resolved_cells = 0;
+        CHECK(boxrig_ui_view_invalidate(view, BOXRIG_UI_DIRTY_OVERLAY, dirty) == BOXRIG_UI_OK);
+        CHECK(draw_platform_view(&renderer, view, NULL));
+        printf("single-cell overlay: %zu cell reads, %zu color resolutions\n",
+            cell_reads, resolved_cells);
+        CHECK(cell_reads <= 24 && resolved_cells <= 5);
+    }
+    boxrig_ui_view_destroy(view);
+    boxrig_ui_model_destroy(model);
+    boxrig_terminal_destroy(terminal);
+    destroy_platform_renderer(&renderer);
+    return true;
+}
+#endif
+
 #if defined(BOXRIG_TEST_FRONTEND_D3D11)
 int boxrig_test_d3d11_fixture(D3D_DRIVER_TYPE driver)
 {
@@ -3475,6 +3593,9 @@ int boxrig_test_d3d11_fixture(D3D_DRIVER_TYPE driver)
 #else
 int main(void)
 {
+#if defined(BOXRIG_TEST_ROW_READS)
+    if (!test_single_cell_overlay_reads()) return 1;
+#endif
     if (!common_logical_cell_order_fixture()) return 1;
     if (!common_block_presentation_fixture()) return 1;
     if (!common_block_geometry_fixture()) return 1;

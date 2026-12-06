@@ -93,6 +93,8 @@ typedef struct resolved_cell_colors {
     uint8_t selection_opacity;
     boxrig_rgb display_background;
     uint8_t background_opacity;
+    bool glyph_hidden;
+    size_t glyph_run_end;
 } resolved_cell_colors;
 
 typedef struct filtered_cell_colors {
@@ -211,6 +213,8 @@ struct boxrig_pango_cairo_renderer {
     const boxrig_terminal *color_terminal;
     boxrig_ui_view *color_view;
     uint64_t view_color_revision;
+    const boxrig_ui_view *verified_view;
+    uint64_t verified_model_revision;
     bool color_focused;
     resolved_cell_colors *cached_colors;
     resolved_cell_colors *row_colors;
@@ -438,47 +442,6 @@ static int compare_image_placements(const void *left, const void *right)
     if (a->visual_column != b->visual_column) {
         return a->visual_column < b->visual_column ? -1 : 1;
     }
-    return 0;
-}
-
-static int snapshot_image_placements(
-    const boxrig_terminal *terminal,
-    boxrig_image_placement_view **placements_out,
-    size_t *placement_count_out)
-{
-    size_t count = boxrig_terminal_image_placement_count(terminal);
-    boxrig_image_placement_view *placements = NULL;
-    size_t index;
-
-    *placements_out = NULL;
-    *placement_count_out = 0;
-    if (count > SIZE_MAX / sizeof(*placements)) {
-        return -1;
-    }
-    if (count != 0) {
-        placements = malloc(count * sizeof(*placements));
-        if (placements == NULL) {
-            return -1;
-        }
-    }
-    for (index = 0; index < count; index++) {
-        if (boxrig_terminal_get_image_placement(
-                terminal,
-                index,
-                &placements[index]) != BOXRIG_STATUS_OK) {
-            free(placements);
-            return -1;
-        }
-    }
-    if (count > 1) {
-        qsort(
-            placements,
-            count,
-            sizeof(*placements),
-            compare_image_placements);
-    }
-    *placements_out = placements;
-    *placement_count_out = count;
     return 0;
 }
 
@@ -762,6 +725,7 @@ static int prepare_row_colors(
     size_t end = filtered || !cache->colors_valid ? renderer->cached_columns
         : dirty->column + dirty->column_count;
     renderer->row_colors = renderer->cached_colors + row * renderer->cached_columns;
+    bool runs_changed = !cache->colors_valid;
     if (filtered && renderer->row_filter_colors == NULL) {
         if (renderer->cached_columns > SIZE_MAX / sizeof(*renderer->row_filter_colors)) {
             return -1;
@@ -795,13 +759,32 @@ static int prepare_row_colors(
             if (filtered) renderer->row_filter_colors[column] =
                 (filtered_cell_colors){input, paint.underlay, paint_row, column};
         }
-        renderer->row_colors[column] = (resolved_cell_colors){
-            color_pixel(renderer, colors.foreground),
+        resolved_cell_colors *previous = &renderer->row_colors[column];
+        unsigned long foreground = color_pixel(renderer, colors.foreground);
+        bool hidden = (cell.attributes & BOXRIG_CELL_CONCEALED) != 0 ||
+            !boxrig_ui_view_text_blink_visible(view, cell.attributes);
+        if (previous->foreground != foreground || previous->glyph_hidden != hidden)
+            runs_changed = true;
+        *previous = (resolved_cell_colors){
+            foreground,
             color_pixel(renderer, colors.background),
             color_pixel(renderer, colors.underline),
             paint.selection_opacity != 0 ? color_pixel(renderer, paint.selection_background) : 0,
             paint.selection_opacity, (resolve_paint) ? paint.underlay.background : colors.background,
-            resolve_paint ? paint.background_opacity : renderer->background_opacity};
+            resolve_paint ? paint.background_opacity : renderer->background_opacity,
+            hidden, previous->glyph_run_end};
+    }
+    if (runs_changed) {
+        /* The ends are shared across shaped items. Each item clips the last
+         * run to its own end, preserving the original Cairo glyph batches. */
+        size_t limit = renderer->cached_columns;
+        for (size_t column = limit; column-- > 0;) {
+            resolved_cell_colors *color = &renderer->row_colors[column];
+            if (column + 1 < limit && (color->foreground != color[1].foreground ||
+                    color->glyph_hidden != color[1].glyph_hidden))
+                limit = column + 1;
+            color->glyph_run_end = limit;
+        }
     }
     cache->colors_valid = true;
     return 0;
@@ -4815,7 +4798,6 @@ static int draw_shaped_item(
     boxrig_pango_cairo_renderer *renderer,
     const boxrig_terminal *terminal,
     size_t row,
-    const boxrig_pango_cairo_row_shape *shape,
     const boxrig_pango_cairo_shaped_item *item,
     size_t clip_column,
     size_t clip_count)
@@ -4848,53 +4830,9 @@ static int draw_shaped_item(
                 continue;
             }
         }
-        boxrig_cell_view cell;
-        resolved_cell_colors colors;
-        size_t logical_column;
-        size_t segment_end = column + 1;
-        bool concealed;
-
-        if (boxrig_text_layout_visual_to_logical(
-                shape->layout,
-                column,
-                &logical_column) != BOXRIG_TEXT_LAYOUT_OK ||
-            boxrig_terminal_get_cell(
-                terminal,
-                row,
-                logical_column,
-                &cell) != BOXRIG_STATUS_OK) {
-            return -1;
-        }
-        colors = renderer->row_colors[column];
-        concealed = (cell.attributes & BOXRIG_CELL_CONCEALED) != 0 ||
-            !boxrig_ui_view_text_blink_visible(renderer->color_view, cell.attributes);
-        while (segment_end < end) {
-            boxrig_cell_view next_cell;
-            resolved_cell_colors next_colors;
-            size_t next_logical_column;
-            bool next_concealed;
-
-            if (boxrig_text_layout_visual_to_logical(
-                    shape->layout,
-                    segment_end,
-                    &next_logical_column) != BOXRIG_TEXT_LAYOUT_OK ||
-                boxrig_terminal_get_cell(
-                    terminal,
-                    row,
-                    next_logical_column,
-                    &next_cell) != BOXRIG_STATUS_OK) {
-                return -1;
-            }
-            next_colors = renderer->row_colors[segment_end];
-            next_concealed =
-                (next_cell.attributes & BOXRIG_CELL_CONCEALED) != 0 ||
-                !boxrig_ui_view_text_blink_visible(renderer->color_view, next_cell.attributes);
-            if (next_concealed != concealed ||
-                next_colors.foreground != colors.foreground) {
-                break;
-            }
-            segment_end++;
-        }
+        resolved_cell_colors colors = renderer->row_colors[column];
+        bool concealed = colors.glyph_hidden;
+        size_t segment_end = colors.glyph_run_end < end ? colors.glyph_run_end : end;
         if (column == item->visual_column && segment_end < end && !concealed) {
             bool painted;
             int status = draw_repeated_foregrounds(renderer, terminal, item, row, &painted);
@@ -5397,7 +5335,6 @@ static int draw_terminal_row(
                 renderer,
                 terminal,
                 row,
-                shape,
                 &shape->items[item_index], visual_column,
                 visual_column_count) == -1) {
             goto cleanup;
@@ -6659,17 +6596,19 @@ static int draw_renderer(
         ensure_render_state(renderer, rows, columns) == -1) {
         return -1;
     }
-    /* All consumers in this draw observe the same terminal content. Reuse a
-     * successful validation for cursors, image anchors and the final raster,
-     * but always revalidate after a new draw, including a failed-frame retry. */
-    for (row = 0; row < rows; row++) {
-        renderer->row_cache[row].verified_this_frame = false;
+    /* A synchronized view retains model dirty independently of its overlays.
+     * Reuse only rows verified against this model revision on a successful
+     * frame. Raw-terminal draws and failed-frame retries must revalidate. */
+    uint64_t model_revision = boxrig_ui_view_dirty_revision(view, BOXRIG_UI_DIRTY_MODEL);
+    bool same_model = view != NULL && renderer->verified_view == view &&
+        renderer->verified_model_revision == model_revision && !renderer->full_expose;
+    renderer->verified_view = NULL;
+    if (!same_model) {
+        for (row = 0; row < rows; row++) renderer->row_cache[row].verified_this_frame = false;
     }
     if (synchronize_image_cache(renderer, terminal) == -1 ||
-        snapshot_image_placements(
-            terminal,
-            &placements,
-            &placement_count) == -1) {
+        boxrig_ui_snapshot_image_placements(terminal, &placements, &placement_count,
+            compare_image_placements) == -1) {
         goto cleanup;
     }
     clear_dirty_intervals(renderer->logical_dirty, rows);
@@ -6924,6 +6863,8 @@ static int draw_renderer(
         renderer->lifecycle_frame_rows = rows;
         renderer->lifecycle_frame_active = true;
     }
+    renderer->verified_view = view;
+    renderer->verified_model_revision = model_revision;
     result = 0;
 
 cleanup:

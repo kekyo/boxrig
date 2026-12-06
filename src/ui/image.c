@@ -6,6 +6,14 @@
 
 #include "boxrig/ui/image.h"
 #include "boxrig/ui/pixel.h"
+#include "pixel_rows.h"
+#include "../simd.h"
+
+#if BOXRIG_ENABLE_SIMD && defined(__SSE2__)
+#include <emmintrin.h>
+#elif defined(BOXRIG_SIMD_NEON)
+#include <arm_neon.h>
+#endif
 
 #include <limits.h>
 #include <stdlib.h>
@@ -133,6 +141,7 @@ static bool sample_coordinate(
     return true;
 }
 
+#if !(BOXRIG_ENABLE_SIMD && defined(__SSE2__)) && !defined(BOXRIG_SIMD_NEON)
 static uint8_t pixel_channel(uint32_t pixel, unsigned int shift)
 {
     return (uint8_t)((pixel >> shift) & UINT32_C(0xff));
@@ -161,30 +170,46 @@ static uint8_t bilinear_channel(
 
     return (uint8_t)((sum + UINT32_C(32768)) / UINT32_C(65536));
 }
+#endif
 
 static uint32_t bilinear_pixel(
-    const boxrig_premultiplied_image *image,
-    size_t source_x,
-    size_t source_y,
+    const uint32_t *upper,
+    const uint32_t *lower,
     size_t source_width,
-    size_t source_height,
-    size_t x_coordinate,
-    size_t y_coordinate)
+    size_t left,
+    unsigned horizontal,
+    unsigned vertical)
 {
-    size_t left = x_coordinate / 256;
-    size_t top = y_coordinate / 256;
     size_t right = left + 1 < source_width ? left + 1 : left;
-    size_t bottom = top + 1 < source_height ? top + 1 : top;
-    uint32_t horizontal = (uint32_t)(x_coordinate % 256);
-    uint32_t vertical = (uint32_t)(y_coordinate % 256);
-    uint32_t top_left =
-        image->pixels[(source_y + top) * image->stride + source_x + left];
-    uint32_t top_right =
-        image->pixels[(source_y + top) * image->stride + source_x + right];
-    uint32_t bottom_left =
-        image->pixels[(source_y + bottom) * image->stride + source_x + left];
-    uint32_t bottom_right =
-        image->pixels[(source_y + bottom) * image->stride + source_x + right];
+    uint32_t top_left = upper[left], top_right = upper[right];
+    uint32_t bottom_left = lower[left], bottom_right = lower[right];
+#if BOXRIG_ENABLE_SIMD && defined(__SSE2__)
+    __m128i zero = _mm_setzero_si128();
+    __m128i l = _mm_unpacklo_epi8(_mm_unpacklo_epi32(_mm_cvtsi32_si128((int)top_left),
+        _mm_cvtsi32_si128((int)bottom_left)), zero);
+    __m128i r = _mm_unpacklo_epi8(_mm_unpacklo_epi32(_mm_cvtsi32_si128((int)top_right),
+        _mm_cvtsi32_si128((int)bottom_right)), zero);
+    __m128i rows = _mm_add_epi16(_mm_mullo_epi16(l, _mm_set1_epi16((short)(256 - horizontal))),
+        _mm_mullo_epi16(r, _mm_set1_epi16((short)horizontal)));
+    /* Horizontal sums are unsigned 16-bit. Bias them for signed multiply-add,
+     * then restore the bias (32768 * 256) together with the final rounding. */
+    rows = _mm_xor_si128(rows, _mm_set1_epi16(INT16_MIN));
+    __m128i pairs = _mm_unpacklo_epi16(rows, _mm_srli_si128(rows, 8));
+    __m128i factors = _mm_set1_epi32((int)((vertical << 16) | (256 - vertical)));
+    __m128i sums = _mm_add_epi32(_mm_madd_epi16(pairs, factors), _mm_set1_epi32(0x808000));
+    __m128i words = _mm_packs_epi32(_mm_srli_epi32(sums, 16), zero);
+    return (uint32_t)_mm_cvtsi128_si32(_mm_packus_epi16(words, zero));
+#elif defined(BOXRIG_SIMD_NEON)
+    uint32x2_t left_pair = vset_lane_u32(bottom_left, vdup_n_u32(top_left), 1);
+    uint32x2_t right_pair = vset_lane_u32(bottom_right, vdup_n_u32(top_right), 1);
+    uint16x8_t l = vmovl_u8(vreinterpret_u8_u32(left_pair));
+    uint16x8_t r = vmovl_u8(vreinterpret_u8_u32(right_pair));
+    uint16x8_t rows = vmlaq_n_u16(vmulq_n_u16(l, (uint16_t)(256 - horizontal)), r, (uint16_t)horizontal);
+    uint32x4_t sums = vmlal_n_u16(vmull_n_u16(vget_low_u16(rows), (uint16_t)(256 - vertical)),
+        vget_high_u16(rows), (uint16_t)vertical);
+    uint16x4_t rounded = vrshrn_n_u32(sums, 16);
+    return vget_lane_u32(vreinterpret_u32_u8(vmovn_u16(vcombine_u16(rounded, rounded))), 0);
+#else
     uint32_t alpha = bilinear_channel(
         top_left,
         top_right,
@@ -219,6 +244,7 @@ static uint32_t bilinear_pixel(
         vertical);
 
     return (alpha << 24) | (red << 16) | (green << 8) | blue;
+#endif
 }
 
 bool boxrig_premultiplied_image_create(
@@ -255,16 +281,8 @@ bool boxrig_premultiplied_image_create(
     image.stride = view->width;
     for (row = 0; row < view->height; row++) {
         const uint8_t *source = view->rgba + row * view->stride;
-        size_t column;
-
-        for (column = 0; column < view->width; column++) {
-            image.pixels[row * image.stride + column] =
-                boxrig_ui_argb32_premultiply(
-                    source[column * 4],
-                    source[column * 4 + 1],
-                    source[column * 4 + 2],
-                    source[column * 4 + 3]);
-        }
+        boxrig_ui_premultiply_row(source, image.pixels + row * image.stride,
+            view->width, 255, BOXRIG_ROW_ARGB32);
     }
     *image_out = image;
     return true;
@@ -275,23 +293,6 @@ void boxrig_premultiplied_image_destroy(boxrig_premultiplied_image *image)
     if (image != NULL) {
         free(image->pixels);
         memset(image, 0, sizeof(*image));
-    }
-}
-
-static void composite_unscaled_row(uint32_t *destination, const uint32_t *source,
-    size_t width, bool behind)
-{
-    for (size_t x = 0; x < width; x++) {
-        uint32_t pixel = source[x];
-        if (pixel == 0) continue;
-        if (behind) {
-            uint32_t foreground = destination[x];
-            if ((foreground >> 24) == 255) continue;
-            if (foreground != 0) pixel = boxrig_ui_argb32_source_over(foreground, pixel);
-        } else if ((pixel >> 24) != 255) {
-            pixel = boxrig_ui_argb32_source_over(pixel, destination[x]);
-        }
-        destination[x] = pixel;
     }
 }
 
@@ -390,6 +391,28 @@ static bool composite_image(
     bool unscaled = operation->source_width == operation->destination_width &&
                     operation->source_height == operation->destination_height;
     size_t first_x = operation->destination_clip_x + (size_t)(left - operation->target_x);
+    size_t local_columns[64];
+    uint8_t local_weights[64];
+    size_t *columns = NULL, *allocated = NULL;
+    uint8_t *weights = NULL;
+    if (!unscaled && bottom - top > 1) {
+        if (width <= sizeof(local_weights)) {
+            columns = local_columns;
+            weights = local_weights;
+        } else if (width <= SIZE_MAX / (sizeof(*columns) + sizeof(*weights))) {
+            allocated = malloc(width * (sizeof(*columns) + sizeof(*weights)));
+            columns = allocated;
+            if (allocated != NULL) weights = (uint8_t *)(allocated + width);
+        }
+        /* On allocation failure, sample on demand in the same raster order. */
+        if (columns != NULL) for (size_t x = 0; x < width; x++) {
+            size_t coordinate;
+            if (!sample_coordinate(first_x + x, operation->destination_width,
+                operation->source_width, &coordinate)) goto failed;
+            columns[x] = coordinate / 256;
+            weights[x] = (uint8_t)(coordinate % 256);
+        }
+    }
     for (y = top; y < bottom; y++) {
         size_t scaled_y = operation->destination_clip_y +
                           (size_t)(y - operation->target_y);
@@ -397,48 +420,50 @@ static bool composite_image(
         if (unscaled) {
             const uint32_t *source = image->pixels +
                 (operation->source_y + scaled_y) * image->stride + operation->source_x + first_x;
-            composite_unscaled_row(destination + (size_t)y * destination_stride + (size_t)left,
+            boxrig_ui_composite_row(destination + (size_t)y * destination_stride + (size_t)left,
                 source, width, behind);
             continue;
         }
         size_t y_coordinate;
-        int64_t x;
 
         if (!sample_coordinate(
                 scaled_y,
                 operation->destination_height,
                 operation->source_height,
                 &y_coordinate)) {
-            return false;
+            goto failed;
         }
-        for (x = left; x < right; x++) {
-            size_t scaled_x = first_x + (size_t)(x - left);
-            size_t x_coordinate;
-            uint32_t source;
-            uint32_t *target;
-
-            if (!sample_coordinate(
-                    scaled_x,
-                    operation->destination_width,
-                    operation->source_width,
-                    &x_coordinate)) {
-                return false;
+        size_t upper_row = y_coordinate / 256;
+        const uint32_t *upper = image->pixels +
+            (operation->source_y + upper_row) * image->stride + operation->source_x;
+        const uint32_t *lower = upper_row + 1 < operation->source_height ? upper + image->stride : upper;
+        for (size_t x = 0; x < width; x++) {
+            size_t column;
+            unsigned weight;
+            if (columns != NULL) {
+                column = columns[x];
+                weight = weights[x];
+            } else {
+                size_t coordinate;
+                if (!sample_coordinate(first_x + x, operation->destination_width,
+                    operation->source_width, &coordinate)) goto failed;
+                column = coordinate / 256;
+                weight = (unsigned)(coordinate % 256);
             }
-            source = bilinear_pixel(
-                image,
-                operation->source_x,
-                operation->source_y,
-                operation->source_width,
-                operation->source_height,
-                x_coordinate,
-                y_coordinate);
-            target = &destination[(size_t)y * destination_stride + (size_t)x];
+            uint32_t source = bilinear_pixel(upper, lower, operation->source_width,
+                column, weight, (unsigned)(y_coordinate % 256));
+            uint32_t *target = &destination[(size_t)y * destination_stride + (size_t)left + x];
             *target = behind ? boxrig_ui_argb32_source_over(*target, source) :
                 boxrig_ui_argb32_source_over(source, *target);
         }
     }
     *pixel_count_out = pixel_count;
+    free(allocated);
     return true;
+
+failed:
+    free(allocated);
+    return false;
 }
 
 bool boxrig_composite_premultiplied_image(uint32_t *destination,

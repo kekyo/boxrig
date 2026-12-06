@@ -129,6 +129,11 @@ typedef struct boxrig_parser {
 } boxrig_parser;
 
 
+/* Returns the number of leading printable ASCII bytes within the given limit. */
+size_t boxrig_parser_printable_prefix(const uint8_t *bytes, size_t limit);
+/* Implemented by the optional Arm/RISC-V translation unit. */
+size_t boxrig_parser_vector_prefix(const uint8_t *bytes, size_t limit);
+
 void boxrig_parser_initialize(
     boxrig_parser *parser,
     const boxrig_parser_actions *actions,

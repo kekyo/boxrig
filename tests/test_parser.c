@@ -182,7 +182,9 @@ static boxrig_status record_csi(
         for (index = 0; index < parameter_count; index++) {
             log_byte(log, parameters[index].has_value ? 1 : 0);
             log_byte(log, parameters[index].subparameter ? 1 : 0);
-            log_byte(log, (uint8_t)parameters[index].value);
+            for (unsigned shift = 0; shift < 32; shift += 8) {
+                log_byte(log, (uint8_t)(parameters[index].value >> shift));
+            }
         }
         for (index = 0; index < intermediate_count; index++) {
             log_byte(log, intermediates[index]);
@@ -737,6 +739,67 @@ static uint32_t next_random(uint32_t *state)
     return value;
 }
 
+static bool test_csi_parameters_across_splits_and_retry(void)
+{
+    static const uint8_t input[] =
+        "\x1b[4294967296;2m\x1b[?;38:2::000:07\a5:255;0004294967295; m";
+    static const boxrig_parser_parameter parameters[] = {
+        {0, false, false}, {38, true, false}, {2, true, true},
+        {0, false, true}, {0, true, true}, {75, true, true},
+        {255, true, true}, {UINT32_MAX, true, false}, {0, false, false}
+    };
+    action_log expected = {0};
+    record_flush_print(&expected);
+    record_flush_print(&expected);
+    record_execute(&expected, '\a');
+    record_csi(&expected, '?', parameters, sizeof(parameters) / sizeof(parameters[0]),
+               (const uint8_t *)" ", 1, 'm');
+
+    size_t length = sizeof(input) - 1;
+    for (size_t split = 0; split < length; split++) {
+        action_log actual = {.blocked_action = TEST_ACTION_CSI};
+        boxrig_parser_actions actions = actions_for(&actual);
+        boxrig_parser parser;
+        size_t consumed;
+        boxrig_parser_initialize(&parser, &actions, 8);
+        CHECK(boxrig_parser_feed(&parser, input, split, &consumed) == BOXRIG_STATUS_OK);
+        CHECK(consumed == split);
+        CHECK(boxrig_parser_feed(&parser, input + split, length - split, &consumed) ==
+              BOXRIG_STATUS_WOULD_BLOCK);
+        CHECK(consumed == length - split - 1);
+        CHECK(boxrig_parser_feed(&parser, input + length - 1, 1, &consumed) == BOXRIG_STATUS_OK);
+        CHECK(consumed == 1 && logs_equal(&actual, &expected));
+    }
+    return true;
+}
+
+static bool test_csi_parameter_count_limit(void)
+{
+    for (size_t count = BOXRIG_PARSER_MAX_PARAMETERS;
+         count <= BOXRIG_PARSER_MAX_PARAMETERS + 1; count++) {
+        uint8_t input[BOXRIG_PARSER_MAX_PARAMETERS + 5] = {0x1b, '['};
+        memset(input + 2, ';', count - 1);
+        memcpy(input + count + 1, "7mZ", 3);
+        action_log expected = {0};
+        record_flush_print(&expected);
+        if (count == BOXRIG_PARSER_MAX_PARAMETERS) {
+            boxrig_parser_parameter parameters[BOXRIG_PARSER_MAX_PARAMETERS] = {{0}};
+            parameters[count - 1] = (boxrig_parser_parameter){7, true, false};
+            record_csi(&expected, 0, parameters, count, NULL, 0, 'm');
+        }
+        record_print(&expected, 'Z');
+
+        action_log actual = {0};
+        boxrig_parser_actions actions = actions_for(&actual);
+        boxrig_parser parser;
+        size_t consumed;
+        boxrig_parser_initialize(&parser, &actions, 8);
+        CHECK(boxrig_parser_feed(&parser, input, count + 4, &consumed) == BOXRIG_STATUS_OK);
+        CHECK(consumed == count + 4 && logs_equal(&actual, &expected));
+    }
+    return true;
+}
+
 static bool test_bounded_fragmentation_fuzz(void)
 {
     uint8_t input[256];
@@ -869,6 +932,28 @@ static bool test_bounded_dcs_fragmentation_fuzz(void)
     return true;
 }
 
+static bool test_printable_prefix_boundaries(void)
+{
+    uint8_t storage[113];
+    memset(storage, '~', sizeof(storage));
+    for (size_t offset = 0; offset < 16; offset++) {
+        uint8_t *input = storage + offset;
+        size_t limit = sizeof(storage) - offset;
+        for (size_t length = 0; length <= limit; length++)
+            CHECK(boxrig_parser_printable_prefix(input, length) == length);
+        /* Move all byte classes across lane boundaries at different alignments. */
+        for (size_t i = 0; i < limit; i++) {
+            for (unsigned int byte = 0; byte <= 255; byte++) {
+                input[i] = (uint8_t)byte;
+                CHECK(boxrig_parser_printable_prefix(input, limit) ==
+                      (byte >= 0x20 && byte <= 0x7e ? limit : i));
+            }
+            input[i] = '~';
+        }
+    }
+    return true;
+}
+
 static bool test_ascii_runs_preserve_boundaries_and_retry(void)
 {
     static const uint8_t prefix[] = "\r";
@@ -959,7 +1044,7 @@ static bool test_ascii_run_retry_has_bounded_lookahead(void)
               BOXRIG_STATUS_WOULD_BLOCK : BOXRIG_STATUS_OK));
         CHECK(consumed == 1);
         /* A retry must not rescan all remaining input before making progress. */
-        CHECK(actual.largest_print_run <= 4096);
+        CHECK(actual.largest_print_run <= 1024);
     }
     CHECK(actual.print_count == expected.print_count);
     CHECK(actual.hash == expected.hash);
@@ -1086,7 +1171,7 @@ static bool test_string_run_retry_has_bounded_lookahead(void)
 
         CHECK(status == BOXRIG_STATUS_OK || status == BOXRIG_STATUS_WOULD_BLOCK);
         CHECK(consumed > 0);
-        CHECK(actual.largest_string_run <= 4096);
+        CHECK(actual.largest_string_run <= 1024);
     }
     CHECK(actual.string_put_count == expected.string_put_count);
     CHECK(actual.hash == expected.hash);
@@ -1101,6 +1186,9 @@ int main(void)
         const char *name;
         bool (*run)(void);
     } tests[] = {
+        {"printable prefix at every byte and alignment", test_printable_prefix_boundaries},
+        {"CSI parameters across splits and retry", test_csi_parameters_across_splits_and_retry},
+        {"CSI parameter count limit", test_csi_parameter_count_limit},
         {"string run byte boundaries", test_string_run_byte_boundaries},
         {"string runs preserve limits boundaries and retry",
          test_string_runs_preserve_limits_boundaries_and_retry},

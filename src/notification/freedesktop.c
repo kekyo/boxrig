@@ -128,9 +128,12 @@ static GVariant *parameters_for(notification_request *r)
     notification_mapping *mapping = find_mapping(r->owner, view);
     GVariantBuilder hints;
     g_variant_builder_init(&hints, G_VARIANT_TYPE_VARDICT);
+    /* The "{sv}" entries take ownership of the floating variants. */
+    /* cppcheck-suppress-begin leakNoVarFunctionCall */
     g_variant_builder_add(&hints, "{sv}", "urgency", g_variant_new_byte((guchar)view->urgency));
     if (desktop_entry_valid(app)) g_variant_builder_add(&hints, "{sv}", "desktop-entry", g_variant_new_string(app));
     if (category != NULL) g_variant_builder_add(&hints, "{sv}", "category", g_variant_new_string(category));
+    /* cppcheck-suppress-end leakNoVarFunctionCall */
     parameters = g_variant_new("(susss@as@a{sv}i)", app,
         mapping == NULL ? 0 : mapping->id, "", title, markup,
         g_variant_new_strv(NULL, 0), g_variant_builder_end(&hints), -1);

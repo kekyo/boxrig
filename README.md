@@ -229,6 +229,13 @@ See the [third-party license guide](./packaging/licenses/README.md).
 
 ## History
 
+- 0.20.0
+  - Added `boxrig_terminal_next_image_placement()` so custom renderers can enumerate visible Kitty image placements in a single pass.
+  - Sped up direct uploads of uncompressed Kitty images. RGB24 and RGBA32 uploads can use SIMD decoding on supported x86, Arm, and RISC-V CPUs. The software compositor also blends and scales images faster.
+  - Reduced CPU time for scrolling full-width regions with a fixed header or footer and for editing the end of a long wrapped line.
+  - Sped up parsing of long runs of printable ASCII and control sequences with numeric parameters, such as text color changes. Compact-cell builds also write ASCII runs in bulk.
+  - OpenGL and Pango/Cairo now read fewer cells during partial redraws. OpenGL accounts for the full width of DirectWrite glyphs on Windows and skips font shaping for isolated block characters drawn as rectangles with Pango.
+  - Source builds enable boxrig's hand-written SIMD routines by default. Use `make BOXRIG_ENABLE_SIMD=0` to disable them. Changing the target CPU in an existing build directory now rebuilds the SDK for that target.
 - 0.19.0
   - Removed the fixed `bottom` alignment (`BOXRIG_UI_GRID_BOTTOM`). When output overflows, the default `auto` mode shows the visible part of the preceding scrollback row at the top. The `top` mode shows only complete rows. Both modes display only complete columns.
   - In the GTK 3, X11, and native Wayland samples, dragging the edge of a normal window resizes the terminal in whole-cell steps. Maximized and tiled windows use the size assigned by the window manager. [Window sizing and the GTK 3 Wayland limitation](./docs/en/boxrig_term.md#change-fonts-and-appearance)

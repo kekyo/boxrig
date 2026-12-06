@@ -120,14 +120,15 @@ boxrig_renderer_status __wrap_boxrig_ogl_renderer_lifecycle_create(
 }
 
 int __real_boxrig_ogl_text_provider_shape_row(
-    boxrig_ogl_text_provider *, const boxrig_terminal *, size_t, boxrig_ogl_row_shape *);
+    boxrig_ogl_text_provider *, const boxrig_terminal *, size_t, boxrig_ui_block_glyph_mode,
+    boxrig_ogl_row_shape *);
 int __wrap_boxrig_ogl_text_provider_shape_row(
     boxrig_ogl_text_provider *provider, const boxrig_terminal *terminal, size_t row,
-    boxrig_ogl_row_shape *shape)
+    boxrig_ui_block_glyph_mode block_mode, boxrig_ogl_row_shape *shape)
 {
     active_row = row;
     active_shape = shape;
-    int result = __real_boxrig_ogl_text_provider_shape_row(provider, terminal, row, shape);
+    int result = __real_boxrig_ogl_text_provider_shape_row(provider, terminal, row, block_mode, shape);
     active_shape = NULL;
     if (result == 0 && changes != NULL && row < previous_rows) changes[row].shaped = true;
     return result;
