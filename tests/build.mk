@@ -1,0 +1,67 @@
+.PHONY: test-default-goal
+
+.PHONY: test-wayland-protocol-build
+test: test-wayland-protocol-build
+test-wayland-protocol-build:
+	sh tests/wayland/test_protocol_build.sh "$(MAKE)" "$(CC)" Makefile \
+		$(filter src/%.mk examples/%.mk tests/%.mk tools/%.mk packaging/%.mk,$(MAKEFILE_LIST))
+
+.PHONY: test-build-rule-dependencies
+test: test-build-rule-dependencies
+test-build-rule-dependencies:
+	sh tests/check_rule_dependencies.sh "$(MAKE)"
+
+test-default-goal:
+	@test "$(.DEFAULT_GOAL)" = all || { \
+		printf 'default goal: expected all, got %s\n' "$(.DEFAULT_GOAL)" >&2; \
+		exit 1; \
+	}
+
+.PHONY: test-opengl-build-dependencies
+test-opengl-build-dependencies: $(BUILD_DIR)/tests/decoration_opengl.o
+	@$(MAKE) --no-print-directory --question $<
+	@for header in tests/opengl_host.h $(OPENGL_RENDERER_HEADERS); do \
+		status=0; $(MAKE) --no-print-directory --question --assume-new=$$header $< || status=$$?; \
+		if [ $$status -ne 1 ]; then echo "FAIL changed $$header must rebuild $<" >&2; exit 1; fi; \
+	done
+
+test: test-opengl-build-dependencies
+
+.PHONY: test-codegen
+test: test-codegen
+test-codegen: codegen-tools
+	npm --prefix tools/codegen test
+
+.PHONY: test-png-build
+test: test-png-build
+test-png-build:
+	sh tests/check_png_build.sh "$(MAKE)"
+
+.PHONY: test-png-isolation
+test-png-isolation: $(BUILD_DIR)/tests/test_png_isolation
+	$<
+
+test: test-png-isolation
+
+$(BUILD_DIR)/tests/test_png_isolation: tests/gtk/test_png_isolation.c $(LIBRARY) tests/build.mk $(TEST_CONFIG_FILES) | $(BUILD_DIR)/tests
+	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(shell pkg-config --cflags gdk-pixbuf-2.0 gio-2.0) $(CFLAGS) $(PROJECT_CFLAGS) $< $(LIBRARY) $(shell pkg-config --libs gdk-pixbuf-2.0 gio-2.0) -o $@
+
+.PHONY: test-simd-build
+test-simd-build:
+	+sh tests/check_simd_build.sh "$(MAKE)" "$(BUILD_DIR)/simd-build"
+test: test-simd-build
+
+.PHONY: test-core-features
+test-core-features:
+	+sh tests/check_core_features.sh "$(MAKE)" "$(BUILD_DIR)/core-features" KITTY_GRAPHICS TEXT_MONITOR TEXT_RECOGNIZER HISTORY_DEFLATE CHECKPOINT ALT_SCREEN
+test: test-core-features
+
+.PHONY: test-embedded-log
+test-embedded-log: $(LIBRARY)
+	+sh tests/check_embedded_log.sh "$(MAKE)" "$(BUILD_DIR)/embedded-log" "$(LIBRARY)"
+test: test-embedded-log
+
+.PHONY: test-encoding-sdk
+test-encoding-sdk: $(CODEGEN_DIR)/generate-config.mjs
+	+sh tests/check_encoding_sdk.sh "$(MAKE)" "$(BUILD_DIR)/encoding-sdk" "$(abspath $(CODEGEN_DIR))"
+test: test-encoding-sdk
