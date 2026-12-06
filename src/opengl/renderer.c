@@ -5,6 +5,7 @@
  */
 
 #include "renderer.h"
+#include "../ui/pixel_rows.h"
 #include "text_provider.h"
 
 #include "boxrig/ui/image.h"
@@ -1586,16 +1587,20 @@ static int upload_image(
             size_t width = view->width - x;
             if (width > tile_width) width = tile_width;
             for (size_t row = 0; row < height; row++) {
+                const uint8_t *source = view->rgba + (y + row) * view->stride + x * 4;
+                uint8_t *destination = staging + row * width * 4;
+                if (renderer->target.format != BOXRIG_GL_TARGET_SRGB8_ALPHA8) {
+                    boxrig_ui_premultiply_row(source, destination, width, 255, BOXRIG_ROW_RGBA8);
+                    continue;
+                }
                 for (size_t column = 0; column < width; column++) {
-                    const uint8_t *source = view->rgba + (y + row) * view->stride + (x + column) * 4;
-                    uint8_t *destination = staging + (row * width + column) * 4;
                     uint8_t alpha = source[3];
                     for (size_t channel = 0; channel < 3; channel++) {
-                        destination[channel] = renderer->target.format == BOXRIG_GL_TARGET_SRGB8_ALPHA8
-                            ? linear_premultiplied(source[channel], alpha)
-                            : (uint8_t)(((unsigned int)source[channel] * alpha + 127u) / 255u);
+                        destination[channel] = linear_premultiplied(source[channel], alpha);
                     }
                     destination[3] = alpha;
+                    source += 4;
+                    destination += 4;
                 }
             }
             if (consume_failure(renderer, BOXRIG_OGL_FAILURE_UPLOAD) ||

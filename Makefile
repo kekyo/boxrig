@@ -15,6 +15,9 @@ AR ?= ar
 NM ?= nm
 INSTALL ?= install
 CPPFLAGS ?=
+ifdef BOXRIG_ENABLE_SIMD
+override CPPFLAGS += -DBOXRIG_ENABLE_SIMD=$(BOXRIG_ENABLE_SIMD)
+endif
 CFLAGS ?= -O2 -g
 PREFIX ?= /usr/local
 LIBDIR ?= $(PREFIX)/lib
@@ -218,15 +221,15 @@ ifneq ($(filter BOXRIG_FEATURE_TEXT_RECOGNIZER=0,$(BOXRIG_FEATURE_SETTINGS)),)
 CORE_SOURCES := $(filter-out src/core/recognizer.c,$(CORE_SOURCES))
 endif
 ifneq ($(filter BOXRIG_FEATURE_KITTY_GRAPHICS=0,$(BOXRIG_FEATURE_SETTINGS)),)
-CORE_SOURCES := $(filter-out src/core/graphics.c src/core/graphics_protocol.c src/core/graphics_base64.c,$(CORE_SOURCES))
+CORE_SOURCES := $(filter-out src/core/graphics.c src/core/graphics_protocol.c src/core/graphics_base64%.c,$(CORE_SOURCES))
 endif
 ifneq ($(filter BOXRIG_FEATURE_CHECKPOINT=0,$(BOXRIG_FEATURE_SETTINGS)),)
 CORE_SOURCES := $(filter-out src/core/checkpoint%.c,$(CORE_SOURCES))
 endif
 ifneq ($(filter BOXRIG_FEATURE_COMPACT_CELLS=1,$(BOXRIG_FEATURE_SETTINGS)),)
-CORE_SOURCES := $(addprefix src/core/,compact.c codec.c encoding.c io.c log_controls.c parser.c utf8.c)
+CORE_SOURCES := $(addprefix src/core/,compact.c compact_vector.c codec.c encoding.c io.c log_controls.c parser.c printable_vector.c utf8.c)
 else
-CORE_SOURCES := $(filter-out src/core/compact.c,$(CORE_SOURCES))
+CORE_SOURCES := $(filter-out src/core/compact.c src/core/compact_vector.c,$(CORE_SOURCES))
 endif
 CORE_OBJECTS := $(patsubst src/core/%.c,$(BUILD_DIR)/core/%.o,$(CORE_SOURCES))
 TEXT_MEASUREMENT_BUILD_DIR := $(BUILD_DIR)/text-measurement
@@ -239,13 +242,12 @@ TEXT_MEASUREMENT_INTERPRETER_OBJECT := \
 	$(TEXT_MEASUREMENT_BUILD_DIR)/interpreter.o
 TEXT_MEASUREMENT_TERMINAL_OBJECT := $(TEXT_MEASUREMENT_BUILD_DIR)/terminal.o
 TEXT_MEASUREMENT_SCREEN_OBJECT := $(TEXT_MEASUREMENT_BUILD_DIR)/screen.o
-TEXT_MEASUREMENT_CORE_OBJECTS := $(filter-out \
-	$(BUILD_DIR)/core/text.o $(BUILD_DIR)/core/recognizer.o \
-	$(BUILD_DIR)/core/graphics_protocol.o $(BUILD_DIR)/core/interpreter.o \
-	$(BUILD_DIR)/core/terminal.o $(BUILD_DIR)/core/screen.o,$(CORE_OBJECTS)) \
-	$(TEXT_MEASUREMENT_TEXT_OBJECT) $(TEXT_MEASUREMENT_RECOGNIZER_OBJECT) \
+# Instrument only the modules enabled in the selected core profile.
+TEXT_MEASUREMENT_OVERRIDES := $(TEXT_MEASUREMENT_TEXT_OBJECT) $(TEXT_MEASUREMENT_RECOGNIZER_OBJECT) \
 	$(TEXT_MEASUREMENT_GRAPHICS_OBJECT) $(TEXT_MEASUREMENT_INTERPRETER_OBJECT) \
 	$(TEXT_MEASUREMENT_TERMINAL_OBJECT) $(TEXT_MEASUREMENT_SCREEN_OBJECT)
+TEXT_MEASUREMENT_CORE_OBJECTS := $(filter-out $(addprefix $(BUILD_DIR)/core/,$(notdir $(TEXT_MEASUREMENT_OVERRIDES))),$(CORE_OBJECTS)) \
+	$(filter $(addprefix $(TEXT_MEASUREMENT_BUILD_DIR)/,$(notdir $(CORE_OBJECTS))),$(TEXT_MEASUREMENT_OVERRIDES))
 UI_SOURCES := $(wildcard src/ui/*.c)
 UI_OBJECTS := $(patsubst src/ui/%.c,$(BUILD_DIR)/ui/%.o,$(UI_SOURCES))
 UI_HEADERS := include/boxrig/ui.h $(wildcard include/boxrig/ui/*.h)
@@ -2473,8 +2475,8 @@ $(TEXT_MEASUREMENT_BUILD_DIR)/measure_text_workloads_unwrapped: \
 		$(PROJECT_CFLAGS) -DBOXRIG_MEASURE_TEXT_WORKLOADS \
 		-DBOXRIG_MEASURE_UNWRAPPED $< $(TEXT_MEASUREMENT_LIBRARY) -o $@
 
-$(PARSER_TEST_BINARY): tests/test_parser.c src/core/parser.c src/core/parser.h | $(BUILD_DIR)/tests
-	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) tests/test_parser.c src/core/parser.c $(SANITIZERS) -o $@
+$(PARSER_TEST_BINARY): tests/test_parser.c src/core/parser.c src/core/parser.h $(BUILD_DIR)/core/printable_vector.o | $(BUILD_DIR)/tests
+	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) tests/test_parser.c src/core/parser.c $(BUILD_DIR)/core/printable_vector.o $(SANITIZERS) -o $@
 
 $(GRAPHICS_TEST_BINARY): tests/test_graphics.c $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) $< $(LIBRARY) $(SANITIZERS) -o $@
@@ -2506,7 +2508,14 @@ $(UTF8_TEST_BINARY): tests/test_utf8.c src/ui/utf8.c src/ui/utf8.h | \
 		$(SANITIZERS) -o $@
 
 $(IMAGE_COMPOSITOR_TEST_BINARY): tests/test_image_compositor.c $(UI_LIBRARY) | $(BUILD_DIR)/tests
-	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) tests/test_image_compositor.c $(UI_LIBRARY) -Wl,--wrap=boxrig_ui_argb32_source_over $(SANITIZERS) -o $@
+	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) tests/test_image_compositor.c $(UI_LIBRARY) -Wl,--wrap=boxrig_ui_argb32_source_over,--wrap=malloc $(SANITIZERS) -o $@
+
+.PHONY: measure-image-rows
+measure-image-rows: $(BUILD_DIR)/tests/performance/image_rows
+	$<
+
+$(BUILD_DIR)/tests/performance/image_rows: tests/performance/image_rows.c $(UI_LIBRARY) | $(BUILD_DIR)/tests/performance
+	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< $(UI_LIBRARY) -o $@
 
 $(UI_LIFECYCLE_TEST_BINARY): tests/test_ui_lifecycle.c $(UI_LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) tests/test_ui_lifecycle.c $(UI_LIBRARY) $(SANITIZERS) -o $@
@@ -6568,6 +6577,12 @@ test-sample-grid-alignment: $(BUILD_DIR)/tests/allocate_window $(EXAMPLE_BINARY)
 	$(XVFB_RUN) -a node tests/run_sample_grid_alignment.mjs wayland $(WAYLAND_EXAMPLE_BINARY) opengl
 
 $(CORE_OBJECTS) $(MINGW_AMD64_CORE_OBJECTS) $(MINGW_I686_CORE_OBJECTS) $(UI_OBJECTS) $(SESSION_OBJECTS) $(TEXT_MEASUREMENT_CORE_OBJECTS): $(BOXRIG_CONFIG_STAMP)
+include src/simd.mk
+
+.PHONY: test-simd-build
+test-simd-build:
+	+sh tests/check_simd_build.sh "$(MAKE)" "$(BUILD_DIR)/simd-build"
+test: test-simd-build
 install-common-licenses test-core-ui-boundary: $(SDK_CONFIG)
 
 .PHONY: install-core test-encoding-hooks

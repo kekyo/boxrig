@@ -932,6 +932,28 @@ static bool test_bounded_dcs_fragmentation_fuzz(void)
     return true;
 }
 
+static bool test_printable_prefix_boundaries(void)
+{
+    uint8_t storage[113];
+    memset(storage, '~', sizeof(storage));
+    for (size_t offset = 0; offset < 16; offset++) {
+        uint8_t *input = storage + offset;
+        size_t limit = sizeof(storage) - offset;
+        for (size_t length = 0; length <= limit; length++)
+            CHECK(boxrig_parser_printable_prefix(input, length) == length);
+        /* Move all byte classes across lane boundaries at different alignments. */
+        for (size_t i = 0; i < limit; i++) {
+            for (unsigned int byte = 0; byte <= 255; byte++) {
+                input[i] = (uint8_t)byte;
+                CHECK(boxrig_parser_printable_prefix(input, limit) ==
+                      (byte >= 0x20 && byte <= 0x7e ? limit : i));
+            }
+            input[i] = '~';
+        }
+    }
+    return true;
+}
+
 static bool test_ascii_runs_preserve_boundaries_and_retry(void)
 {
     static const uint8_t prefix[] = "\r";
@@ -1022,7 +1044,7 @@ static bool test_ascii_run_retry_has_bounded_lookahead(void)
               BOXRIG_STATUS_WOULD_BLOCK : BOXRIG_STATUS_OK));
         CHECK(consumed == 1);
         /* A retry must not rescan all remaining input before making progress. */
-        CHECK(actual.largest_print_run <= 4096);
+        CHECK(actual.largest_print_run <= 1024);
     }
     CHECK(actual.print_count == expected.print_count);
     CHECK(actual.hash == expected.hash);
@@ -1149,7 +1171,7 @@ static bool test_string_run_retry_has_bounded_lookahead(void)
 
         CHECK(status == BOXRIG_STATUS_OK || status == BOXRIG_STATUS_WOULD_BLOCK);
         CHECK(consumed > 0);
-        CHECK(actual.largest_string_run <= 4096);
+        CHECK(actual.largest_string_run <= 1024);
     }
     CHECK(actual.string_put_count == expected.string_put_count);
     CHECK(actual.hash == expected.hash);
@@ -1164,6 +1186,7 @@ int main(void)
         const char *name;
         bool (*run)(void);
     } tests[] = {
+        {"printable prefix at every byte and alignment", test_printable_prefix_boundaries},
         {"CSI parameters across splits and retry", test_csi_parameters_across_splits_and_retry},
         {"CSI parameter count limit", test_csi_parameter_count_limit},
         {"string run byte boundaries", test_string_run_byte_boundaries},

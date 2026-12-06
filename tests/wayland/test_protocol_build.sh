@@ -46,7 +46,8 @@ git -C "$source_root" add .
 git -C "$source_root" commit --quiet -m 'Pinned protocol definitions'
 pinned_revision=$(git -C "$source_root" rev-parse HEAD)
 
-for path in Makefile tests/cppcheck.mk tools/codegen/rules.mk packaging/licenses/licenses.mk \
+for path in Makefile src/simd.mk src/simd.h include/boxrig/config.h \
+    tests/cppcheck.mk tools/codegen/rules.mk packaging/licenses/licenses.mk \
     tests/headers/rules.mk tests/performance/phase_probe.mk \
     tests/performance/recognition.mk tests/performance/plan18.mk tests/x11/transfer.mk \
     tests/wayland/transfer.mk tests/win32/transfer.mk tests/gtk/transfer.mk \
@@ -59,7 +60,7 @@ git -C "$project_root" config user.name 'Boxrig test'
 git -C "$project_root" config user.email 'test@boxrig.invalid'
 git -C "$project_root" config commit.gpgsign false
 git -C "$project_root" submodule add --quiet "file://$source_root" deps/wayland-protocols
-git -C "$project_root" add Makefile tools tests packaging
+git -C "$project_root" add Makefile src include tools tests packaging
 git -C "$project_root" commit --quiet -m 'Pin protocol submodule'
 
 # Upstream can advance without changing the definitions pinned by the project.

@@ -5,9 +5,14 @@
  */
 
 #include "parser.h"
+#include "../simd.h"
 
 #include <limits.h>
 #include <string.h>
+
+#ifdef BOXRIG_SIMD_SSE2
+#include <emmintrin.h>
+#endif
 
 static void clear_sequence(boxrig_parser *parser)
 {
@@ -25,7 +30,7 @@ static bool is_c0(uint8_t byte)
  * increased by 0x60, and keep it clear when increased by one. For 7-bit
  * input neither addition carries into the next byte. Any high input bit
  * already rejects the word. memcpy permits unaligned input on all hosts. */
-static size_t printable_string_prefix(const uint8_t *bytes, size_t limit)
+static size_t printable_word_prefix(const uint8_t *bytes, size_t limit)
 {
     size_t length = 0;
     while (limit - length >= sizeof(uint64_t)) {
@@ -38,6 +43,35 @@ static size_t printable_string_prefix(const uint8_t *bytes, size_t limit)
     }
     while (length < limit && bytes[length] >= 0x20 && bytes[length] <= 0x7e) length++;
     return length;
+}
+
+#ifdef BOXRIG_SIMD_SSE2
+BOXRIG_TARGET_SSE2
+static size_t printable_sse2_prefix(const uint8_t *bytes, size_t limit)
+{
+    size_t offset = 0;
+    while (limit - offset >= 16) {
+        __m128i chars;
+        memcpy(&chars, bytes + offset, sizeof(chars));
+        /* Adding 0x60 maps the printable interval to signed [-128, -34]. */
+        __m128i biased = _mm_add_epi8(chars, _mm_set1_epi8(0x60));
+        unsigned int invalid = (unsigned int)_mm_movemask_epi8(
+            _mm_cmpgt_epi8(biased, _mm_set1_epi8(-34)));
+        if (invalid != 0) return offset + (size_t)__builtin_ctz(invalid);
+        offset += 16;
+    }
+    return offset + printable_word_prefix(bytes + offset, limit - offset);
+}
+#endif
+
+size_t boxrig_parser_printable_prefix(const uint8_t *bytes, size_t limit)
+{
+#ifdef BOXRIG_SIMD_SSE2
+    if (limit >= 16 && boxrig_has_sse2()) return printable_sse2_prefix(bytes, limit);
+#elif BOXRIG_ENABLE_SIMD && (defined(BOXRIG_SIMD_NEON) || defined(BOXRIG_SIMD_RVV) || defined(BOXRIG_SIMD_MULTIVERSION))
+    if (limit >= 16 && boxrig_has_vector()) return boxrig_parser_vector_prefix(bytes, limit);
+#endif
+    return printable_word_prefix(bytes, limit);
 }
 
 static bool is_final(uint8_t byte)
@@ -655,7 +689,7 @@ boxrig_status boxrig_parser_feed(
 
                 /* Exclude every control and bound lookahead on retries.
                  * Leave limit cancellation to the first excess byte. */
-                size_t run_length = printable_string_prefix(bytes + consumed, limit);
+                size_t run_length = boxrig_parser_printable_prefix(bytes + consumed, limit);
                 status = parser->actions.string_put_run(
                     parser->actions.context, bytes + consumed,
                     run_length, &accepted);
@@ -693,17 +727,14 @@ boxrig_status boxrig_parser_feed(
                            length - consumed > 1 &&
                            bytes[consumed + 1] >= 0x20 &&
                            bytes[consumed + 1] <= 0x7e) {
-                    size_t run_length = 2;
+                    size_t limit = length - consumed;
                     size_t accepted = 0;
 
                     /* Bound repeated lookahead when a consumer must retry
                      * near the beginning of a long printable run. */
-                    while (run_length < 1024 &&
-                           run_length < length - consumed &&
-                           bytes[consumed + run_length] >= 0x20 &&
-                           bytes[consumed + run_length] <= 0x7e) {
-                        run_length++;
-                    }
+                    if (limit > 1024) limit = 1024;
+                    size_t run_length = 2 + boxrig_parser_printable_prefix(
+                        bytes + consumed + 2, limit - 2);
                     status = parser->actions.print_run(
                         parser->actions.context,
                         bytes + consumed,
