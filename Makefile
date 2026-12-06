@@ -28,6 +28,13 @@ include src/win32_opengl/rules.mk
 include src/d3d11/rules.mk
 include src/win32_d3d11/rules.mk
 
+include examples/boxrig_emitter/rules.mk
+include examples/boxrig_term/rules.mk
+include examples/boxrig_term/win32/rules.mk
+include examples/rules.mk
+include packaging/linux/install.mk
+include packaging/win32/install.mk
+
 .PHONY: test-package-licenses
 test-package-licenses:
 	sh tests/check_package_licenses.sh "$(MAKE)"
@@ -69,15 +76,6 @@ GTK4_TEST_IM_ENV := BOXRIG_TEST_GTK4_IM_MODULE=$(GTK4_TEST_IM_MODULE) \
 	GTK_IM_MODULE=$(GTK4_TEST_IM_MODULE)
 TEST_FONT_FILE ?= $(shell fc-match -f '%{file}\n' 'DejaVu Sans Mono' | head -n 1)
 
-WAYLAND_EXAMPLE_CONFIG_STAMP := \
-	$(BUILD_DIR)/generated/wayland/boxrig-term-libdecor.config
-WAYLAND_EXAMPLE_PREVIOUS_CONFIG := \
-	$(shell sed -n '1p' $(WAYLAND_EXAMPLE_CONFIG_STAMP) 2>/dev/null)
-ifneq ($(WAYLAND_EXAMPLE_PREVIOUS_CONFIG),$(WAYLAND_LIBDECOR_ENABLED))
-WAYLAND_EXAMPLE_CONFIG_PREREQUISITE := force-wayland-example-config
-else
-WAYLAND_EXAMPLE_CONFIG_PREREQUISITE :=
-endif
 TEXT_MEASUREMENT_BUILD_DIR := $(BUILD_DIR)/text-measurement
 TEXT_MEASUREMENT_TEXT_OBJECT := $(TEXT_MEASUREMENT_BUILD_DIR)/text.o
 TEXT_MEASUREMENT_RECOGNIZER_OBJECT := \
@@ -316,88 +314,8 @@ P2_WIN32_TEST_PREREQUISITES = $(MINGW_AMD64_EXAMPLE) $(MINGW_AMD64_LAUNCHER) \
 	$(MINGW_I686_LAUNCHER) $(MINGW_I686_SAMPLE_TEST) \
 	$(MINGW_I686_PTY_TEST) \
 	$(MINGW_I686_PTY_HELPER) $(MINGW_I686_EMITTER)
-# The XDG opener is sample-owned; installed C libraries have no cardio/GIO dependency.
-POSIX_URI_CPPFLAGS := $(shell pkg-config --cflags gio-2.0)
-POSIX_URI_LIBS := $(shell pkg-config --libs gio-2.0) -lstdc++ -pthread
-POSIX_URI_SOURCE := examples/boxrig_term/posix/uri_launcher.cpp
-POSIX_URI_HEADERS := examples/boxrig_term/posix/uri_launcher.h examples/boxrig_term/posix/uri_launcher_glib.h
-POSIX_URI_OBJECT := $(BUILD_DIR)/boxrig_term/uri_launcher.o
 POSIX_URI_TEST_OBJECT := $(BUILD_DIR)/tests/uri_launcher.o
 
-EXAMPLE_BINARY := $(BUILD_DIR)/boxrig_term/x11/boxrig_term
-GTK4_EXAMPLE_BINARY := $(BUILD_DIR)/boxrig_term/gtk4/boxrig_term
-GTK3_EXAMPLE_BINARY := $(BUILD_DIR)/boxrig_term/gtk3/boxrig_term
-WAYLAND_EXAMPLE_BINARY := $(BUILD_DIR)/boxrig_term/wayland/boxrig_term
-POSIX_EMITTER_BINARY := $(BUILD_DIR)/boxrig_emitter/posix/boxrig_emitter
-EXAMPLE_SOURCES := examples/boxrig_term/x11/main.c \
-	examples/boxrig_term/x11/application.c \
-	examples/boxrig_term/x11/native_host.c \
-	examples/boxrig_term/x11/event_loop.c \
-	examples/boxrig_term/x11/wm_sync.c \
-	examples/boxrig_term/common/runtime_info.c \
-	examples/boxrig_term/common/posix_application.c \
-	examples/boxrig_term/common/mouse_policy.c \
-	examples/boxrig_term/common/text_policy.c \
-	examples/boxrig_term/common/color_demo.c \
-	examples/boxrig_term/common/font_demo.c \
-	examples/boxrig_term/common/decoration_demo.c \
-	examples/boxrig_term/common/background_demo.c \
-	examples/boxrig_term/common/scrollbar_demo.c \
-	examples/boxrig_term/common/link_gesture.c \
-	$(POSIX_URI_OBJECT)
-GTK4_EXAMPLE_SOURCES := examples/boxrig_term/gtk4/main.c \
-	examples/boxrig_term/gtk4/application.c \
-	examples/boxrig_term/gtk4/event_source.c \
-	examples/boxrig_term/gtk4/event_source_policy.c \
-	examples/boxrig_term/gtk4/native_host.c \
-	examples/boxrig_term/common/runtime_info.c \
-	examples/boxrig_term/common/posix_application.c \
-	examples/boxrig_term/common/mouse_policy.c \
-	examples/boxrig_term/common/text_policy.c \
-	examples/boxrig_term/common/color_demo.c \
-	examples/boxrig_term/common/font_demo.c \
-	examples/boxrig_term/common/decoration_demo.c \
-	examples/boxrig_term/common/background_demo.c \
-	examples/boxrig_term/common/scrollbar_demo.c \
-	examples/boxrig_term/common/link_gesture.c \
-	$(POSIX_URI_OBJECT)
-GTK3_EXAMPLE_SOURCES := examples/boxrig_term/gtk3/main.c \
-	examples/boxrig_term/gtk3/application.c \
-	examples/boxrig_term/gtk3/event_source.c \
-	examples/boxrig_term/gtk3/event_source_policy.c \
-	examples/boxrig_term/gtk3/geometry_trace.c \
-	examples/boxrig_term/gtk3/native_host.c \
-	examples/boxrig_term/gtk3/resize_frame.c \
-	examples/boxrig_term/common/runtime_info.c \
-	examples/boxrig_term/common/posix_application.c \
-	examples/boxrig_term/common/mouse_policy.c \
-	examples/boxrig_term/common/text_policy.c \
-	examples/boxrig_term/common/color_demo.c \
-	examples/boxrig_term/common/font_demo.c \
-	examples/boxrig_term/common/decoration_demo.c \
-	examples/boxrig_term/common/background_demo.c \
-	examples/boxrig_term/common/scrollbar_demo.c \
-	examples/boxrig_term/common/link_gesture.c \
-	$(POSIX_URI_OBJECT)
-WAYLAND_EXAMPLE_SOURCES := examples/boxrig_term/wayland/main.c \
-	examples/boxrig_term/wayland/application.c \
-	examples/boxrig_term/wayland/native_host.c \
-	examples/boxrig_term/wayland/pointer.c \
-	examples/boxrig_term/wayland/event_loop.c \
-	examples/boxrig_term/wayland/decoration_policy.c \
-	examples/boxrig_term/wayland/root_backing_policy.c \
-	examples/boxrig_term/wayland/shortcut_policy.c \
-	examples/boxrig_term/common/runtime_info.c \
-	examples/boxrig_term/common/posix_application.c \
-	examples/boxrig_term/common/mouse_policy.c \
-	examples/boxrig_term/common/text_policy.c \
-	examples/boxrig_term/common/color_demo.c \
-	examples/boxrig_term/common/font_demo.c \
-	examples/boxrig_term/common/decoration_demo.c \
-	examples/boxrig_term/common/background_demo.c \
-	examples/boxrig_term/common/scrollbar_demo.c \
-	examples/boxrig_term/common/link_gesture.c \
-	$(POSIX_URI_OBJECT)
 MINGW_AMD64_CORE_TEST := $(MINGW_AMD64_BUILD_DIR)/tests/test_terminal.exe
 MINGW_I686_CORE_TEST := $(MINGW_I686_BUILD_DIR)/tests/test_terminal.exe
 MINGW_AMD64_GRAPHICS_TEST := $(MINGW_AMD64_BUILD_DIR)/tests/test_graphics.exe
@@ -430,46 +348,18 @@ MINGW_AMD64_INPUT_TEST := $(MINGW_AMD64_BUILD_DIR)/tests/test_win32_input_adapte
 MINGW_I686_INPUT_TEST := $(MINGW_I686_BUILD_DIR)/tests/test_win32_input_adapter.exe
 MINGW_AMD64_COMPONENT_TEST := $(MINGW_AMD64_BUILD_DIR)/tests/test_win32_component.exe
 MINGW_I686_COMPONENT_TEST := $(MINGW_I686_BUILD_DIR)/tests/test_win32_component.exe
-MINGW_AMD64_EXAMPLE := $(BUILD_DIR)/boxrig_term/win32/amd64/boxrig_term.exe
-MINGW_I686_EXAMPLE := $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term.exe
-MINGW_AMD64_EXAMPLE_RESOURCE := $(MINGW_AMD64_BUILD_DIR)/boxrig_term_manifest.o
-MINGW_I686_EXAMPLE_RESOURCE := $(MINGW_I686_BUILD_DIR)/boxrig_term_manifest.o
-MINGW_AMD64_EMITTER := $(BUILD_DIR)/boxrig_emitter/win32/amd64/boxrig_emitter.exe
-MINGW_I686_EMITTER := $(BUILD_DIR)/boxrig_emitter/win32/i686/boxrig_emitter.exe
 MINGW_AMD64_SHUTDOWN_PROBE_EXAMPLE := $(MINGW_AMD64_BUILD_DIR)/boxrig-win32-shutdown-probe.exe
 MINGW_I686_SHUTDOWN_PROBE_EXAMPLE := $(MINGW_I686_BUILD_DIR)/boxrig-win32-shutdown-probe.exe
 MINGW_AMD64_IME_MOVEMENT_PROBE_EXAMPLE := $(MINGW_AMD64_BUILD_DIR)/boxrig-win32-ime-movement-probe.exe
 MINGW_I686_IME_MOVEMENT_PROBE_EXAMPLE := $(MINGW_I686_BUILD_DIR)/boxrig-win32-ime-movement-probe.exe
 MINGW_AMD64_FRONTEND_SAMPLE_PROBE := $(MINGW_AMD64_BUILD_DIR)/boxrig-sample-probe.exe
 MINGW_I686_FRONTEND_SAMPLE_PROBE := $(MINGW_I686_BUILD_DIR)/boxrig-sample-probe.exe
-MINGW_AMD64_LAUNCHER := $(BUILD_DIR)/boxrig_term/win32/amd64/boxrig_term_launcher.exe
-MINGW_I686_LAUNCHER := $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term_launcher.exe
 MINGW_AMD64_TEST_LAUNCHER := $(MINGW_AMD64_BUILD_DIR)/boxrig_term_launcher.exe
 MINGW_I686_TEST_LAUNCHER := $(MINGW_I686_BUILD_DIR)/boxrig_term_launcher.exe
 MINGW_AMD64_SAMPLE_TEST := $(MINGW_AMD64_BUILD_DIR)/tests/test_win32_sample.exe
 MINGW_I686_SAMPLE_TEST := $(MINGW_I686_BUILD_DIR)/tests/test_win32_sample.exe
 MINGW_AMD64_NOTIFICATION_EXAMPLE := $(MINGW_AMD64_BUILD_DIR)/boxrig-win32-notification-test.exe
 MINGW_I686_NOTIFICATION_EXAMPLE := $(MINGW_I686_BUILD_DIR)/boxrig-win32-notification-test.exe
-WIN32_EXAMPLE_SOURCES := examples/boxrig_term/win32/main.c \
-	examples/boxrig_term/win32/arguments.c \
-	examples/boxrig_term/win32/application.c \
-	examples/boxrig_term/win32/first_frame_fence.c \
-	examples/boxrig_term/win32/native_host.c \
-	examples/boxrig_term/win32/opacity.c \
-	examples/boxrig_term/win32/message_loop.c \
-	examples/boxrig_term/win32/phase_trace.c \
-	examples/boxrig_term/win32/renderer_trace.c \
-	examples/boxrig_term/win32/presentation_wait.c \
-	examples/boxrig_term/win32/process.c \
-	examples/boxrig_term/common/runtime_info.c \
-	examples/boxrig_term/common/mouse_policy.c \
-	examples/boxrig_term/common/text_policy.c \
-	examples/boxrig_term/common/color_demo.c \
-	examples/boxrig_term/common/decoration_demo.c \
-	examples/boxrig_term/common/background_demo.c \
-	examples/boxrig_term/common/scrollbar_demo.c \
-	examples/boxrig_term/common/link_gesture.c \
-	examples/boxrig_term/win32/uri_launcher.c
 $(MINGW_AMD64_EXAMPLE) $(MINGW_I686_EXAMPLE) \
 	$(MINGW_AMD64_SHUTDOWN_PROBE_EXAMPLE) $(MINGW_I686_SHUTDOWN_PROBE_EXAMPLE) \
 	$(MINGW_AMD64_NOTIFICATION_EXAMPLE) $(MINGW_I686_NOTIFICATION_EXAMPLE): \
@@ -486,28 +376,6 @@ WINE_RUN := env WINEARCH=win64 WINEDEBUG=-all \
 	$(WINESERVER) -k >/dev/null 2>&1 || true; \
 	$(WINESERVER) -w >/dev/null 2>&1 || true; \
 	exit $$wine_status' boxrig-wine-run
-
-install-win32-opengl-amd64: win32-opengl-amd64 $(MINGW_AMD64_BUILD_DIR)/libboxrig-render-ogl.dll.a $(MINGW_AMD64_BUILD_DIR)/libboxrig-win32-ogl.dll.a
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PKGCONFIGDIR) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui $(DESTDIR)$(INCLUDEDIR)/boxrig/render $(DESTDIR)$(INCLUDEDIR)/boxrig/win32
-	$(INSTALL) -m 644 $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(MINGW_AMD64_OGL_LIBRARY) $(MINGW_AMD64_WGL_LIBRARY) $(MINGW_AMD64_BUILD_DIR)/libboxrig-render-ogl.dll.a $(MINGW_AMD64_BUILD_DIR)/libboxrig-win32-ogl.dll.a $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 755 $(MINGW_AMD64_OGL_DLL) $(MINGW_AMD64_WGL_DLL) $(DESTDIR)$(PREFIX)/bin
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 $(wildcard include/boxrig/ui/*.h) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 $(OPENGL_RENDERER_HEADERS) $(DESTDIR)$(INCLUDEDIR)/boxrig/render
-	$(INSTALL) -m 644 $(filter-out include/boxrig/win32/d3d11_component.h,$(wildcard include/boxrig/win32/*.h)) $(DESTDIR)$(INCLUDEDIR)/boxrig/win32
-	$(INSTALL) -m 644 packaging/win32/boxrig-render-ogl.pc packaging/win32/boxrig-win32-ogl.pc $(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 examples/win32/renderer.c $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-
-install-win32-opengl-i686: win32-opengl-i686 $(MINGW_I686_BUILD_DIR)/libboxrig-render-ogl.dll.a $(MINGW_I686_BUILD_DIR)/libboxrig-win32-ogl.dll.a
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PKGCONFIGDIR) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui $(DESTDIR)$(INCLUDEDIR)/boxrig/render $(DESTDIR)$(INCLUDEDIR)/boxrig/win32
-	$(INSTALL) -m 644 $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(MINGW_I686_OGL_LIBRARY) $(MINGW_I686_WGL_LIBRARY) $(MINGW_I686_BUILD_DIR)/libboxrig-render-ogl.dll.a $(MINGW_I686_BUILD_DIR)/libboxrig-win32-ogl.dll.a $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 755 $(MINGW_I686_OGL_DLL) $(MINGW_I686_WGL_DLL) $(DESTDIR)$(PREFIX)/bin
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 $(wildcard include/boxrig/ui/*.h) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 $(OPENGL_RENDERER_HEADERS) $(DESTDIR)$(INCLUDEDIR)/boxrig/render
-	$(INSTALL) -m 644 $(filter-out include/boxrig/win32/d3d11_component.h,$(wildcard include/boxrig/win32/*.h)) $(DESTDIR)$(INCLUDEDIR)/boxrig/win32
-	$(INSTALL) -m 644 packaging/win32/boxrig-render-ogl.pc packaging/win32/boxrig-win32-ogl.pc $(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 examples/win32/renderer.c $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
 
 .PHONY: all native boxrig-term-gtk4 boxrig-term-gtk3 boxrig-term-wayland install-gtk4 install-gtk3 install-wayland install-render-ogl install-x11-opengl install-wayland-opengl win32 win32-amd64 \
 	win32-i686 test \
@@ -558,142 +426,6 @@ native: $(LIBRARY) $(UI_LIBRARY) $(SESSION_LIBRARY) $(POSIX_LIBRARY) \
 	$(WAYLAND_OPENGL_LIBRARY) $(EXAMPLE_BINARY) \
 	$(GTK4_EXAMPLE_BINARY) $(GTK3_EXAMPLE_BINARY) $(WAYLAND_EXAMPLE_BINARY) \
 	$(POSIX_EMITTER_BINARY)
-
-boxrig-term-gtk4: $(GTK4_EXAMPLE_BINARY)
-
-boxrig-term-gtk3: $(GTK3_EXAMPLE_BINARY)
-
-boxrig-term-wayland: $(WAYLAND_EXAMPLE_BINARY)
-
-install-gtk4: $(LIBRARY) $(UI_LIBRARY) $(GTK4_LIBRARY) \
-		$(GTK4_HEADERS) $(UI_HEADERS) $(GTK4_PKG_CONFIG)
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/gtk4 \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/gtk \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/ui \
-		$(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 $(LIBRARY) $(UI_LIBRARY) $(GTK4_LIBRARY) \
-		$(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h \
-		include/boxrig/gtk4.h include/boxrig/ime.h $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 include/boxrig/ui/*.h \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 include/boxrig/gtk4/*.h \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/gtk4
-	$(INSTALL) -m 644 include/boxrig/gtk/*.h $(DESTDIR)$(INCLUDEDIR)/boxrig/gtk
-	$(INSTALL) -m 644 $(GTK4_PKG_CONFIG) \
-		$(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -d $(DESTDIR)$(PREFIX)/share/boxrig/examples/gtk4
-	$(INSTALL) -m 644 examples/gtk4/external_scrollbar.h $(DESTDIR)$(PREFIX)/share/boxrig/examples/gtk4
-
-install-gtk3: $(LIBRARY) $(UI_LIBRARY) $(GTK3_LIBRARY) \
-		$(GTK3_HEADERS) $(UI_HEADERS) $(GTK3_PKG_CONFIG)
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/gtk3 \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/gtk \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/ui \
-		$(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 $(LIBRARY) $(UI_LIBRARY) $(GTK3_LIBRARY) \
-		$(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h \
-		include/boxrig/gtk3.h include/boxrig/ime.h $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 include/boxrig/ui/*.h \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 include/boxrig/gtk3/*.h \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/gtk3
-	$(INSTALL) -m 644 include/boxrig/gtk/*.h $(DESTDIR)$(INCLUDEDIR)/boxrig/gtk
-	$(INSTALL) -m 644 $(GTK3_PKG_CONFIG) \
-		$(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -d $(DESTDIR)$(PREFIX)/share/boxrig/examples/gtk3
-	$(INSTALL) -m 644 examples/gtk3/external_scrollbar.h $(DESTDIR)$(PREFIX)/share/boxrig/examples/gtk3
-
-install-wayland: $(LIBRARY) $(UI_LIBRARY) $(WAYLAND_LIBRARY) \
-		$(WAYLAND_HEADERS) $(UI_HEADERS) $(WAYLAND_PKG_CONFIG)
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/ui \
-		$(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 $(LIBRARY) $(UI_LIBRARY) $(WAYLAND_LIBRARY) \
-		$(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h \
-		include/boxrig/wayland.h include/boxrig/ime.h $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 include/boxrig/ui/*.h \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 $(WAYLAND_PKG_CONFIG) \
-		$(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -d $(DESTDIR)$(INCLUDEDIR)/boxrig/wayland
-	$(INSTALL) -m 644 include/boxrig/wayland/background_effect.h $(DESTDIR)$(INCLUDEDIR)/boxrig/wayland
-	$(INSTALL) -d $(DESTDIR)$(PREFIX)/share/boxrig/examples/wayland
-	$(INSTALL) -m 644 examples/wayland/external_scrollbar.h $(DESTDIR)$(PREFIX)/share/boxrig/examples/wayland
-
-install-render-ogl: $(LIBRARY) $(UI_LIBRARY) $(OPENGL_RENDERER_LIBRARY) \
-		$(OPENGL_RENDERER_HEADERS) $(UI_HEADERS) $(OPENGL_RENDERER_PKG_CONFIG)
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/render \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/ui \
-		$(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 $(LIBRARY) $(UI_LIBRARY) $(OPENGL_RENDERER_LIBRARY) \
-		$(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 include/boxrig/ui/*.h \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 $(OPENGL_RENDERER_HEADERS) \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/render
-	$(INSTALL) -m 644 $(OPENGL_RENDERER_PKG_CONFIG) \
-		$(DESTDIR)$(PKGCONFIGDIR)
-
-install-x11-opengl: $(LIBRARY) $(UI_LIBRARY) $(X11_LIBRARY) \
-		$(OPENGL_RENDERER_LIBRARY) $(X11_OPENGL_LIBRARY) $(X11_HEADERS) \
-		$(OPENGL_RENDERER_HEADERS) $(UI_HEADERS) \
-		$(OPENGL_RENDERER_PKG_CONFIG) $(X11_OPENGL_PKG_CONFIG)
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/render \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/ui \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/x11 \
-		$(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 $(LIBRARY) $(UI_LIBRARY) $(X11_LIBRARY) \
-		$(OPENGL_RENDERER_LIBRARY) $(X11_OPENGL_LIBRARY) \
-		$(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h \
-		include/boxrig/x11.h $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 include/boxrig/ui/*.h \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 include/boxrig/x11/*.h \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/x11
-	$(INSTALL) -m 644 $(OPENGL_RENDERER_HEADERS) \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/render
-	$(INSTALL) -m 644 $(OPENGL_RENDERER_PKG_CONFIG) \
-		$(X11_OPENGL_PKG_CONFIG) $(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -d $(DESTDIR)$(PREFIX)/share/boxrig/examples/x11
-	$(INSTALL) -m 644 examples/x11/external_scrollbar.h $(DESTDIR)$(PREFIX)/share/boxrig/examples/x11
-
-install-wayland-opengl: $(LIBRARY) $(UI_LIBRARY) $(WAYLAND_LIBRARY) \
-		$(OPENGL_RENDERER_LIBRARY) $(WAYLAND_OPENGL_LIBRARY) \
-		$(WAYLAND_HEADERS) $(WAYLAND_OPENGL_HEADERS) \
-		$(OPENGL_RENDERER_HEADERS) $(UI_HEADERS) $(WAYLAND_PKG_CONFIG) \
-		$(OPENGL_RENDERER_PKG_CONFIG) $(WAYLAND_OPENGL_PKG_CONFIG)
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/render \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/ui \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/wayland \
-		$(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 $(LIBRARY) $(UI_LIBRARY) $(WAYLAND_LIBRARY) \
-		$(OPENGL_RENDERER_LIBRARY) $(WAYLAND_OPENGL_LIBRARY) \
-		$(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h \
-		include/boxrig/wayland.h include/boxrig/ime.h $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 include/boxrig/ui/*.h \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 $(WAYLAND_OPENGL_HEADERS) \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/wayland
-	$(INSTALL) -m 644 include/boxrig/wayland/background_effect.h $(DESTDIR)$(INCLUDEDIR)/boxrig/wayland
-	$(INSTALL) -m 644 $(OPENGL_RENDERER_HEADERS) \
-		$(DESTDIR)$(INCLUDEDIR)/boxrig/render
-	$(INSTALL) -m 644 $(WAYLAND_PKG_CONFIG) \
-		$(OPENGL_RENDERER_PKG_CONFIG) $(WAYLAND_OPENGL_PKG_CONFIG) \
-		$(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -d $(DESTDIR)$(PREFIX)/share/boxrig/examples/wayland
-	$(INSTALL) -m 644 examples/wayland/external_scrollbar.h $(DESTDIR)$(PREFIX)/share/boxrig/examples/wayland
 
 win32: win32-amd64 win32-i686
 
@@ -770,11 +502,6 @@ $(BUILD_DIR)/tests/test_screen_row_move: tests/test_screen_row_move.c $(CORE_HEA
 .PHONY: test-history-transfer
 .PHONY: test-checkpoint
 .PHONY: example-pty-handoff test-pty-handoff
-example-pty-handoff: $(BUILD_DIR)/examples/pty_handoff
-
-$(BUILD_DIR)/examples/pty_handoff: examples/pty_handoff/main.c $(POSIX_LIBRARY) $(SESSION_LIBRARY) $(LIBRARY)
-	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< $(POSIX_LIBRARY) $(SESSION_LIBRARY) $(LIBRARY) -lutil -o $@
 
 test: test-pty-handoff
 test-pty-handoff: $(BUILD_DIR)/examples/pty_handoff
@@ -2164,15 +1891,6 @@ test-simple-ui-guide:
 $(EMITTER_TEST_BINARY): tests/test_emitter.c examples/boxrig_emitter/common/emitter.c examples/boxrig_emitter/common/emitter.h $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) -Iexamples/boxrig_emitter/common $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) tests/test_emitter.c examples/boxrig_emitter/common/emitter.c $(LIBRARY) $(SANITIZERS) -o $@
 
-$(POSIX_EMITTER_BINARY): examples/boxrig_emitter/posix/main.c examples/boxrig_emitter/common/emitter.c examples/boxrig_emitter/common/emitter.h | $(BUILD_DIR)/boxrig_emitter/posix
-	$(CC) $(CPPFLAGS) $(POSIX_CPPFLAGS) -Iexamples/boxrig_emitter/common $(CFLAGS) $(PROJECT_CFLAGS) examples/boxrig_emitter/posix/main.c examples/boxrig_emitter/common/emitter.c -o $@
-
-$(MINGW_AMD64_EMITTER): examples/boxrig_emitter/win32/main.c examples/boxrig_emitter/common/emitter.c examples/boxrig_emitter/common/emitter.h | $(BUILD_DIR)/boxrig_emitter/win32/amd64
-	$(MINGW_AMD64_CC) $(CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) -Iexamples/boxrig_emitter/common $(CFLAGS) $(PROJECT_CFLAGS) examples/boxrig_emitter/win32/main.c examples/boxrig_emitter/common/emitter.c -o $@
-
-$(MINGW_I686_EMITTER): examples/boxrig_emitter/win32/main.c examples/boxrig_emitter/common/emitter.c examples/boxrig_emitter/common/emitter.h | $(BUILD_DIR)/boxrig_emitter/win32/i686
-	$(MINGW_I686_CC) $(CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) -Iexamples/boxrig_emitter/common $(CFLAGS) $(PROJECT_CFLAGS) examples/boxrig_emitter/win32/main.c examples/boxrig_emitter/common/emitter.c -o $@
-
 $(TERMINFO_TEST_BINARY): tests/test_terminfo.c $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(POSIX_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) $< $(LIBRARY) $(SANITIZERS) -o $@
 
@@ -2321,12 +2039,6 @@ $(MINGW_AMD64_COMPONENT_TEST): tests/win32/test_win32_component.c src/win32/rend
 $(MINGW_I686_COMPONENT_TEST): tests/win32/test_win32_component.c src/win32/renderer_private.h $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) | $(MINGW_I686_BUILD_DIR)/tests
 	$(MINGW_I686_CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(WIN32_RENDERER_LIBS) -DBOXRIG_TEST_OMIT_OPTIONAL_INTERFACES -Wl,--wrap=boxrig_win32_input_adapter_resynchronize_candidate -Wl,--wrap=boxrig_win32_renderer_create -o $@
 
-$(MINGW_AMD64_EXAMPLE): $(WIN32_EXAMPLE_SOURCES) examples/boxrig_term/win32/application_internal.h examples/boxrig_term/common/color_demo.h examples/boxrig_term/common/scrollbar_demo.h $(MINGW_AMD64_EXAMPLE_RESOURCE) $(UI_HEADERS) $(WIN32_HEADERS) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_SESSION_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(CONPTY_HEADER) | $(BUILD_DIR)/boxrig_term/win32/amd64
-	$(MINGW_AMD64_CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $(WIN32_TERM_RENDERER_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(WIN32_EXAMPLE_SOURCES) $(MINGW_AMD64_EXAMPLE_RESOURCE) $(WIN32_TERM_AMD64_RENDERER_LIBRARIES) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_SESSION_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) -municode -mwindows $(WIN32_RENDERER_LIBS) $(WIN32_HOST_LIBS) $(WIN32_TRANSPARENCY_LIBS) $(WIN32_TERM_RENDERER_LIBS) -ladvapi32 -lcomctl32 -o $@
-
-$(MINGW_I686_EXAMPLE): $(WIN32_EXAMPLE_SOURCES) examples/boxrig_term/win32/application_internal.h examples/boxrig_term/common/color_demo.h examples/boxrig_term/common/scrollbar_demo.h $(MINGW_I686_EXAMPLE_RESOURCE) $(UI_HEADERS) $(WIN32_HEADERS) $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_SESSION_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(CONPTY_HEADER) | $(BUILD_DIR)/boxrig_term/win32/i686
-	$(MINGW_I686_CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $(WIN32_TERM_RENDERER_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(WIN32_EXAMPLE_SOURCES) $(MINGW_I686_EXAMPLE_RESOURCE) $(WIN32_TERM_I686_RENDERER_LIBRARIES) $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_SESSION_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) -municode -mwindows $(WIN32_RENDERER_LIBS) $(WIN32_HOST_LIBS) $(WIN32_TRANSPARENCY_LIBS) $(WIN32_TERM_RENDERER_LIBS) -ladvapi32 -lcomctl32 -o $@
-
 $(MINGW_AMD64_SHUTDOWN_PROBE_EXAMPLE): $(WIN32_EXAMPLE_SOURCES) examples/boxrig_term/win32/application_internal.h examples/boxrig_term/common/color_demo.h examples/boxrig_term/common/scrollbar_demo.h tests/win32/shutdown_probe.c $(UI_HEADERS) $(WIN32_HEADERS) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_SESSION_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(CONPTY_HEADER) | $(MINGW_AMD64_BUILD_DIR)
 	$(MINGW_AMD64_CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(WIN32_EXAMPLE_SOURCES) tests/win32/shutdown_probe.c $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_SESSION_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) -municode -mwindows $(WIN32_RENDERER_LIBS) $(WIN32_HOST_LIBS) $(WIN32_TRANSPARENCY_LIBS) -ladvapi32 -Wl,--wrap=boxrig_win32_input_adapter_process_message -Wl,--wrap=boxrig_win32_input_adapter_destroy -lcomctl32 -o $@
 
@@ -2344,20 +2056,6 @@ $(MINGW_AMD64_NOTIFICATION_EXAMPLE): $(WIN32_EXAMPLE_SOURCES) examples/boxrig_te
 
 $(MINGW_I686_NOTIFICATION_EXAMPLE): $(WIN32_EXAMPLE_SOURCES) examples/boxrig_term/win32/application_internal.h examples/boxrig_term/common/color_demo.h examples/boxrig_term/common/scrollbar_demo.h src/win32/host.c src/win32/host_private.h tests/win32/fake_shell_notify_icon.c $(UI_HEADERS) $(WIN32_HEADERS) $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_SESSION_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(CONPTY_HEADER) | $(MINGW_I686_BUILD_DIR)
 	$(MINGW_I686_CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(MINGW_TERM_CPPFLAGS) -DBOXRIG_WIN32_SHELL_NOTIFY_ICON=boxrig_test_Shell_NotifyIconW -Isrc/win32 $(CFLAGS) $(PROJECT_CFLAGS) $(WIN32_EXAMPLE_SOURCES) src/win32/host.c tests/win32/fake_shell_notify_icon.c $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_SESSION_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) -municode -mwindows $(WIN32_RENDERER_LIBS) $(WIN32_HOST_LIBS) $(WIN32_TRANSPARENCY_LIBS) -ladvapi32 -lcomctl32 -o $@
-
-$(MINGW_AMD64_EXAMPLE_RESOURCE): examples/boxrig_term/win32/boxrig_term.rc \
-	examples/boxrig_term/win32/boxrig_term.manifest | $(MINGW_AMD64_BUILD_DIR)
-	$(MINGW_AMD64_WINDRES) $(CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $< -o $@
-
-$(MINGW_I686_EXAMPLE_RESOURCE): examples/boxrig_term/win32/boxrig_term.rc \
-	examples/boxrig_term/win32/boxrig_term.manifest | $(MINGW_I686_BUILD_DIR)
-	$(MINGW_I686_WINDRES) $(CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $< -o $@
-
-$(MINGW_AMD64_LAUNCHER): examples/boxrig_term/win32/console_launcher.c | $(BUILD_DIR)/boxrig_term/win32/amd64
-	$(MINGW_AMD64_CC) $(CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< -municode -o $@
-
-$(MINGW_I686_LAUNCHER): examples/boxrig_term/win32/console_launcher.c | $(BUILD_DIR)/boxrig_term/win32/i686
-	$(MINGW_I686_CC) $(CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< -municode -o $@
 
 $(MINGW_AMD64_TEST_LAUNCHER): examples/boxrig_term/win32/console_launcher.c | $(MINGW_AMD64_BUILD_DIR)
 	$(MINGW_AMD64_CC) $(CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< -municode -o $@
@@ -2600,81 +2298,9 @@ $(IMAGE_PHASE_PROBES): tests/performance/image_phase_probe.c
 .PHONY: image-phase-probes
 image-phase-probes: $(IMAGE_PHASE_PROBES)
 
-$(EXAMPLE_BINARY) $(BUILD_DIR)/boxrig_term/x11/boxrig_term_work $(BUILD_DIR)/boxrig_term/x11/boxrig_term_image_work: $(EXAMPLE_SOURCES) \
-		examples/boxrig_term/x11/output_frame.h \
-	$(UI_HEADERS) $(X11_HEADERS) include/boxrig/posix.h \
-	$(X11_OPENGL_LIBRARY) $(X11_LIBRARY) $(OPENGL_RENDERER_LIBRARY) \
-	$(POSIX_LIBRARY) $(SESSION_LIBRARY) $(UI_LIBRARY) $(LIBRARY) \
-	| $(BUILD_DIR)/boxrig_term/x11
-	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(POSIX_URI_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		$(X11_CPPFLAGS) $(XEXT_CPPFLAGS) $(DBUS_CPPFLAGS) $(CFLAGS) \
-		$(PROJECT_CFLAGS) $(EXAMPLE_SOURCES) $(UPDATE_PROBE_SOURCE) $(UPDATE_PROBE_FLAGS) \
-		$(X11_OPENGL_LIBRARY) $(X11_LIBRARY) $(OPENGL_RENDERER_LIBRARY) \
-		$(POSIX_LIBRARY) $(SESSION_LIBRARY) $(UI_LIBRARY) $(LIBRARY) \
-		$(X11_LIBS) $(XEXT_LIBS) $(DBUS_LIBS) $(OPENGL_RENDERER_LIBS) \
-		-lutil $(POSIX_URI_LIBS) -o $@
-
-$(GTK4_EXAMPLE_BINARY): $(GTK4_EXAMPLE_SOURCES) \
-	$(UI_HEADERS) $(GTK4_HEADERS) include/boxrig/posix.h \
-	$(GTK4_LIBRARY) $(NOTIFICATION_LIBRARY) $(POSIX_LIBRARY) $(SESSION_LIBRARY) $(UI_LIBRARY) \
-	$(LIBRARY) \
-	| $(BUILD_DIR)/boxrig_term/gtk4
-	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(POSIX_URI_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		$(GTK4_CPPFLAGS) $(CFLAGS) $(GTK4_PROJECT_CFLAGS) \
-		$(GTK4_EXAMPLE_SOURCES) \
-		$(GTK4_LIBRARY) $(NOTIFICATION_LIBRARY) $(POSIX_LIBRARY) $(SESSION_LIBRARY) $(UI_LIBRARY) \
-		$(LIBRARY) $(GTK4_LIBS) -lutil $(POSIX_URI_LIBS) -o $@
-
-GTK3_GRAYSCALE_SAMPLE := $(BUILD_DIR)/boxrig_term/gtk3/boxrig_term_grayscale
 $(GTK3_GRAYSCALE_SAMPLE): UPDATE_PROBE_SOURCE := tests/performance/gtk3_grayscale.c
 $(GTK3_GRAYSCALE_SAMPLE): UPDATE_PROBE_FLAGS := -Wl,--wrap=boxrig_font_rendering_policy_default
 $(GTK3_GRAYSCALE_SAMPLE): tests/performance/gtk3_grayscale.c
-
-$(GTK3_EXAMPLE_BINARY) $(BUILD_DIR)/boxrig_term/gtk3/boxrig_term_work $(BUILD_DIR)/boxrig_term/gtk3/boxrig_term_image_work $(GTK3_GRAYSCALE_SAMPLE): $(GTK3_EXAMPLE_SOURCES) \
-	examples/boxrig_term/gtk3/geometry_trace.h \
-	examples/boxrig_term/gtk3/resize_frame.h \
-	$(UI_HEADERS) $(GTK3_HEADERS) include/boxrig/posix.h \
-	$(GTK3_LIBRARY) $(NOTIFICATION_LIBRARY) $(POSIX_LIBRARY) $(SESSION_LIBRARY) $(UI_LIBRARY) \
-	$(LIBRARY) \
-	| $(BUILD_DIR)/boxrig_term/gtk3
-	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(POSIX_URI_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		$(GTK3_CPPFLAGS) $(CFLAGS) $(GTK3_PROJECT_CFLAGS) \
-		$(GTK3_EXAMPLE_SOURCES) $(UPDATE_PROBE_SOURCE) $(UPDATE_PROBE_FLAGS) \
-		$(GTK3_LIBRARY) $(NOTIFICATION_LIBRARY) $(POSIX_LIBRARY) $(SESSION_LIBRARY) $(UI_LIBRARY) \
-		$(LIBRARY) $(GTK3_LIBS) -lutil $(POSIX_URI_LIBS) -o $@
-
-$(WAYLAND_EXAMPLE_BINARY): $(WAYLAND_EXAMPLE_SOURCES) \
-		Makefile \
-		$(WAYLAND_EXAMPLE_CONFIG_PREREQUISITE) \
-		examples/boxrig_term/wayland/application.h \
-		examples/boxrig_term/wayland/application_internal.h \
-		examples/boxrig_term/wayland/decoration_policy.h \
-		examples/boxrig_term/wayland/root_backing_policy.h \
-		examples/boxrig_term/wayland/shortcut_policy.h \
-		$(UI_HEADERS) $(WAYLAND_HEADERS) include/boxrig/posix.h \
-		include/boxrig/session.h $(WAYLAND_XDG_SHELL_HEADER) \
-		$(WAYLAND_XDG_SHELL_SOURCE) $(WAYLAND_XDG_DECORATION_HEADER) \
-		$(WAYLAND_XDG_DECORATION_SOURCE) $(WAYLAND_OPENGL_LIBRARY) \
-		$(WAYLAND_LIBRARY) $(NOTIFICATION_LIBRARY) $(OPENGL_RENDERER_LIBRARY) \
-		$(POSIX_LIBRARY) $(SESSION_LIBRARY) $(UI_LIBRARY) $(LIBRARY) \
-		| $(BUILD_DIR)/boxrig_term/wayland
-	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(POSIX_URI_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		-I$(WAYLAND_PROTOCOL_DIR) $(WAYLAND_CLIENT_CPPFLAGS) $(WAYLAND_EXAMPLE_CURSOR_CPPFLAGS) \
-		$(WAYLAND_EXAMPLE_LIBDECOR_CPPFLAGS) \
-		$(PANGO_CAIRO_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) \
-		$(WAYLAND_EXAMPLE_SOURCES) $(WAYLAND_XDG_SHELL_SOURCE) \
-		$(WAYLAND_XDG_DECORATION_SOURCE) $(WAYLAND_OPENGL_LIBRARY) \
-		$(WAYLAND_LIBRARY) $(NOTIFICATION_LIBRARY) $(OPENGL_RENDERER_LIBRARY) \
-		$(POSIX_LIBRARY) $(SESSION_LIBRARY) $(UI_LIBRARY) $(LIBRARY) \
-		$(WAYLAND_EXAMPLE_PRIVATE_ARCHIVE_LDFLAGS) \
-		$(WAYLAND_CLIENT_LIBS) $(WAYLAND_EXAMPLE_CURSOR_LIBS) $(WAYLAND_OPENGL_LIBS) $(PANGO_CAIRO_LIBS) \
-		$(WAYLAND_EXAMPLE_LIBDECOR_LIBS) -lutil $(POSIX_URI_LIBS) -o $@
-	@printf 'native Wayland sample libdecor: %s (%s)\n' \
-		"$(WAYLAND_LIBDECOR_ENABLED)" "$(WAYLAND_LIBDECOR_VERSION)"
-	@printf '%s\n' "$(WAYLAND_LIBDECOR_ENABLED)" \
-		>"$(WAYLAND_EXAMPLE_CONFIG_STAMP)"
-
-force-wayland-example-config:
 
 $(WAYLAND_NO_LIBDECOR_TEST_BINARY): $(WAYLAND_EXAMPLE_SOURCES) $(NOTIFICATION_LIBRARY) \
 		Makefile \
@@ -2915,35 +2541,6 @@ test-win32-sdk: win32-opengl
 	sh tests/win32/check_sdk.sh amd64 $(MINGW_AMD64_CC) x86_64-w64-mingw32-objdump
 	sh tests/win32/check_sdk.sh i686 $(MINGW_I686_CC) i686-w64-mingw32-objdump
 
-# Basic Win32 SDK installation has no optional renderer dependencies.
-WIN32_SOFTWARE_HEADERS := $(filter-out include/boxrig/win32/d3d11_component.h include/boxrig/win32/opengl.h include/boxrig/win32/opengl_component.h include/boxrig/win32/wgl.h,$(wildcard include/boxrig/win32/*.h))
-
-.PHONY: install-win32-amd64
-install-win32-amd64: $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(MINGW_AMD64_SESSION_LIBRARY) examples/win32/component.c examples/win32/host_opacity.c examples/win32/pty.c packaging/win32/boxrig-win32.pc
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(PKGCONFIGDIR) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui $(DESTDIR)$(INCLUDEDIR)/boxrig/win32 $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-	$(INSTALL) -m 644 $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(MINGW_AMD64_SESSION_LIBRARY) $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h include/boxrig/session.h include/boxrig/win32.h $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 $(wildcard include/boxrig/ui/*.h) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 $(WIN32_SOFTWARE_HEADERS) $(DESTDIR)$(INCLUDEDIR)/boxrig/win32
-	$(INSTALL) -m 644 packaging/win32/boxrig-win32.pc $(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 examples/win32/component.c examples/win32/host_opacity.c examples/win32/pty.c $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-	$(INSTALL) -m 644 examples/win32/external_scrollbar.h $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-
-install-win32-opengl-amd64: install-win32-amd64
-
-.PHONY: install-win32-i686
-install-win32-i686: $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(MINGW_I686_SESSION_LIBRARY) examples/win32/component.c examples/win32/host_opacity.c examples/win32/pty.c packaging/win32/boxrig-win32.pc
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(PKGCONFIGDIR) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui $(DESTDIR)$(INCLUDEDIR)/boxrig/win32 $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-	$(INSTALL) -m 644 $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(MINGW_I686_SESSION_LIBRARY) $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h include/boxrig/session.h include/boxrig/win32.h $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 $(wildcard include/boxrig/ui/*.h) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 $(WIN32_SOFTWARE_HEADERS) $(DESTDIR)$(INCLUDEDIR)/boxrig/win32
-	$(INSTALL) -m 644 packaging/win32/boxrig-win32.pc $(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 examples/win32/component.c examples/win32/host_opacity.c examples/win32/pty.c $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-	$(INSTALL) -m 644 examples/win32/external_scrollbar.h $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-
-install-win32-opengl-i686: install-win32-i686
-
 test-p2-win32: test-win32-sdk $(MINGW_AMD64_BUILD_DIR)/tests/test_pty_runtime.exe $(MINGW_I686_BUILD_DIR)/tests/test_pty_runtime.exe
 
 # Step 20-11 is a private experiment; no installed library acquires DirectX imports.
@@ -3014,54 +2611,6 @@ $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term_d3d11_ime_probe.exe: $(WIN32_EXA
 test-p2-win32: $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term_d3d11_ime_probe.exe
 
 $(D3D11_COMPONENT_AMD64) $(D3D11_COMPONENT_I686): $(D3D11_MANAGED_HEADERS)
-
-# Relocatable optional Direct3D SDKs, independently removable.
-
-.PHONY: install-render-d3d11-amd64 install-win32-d3d11-amd64 uninstall-render-d3d11-amd64 uninstall-win32-d3d11-amd64
-install-render-d3d11-amd64: render-d3d11-amd64 packaging/win32/boxrig-render-d3d11.pc examples/win32/d3d11_renderer.c
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(PKGCONFIGDIR) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui $(DESTDIR)$(INCLUDEDIR)/boxrig/render
-	$(INSTALL) -m 644 $(D3D11_AMD64_LIBRARY) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 $(wildcard include/boxrig/ui/*.h) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 include/boxrig/render/d3d11.h $(DESTDIR)$(INCLUDEDIR)/boxrig/render
-	$(INSTALL) -m 644 packaging/win32/boxrig-render-d3d11.pc $(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -d $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-	$(INSTALL) -m 644 examples/win32/d3d11_renderer.c $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-
-install-win32-d3d11-amd64: install-render-d3d11-amd64 install-win32-amd64 win32-d3d11-amd64 packaging/win32/boxrig-win32-d3d11.pc examples/win32/d3d11_component.c
-	$(INSTALL) -m 644 $(D3D11_MANAGED_AMD64_LIBRARY) $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 include/boxrig/win32/d3d11_component.h $(DESTDIR)$(INCLUDEDIR)/boxrig/win32
-	$(INSTALL) -m 644 packaging/win32/boxrig-win32-d3d11.pc $(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 examples/win32/d3d11_component.c $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-
-uninstall-render-d3d11-amd64:
-	rm -f $(DESTDIR)$(LIBDIR)/libboxrig-render-d3d11.a $(DESTDIR)$(PKGCONFIGDIR)/boxrig-render-d3d11.pc $(DESTDIR)$(INCLUDEDIR)/boxrig/render/d3d11.h $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32/d3d11_renderer.c
-
-uninstall-win32-d3d11-amd64:
-	rm -f $(DESTDIR)$(LIBDIR)/libboxrig-win32-d3d11.a $(DESTDIR)$(PKGCONFIGDIR)/boxrig-win32-d3d11.pc $(DESTDIR)$(INCLUDEDIR)/boxrig/win32/d3d11_component.h $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32/d3d11_component.c
-
-.PHONY: install-render-d3d11-i686 install-win32-d3d11-i686 uninstall-render-d3d11-i686 uninstall-win32-d3d11-i686
-install-render-d3d11-i686: render-d3d11-i686 packaging/win32/boxrig-render-d3d11.pc examples/win32/d3d11_renderer.c
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(PKGCONFIGDIR) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui $(DESTDIR)$(INCLUDEDIR)/boxrig/render
-	$(INSTALL) -m 644 $(D3D11_I686_LIBRARY) $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 $(wildcard include/boxrig/ui/*.h) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 include/boxrig/render/d3d11.h $(DESTDIR)$(INCLUDEDIR)/boxrig/render
-	$(INSTALL) -m 644 packaging/win32/boxrig-render-d3d11.pc $(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -d $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-	$(INSTALL) -m 644 examples/win32/d3d11_renderer.c $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-
-install-win32-d3d11-i686: install-render-d3d11-i686 install-win32-i686 win32-d3d11-i686 packaging/win32/boxrig-win32-d3d11.pc examples/win32/d3d11_component.c
-	$(INSTALL) -m 644 $(D3D11_MANAGED_I686_LIBRARY) $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 include/boxrig/win32/d3d11_component.h $(DESTDIR)$(INCLUDEDIR)/boxrig/win32
-	$(INSTALL) -m 644 packaging/win32/boxrig-win32-d3d11.pc $(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 examples/win32/d3d11_component.c $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-
-uninstall-render-d3d11-i686:
-	rm -f $(DESTDIR)$(LIBDIR)/libboxrig-render-d3d11.a $(DESTDIR)$(PKGCONFIGDIR)/boxrig-render-d3d11.pc $(DESTDIR)$(INCLUDEDIR)/boxrig/render/d3d11.h $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32/d3d11_renderer.c
-
-uninstall-win32-d3d11-i686:
-	rm -f $(DESTDIR)$(LIBDIR)/libboxrig-win32-d3d11.a $(DESTDIR)$(PKGCONFIGDIR)/boxrig-win32-d3d11.pc $(DESTDIR)$(INCLUDEDIR)/boxrig/win32/d3d11_component.h $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32/d3d11_component.c
 
 # Win32 renderer publication and real GUI startup conformance.
 
@@ -3157,23 +2706,6 @@ test-win32-arguments: $(BUILD_DIR)/tests/test_win32_arguments
 $(BUILD_DIR)/tests/test_win32_arguments: tests/test_win32_arguments.c examples/boxrig_term/win32/arguments.c examples/boxrig_term/win32/arguments.h | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) tests/test_win32_arguments.c examples/boxrig_term/win32/arguments.c $(SANITIZERS) -o $@
 
-# The test application links only its explicitly enabled backends.
-WIN32_TERM_RENDERERS ?= win32 opengl d3d11
-ifneq ($(filter opengl,$(WIN32_TERM_RENDERERS)),)
-WIN32_TERM_RENDERER_CPPFLAGS += -DBOXRIG_TERM_ENABLE_OPENGL
-WIN32_TERM_AMD64_RENDERER_LIBRARIES += $(MINGW_AMD64_WGL_LIBRARY) $(MINGW_AMD64_OGL_LIBRARY)
-WIN32_TERM_I686_RENDERER_LIBRARIES += $(MINGW_I686_WGL_LIBRARY) $(MINGW_I686_OGL_LIBRARY)
-WIN32_TERM_RENDERER_LIBS += -lcomctl32 -lopengl32
-endif
-ifneq ($(filter d3d11,$(WIN32_TERM_RENDERERS)),)
-WIN32_TERM_RENDERER_CPPFLAGS += -DBOXRIG_TERM_ENABLE_D3D11
-WIN32_TERM_AMD64_RENDERER_LIBRARIES += $(D3D11_MANAGED_AMD64_LIBRARY) $(D3D11_AMD64_LIBRARY)
-WIN32_TERM_I686_RENDERER_LIBRARIES += $(D3D11_MANAGED_I686_LIBRARY) $(D3D11_I686_LIBRARY)
-WIN32_TERM_RENDERER_LIBS += -lcomctl32 -ldxguid
-endif
-$(MINGW_AMD64_EXAMPLE): $(WIN32_TERM_AMD64_RENDERER_LIBRARIES) examples/boxrig_term/win32/arguments.h
-$(MINGW_I686_EXAMPLE): $(WIN32_TERM_I686_RENDERER_LIBRARIES) examples/boxrig_term/win32/arguments.h
-
 $(MINGW_AMD64_BUILD_DIR)/tests/test_win32_renderer_cli.exe: tests/win32/test_win32_renderer_cli.c | $(MINGW_AMD64_BUILD_DIR)/tests
 	$(MINGW_AMD64_CC) $(CFLAGS) $(PROJECT_CFLAGS) -municode $< -o $@
 
@@ -3216,52 +2748,6 @@ $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term_ime_probe.exe: $(WIN32_EXAMPLE_S
 		-Wl,--wrap=boxrig_win32_input_adapter_resynchronize_candidate -lcomctl32 -o $@
 
 test-p2-win32: $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term_ime_probe.exe
-
-.PHONY: install-core-win32-amd64 uninstall-core-win32-amd64 uninstall-win32-amd64 uninstall-win32-opengl-amd64
-install-core-win32-amd64: $(MINGW_AMD64_LIBRARY) packaging/win32/boxrig.pc
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(PKGCONFIGDIR) $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 $(MINGW_AMD64_LIBRARY) $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 packaging/win32/boxrig.pc $(DESTDIR)$(PKGCONFIGDIR)
-
-uninstall-core-win32-amd64:
-	# Other installed modules may still contain core codec code and its notices.
-	rm -f $(DESTDIR)$(LIBDIR)/libboxrig.a $(DESTDIR)$(PKGCONFIGDIR)/boxrig.pc $(addprefix $(DESTDIR)$(INCLUDEDIR)/boxrig/,$(notdir $(CORE_PUBLIC_HEADERS)))
-
-# Shared core/UI files remain available for separately installed backends.
-uninstall-win32-amd64:
-	rm -f $(DESTDIR)$(LIBDIR)/libboxrig-win32.a $(DESTDIR)$(LIBDIR)/libboxrig-session.a $(DESTDIR)$(PKGCONFIGDIR)/boxrig-win32.pc
-	rm -f $(DESTDIR)$(INCLUDEDIR)/boxrig/win32.h $(DESTDIR)$(INCLUDEDIR)/boxrig/session.h $(addprefix $(DESTDIR)$(INCLUDEDIR)/boxrig/win32/,$(notdir $(WIN32_SOFTWARE_HEADERS)))
-	rm -f $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32/component.c $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32/pty.c $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32/external_scrollbar.h
-
-uninstall-win32-opengl-amd64:
-	rm -f $(DESTDIR)$(LIBDIR)/libboxrig-render-ogl.a $(DESTDIR)$(LIBDIR)/libboxrig-win32-ogl.a $(DESTDIR)$(LIBDIR)/libboxrig-render-ogl.dll.a $(DESTDIR)$(LIBDIR)/libboxrig-win32-ogl.dll.a
-	rm -f $(DESTDIR)$(PREFIX)/bin/boxrig-render-ogl.dll $(DESTDIR)$(PREFIX)/bin/boxrig-win32-ogl.dll $(DESTDIR)$(PKGCONFIGDIR)/boxrig-render-ogl.pc $(DESTDIR)$(PKGCONFIGDIR)/boxrig-win32-ogl.pc
-	rm -f $(DESTDIR)$(INCLUDEDIR)/boxrig/win32/opengl.h $(DESTDIR)$(INCLUDEDIR)/boxrig/win32/opengl_component.h $(DESTDIR)$(INCLUDEDIR)/boxrig/win32/wgl.h $(addprefix $(DESTDIR)$(INCLUDEDIR)/boxrig/render/,$(notdir $(OPENGL_RENDERER_HEADERS)))
-	rm -f $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32/renderer.c
-
-.PHONY: install-core-win32-i686 uninstall-core-win32-i686 uninstall-win32-i686 uninstall-win32-opengl-i686
-install-core-win32-i686: $(MINGW_I686_LIBRARY) packaging/win32/boxrig.pc
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(PKGCONFIGDIR) $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 $(MINGW_I686_LIBRARY) $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 packaging/win32/boxrig.pc $(DESTDIR)$(PKGCONFIGDIR)
-
-uninstall-core-win32-i686:
-	# Other installed modules may still contain core codec code and its notices.
-	rm -f $(DESTDIR)$(LIBDIR)/libboxrig.a $(DESTDIR)$(PKGCONFIGDIR)/boxrig.pc $(addprefix $(DESTDIR)$(INCLUDEDIR)/boxrig/,$(notdir $(CORE_PUBLIC_HEADERS)))
-
-# Shared core/UI files remain available for separately installed backends.
-uninstall-win32-i686:
-	rm -f $(DESTDIR)$(LIBDIR)/libboxrig-win32.a $(DESTDIR)$(LIBDIR)/libboxrig-session.a $(DESTDIR)$(PKGCONFIGDIR)/boxrig-win32.pc
-	rm -f $(DESTDIR)$(INCLUDEDIR)/boxrig/win32.h $(DESTDIR)$(INCLUDEDIR)/boxrig/session.h $(addprefix $(DESTDIR)$(INCLUDEDIR)/boxrig/win32/,$(notdir $(WIN32_SOFTWARE_HEADERS)))
-	rm -f $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32/component.c $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32/pty.c $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32/external_scrollbar.h
-
-uninstall-win32-opengl-i686:
-	rm -f $(DESTDIR)$(LIBDIR)/libboxrig-render-ogl.a $(DESTDIR)$(LIBDIR)/libboxrig-win32-ogl.a $(DESTDIR)$(LIBDIR)/libboxrig-render-ogl.dll.a $(DESTDIR)$(LIBDIR)/libboxrig-win32-ogl.dll.a
-	rm -f $(DESTDIR)$(PREFIX)/bin/boxrig-render-ogl.dll $(DESTDIR)$(PREFIX)/bin/boxrig-win32-ogl.dll $(DESTDIR)$(PKGCONFIGDIR)/boxrig-render-ogl.pc $(DESTDIR)$(PKGCONFIGDIR)/boxrig-win32-ogl.pc
-	rm -f $(DESTDIR)$(INCLUDEDIR)/boxrig/win32/opengl.h $(DESTDIR)$(INCLUDEDIR)/boxrig/win32/opengl_component.h $(DESTDIR)$(INCLUDEDIR)/boxrig/win32/wgl.h $(addprefix $(DESTDIR)$(INCLUDEDIR)/boxrig/render/,$(notdir $(OPENGL_RENDERER_HEADERS)))
-	rm -f $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32/renderer.c
 
 # Layered child windows require the Windows 8 compatibility manifest on Windows.
 $(MINGW_AMD64_OPACITY_NATIVE_TEST): tests/win32/test_win32_opacity_native.c include/boxrig/win32/opacity_native.h src/win32/opacity_native_private.h $(MINGW_AMD64_BUILD_DIR)/tests/basic_ui_manifest.o Makefile $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) | $(MINGW_AMD64_BUILD_DIR)/tests
@@ -3801,16 +3287,12 @@ test-continuous-output-videos: $(BUILD_DIR)/tests/test_frontend_sample_x11 $(GTK
 	$(XVFB_RUN) -a env $(GTK4_TEST_IM_ENV) GDK_BACKEND=x11 node tests/run_continuous_output_video.mjs $(BUILD_DIR)/tests/test_frontend_sample_x11 GTK4 $(GTK4_EXAMPLE_BINARY) $(PTY_HELPER_BINARY) $(BUILD_DIR)/test-results/step23-i4-continuous-output/gtk4
 
 # Step 23 I3b: native link gestures and nonblocking external URI dispatch.
-$(POSIX_URI_OBJECT): $(POSIX_URI_SOURCE) $(POSIX_URI_HEADERS) deps/cardio/include/cardio.h Makefile
-	@mkdir -p $(@D)
-	$(CXX) $(CPPFLAGS) $(POSIX_URI_CPPFLAGS) -Ideps/cardio/include -DCARDIO_WITH_GLIB=1 -DCARDIO_WITH_GIO=1 $(CFLAGS) -std=c++20 $(WARNINGS) -c $< -o $@
 
 $(POSIX_URI_TEST_OBJECT): $(POSIX_URI_SOURCE) $(POSIX_URI_HEADERS) deps/cardio/include/cardio.h Makefile
 	@mkdir -p $(@D)
 	$(CXX) $(CPPFLAGS) $(POSIX_URI_CPPFLAGS) -Ideps/cardio/include -DCARDIO_WITH_GLIB=1 -DCARDIO_WITH_GIO=1 $(CFLAGS) -std=c++20 $(WARNINGS) $(SANITIZERS) -c $< -o $@
 
 $(EXAMPLE_BINARY) $(GTK3_EXAMPLE_BINARY) $(GTK4_EXAMPLE_BINARY) $(WAYLAND_EXAMPLE_BINARY) $(WAYLAND_NO_LIBDECOR_TEST_BINARY): examples/boxrig_term/common/link_gesture.h $(POSIX_URI_HEADERS)
-$(MINGW_AMD64_EXAMPLE) $(MINGW_I686_EXAMPLE): examples/boxrig_term/common/link_gesture.h examples/boxrig_term/win32/uri_launcher.h
 
 $(BUILD_DIR)/tests/test_example_link_gesture: tests/test_example_link_gesture.c examples/boxrig_term/common/link_gesture.c examples/boxrig_term/common/link_gesture.h examples/boxrig_term/common/text_policy.c examples/boxrig_term/common/mouse_policy.c $(UI_LIBRARY) $(LIBRARY) Makefile | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) -Iexamples/boxrig_term/common $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) tests/test_example_link_gesture.c examples/boxrig_term/common/link_gesture.c examples/boxrig_term/common/text_policy.c examples/boxrig_term/common/mouse_policy.c $(UI_LIBRARY) $(LIBRARY) -lm -o $@
@@ -3937,11 +3419,6 @@ test-terminal-newline: $(BUILD_DIR)/tests/test_terminal_newline $(BUILD_DIR)/exa
 $(BUILD_DIR)/tests/test_terminal_newline: tests/test_terminal_newline.c $(LIBRARY) $(CORE_HEADERS) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) $< $(LIBRARY) -lm -o $@
 
-example-newline: $(BUILD_DIR)/examples/newline
-$(BUILD_DIR)/examples/newline: examples/core/newline.c $(LIBRARY) $(CORE_HEADERS)
-	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< $(LIBRARY) -lm -o $@
-
 test-terminal-newline-win32: $(MINGW_AMD64_BUILD_DIR)/tests/test_terminal_newline.exe $(MINGW_AMD64_BUILD_DIR)/tests/newline_example.exe $(MINGW_I686_BUILD_DIR)/tests/test_terminal_newline.exe $(MINGW_I686_BUILD_DIR)/tests/newline_example.exe
 	$(WINE_RUN) $(abspath $(MINGW_AMD64_BUILD_DIR)/tests/test_terminal_newline.exe)
 	$(WINE_RUN) $(abspath $(MINGW_AMD64_BUILD_DIR)/tests/newline_example.exe)
@@ -3970,11 +3447,6 @@ test-terminal-key-mapping: $(BUILD_DIR)/tests/test_terminal_key_mapping $(BUILD_
 
 $(BUILD_DIR)/tests/test_terminal_key_mapping: tests/test_terminal_key_mapping.c $(LIBRARY) $(CORE_HEADERS) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) $< $(LIBRARY) -lm -o $@
-
-example-key-mapping: $(BUILD_DIR)/examples/key_mapping
-$(BUILD_DIR)/examples/key_mapping: examples/core/key_mapping.c $(LIBRARY) $(CORE_HEADERS)
-	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< $(LIBRARY) -lm -o $@
 
 test-terminal-key-mapping-win32: $(MINGW_AMD64_BUILD_DIR)/tests/test_terminal_key_mapping.exe $(MINGW_AMD64_BUILD_DIR)/tests/key_mapping_example.exe $(MINGW_I686_BUILD_DIR)/tests/test_terminal_key_mapping.exe $(MINGW_I686_BUILD_DIR)/tests/key_mapping_example.exe
 	$(WINE_RUN) $(abspath $(MINGW_AMD64_BUILD_DIR)/tests/test_terminal_key_mapping.exe)
@@ -4012,11 +3484,6 @@ $(BUILD_DIR)/tests/test_session_codec: tests/test_session_codec.c $(SESSION_LIBR
 
 $(BUILD_DIR)/tests/test_input_text_chunk: tests/test_input_text_chunk.c $(UI_LIBRARY) include/boxrig/ui/input_text.h | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) $< $(UI_LIBRARY) -o $@
-
-example-encoding: $(BUILD_DIR)/examples/encoding
-$(BUILD_DIR)/examples/encoding: examples/core/encoding.c $(LIBRARY) $(CORE_HEADERS)
-	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< $(LIBRARY) -lm -o $@
 
 test-terminal-codec-frontends: $(BUILD_DIR)/tests/test_gtk3_codec $(BUILD_DIR)/tests/test_gtk4_codec
 	xvfb-run -a env GDK_BACKEND=x11 GSK_RENDERER=cairo NO_AT_BRIDGE=1 ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $(BUILD_DIR)/tests/test_gtk3_codec
@@ -4584,14 +4051,6 @@ test-notification-samples: $(GTK3_EXAMPLE_BINARY) $(GTK4_EXAMPLE_BINARY) $(WAYLA
 	dbus-run-session --config-file=tests/notification/session.conf -- env NO_AT_BRIDGE=1 GTK_A11Y=none GDK_BACKEND=wayland BOXRIG_TEST_NOTIFICATION_FRONTEND=gtk3 BOXRIG_TEST_NOTIFICATION_RENDERER=cairo tests/wayland/run_weston_test.sh $(WESTON) tests/notification/sample.sh
 	dbus-run-session --config-file=tests/notification/session.conf -- env NO_AT_BRIDGE=1 GTK_A11Y=none GDK_BACKEND=wayland BOXRIG_TEST_NOTIFICATION_FRONTEND=gtk4 BOXRIG_TEST_NOTIFICATION_RENDERER=cairo tests/wayland/run_weston_test.sh $(WESTON) tests/notification/sample.sh
 
-install-notification: $(NOTIFICATION_LIBRARY) $(UI_LIBRARY) $(LIBRARY) $(NOTIFICATION_HEADERS) pkgconfig/boxrig-notification.pc install-common-licenses
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(INCLUDEDIR)/boxrig/notification $(DESTDIR)$(INCLUDEDIR)/boxrig/ui $(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 $(NOTIFICATION_LIBRARY) $(UI_LIBRARY) $(LIBRARY) $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 $(NOTIFICATION_HEADERS) $(DESTDIR)$(INCLUDEDIR)/boxrig/notification
-	$(INSTALL) -m 644 include/boxrig/ui/*.h $(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 pkgconfig/boxrig-notification.pc $(DESTDIR)$(PKGCONFIGDIR)
-
 .PHONY: test-background-layers
 test: test-background-layers
 test-background-layers: $(BUILD_DIR)/tests/test_background_layers $(MINGW_AMD64_RENDERER_TEST) $(MINGW_I686_RENDERER_TEST)
@@ -4688,25 +4147,6 @@ $(BUILD_DIR)/tests/background_effect_gtk4: tests/background_effect_probe.c $(GTK
 $(BUILD_DIR)/tests/background_effect_wayland: tests/background_effect_probe.c $(WAYLAND_EXAMPLE_SOURCES) examples/boxrig_term/wayland/application_internal.h $(WAYLAND_EXAMPLE_BINARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(POSIX_URI_CPPFLAGS) $(POSIX_CPPFLAGS) -I$(WAYLAND_PROTOCOL_DIR) $(WAYLAND_CLIENT_CPPFLAGS) $(WAYLAND_EXAMPLE_CURSOR_CPPFLAGS) $(WAYLAND_EXAMPLE_LIBDECOR_CPPFLAGS) $(PANGO_CAIRO_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -DBOXRIG_PROBE_WAYLAND=1 $(WAYLAND_EXAMPLE_SOURCES) $< $(WAYLAND_XDG_SHELL_SOURCE) $(WAYLAND_XDG_DECORATION_SOURCE) $(WAYLAND_OPENGL_LIBRARY) $(WAYLAND_LIBRARY) $(NOTIFICATION_LIBRARY) $(OPENGL_RENDERER_LIBRARY) $(POSIX_LIBRARY) $(SESSION_LIBRARY) $(UI_LIBRARY) $(LIBRARY) $(WAYLAND_EXAMPLE_PRIVATE_ARCHIVE_LDFLAGS) $(WAYLAND_CLIENT_LIBS) $(WAYLAND_EXAMPLE_CURSOR_LIBS) $(WAYLAND_OPENGL_LIBS) $(PANGO_CAIRO_LIBS) $(WAYLAND_EXAMPLE_LIBDECOR_LIBS) -lutil $(POSIX_URI_LIBS) -Wl,--wrap=boxrig_wayland_terminal_component_set_key_router -o $@
 
-.PHONY: install-background-wayland install-background-gtk3 install-background-gtk4
-install-background-wayland: $(BACKGROUND_WAYLAND_LIBRARY) pkgconfig/boxrig-background-wayland.pc
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(INCLUDEDIR)/boxrig/wayland $(DESTDIR)$(INCLUDEDIR)/boxrig/ui $(DESTDIR)$(PKGCONFIGDIR)
-	$(INSTALL) -m 644 $(BACKGROUND_WAYLAND_LIBRARY) $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) include/boxrig/ui.h $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 include/boxrig/ui/*.h $(DESTDIR)$(INCLUDEDIR)/boxrig/ui
-	$(INSTALL) -m 644 include/boxrig/wayland/background_effect.h $(DESTDIR)$(INCLUDEDIR)/boxrig/wayland
-	$(INSTALL) -m 644 pkgconfig/boxrig-background-wayland.pc $(DESTDIR)$(PKGCONFIGDIR)
-install-background-gtk3: install-background-wayland $(BACKGROUND_GTK3_LIBRARY) pkgconfig/boxrig-background-gtk3.pc
-	$(INSTALL) -d $(DESTDIR)$(INCLUDEDIR)/boxrig/gtk3
-	$(INSTALL) -m 644 $(BACKGROUND_GTK3_LIBRARY) $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 include/boxrig/gtk3/background_effect.h $(DESTDIR)$(INCLUDEDIR)/boxrig/gtk3
-	$(INSTALL) -m 644 pkgconfig/boxrig-background-gtk3.pc $(DESTDIR)$(PKGCONFIGDIR)
-install-background-gtk4: install-background-wayland $(BACKGROUND_GTK4_LIBRARY) $(BACKGROUND_GTK4_PKG_CONFIG)
-	$(INSTALL) -d $(DESTDIR)$(INCLUDEDIR)/boxrig/gtk4
-	$(INSTALL) -m 644 $(BACKGROUND_GTK4_LIBRARY) $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 include/boxrig/gtk4/background_effect.h $(DESTDIR)$(INCLUDEDIR)/boxrig/gtk4
-	$(INSTALL) -m 644 $(BACKGROUND_GTK4_PKG_CONFIG) $(DESTDIR)$(PKGCONFIGDIR)
-
 .PHONY: test-png-build
 test: test-png-build
 test-png-build:
@@ -4745,19 +4185,6 @@ include packaging/linux/rules.mk
 .PHONY: test-grid-resize test-grid-resize-win32
 .PHONY: test-posix-spawn
 .PHONY: test-async-spawn
-.PHONY: example-pty-spawn example-pty-spawn-win32
-example-pty-spawn: $(BUILD_DIR)/examples/pty_spawn
-example-pty-spawn-win32: $(MINGW_AMD64_BUILD_DIR)/pty_spawn.exe $(MINGW_I686_BUILD_DIR)/pty_spawn.exe
-
-$(BUILD_DIR)/examples/pty_spawn: examples/pty_spawn/main.cpp examples/pty_spawn/operation.cpp examples/pty_spawn/operation.h deps/cardio/include/cardio.h $(POSIX_LIBRARY) $(LIBRARY)
-	mkdir -p $(@D)
-	$(CXX) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(POSIX_CPPFLAGS) $(GTK3_CPPFLAGS) -Iexamples/pty_spawn -Ideps/cardio/include -DCARDIO_WITH_GLIB=1 $(CFLAGS) -std=c++20 $(WARNINGS) examples/pty_spawn/main.cpp examples/pty_spawn/operation.cpp $(POSIX_LIBRARY) $(LIBRARY) -lutil $(GTK3_LIBS) -pthread -o $@
-
-$(MINGW_AMD64_BUILD_DIR)/pty_spawn.exe: examples/pty_spawn/main.cpp examples/pty_spawn/operation.cpp examples/pty_spawn/operation.h deps/cardio/include/cardio.h $(MINGW_AMD64_WIN32_LIBRARY)
-	$(MINGW_AMD64_CXX) $(PUBLIC_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) -Iexamples/pty_spawn -Ideps/cardio/include $(CFLAGS) -std=c++20 $(WARNINGS) -static -municode examples/pty_spawn/main.cpp examples/pty_spawn/operation.cpp $(MINGW_AMD64_WIN32_LIBRARY) -lversion -luser32 -o $@
-
-$(MINGW_I686_BUILD_DIR)/pty_spawn.exe: examples/pty_spawn/main.cpp examples/pty_spawn/operation.cpp examples/pty_spawn/operation.h deps/cardio/include/cardio.h $(MINGW_I686_WIN32_LIBRARY)
-	$(MINGW_I686_CXX) $(PUBLIC_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) -Iexamples/pty_spawn -Ideps/cardio/include $(CFLAGS) -std=c++20 $(WARNINGS) -static -municode examples/pty_spawn/main.cpp examples/pty_spawn/operation.cpp $(MINGW_I686_WIN32_LIBRARY) -lversion -luser32 -o $@
 
 test: test-async-spawn
 test-async-spawn: $(BUILD_DIR)/tests/test_async_spawn $(BUILD_DIR)/examples/pty_spawn
@@ -4836,13 +4263,6 @@ $(BUILD_DIR)/tests/test_regex: tests/test_regex.c $(LIBRARY) | $(BUILD_DIR)/test
 
 $(BUILD_DIR)/tests/test_regex_captures: tests/test_regex_captures.c $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< $(LIBRARY) -lm -o $@
-
-.PHONY: boxrig-regex
-native: boxrig-regex
-boxrig-regex: $(BUILD_DIR)/boxrig-regex
-
-$(BUILD_DIR)/boxrig-regex: examples/core/regex.c $(LIBRARY) | $(BUILD_DIR)
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< $(LIBRARY) -o $@
 
 $(CORE_OBJECTS) $(UI_OBJECTS) $(SESSION_OBJECTS) $(POSIX_OBJECTS) $(X11_OBJECTS) $(GTK3_OBJECTS) $(GTK4_OBJECTS) $(WAYLAND_OBJECTS): $(CORE_PUBLIC_HEADERS)
 $(MINGW_AMD64_CORE_OBJECTS) $(MINGW_I686_CORE_OBJECTS) $(MINGW_AMD64_UI_OBJECTS) $(MINGW_I686_UI_OBJECTS) $(MINGW_AMD64_SESSION_OBJECTS) $(MINGW_I686_SESSION_OBJECTS) $(MINGW_AMD64_WIN32_OBJECTS) $(MINGW_I686_WIN32_OBJECTS): $(CORE_PUBLIC_HEADERS)
@@ -5243,10 +4663,6 @@ test: test-simd-build
 install-common-licenses test-core-ui-boundary: $(SDK_CONFIG)
 
 .PHONY: install-core test-encoding-hooks
-install-core: $(LIBRARY) $(SDK_CONFIG) install-common-licenses
-	$(INSTALL) -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(INCLUDEDIR)/boxrig
-	$(INSTALL) -m 644 $(LIBRARY) $(DESTDIR)$(LIBDIR)
-	$(INSTALL) -m 644 $(CORE_SDK_HEADERS) $(DESTDIR)$(INCLUDEDIR)/boxrig
 
 test: test-encoding-hooks
 .PHONY: test-core-features
