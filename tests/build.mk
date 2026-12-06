@@ -3,8 +3,8 @@
 .PHONY: test-wayland-protocol-build
 test: test-wayland-protocol-build
 test-wayland-protocol-build:
-	sh tests/wayland/test_protocol_build.sh "$(MAKE)" "$(CC)" \
-		$(filter Makefile src/%.mk examples/%.mk tests/%.mk tools/%.mk packaging/%.mk,$(MAKEFILE_LIST))
+	sh tests/wayland/test_protocol_build.sh "$(MAKE)" "$(CC)" Makefile \
+		$(filter src/%.mk examples/%.mk tests/%.mk tools/%.mk packaging/%.mk,$(MAKEFILE_LIST))
 
 .PHONY: test-build-rule-dependencies
 test: test-build-rule-dependencies
