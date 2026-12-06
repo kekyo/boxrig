@@ -5,25 +5,32 @@ include tests/cppcheck.mk
 # Standalone static analysis needs only Make and Cppcheck.
 ifneq ($(MAKECMDGOALS),test-cppcheck)
 
+include src/build-config.mk
+include tools/codegen/rules.mk
+
+include src/core/rules.mk
+include src/ui/rules.mk
+include src/session/rules.mk
+include src/posix/rules.mk
+include src/notification/rules.mk
+include src/ime/rules.mk
+include src/pangocairo/rules.mk
+include src/opengl/rules.mk
+include src/x11/rules.mk
+include src/x11_opengl/rules.mk
+include src/gtk/rules.mk
+include src/wayland/rules.mk
+include src/wayland_opengl/rules.mk
+include src/background_effect/rules.mk
+include src/win32/conpty.mk
+include src/win32/rules.mk
+include src/win32_opengl/rules.mk
+include src/d3d11/rules.mk
+include src/win32_d3d11/rules.mk
+
 .PHONY: test-package-licenses
 test-package-licenses:
 	sh tests/check_package_licenses.sh "$(MAKE)"
-
-
-CC ?= cc
-AR ?= ar
-NM ?= nm
-INSTALL ?= install
-CPPFLAGS ?=
-ifdef BOXRIG_ENABLE_SIMD
-override CPPFLAGS += -DBOXRIG_ENABLE_SIMD=$(BOXRIG_ENABLE_SIMD)
-endif
-CFLAGS ?= -O2 -g
-PREFIX ?= /usr/local
-LIBDIR ?= $(PREFIX)/lib
-INCLUDEDIR ?= $(PREFIX)/include
-PKGCONFIGDIR ?= $(LIBDIR)/pkgconfig
-BUILD_DIR ?= build
 
 .PHONY: measure-checkpoint-pty
 measure-checkpoint-pty: $(BUILD_DIR)/tests/checkpoint_pty
@@ -32,130 +39,6 @@ measure-checkpoint-pty: $(BUILD_DIR)/tests/checkpoint_pty
 $(BUILD_DIR)/tests/checkpoint_pty: tests/performance/checkpoint_pty.c $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(POSIX_CPPFLAGS) -std=c99 $(WARNINGS) $< $(LIBRARY) -lutil -o $@
 
-WARNINGS := -Wall -Wextra -Wpedantic -Werror
-PNG_CONFIG_DIR := $(BUILD_DIR)/generated/libpng
-PNG_CONFIG := $(PNG_CONFIG_DIR)/pnglibconf.h
-DEPENDENCY_CPPFLAGS := -Ideps/zlib -Ideps/libpng -I$(PNG_CONFIG_DIR) -DPNG_STATIC
-# Private static codecs must not interpose GTK or another shared library's codec.
-NATIVE_DEPENDENCY_CFLAGS := -fvisibility=hidden
-PUBLIC_CPPFLAGS := -Iinclude
-CORE_PRIVATE_CPPFLAGS := -Isrc/core -Ideps/utf8proc -DUTF8PROC_STATIC
-CORE_CPPFLAGS := $(PUBLIC_CPPFLAGS) $(CORE_PRIVATE_CPPFLAGS) $(DEPENDENCY_CPPFLAGS)
-UI_CPPFLAGS := $(PUBLIC_CPPFLAGS)
-FRONTEND_CPPFLAGS := $(PUBLIC_CPPFLAGS) -Isrc/ui
-PROJECT_CPPFLAGS := $(CORE_CPPFLAGS)
-PROJECT_CFLAGS := -std=c99 $(WARNINGS)
-SANITIZERS := -fsanitize=address,undefined -fno-omit-frame-pointer
-POSIX_CPPFLAGS := -D_POSIX_C_SOURCE=200809L -D_XOPEN_SOURCE=700 -D_DEFAULT_SOURCE
-X11_CPPFLAGS := $(shell pkg-config --cflags x11 xcomposite xrender xfixes 'pango >= 1.50' 'cairo >= 1.18' pangocairo pangoft2 fontconfig)
-X11_LIBS := $(shell pkg-config --libs x11 xcomposite xrender xfixes 'pango >= 1.50' 'cairo >= 1.18' pangocairo pangoft2 fontconfig)
-OPENGL_CPPFLAGS := $(shell pkg-config --cflags gl egl x11)
-OPENGL_LIBS := $(shell pkg-config --libs gl egl x11) -lpthread
-PANGO_CAIRO_CPPFLAGS := $(shell pkg-config --cflags 'pango >= 1.50' 'cairo >= 1.18' pangocairo pangoft2 fontconfig)
-PANGO_CAIRO_LIBS := $(shell pkg-config --libs 'pango >= 1.50' 'cairo >= 1.18' pangocairo pangoft2 fontconfig)
-OPENGL_RENDERER_CPPFLAGS := $(OPENGL_CPPFLAGS) $(PANGO_CAIRO_CPPFLAGS)
-OPENGL_RENDERER_LIBS := $(OPENGL_LIBS) $(PANGO_CAIRO_LIBS) -lm
-GTK4_CPPFLAGS := $(shell pkg-config --cflags 'gtk4 >= 4.14' 'cairo >= 1.18' pangocairo pangoft2 fontconfig)
-GTK4_LIBS := $(shell pkg-config --libs 'gtk4 >= 4.14' 'cairo >= 1.18' pangocairo pangoft2 fontconfig) -lm
-GTK4_PROJECT_CFLAGS := $(PROJECT_CFLAGS) -Wno-pedantic
-GTK3_CPPFLAGS := $(shell pkg-config --cflags 'gtk+-3.0 >= 3.24' 'cairo >= 1.18' pangocairo pangoft2 fontconfig)
-GTK3_LIBS := $(shell pkg-config --libs 'gtk+-3.0 >= 3.24' 'cairo >= 1.18' pangocairo pangoft2 fontconfig) -lm
-GTK_OPENGL ?= 1
-ifneq ($(filter $(GTK_OPENGL),0 1),$(GTK_OPENGL))
-$(error GTK_OPENGL must be 0 or 1)
-endif
-GTK3_CPPFLAGS += -DBOXRIG_GTK_OPENGL=$(GTK_OPENGL)
-GTK4_CPPFLAGS += -DBOXRIG_GTK_OPENGL=$(GTK_OPENGL)
-ifeq ($(GTK_OPENGL),1)
-GTK3_CPPFLAGS += $(shell pkg-config --cflags epoxy)
-GTK3_LIBS += $(shell pkg-config --libs epoxy)
-GTK4_CPPFLAGS += $(shell pkg-config --cflags epoxy)
-GTK4_LIBS += $(shell pkg-config --libs epoxy)
-endif
-WAYLAND_CPPFLAGS := $(shell pkg-config --cflags 'wayland-client >= 1.22' 'wayland-server >= 1.22' 'xkbcommon >= 1.6')
-WAYLAND_LIBS := $(shell pkg-config --libs 'wayland-client >= 1.22' 'wayland-server >= 1.22' 'xkbcommon >= 1.6')
-WAYLAND_CLIENT_CPPFLAGS := $(shell pkg-config --cflags 'wayland-client >= 1.22' 'xkbcommon >= 1.6')
-WAYLAND_CLIENT_LIBS := $(shell pkg-config --libs 'wayland-client >= 1.22' 'xkbcommon >= 1.6')
-IBUS_CPPFLAGS := $(shell pkg-config --cflags 'ibus-1.0 >= 1.5.29')
-IBUS_LIBS := $(shell pkg-config --libs 'ibus-1.0 >= 1.5.29')
-GTK3_CPPFLAGS += $(IBUS_CPPFLAGS) $(shell pkg-config --cflags wayland-client)
-GTK3_LIBS += $(IBUS_LIBS) $(shell pkg-config --libs wayland-client)
-GTK4_CPPFLAGS += $(IBUS_CPPFLAGS) $(shell pkg-config --cflags wayland-client)
-GTK4_LIBS += $(IBUS_LIBS) $(shell pkg-config --libs wayland-client)
-WAYLAND_CPPFLAGS += $(IBUS_CPPFLAGS)
-WAYLAND_CLIENT_CPPFLAGS += $(IBUS_CPPFLAGS)
-WAYLAND_LIBS += $(IBUS_LIBS)
-WAYLAND_CLIENT_LIBS += $(IBUS_LIBS)
-WAYLAND_OPENGL_CPPFLAGS := $(shell pkg-config --cflags gl egl wayland-egl)
-WAYLAND_OPENGL_LIBS := $(shell pkg-config --libs gl egl wayland-egl) -lpthread -lm
-WAYLAND_EXAMPLE_CURSOR_CPPFLAGS := $(shell pkg-config --cflags wayland-cursor)
-WAYLAND_EXAMPLE_CURSOR_LIBS := $(shell pkg-config --libs wayland-cursor)
-WAYLAND_EXAMPLE_PRIVATE_ARCHIVE_LDFLAGS := -Wl,--exclude-libs,ALL
-WAYLAND_LIBDECOR ?= auto
-WAYLAND_LIBDECOR_DETECTED := $(shell pkg-config --exists 'libdecor-0 >= 0.2.0' && printf 1 || printf 0)
-ifeq ($(WAYLAND_LIBDECOR),auto)
-WAYLAND_LIBDECOR_ENABLED := $(WAYLAND_LIBDECOR_DETECTED)
-else ifeq ($(WAYLAND_LIBDECOR),1)
-ifeq ($(WAYLAND_LIBDECOR_DETECTED),0)
-$(error WAYLAND_LIBDECOR=1 requires libdecor-0 >= 0.2.0)
-endif
-WAYLAND_LIBDECOR_ENABLED := 1
-else ifeq ($(WAYLAND_LIBDECOR),0)
-WAYLAND_LIBDECOR_ENABLED := 0
-else
-$(error WAYLAND_LIBDECOR must be auto, 1, or 0)
-endif
-ifeq ($(WAYLAND_LIBDECOR_ENABLED),1)
-WAYLAND_LIBDECOR_VERSION := $(shell pkg-config --modversion 'libdecor-0 >= 0.2.0')
-WAYLAND_SAMPLE_EXPECTED_VIEWS := decorated
-WAYLAND_EXAMPLE_LIBDECOR_CPPFLAGS := -DBOXRIG_HAVE_LIBDECOR=1 \
-	$(shell pkg-config --cflags 'libdecor-0 >= 0.2.0')
-WAYLAND_EXAMPLE_LIBDECOR_LIBS := $(shell pkg-config --libs 'libdecor-0 >= 0.2.0')
-else
-WAYLAND_LIBDECOR_VERSION := disabled
-WAYLAND_SAMPLE_EXPECTED_VIEWS := undecorated
-WAYLAND_EXAMPLE_LIBDECOR_CPPFLAGS := -DBOXRIG_HAVE_LIBDECOR=0
-WAYLAND_EXAMPLE_LIBDECOR_LIBS :=
-endif
-WAYLAND_SCANNER ?= wayland-scanner
-GTK3_PROJECT_CFLAGS := $(PROJECT_CFLAGS) -Wno-deprecated-declarations
-XEXT_CPPFLAGS := $(shell pkg-config --cflags xext)
-XEXT_LIBS := $(shell pkg-config --libs xext)
-NOTIFICATION_CPPFLAGS := $(shell pkg-config --cflags gio-2.0)
-NOTIFICATION_LIBS := $(shell pkg-config --libs gio-2.0)
-X11_LIBS += $(NOTIFICATION_LIBS)
-DBUS_CPPFLAGS := $(shell pkg-config --cflags dbus-1)
-DBUS_LIBS := $(shell pkg-config --libs dbus-1)
-XTEST_CPPFLAGS := $(shell pkg-config --cflags xtst)
-XTEST_LIBS := $(shell pkg-config --libs xtst)
-XDIRTY_CPPFLAGS := $(shell pkg-config --cflags xdamage)
-XDIRTY_LIBS := $(shell pkg-config --libs xdamage)
-MINGW_AMD64_CC ?= x86_64-w64-mingw32-gcc
-MINGW_AMD64_AR ?= x86_64-w64-mingw32-ar
-MINGW_AMD64_NM ?= x86_64-w64-mingw32-nm
-MINGW_AMD64_WINDRES ?= x86_64-w64-mingw32-windres
-MINGW_I686_CC ?= i686-w64-mingw32-gcc
-MINGW_I686_AR ?= i686-w64-mingw32-ar
-MINGW_I686_NM ?= i686-w64-mingw32-nm
-MINGW_I686_WINDRES ?= i686-w64-mingw32-windres
-# Keep portable archives, basic native UI, and ConPTY consumers on separate
-# SDK floors. Probes can name newer APIs without raising the library floor.
-MINGW_CPPFLAGS := -DUNICODE -D_UNICODE
-MINGW_AMD64_CORE_CPPFLAGS := $(MINGW_CPPFLAGS) -DWINVER=0x0502 \
-	-D_WIN32_WINNT=0x0502 -DNTDDI_VERSION=0x05020000
-MINGW_I686_CORE_CPPFLAGS := $(MINGW_CPPFLAGS) -DWINVER=0x0500 \
-	-D_WIN32_WINNT=0x0500 -DNTDDI_VERSION=0x05000000
-MINGW_WIN32_CPPFLAGS := $(MINGW_CPPFLAGS) -DWINVER=0x0a00 \
-	-D_WIN32_WINNT=0x0a00 -DNTDDI_VERSION=0x0a000006
-MINGW_UI_CPPFLAGS := $(MINGW_CPPFLAGS) -DWINVER=0x0600 \
-	-D_WIN32_WINNT=0x0600 -DNTDDI_VERSION=0x06000200
-MINGW_TERM_CPPFLAGS := $(MINGW_CPPFLAGS) -DWINVER=0x0a00 \
-	-D_WIN32_WINNT=0x0a00 -DNTDDI_VERSION=0x0a000006
-MINGW_PROBE_CPPFLAGS := $(MINGW_TERM_CPPFLAGS)
-MINGW_AMD64_CORE_LDFLAGS := -Wl,--major-os-version,5,--minor-os-version,2 \
-	-Wl,--major-subsystem-version,5,--minor-subsystem-version,2
-MINGW_I686_CORE_LDFLAGS := -Wl,--major-os-version,5,--minor-os-version,0 \
-	-Wl,--major-subsystem-version,5,--minor-subsystem-version,0
 MINGW_IMM_TEST_CPPFLAGS := \
 	-DImmGetContext=boxrig_test_ImmGetContext \
 	-DImmReleaseContext=boxrig_test_ImmReleaseContext \
@@ -178,9 +61,6 @@ MINGW_CLIPBOARD_TEST_CPPFLAGS := \
 	-DGlobalFree=boxrig_test_GlobalFree
 MINGW_KEYMAP_TEST_CPPFLAGS := \
 	-DToUnicodeEx=boxrig_test_ToUnicodeEx
-WIN32_RENDERER_LIBS := -lole32 -luuid -lgdi32 -limm32 -luser32
-WIN32_HOST_LIBS := -lshell32 -luser32
-WIN32_TRANSPARENCY_LIBS := -lgdi32 -luser32
 WINE ?= wine
 XVFB_RUN ?= xvfb-run
 WESTON ?= weston
@@ -188,12 +68,6 @@ GTK4_TEST_IM_MODULE := gtk-im-context-simple
 GTK4_TEST_IM_ENV := BOXRIG_TEST_GTK4_IM_MODULE=$(GTK4_TEST_IM_MODULE) \
 	GTK_IM_MODULE=$(GTK4_TEST_IM_MODULE)
 TEST_FONT_FILE ?= $(shell fc-match -f '%{file}\n' 'DejaVu Sans Mono' | head -n 1)
-
-include tools/codegen/rules.mk
-GTK_RENDER_CONFIG := $(BUILD_DIR)/gtk-render.config
-ifneq ($(shell cat $(GTK_RENDER_CONFIG) 2>/dev/null),$(GTK_OPENGL))
-GTK_RENDER_CONFIG_PREREQUISITE := force-gtk-render-config
-endif
 
 WAYLAND_EXAMPLE_CONFIG_STAMP := \
 	$(BUILD_DIR)/generated/wayland/boxrig-term-libdecor.config
@@ -204,34 +78,6 @@ WAYLAND_EXAMPLE_CONFIG_PREREQUISITE := force-wayland-example-config
 else
 WAYLAND_EXAMPLE_CONFIG_PREREQUISITE :=
 endif
-CONPTY_VERSION := 1.24.260710001
-CONPTY_PACKAGE_SHA256 := 175640566a3b59c4b132070ee96c2c77e5ab7edd2e92732a5eb3610bbf63d90e
-CONPTY_BUILD_DIR := $(BUILD_DIR)/generated/conpty
-CONPTY_PACKAGE := $(CONPTY_BUILD_DIR)/Microsoft.Windows.Console.ConPTY.$(CONPTY_VERSION).nupkg
-CONPTY_PACKAGE_URL := https://api.nuget.org/v3-flatcontainer/microsoft.windows.console.conpty/$(CONPTY_VERSION)/microsoft.windows.console.conpty.$(CONPTY_VERSION).nupkg
-CONPTY_VERIFIED := $(CONPTY_BUILD_DIR)/package.verified
-CONPTY_HEADER := src/win32/conpty_api.h
-CONPTY_AMD64_DLL := $(CONPTY_BUILD_DIR)/amd64/conpty.dll
-CONPTY_I686_DLL := $(CONPTY_BUILD_DIR)/i686/conpty.dll
-CONPTY_X86_HOST := $(CONPTY_BUILD_DIR)/hosts/x86/OpenConsole.exe
-CONPTY_X64_HOST := $(CONPTY_BUILD_DIR)/hosts/x64/OpenConsole.exe
-CONPTY_ARM64_HOST := $(CONPTY_BUILD_DIR)/hosts/arm64/OpenConsole.exe
-CORE_SOURCES := $(wildcard src/core/*.c)
-ifneq ($(filter BOXRIG_FEATURE_TEXT_RECOGNIZER=0,$(BOXRIG_FEATURE_SETTINGS)),)
-CORE_SOURCES := $(filter-out src/core/recognizer.c,$(CORE_SOURCES))
-endif
-ifneq ($(filter BOXRIG_FEATURE_KITTY_GRAPHICS=0,$(BOXRIG_FEATURE_SETTINGS)),)
-CORE_SOURCES := $(filter-out src/core/graphics.c src/core/graphics_protocol.c src/core/graphics_base64%.c,$(CORE_SOURCES))
-endif
-ifneq ($(filter BOXRIG_FEATURE_CHECKPOINT=0,$(BOXRIG_FEATURE_SETTINGS)),)
-CORE_SOURCES := $(filter-out src/core/checkpoint%.c,$(CORE_SOURCES))
-endif
-ifneq ($(filter BOXRIG_FEATURE_COMPACT_CELLS=1,$(BOXRIG_FEATURE_SETTINGS)),)
-CORE_SOURCES := $(addprefix src/core/,compact.c compact_vector.c codec.c encoding.c io.c log_controls.c parser.c printable_vector.c utf8.c)
-else
-CORE_SOURCES := $(filter-out src/core/compact.c src/core/compact_vector.c,$(CORE_SOURCES))
-endif
-CORE_OBJECTS := $(patsubst src/core/%.c,$(BUILD_DIR)/core/%.o,$(CORE_SOURCES))
 TEXT_MEASUREMENT_BUILD_DIR := $(BUILD_DIR)/text-measurement
 TEXT_MEASUREMENT_TEXT_OBJECT := $(TEXT_MEASUREMENT_BUILD_DIR)/text.o
 TEXT_MEASUREMENT_RECOGNIZER_OBJECT := \
@@ -248,127 +94,6 @@ TEXT_MEASUREMENT_OVERRIDES := $(TEXT_MEASUREMENT_TEXT_OBJECT) $(TEXT_MEASUREMENT
 	$(TEXT_MEASUREMENT_TERMINAL_OBJECT) $(TEXT_MEASUREMENT_SCREEN_OBJECT)
 TEXT_MEASUREMENT_CORE_OBJECTS := $(filter-out $(addprefix $(BUILD_DIR)/core/,$(notdir $(TEXT_MEASUREMENT_OVERRIDES))),$(CORE_OBJECTS)) \
 	$(filter $(addprefix $(TEXT_MEASUREMENT_BUILD_DIR)/,$(notdir $(CORE_OBJECTS))),$(TEXT_MEASUREMENT_OVERRIDES))
-UI_SOURCES := $(wildcard src/ui/*.c)
-UI_OBJECTS := $(patsubst src/ui/%.c,$(BUILD_DIR)/ui/%.o,$(UI_SOURCES))
-UI_HEADERS := include/boxrig/ui.h $(wildcard include/boxrig/ui/*.h)
-SESSION_SOURCES := $(wildcard src/session/*.c)
-SESSION_OBJECTS := $(patsubst src/session/%.c,$(BUILD_DIR)/session/%.o,$(SESSION_SOURCES))
-POSIX_SOURCES := $(wildcard src/posix/*.c)
-POSIX_OBJECTS := $(patsubst src/posix/%.c,$(BUILD_DIR)/posix/%.o,$(POSIX_SOURCES))
-X11_SOURCES := $(wildcard src/x11/*.c)
-X11_OBJECTS := $(patsubst src/x11/%.c,$(BUILD_DIR)/x11/%.o,$(X11_SOURCES)) \
-	$(BUILD_DIR)/posix/graphics_transport.o
-NOTIFICATION_LIBRARY := $(BUILD_DIR)/libboxrig-notification.a
-NOTIFICATION_OBJECTS := $(BUILD_DIR)/notification/freedesktop.o $(BUILD_DIR)/notification/glib_source.o
-NOTIFICATION_HEADERS := $(wildcard include/boxrig/notification/*.h)
-X11_OBJECTS += $(BUILD_DIR)/notification/freedesktop.o
-X11_HEADERS := include/boxrig/x11.h $(wildcard include/boxrig/x11/*.h)
-GTK4_SOURCES := $(wildcard src/gtk4/*.c)
-GTK4_OBJECTS := $(patsubst src/gtk4/%.c,$(BUILD_DIR)/gtk4/%.o,$(GTK4_SOURCES)) \
-	$(BUILD_DIR)/gtk4/pangocairo_renderer.o $(BUILD_DIR)/gtk4/accessible_text.o
-GTK4_HEADERS := include/boxrig/gtk4.h include/boxrig/ime.h $(wildcard include/boxrig/gtk4/*.h) $(wildcard include/boxrig/gtk/*.h)
-GTK3_SOURCES := $(wildcard src/gtk3/*.c)
-GTK3_OBJECTS := $(patsubst src/gtk3/%.c,$(BUILD_DIR)/gtk3/%.o,$(GTK3_SOURCES)) \
-	$(BUILD_DIR)/gtk3/pangocairo_renderer.o $(BUILD_DIR)/gtk3/accessible_text.o
-GTK3_HEADERS := include/boxrig/gtk3.h include/boxrig/ime.h $(wildcard include/boxrig/gtk3/*.h) $(wildcard include/boxrig/gtk/*.h)
-PANGO_CANDIDATE_OBJECT := $(BUILD_DIR)/pangocairo/candidates.o
-GTK3_OBJECTS += $(PANGO_CANDIDATE_OBJECT)
-GTK4_OBJECTS += $(PANGO_CANDIDATE_OBJECT)
-IME_SOURCES := src/ime/client.c src/ime/detect.c src/ibus/client.c src/fcitx5/client.c src/fcitx4/client.c src/fcitx4/connection.c src/ime/source.c src/ime/preedit.c
-IME_HEADERS := src/fcitx4/connection.h include/boxrig/ime.h src/ime/client.h src/ime/client_private.h src/ime/source.h src/ime/preedit.h
-IME_OBJECTS := $(BUILD_DIR)/ime/client.o $(BUILD_DIR)/ime/detect.o $(BUILD_DIR)/ime/ibus.o $(BUILD_DIR)/ime/fcitx5.o $(BUILD_DIR)/ime/fcitx4.o $(BUILD_DIR)/ime/fcitx4_connection.o $(BUILD_DIR)/ime/source.o $(BUILD_DIR)/ime/preedit.o
-GTK3_OBJECTS += $(IME_OBJECTS) $(BUILD_DIR)/gtk3/ime_probe.o
-GTK4_OBJECTS += $(IME_OBJECTS) $(BUILD_DIR)/gtk4/ime_probe.o
-WAYLAND_HEADERS := include/boxrig/wayland.h include/boxrig/ime.h
-OPENGL_RENDERER_HEADERS := include/boxrig/render/opengl.h include/boxrig/render/runtime.h
-WAYLAND_OPENGL_HEADERS := $(wildcard include/boxrig/wayland/*.h)
-WAYLAND_PROTOCOL_DIR := $(BUILD_DIR)/generated/wayland
-WAYLAND_VIEWPORTER_HEADER := $(WAYLAND_PROTOCOL_DIR)/viewporter-client-protocol.h
-WAYLAND_VIEWPORTER_SERVER_HEADER := $(WAYLAND_PROTOCOL_DIR)/viewporter-server-protocol.h
-WAYLAND_VIEWPORTER_SOURCE := $(WAYLAND_PROTOCOL_DIR)/viewporter-protocol.c
-WAYLAND_FRACTIONAL_SCALE_HEADER := $(WAYLAND_PROTOCOL_DIR)/fractional-scale-v1-client-protocol.h
-WAYLAND_FRACTIONAL_SCALE_SERVER_HEADER := $(WAYLAND_PROTOCOL_DIR)/fractional-scale-v1-server-protocol.h
-WAYLAND_FRACTIONAL_SCALE_SOURCE := $(WAYLAND_PROTOCOL_DIR)/fractional-scale-v1-protocol.c
-WAYLAND_XDG_SHELL_HEADER := $(WAYLAND_PROTOCOL_DIR)/xdg-shell-client-protocol.h
-WAYLAND_XDG_SHELL_SOURCE := $(WAYLAND_PROTOCOL_DIR)/xdg-shell-protocol.c
-WAYLAND_XDG_DECORATION_HEADER := $(WAYLAND_PROTOCOL_DIR)/xdg-decoration-v1-client-protocol.h
-WAYLAND_XDG_DECORATION_SOURCE := $(WAYLAND_PROTOCOL_DIR)/xdg-decoration-v1-protocol.c
-WAYLAND_TEXT_INPUT_HEADER := $(WAYLAND_PROTOCOL_DIR)/text-input-v3-client-protocol.h
-WAYLAND_TEXT_INPUT_SERVER_HEADER := $(WAYLAND_PROTOCOL_DIR)/text-input-v3-server-protocol.h
-WAYLAND_TEXT_INPUT_SOURCE := $(WAYLAND_PROTOCOL_DIR)/text-input-v3-protocol.c
-WAYLAND_PRIMARY_SELECTION_HEADER := $(WAYLAND_PROTOCOL_DIR)/primary-selection-v1-client-protocol.h
-WAYLAND_PRIMARY_SELECTION_SERVER_HEADER := $(WAYLAND_PROTOCOL_DIR)/primary-selection-v1-server-protocol.h
-WAYLAND_PRIMARY_SELECTION_SOURCE := $(WAYLAND_PROTOCOL_DIR)/primary-selection-v1-protocol.c
-WAYLAND_GENERATED_HEADERS := $(WAYLAND_VIEWPORTER_HEADER) $(WAYLAND_FRACTIONAL_SCALE_HEADER) \
-	$(WAYLAND_TEXT_INPUT_HEADER) $(WAYLAND_PRIMARY_SELECTION_HEADER)
-WAYLAND_GENERATED_SOURCES := $(WAYLAND_VIEWPORTER_SOURCE) $(WAYLAND_FRACTIONAL_SCALE_SOURCE) \
-	$(WAYLAND_TEXT_INPUT_SOURCE) $(WAYLAND_PRIMARY_SELECTION_SOURCE)
-WAYLAND_SOURCES := $(wildcard src/wayland/*.c)
-WAYLAND_PRIVATE_HEADERS := $(wildcard src/wayland/*.h)
-WAYLAND_OBJECTS := $(patsubst src/wayland/%.c,$(BUILD_DIR)/wayland/%.o,$(WAYLAND_SOURCES)) \
-	$(BUILD_DIR)/wayland/pangocairo_renderer.o \
-	$(BUILD_DIR)/wayland/viewporter-protocol.o \
-	$(BUILD_DIR)/wayland/fractional-scale-v1-protocol.o \
-	$(BUILD_DIR)/wayland/text-input-v3-protocol.o \
-	$(BUILD_DIR)/wayland/primary-selection-v1-protocol.o
-WAYLAND_OBJECTS += $(IME_OBJECTS) $(PANGO_CANDIDATE_OBJECT)
-WAYLAND_OBJECTS += $(BUILD_DIR)/background_effect/wayland.o $(BUILD_DIR)/background_effect/protocol.o
-UTF8PROC_SOURCE := deps/utf8proc/utf8proc.c
-UTF8PROC_OBJECT := $(if $(filter BOXRIG_FEATURE_COMPACT_CELLS=0,$(BOXRIG_FEATURE_SETTINGS)),$(BUILD_DIR)/core/utf8proc.o)
-ZLIB_SOURCES := deps/zlib/adler32.c deps/zlib/compress.c deps/zlib/crc32.c \
-	deps/zlib/deflate.c deps/zlib/infback.c deps/zlib/inffast.c \
-	deps/zlib/inflate.c deps/zlib/inftrees.c deps/zlib/trees.c \
-	deps/zlib/uncompr.c deps/zlib/zutil.c
-LIBPNG_SOURCES := deps/libpng/png.c deps/libpng/pngerror.c \
-	deps/libpng/pngget.c deps/libpng/pngmem.c deps/libpng/pngpread.c \
-	deps/libpng/pngread.c deps/libpng/pngrio.c deps/libpng/pngrtran.c \
-	deps/libpng/pngrutil.c deps/libpng/pngset.c deps/libpng/pngtrans.c \
-	deps/libpng/pngwio.c deps/libpng/pngwrite.c deps/libpng/pngwtran.c \
-	deps/libpng/pngwutil.c
-# libpng selects NEON from target compiler macros; the ARM sources use the same
-# guards, so they must accompany the generic decoder even in cross builds.
-LIBPNG_SOURCES += deps/libpng/arm/arm_init.c \
-	deps/libpng/arm/filter_neon_intrinsics.c deps/libpng/arm/palette_neon_intrinsics.c
-ifneq ($(filter BOXRIG_FEATURE_KITTY_GRAPHICS=0,$(BOXRIG_FEATURE_SETTINGS)),)
-LIBPNG_SOURCES :=
-ifeq ($(filter BOXRIG_FEATURE_HISTORY_DEFLATE=1 BOXRIG_FEATURE_CHECKPOINT=1,$(BOXRIG_FEATURE_SETTINGS)),)
-ZLIB_SOURCES :=
-endif
-endif
-ZLIB_OBJECTS := $(patsubst deps/zlib/%.c,$(BUILD_DIR)/deps/zlib/%.o,$(ZLIB_SOURCES))
-LIBPNG_OBJECTS := $(patsubst deps/libpng/%.c,$(BUILD_DIR)/deps/libpng/%.o,$(LIBPNG_SOURCES))
-CORE_PUBLIC_HEADERS := include/boxrig/config.h include/boxrig/terminal.h include/boxrig/regex.h include/boxrig/status.h
-CORE_SDK_HEADERS = $(filter-out include/boxrig/config.h,$(CORE_PUBLIC_HEADERS)) $(SDK_CONFIG)
-CORE_HEADERS := src/core/log_controls.h src/core/checkpoint_internal.h src/core/codec.h $(CORE_PUBLIC_HEADERS) src/core/dcs.h src/core/graphics.h src/core/parser.h src/core/regex.h src/core/terminal_internal.h src/core/unicode.h
-LIBRARY := $(BUILD_DIR)/libboxrig.a
-UI_LIBRARY := $(BUILD_DIR)/libboxrig-ui.a
-SESSION_LIBRARY := $(BUILD_DIR)/libboxrig-session.a
-POSIX_LIBRARY := $(BUILD_DIR)/libboxrig-posix.a
-X11_LIBRARY := $(BUILD_DIR)/libboxrig-x11.a
-GTK4_LIBRARY := $(BUILD_DIR)/libboxrig-gtk4.a
-GTK3_LIBRARY := $(BUILD_DIR)/libboxrig-gtk3.a
-WAYLAND_LIBRARY := $(BUILD_DIR)/libboxrig-wayland.a
-OPENGL_RENDERER_SOURCES := $(wildcard src/opengl/*.c)
-OPENGL_RENDERER_OBJECTS := $(patsubst src/opengl/%.c,$(BUILD_DIR)/opengl/%.o,$(OPENGL_RENDERER_SOURCES))
-OPENGL_RENDERER_OBJECTS += $(PANGO_CANDIDATE_OBJECT)
-OPENGL_RENDERER_LIBRARY := $(BUILD_DIR)/libboxrig-render-ogl.a
-ifeq ($(GTK_OPENGL),1)
-# The candidate painter is already included for the Cairo backend.
-GTK3_OBJECTS += $(BUILD_DIR)/gtk3/gl_area.o $(BUILD_DIR)/gtk3/gl_surface.o $(filter-out $(PANGO_CANDIDATE_OBJECT),$(OPENGL_RENDERER_OBJECTS))
-GTK4_OBJECTS += $(BUILD_DIR)/gtk4/gl_area.o $(BUILD_DIR)/gtk4/gl_surface.o $(filter-out $(PANGO_CANDIDATE_OBJECT),$(OPENGL_RENDERER_OBJECTS))
-endif
-X11_OPENGL_SOURCES := $(wildcard src/x11_opengl/*.c)
-X11_OPENGL_OBJECTS := $(patsubst src/x11_opengl/%.c,$(BUILD_DIR)/x11_opengl/%.o,$(X11_OPENGL_SOURCES))
-X11_OPENGL_LIBRARY := $(BUILD_DIR)/libboxrig-x11-ogl.a
-WAYLAND_OPENGL_SOURCES := $(wildcard src/wayland_opengl/*.c)
-WAYLAND_OPENGL_OBJECTS := $(patsubst src/wayland_opengl/%.c,$(BUILD_DIR)/wayland_opengl/%.o,$(WAYLAND_OPENGL_SOURCES))
-WAYLAND_OPENGL_LIBRARY := $(BUILD_DIR)/libboxrig-wayland-ogl.a
-GTK4_PKG_CONFIG := $(if $(filter 0,$(GTK_OPENGL)),pkgconfig/cairo/boxrig-gtk4.pc,pkgconfig/boxrig-gtk4.pc)
-GTK3_PKG_CONFIG := $(if $(filter 0,$(GTK_OPENGL)),pkgconfig/cairo/boxrig-gtk3.pc,pkgconfig/boxrig-gtk3.pc)
-WAYLAND_PKG_CONFIG := pkgconfig/boxrig-wayland.pc
-OPENGL_RENDERER_PKG_CONFIG := pkgconfig/boxrig-render-ogl.pc
-X11_OPENGL_PKG_CONFIG := pkgconfig/boxrig-x11-ogl.pc
-WAYLAND_OPENGL_PKG_CONFIG := pkgconfig/boxrig-wayland-ogl.pc
 TEST_BINARY := $(BUILD_DIR)/tests/test_terminal
 TEXT_WORKLOAD_MEASUREMENT_BINARY := \
 	$(TEXT_MEASUREMENT_BUILD_DIR)/measure_text_workloads
@@ -673,32 +398,6 @@ WAYLAND_EXAMPLE_SOURCES := examples/boxrig_term/wayland/main.c \
 	examples/boxrig_term/common/scrollbar_demo.c \
 	examples/boxrig_term/common/link_gesture.c \
 	$(POSIX_URI_OBJECT)
-MINGW_AMD64_BUILD_DIR := $(BUILD_DIR)/win32/amd64
-MINGW_I686_BUILD_DIR := $(BUILD_DIR)/win32/i686
-MINGW_AMD64_CORE_OBJECTS := $(patsubst src/core/%.c,$(MINGW_AMD64_BUILD_DIR)/core/%.o,$(CORE_SOURCES))
-MINGW_I686_CORE_OBJECTS := $(patsubst src/core/%.c,$(MINGW_I686_BUILD_DIR)/core/%.o,$(CORE_SOURCES))
-MINGW_AMD64_UI_OBJECTS := $(patsubst src/ui/%.c,$(MINGW_AMD64_BUILD_DIR)/ui/%.o,$(UI_SOURCES))
-MINGW_I686_UI_OBJECTS := $(patsubst src/ui/%.c,$(MINGW_I686_BUILD_DIR)/ui/%.o,$(UI_SOURCES))
-MINGW_AMD64_SESSION_OBJECTS := $(patsubst src/session/%.c,$(MINGW_AMD64_BUILD_DIR)/session/%.o,$(SESSION_SOURCES))
-MINGW_I686_SESSION_OBJECTS := $(patsubst src/session/%.c,$(MINGW_I686_BUILD_DIR)/session/%.o,$(SESSION_SOURCES))
-WIN32_SOURCES := $(wildcard src/win32/*.c)
-WIN32_HEADERS := include/boxrig/win32.h $(wildcard include/boxrig/win32/*.h)
-MINGW_AMD64_WIN32_OBJECTS := $(patsubst src/win32/%.c,$(MINGW_AMD64_BUILD_DIR)/win32/%.o,$(WIN32_SOURCES))
-MINGW_I686_WIN32_OBJECTS := $(patsubst src/win32/%.c,$(MINGW_I686_BUILD_DIR)/win32/%.o,$(WIN32_SOURCES))
-MINGW_AMD64_UTF8PROC_OBJECT := $(if $(filter BOXRIG_FEATURE_COMPACT_CELLS=0,$(BOXRIG_FEATURE_SETTINGS)),$(MINGW_AMD64_BUILD_DIR)/core/utf8proc.o)
-MINGW_I686_UTF8PROC_OBJECT := $(if $(filter BOXRIG_FEATURE_COMPACT_CELLS=0,$(BOXRIG_FEATURE_SETTINGS)),$(MINGW_I686_BUILD_DIR)/core/utf8proc.o)
-MINGW_AMD64_ZLIB_OBJECTS := $(patsubst deps/zlib/%.c,$(MINGW_AMD64_BUILD_DIR)/deps/zlib/%.o,$(ZLIB_SOURCES))
-MINGW_I686_ZLIB_OBJECTS := $(patsubst deps/zlib/%.c,$(MINGW_I686_BUILD_DIR)/deps/zlib/%.o,$(ZLIB_SOURCES))
-MINGW_AMD64_LIBPNG_OBJECTS := $(patsubst deps/libpng/%.c,$(MINGW_AMD64_BUILD_DIR)/deps/libpng/%.o,$(LIBPNG_SOURCES))
-MINGW_I686_LIBPNG_OBJECTS := $(patsubst deps/libpng/%.c,$(MINGW_I686_BUILD_DIR)/deps/libpng/%.o,$(LIBPNG_SOURCES))
-MINGW_AMD64_LIBRARY := $(MINGW_AMD64_BUILD_DIR)/libboxrig.a
-MINGW_I686_LIBRARY := $(MINGW_I686_BUILD_DIR)/libboxrig.a
-MINGW_AMD64_UI_LIBRARY := $(MINGW_AMD64_BUILD_DIR)/libboxrig-ui.a
-MINGW_I686_UI_LIBRARY := $(MINGW_I686_BUILD_DIR)/libboxrig-ui.a
-MINGW_AMD64_SESSION_LIBRARY := $(MINGW_AMD64_BUILD_DIR)/libboxrig-session.a
-MINGW_I686_SESSION_LIBRARY := $(MINGW_I686_BUILD_DIR)/libboxrig-session.a
-MINGW_AMD64_WIN32_LIBRARY := $(MINGW_AMD64_BUILD_DIR)/libboxrig-win32.a
-MINGW_I686_WIN32_LIBRARY := $(MINGW_I686_BUILD_DIR)/libboxrig-win32.a
 MINGW_AMD64_CORE_TEST := $(MINGW_AMD64_BUILD_DIR)/tests/test_terminal.exe
 MINGW_I686_CORE_TEST := $(MINGW_I686_BUILD_DIR)/tests/test_terminal.exe
 MINGW_AMD64_GRAPHICS_TEST := $(MINGW_AMD64_BUILD_DIR)/tests/test_graphics.exe
@@ -751,35 +450,6 @@ MINGW_AMD64_SAMPLE_TEST := $(MINGW_AMD64_BUILD_DIR)/tests/test_win32_sample.exe
 MINGW_I686_SAMPLE_TEST := $(MINGW_I686_BUILD_DIR)/tests/test_win32_sample.exe
 MINGW_AMD64_NOTIFICATION_EXAMPLE := $(MINGW_AMD64_BUILD_DIR)/boxrig-win32-notification-test.exe
 MINGW_I686_NOTIFICATION_EXAMPLE := $(MINGW_I686_BUILD_DIR)/boxrig-win32-notification-test.exe
-MINGW_AMD64_EXAMPLE_CONPTY_ASSETS := \
-	$(BUILD_DIR)/boxrig_term/win32/amd64/conpty.dll \
-	$(BUILD_DIR)/boxrig_term/win32/amd64/LICENSE.conpty.txt \
-	$(BUILD_DIR)/boxrig_term/win32/amd64/x64/OpenConsole.exe \
-	$(BUILD_DIR)/boxrig_term/win32/amd64/arm64/OpenConsole.exe
-MINGW_I686_EXAMPLE_CONPTY_ASSETS := \
-	$(BUILD_DIR)/boxrig_term/win32/i686/conpty.dll \
-	$(BUILD_DIR)/boxrig_term/win32/i686/LICENSE.conpty.txt \
-	$(BUILD_DIR)/boxrig_term/win32/i686/x86/OpenConsole.exe \
-	$(BUILD_DIR)/boxrig_term/win32/i686/x64/OpenConsole.exe \
-	$(BUILD_DIR)/boxrig_term/win32/i686/arm64/OpenConsole.exe
-MINGW_AMD64_BUILD_CONPTY_ASSETS := \
-	$(MINGW_AMD64_BUILD_DIR)/conpty.dll \
-	$(MINGW_AMD64_BUILD_DIR)/x64/OpenConsole.exe \
-	$(MINGW_AMD64_BUILD_DIR)/arm64/OpenConsole.exe
-MINGW_I686_BUILD_CONPTY_ASSETS := \
-	$(MINGW_I686_BUILD_DIR)/conpty.dll \
-	$(MINGW_I686_BUILD_DIR)/x86/OpenConsole.exe \
-	$(MINGW_I686_BUILD_DIR)/x64/OpenConsole.exe \
-	$(MINGW_I686_BUILD_DIR)/arm64/OpenConsole.exe
-MINGW_AMD64_TEST_CONPTY_ASSETS := \
-	$(MINGW_AMD64_BUILD_DIR)/tests/conpty.dll \
-	$(MINGW_AMD64_BUILD_DIR)/tests/x64/OpenConsole.exe \
-	$(MINGW_AMD64_BUILD_DIR)/tests/arm64/OpenConsole.exe
-MINGW_I686_TEST_CONPTY_ASSETS := \
-	$(MINGW_I686_BUILD_DIR)/tests/conpty.dll \
-	$(MINGW_I686_BUILD_DIR)/tests/x86/OpenConsole.exe \
-	$(MINGW_I686_BUILD_DIR)/tests/x64/OpenConsole.exe \
-	$(MINGW_I686_BUILD_DIR)/tests/arm64/OpenConsole.exe
 WIN32_EXAMPLE_SOURCES := examples/boxrig_term/win32/main.c \
 	examples/boxrig_term/win32/arguments.c \
 	examples/boxrig_term/win32/application.c \
@@ -817,63 +487,6 @@ WINE_RUN := env WINEARCH=win64 WINEDEBUG=-all \
 	$(WINESERVER) -w >/dev/null 2>&1 || true; \
 	exit $$wine_status' boxrig-wine-run
 
-define verify_archive_members
-	@if test -f $(1); then \
-		actual="$$($(2) t $(1) | tr '\n' ' ')"; \
-		expected="$(notdir $(3)) "; \
-		if test "$$actual" != "$$expected"; then \
-			$(RM) $(1); \
-			$(2) rcs $(1) $(3); \
-		fi; \
-	fi
-endef
-
-
-# Optional Win32 OpenGL packages; software-only targets keep their imports.
-.PHONY: win32-opengl install-win32-opengl-amd64 install-win32-opengl-i686
-win32-opengl: win32-opengl-amd64 win32-opengl-i686
-
-MINGW_AMD64_OGL_OBJECTS := $(MINGW_AMD64_BUILD_DIR)/opengl/runtime.o $(MINGW_AMD64_BUILD_DIR)/opengl/renderer.o $(MINGW_AMD64_BUILD_DIR)/opengl/text_provider.o
-MINGW_AMD64_WGL_OBJECTS := $(MINGW_AMD64_BUILD_DIR)/wgl/binding.o $(MINGW_AMD64_BUILD_DIR)/wgl/surface.o $(MINGW_AMD64_BUILD_DIR)/wgl/component.o
-MINGW_AMD64_OGL_LIBRARY := $(MINGW_AMD64_BUILD_DIR)/libboxrig-render-ogl.a
-MINGW_AMD64_WGL_LIBRARY := $(MINGW_AMD64_BUILD_DIR)/libboxrig-win32-ogl.a
-MINGW_AMD64_OGL_DLL := $(MINGW_AMD64_BUILD_DIR)/boxrig-render-ogl.dll
-MINGW_AMD64_WGL_DLL := $(MINGW_AMD64_BUILD_DIR)/boxrig-win32-ogl.dll
-.PHONY: win32-opengl-amd64
-win32-opengl-amd64: $(MINGW_AMD64_OGL_LIBRARY) $(MINGW_AMD64_WGL_LIBRARY) $(MINGW_AMD64_OGL_DLL) $(MINGW_AMD64_WGL_DLL)
-
-$(MINGW_AMD64_BUILD_DIR)/opengl/%.o: src/opengl/%.c src/opengl/runtime.h src/opengl/renderer.h src/opengl/text_provider.h $(OPENGL_RENDERER_HEADERS)
-	mkdir -p $(@D)
-	$(MINGW_AMD64_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_UI_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_AMD64_BUILD_DIR)/opengl/text_provider.o: src/win32_opengl/text_provider.c src/win32/text_private.h src/win32/renderer_private.h src/opengl/text_provider.h $(OPENGL_RENDERER_HEADERS)
-	mkdir -p $(@D)
-	$(MINGW_AMD64_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_UI_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_AMD64_BUILD_DIR)/wgl/%.o: src/win32_opengl/%.c src/win32_opengl/surface_private.h include/boxrig/win32/wgl.h include/boxrig/win32/opengl.h $(OPENGL_RENDERER_HEADERS)
-	mkdir -p $(@D)
-	$(MINGW_AMD64_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_UI_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_AMD64_OGL_LIBRARY): $(MINGW_AMD64_OGL_OBJECTS)
-	rm -f $@
-	$(MINGW_AMD64_AR) rcs $@ $^
-
-$(MINGW_AMD64_WGL_LIBRARY): $(MINGW_AMD64_WGL_OBJECTS)
-	rm -f $@
-	$(MINGW_AMD64_AR) rcs $@ $^
-
-$(MINGW_AMD64_OGL_DLL): $(MINGW_AMD64_OGL_OBJECTS) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) packaging/win32/boxrig-render-ogl.def
-	$(MINGW_AMD64_CC) -shared -static-libgcc $(MINGW_AMD64_OGL_OBJECTS) packaging/win32/boxrig-render-ogl.def $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(WIN32_RENDERER_LIBS) -lm -Wl,--out-implib,$(MINGW_AMD64_BUILD_DIR)/libboxrig-render-ogl.dll.a -o $@
-
-$(MINGW_AMD64_BUILD_DIR)/libboxrig-render-ogl.dll.a: $(MINGW_AMD64_OGL_DLL)
-	@test -f $@ || { rm -f $<; $(MAKE) $<; }
-
-$(MINGW_AMD64_WGL_DLL): $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(MINGW_AMD64_WGL_OBJECTS) $(MINGW_AMD64_BUILD_DIR)/libboxrig-render-ogl.dll.a packaging/win32/boxrig-win32-ogl.def
-	$(MINGW_AMD64_CC) -shared -static-libgcc $(MINGW_AMD64_WGL_OBJECTS) packaging/win32/boxrig-win32-ogl.def $(MINGW_AMD64_BUILD_DIR)/libboxrig-render-ogl.dll.a $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(WIN32_RENDERER_LIBS) -lcomctl32 -lopengl32 -lgdi32 -luser32 -Wl,--out-implib,$(MINGW_AMD64_BUILD_DIR)/libboxrig-win32-ogl.dll.a -o $@
-
-$(MINGW_AMD64_BUILD_DIR)/libboxrig-win32-ogl.dll.a: $(MINGW_AMD64_WGL_DLL)
-	@test -f $@ || { rm -f $<; $(MAKE) $<; }
-
 install-win32-opengl-amd64: win32-opengl-amd64 $(MINGW_AMD64_BUILD_DIR)/libboxrig-render-ogl.dll.a $(MINGW_AMD64_BUILD_DIR)/libboxrig-win32-ogl.dll.a
 	$(INSTALL) -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PKGCONFIGDIR) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui $(DESTDIR)$(INCLUDEDIR)/boxrig/render $(DESTDIR)$(INCLUDEDIR)/boxrig/win32
 	$(INSTALL) -m 644 $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(MINGW_AMD64_OGL_LIBRARY) $(MINGW_AMD64_WGL_LIBRARY) $(MINGW_AMD64_BUILD_DIR)/libboxrig-render-ogl.dll.a $(MINGW_AMD64_BUILD_DIR)/libboxrig-win32-ogl.dll.a $(DESTDIR)$(LIBDIR)
@@ -884,47 +497,6 @@ install-win32-opengl-amd64: win32-opengl-amd64 $(MINGW_AMD64_BUILD_DIR)/libboxri
 	$(INSTALL) -m 644 $(filter-out include/boxrig/win32/d3d11_component.h,$(wildcard include/boxrig/win32/*.h)) $(DESTDIR)$(INCLUDEDIR)/boxrig/win32
 	$(INSTALL) -m 644 packaging/win32/boxrig-render-ogl.pc packaging/win32/boxrig-win32-ogl.pc $(DESTDIR)$(PKGCONFIGDIR)
 	$(INSTALL) -m 644 examples/win32/renderer.c $(DESTDIR)$(PREFIX)/share/boxrig/examples/win32
-
-MINGW_I686_OGL_OBJECTS := $(MINGW_I686_BUILD_DIR)/opengl/runtime.o $(MINGW_I686_BUILD_DIR)/opengl/renderer.o $(MINGW_I686_BUILD_DIR)/opengl/text_provider.o
-MINGW_I686_WGL_OBJECTS := $(MINGW_I686_BUILD_DIR)/wgl/binding.o $(MINGW_I686_BUILD_DIR)/wgl/surface.o $(MINGW_I686_BUILD_DIR)/wgl/component.o
-MINGW_I686_OGL_LIBRARY := $(MINGW_I686_BUILD_DIR)/libboxrig-render-ogl.a
-MINGW_I686_WGL_LIBRARY := $(MINGW_I686_BUILD_DIR)/libboxrig-win32-ogl.a
-MINGW_I686_OGL_DLL := $(MINGW_I686_BUILD_DIR)/boxrig-render-ogl.dll
-MINGW_I686_WGL_DLL := $(MINGW_I686_BUILD_DIR)/boxrig-win32-ogl.dll
-.PHONY: win32-opengl-i686
-win32-opengl-i686: $(MINGW_I686_OGL_LIBRARY) $(MINGW_I686_WGL_LIBRARY) $(MINGW_I686_OGL_DLL) $(MINGW_I686_WGL_DLL)
-
-$(MINGW_I686_BUILD_DIR)/opengl/%.o: src/opengl/%.c src/opengl/runtime.h src/opengl/renderer.h src/opengl/text_provider.h $(OPENGL_RENDERER_HEADERS)
-	mkdir -p $(@D)
-	$(MINGW_I686_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_UI_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_I686_BUILD_DIR)/opengl/text_provider.o: src/win32_opengl/text_provider.c src/win32/text_private.h src/win32/renderer_private.h src/opengl/text_provider.h $(OPENGL_RENDERER_HEADERS)
-	mkdir -p $(@D)
-	$(MINGW_I686_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_UI_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_I686_BUILD_DIR)/wgl/%.o: src/win32_opengl/%.c src/win32_opengl/surface_private.h include/boxrig/win32/wgl.h include/boxrig/win32/opengl.h $(OPENGL_RENDERER_HEADERS)
-	mkdir -p $(@D)
-	$(MINGW_I686_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_UI_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_I686_OGL_LIBRARY): $(MINGW_I686_OGL_OBJECTS)
-	rm -f $@
-	$(MINGW_I686_AR) rcs $@ $^
-
-$(MINGW_I686_WGL_LIBRARY): $(MINGW_I686_WGL_OBJECTS)
-	rm -f $@
-	$(MINGW_I686_AR) rcs $@ $^
-
-$(MINGW_I686_OGL_DLL): $(MINGW_I686_OGL_OBJECTS) $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) packaging/win32/boxrig-render-ogl.def
-	$(MINGW_I686_CC) -shared -static-libgcc $(MINGW_I686_OGL_OBJECTS) packaging/win32/boxrig-render-ogl.def $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(WIN32_RENDERER_LIBS) -lm -Wl,--out-implib,$(MINGW_I686_BUILD_DIR)/libboxrig-render-ogl.dll.a -o $@
-
-$(MINGW_I686_BUILD_DIR)/libboxrig-render-ogl.dll.a: $(MINGW_I686_OGL_DLL)
-	@test -f $@ || { rm -f $<; $(MAKE) $<; }
-
-$(MINGW_I686_WGL_DLL): $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(MINGW_I686_WGL_OBJECTS) $(MINGW_I686_BUILD_DIR)/libboxrig-render-ogl.dll.a packaging/win32/boxrig-win32-ogl.def
-	$(MINGW_I686_CC) -shared -static-libgcc $(MINGW_I686_WGL_OBJECTS) packaging/win32/boxrig-win32-ogl.def $(MINGW_I686_BUILD_DIR)/libboxrig-render-ogl.dll.a $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(WIN32_RENDERER_LIBS) -lcomctl32 -lopengl32 -lgdi32 -luser32 -Wl,--out-implib,$(MINGW_I686_BUILD_DIR)/libboxrig-win32-ogl.dll.a -o $@
-
-$(MINGW_I686_BUILD_DIR)/libboxrig-win32-ogl.dll.a: $(MINGW_I686_WGL_DLL)
-	@test -f $@ || { rm -f $<; $(MAKE) $<; }
 
 install-win32-opengl-i686: win32-opengl-i686 $(MINGW_I686_BUILD_DIR)/libboxrig-render-ogl.dll.a $(MINGW_I686_BUILD_DIR)/libboxrig-win32-ogl.dll.a
 	$(INSTALL) -d $(DESTDIR)$(LIBDIR) $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PKGCONFIGDIR) $(DESTDIR)$(INCLUDEDIR)/boxrig/ui $(DESTDIR)$(INCLUDEDIR)/boxrig/render $(DESTDIR)$(INCLUDEDIR)/boxrig/win32
@@ -1909,523 +1481,11 @@ $(GTK3_GESTAMENT_INSTALL_STAMP): $(GTK3_GESTAMENT_PACKAGE_FILES)
 	cd $(GTK3_GESTAMENT_TEST_DIR) && npm ci --ignore-scripts
 	test -f $@
 
-.PHONY: conpty-runtime-assets
-conpty-runtime-assets: $(MINGW_AMD64_EXAMPLE_CONPTY_ASSETS) $(MINGW_I686_EXAMPLE_CONPTY_ASSETS) \
-	$(MINGW_AMD64_BUILD_CONPTY_ASSETS) $(MINGW_I686_BUILD_CONPTY_ASSETS) \
-	$(MINGW_AMD64_TEST_CONPTY_ASSETS) $(MINGW_I686_TEST_CONPTY_ASSETS)
-
-$(CONPTY_PACKAGE): | $(CONPTY_BUILD_DIR)
-	curl --fail --location --retry 2 '$(CONPTY_PACKAGE_URL)' --output '$@.tmp'
-	printf '%s  %s\n' '$(CONPTY_PACKAGE_SHA256)' '$@.tmp' | sha256sum -c -
-	mv '$@.tmp' '$@'
-
-$(CONPTY_VERIFIED): $(CONPTY_PACKAGE) Makefile | $(CONPTY_BUILD_DIR)
-	printf '%s  %s\n' '$(CONPTY_PACKAGE_SHA256)' '$(CONPTY_PACKAGE)' | sha256sum -c -
-	touch $@
-
-$(CONPTY_AMD64_DLL): $(CONPTY_VERIFIED) | $(CONPTY_BUILD_DIR)/amd64
-	unzip -p $(CONPTY_PACKAGE) runtimes/win-x64/native/conpty.dll > $@
-
-$(CONPTY_I686_DLL): $(CONPTY_VERIFIED) | $(CONPTY_BUILD_DIR)/i686
-	unzip -p $(CONPTY_PACKAGE) runtimes/win-x86/native/conpty.dll > $@
-
-$(CONPTY_X86_HOST): $(CONPTY_VERIFIED) | $(CONPTY_BUILD_DIR)/hosts/x86
-	unzip -p $(CONPTY_PACKAGE) build/native/runtimes/x86/OpenConsole.exe > $@
-
-$(CONPTY_X64_HOST): $(CONPTY_VERIFIED) | $(CONPTY_BUILD_DIR)/hosts/x64
-	unzip -p $(CONPTY_PACKAGE) build/native/runtimes/x64/OpenConsole.exe > $@
-
-$(CONPTY_ARM64_HOST): $(CONPTY_VERIFIED) | $(CONPTY_BUILD_DIR)/hosts/arm64
-	unzip -p $(CONPTY_PACKAGE) build/native/runtimes/arm64/OpenConsole.exe > $@
-
-$(BUILD_DIR)/boxrig_term/win32/amd64/conpty.dll \
-$(MINGW_AMD64_BUILD_DIR)/conpty.dll \
-$(MINGW_AMD64_BUILD_DIR)/tests/conpty.dll: $(CONPTY_AMD64_DLL) | \
-	$(BUILD_DIR)/boxrig_term/win32/amd64 $(MINGW_AMD64_BUILD_DIR) \
-	$(MINGW_AMD64_BUILD_DIR)/tests
-	cp $< $@
-
-$(BUILD_DIR)/boxrig_term/win32/i686/conpty.dll \
-$(MINGW_I686_BUILD_DIR)/conpty.dll \
-$(MINGW_I686_BUILD_DIR)/tests/conpty.dll: $(CONPTY_I686_DLL) | \
-	$(BUILD_DIR)/boxrig_term/win32/i686 $(MINGW_I686_BUILD_DIR) \
-	$(MINGW_I686_BUILD_DIR)/tests
-	cp $< $@
-
-$(BUILD_DIR)/boxrig_term/win32/i686/x86/OpenConsole.exe \
-$(MINGW_I686_BUILD_DIR)/x86/OpenConsole.exe \
-$(MINGW_I686_BUILD_DIR)/tests/x86/OpenConsole.exe: $(CONPTY_X86_HOST) | \
-	$(BUILD_DIR)/boxrig_term/win32/i686/x86 $(MINGW_I686_BUILD_DIR)/x86 \
-	$(MINGW_I686_BUILD_DIR)/tests/x86
-	cp $< $@
-
-$(BUILD_DIR)/boxrig_term/win32/amd64/x64/OpenConsole.exe \
-$(MINGW_AMD64_BUILD_DIR)/x64/OpenConsole.exe \
-$(MINGW_AMD64_BUILD_DIR)/tests/x64/OpenConsole.exe \
-$(BUILD_DIR)/boxrig_term/win32/i686/x64/OpenConsole.exe \
-$(MINGW_I686_BUILD_DIR)/x64/OpenConsole.exe \
-$(MINGW_I686_BUILD_DIR)/tests/x64/OpenConsole.exe: $(CONPTY_X64_HOST) | \
-	$(BUILD_DIR)/boxrig_term/win32/amd64/x64 \
-	$(MINGW_AMD64_BUILD_DIR)/x64 $(MINGW_AMD64_BUILD_DIR)/tests/x64 \
-	$(BUILD_DIR)/boxrig_term/win32/i686/x64 \
-	$(MINGW_I686_BUILD_DIR)/x64 $(MINGW_I686_BUILD_DIR)/tests/x64
-	cp $< $@
-
-$(BUILD_DIR)/boxrig_term/win32/amd64/arm64/OpenConsole.exe \
-$(MINGW_AMD64_BUILD_DIR)/arm64/OpenConsole.exe \
-$(MINGW_AMD64_BUILD_DIR)/tests/arm64/OpenConsole.exe \
-$(BUILD_DIR)/boxrig_term/win32/i686/arm64/OpenConsole.exe \
-$(MINGW_I686_BUILD_DIR)/arm64/OpenConsole.exe \
-$(MINGW_I686_BUILD_DIR)/tests/arm64/OpenConsole.exe: $(CONPTY_ARM64_HOST) | \
-	$(BUILD_DIR)/boxrig_term/win32/amd64/arm64 \
-	$(MINGW_AMD64_BUILD_DIR)/arm64 $(MINGW_AMD64_BUILD_DIR)/tests/arm64 \
-	$(BUILD_DIR)/boxrig_term/win32/i686/arm64 \
-	$(MINGW_I686_BUILD_DIR)/arm64 $(MINGW_I686_BUILD_DIR)/tests/arm64
-	cp $< $@
-
-
-verify-native-core-archive: $(CORE_OBJECTS) $(UTF8PROC_OBJECT) $(LIBPNG_OBJECTS) $(ZLIB_OBJECTS)
-	$(call verify_archive_members,$(LIBRARY),$(AR),$(CORE_OBJECTS) $(UTF8PROC_OBJECT) $(LIBPNG_OBJECTS) $(ZLIB_OBJECTS))
-
-verify-native-ui-archive: $(UI_OBJECTS)
-	$(call verify_archive_members,$(UI_LIBRARY),$(AR),$(UI_OBJECTS))
-
-verify-native-session-archive: $(SESSION_OBJECTS)
-	$(call verify_archive_members,$(SESSION_LIBRARY),$(AR),$(SESSION_OBJECTS))
-
-verify-native-posix-archive: $(POSIX_OBJECTS)
-	$(call verify_archive_members,$(POSIX_LIBRARY),$(AR),$(POSIX_OBJECTS))
-
-verify-native-x11-archive: $(X11_OBJECTS)
-	$(call verify_archive_members,$(X11_LIBRARY),$(AR),$(X11_OBJECTS))
-
-verify-native-x11-opengl-archive: $(X11_OPENGL_OBJECTS)
-	$(call verify_archive_members,$(X11_OPENGL_LIBRARY),$(AR),$(X11_OPENGL_OBJECTS))
-
-verify-native-gtk4-archive: $(GTK4_OBJECTS)
-	$(call verify_archive_members,$(GTK4_LIBRARY),$(AR),$(GTK4_OBJECTS))
-
-verify-native-gtk3-archive: $(GTK3_OBJECTS)
-	$(call verify_archive_members,$(GTK3_LIBRARY),$(AR),$(GTK3_OBJECTS))
-
-verify-native-wayland-archive: $(WAYLAND_OBJECTS)
-	$(call verify_archive_members,$(WAYLAND_LIBRARY),$(AR),$(WAYLAND_OBJECTS))
-
-verify-native-wayland-opengl-archive: $(WAYLAND_OPENGL_OBJECTS)
-	$(call verify_archive_members,$(WAYLAND_OPENGL_LIBRARY),$(AR),$(WAYLAND_OPENGL_OBJECTS))
-
-verify-amd64-core-archive: $(MINGW_AMD64_CORE_OBJECTS) $(MINGW_AMD64_UTF8PROC_OBJECT) $(MINGW_AMD64_LIBPNG_OBJECTS) $(MINGW_AMD64_ZLIB_OBJECTS)
-	$(call verify_archive_members,$(MINGW_AMD64_LIBRARY),$(MINGW_AMD64_AR),$(MINGW_AMD64_CORE_OBJECTS) $(MINGW_AMD64_UTF8PROC_OBJECT) $(MINGW_AMD64_LIBPNG_OBJECTS) $(MINGW_AMD64_ZLIB_OBJECTS))
-
-verify-i686-core-archive: $(MINGW_I686_CORE_OBJECTS) $(MINGW_I686_UTF8PROC_OBJECT) $(MINGW_I686_LIBPNG_OBJECTS) $(MINGW_I686_ZLIB_OBJECTS)
-	$(call verify_archive_members,$(MINGW_I686_LIBRARY),$(MINGW_I686_AR),$(MINGW_I686_CORE_OBJECTS) $(MINGW_I686_UTF8PROC_OBJECT) $(MINGW_I686_LIBPNG_OBJECTS) $(MINGW_I686_ZLIB_OBJECTS))
-
-verify-amd64-ui-archive: $(MINGW_AMD64_UI_OBJECTS)
-	$(call verify_archive_members,$(MINGW_AMD64_UI_LIBRARY),$(MINGW_AMD64_AR),$(MINGW_AMD64_UI_OBJECTS))
-
-verify-i686-ui-archive: $(MINGW_I686_UI_OBJECTS)
-	$(call verify_archive_members,$(MINGW_I686_UI_LIBRARY),$(MINGW_I686_AR),$(MINGW_I686_UI_OBJECTS))
-
-verify-amd64-session-archive: $(MINGW_AMD64_SESSION_OBJECTS)
-	$(call verify_archive_members,$(MINGW_AMD64_SESSION_LIBRARY),$(MINGW_AMD64_AR),$(MINGW_AMD64_SESSION_OBJECTS))
-
-verify-i686-session-archive: $(MINGW_I686_SESSION_OBJECTS)
-	$(call verify_archive_members,$(MINGW_I686_SESSION_LIBRARY),$(MINGW_I686_AR),$(MINGW_I686_SESSION_OBJECTS))
-
-verify-amd64-win32-archive: $(MINGW_AMD64_WIN32_OBJECTS)
-	$(call verify_archive_members,$(MINGW_AMD64_WIN32_LIBRARY),$(MINGW_AMD64_AR),$(MINGW_AMD64_WIN32_OBJECTS))
-
-verify-i686-win32-archive: $(MINGW_I686_WIN32_OBJECTS)
-	$(call verify_archive_members,$(MINGW_I686_WIN32_LIBRARY),$(MINGW_I686_AR),$(MINGW_I686_WIN32_OBJECTS))
-
-$(LIBRARY): $(CORE_OBJECTS) $(UTF8PROC_OBJECT) $(LIBPNG_OBJECTS) $(ZLIB_OBJECTS) | $(BUILD_DIR) verify-native-core-archive
-	$(RM) $@
-	$(AR) rcs $@ $^
-
-$(UI_LIBRARY): $(UI_OBJECTS) | $(BUILD_DIR) verify-native-ui-archive
-	$(RM) $@
-	$(AR) rcs $@ $^
-
-$(SESSION_LIBRARY): $(SESSION_OBJECTS) | $(BUILD_DIR) verify-native-session-archive
-	$(RM) $@
-	$(AR) rcs $@ $^
-
-$(POSIX_LIBRARY): $(POSIX_OBJECTS) | $(BUILD_DIR) verify-native-posix-archive
-	$(RM) $@
-	$(AR) rcs $@ $^
-
-$(X11_LIBRARY): $(X11_OBJECTS) | $(BUILD_DIR) verify-native-x11-archive
-	$(RM) $@
-	$(AR) rcs $@ $^
-
-$(GTK4_LIBRARY): $(GTK4_OBJECTS) | $(BUILD_DIR) verify-native-gtk4-archive
-	$(RM) $@
-	$(AR) rcs $@ $^
-
-$(GTK3_LIBRARY): $(GTK3_OBJECTS) | $(BUILD_DIR) verify-native-gtk3-archive
-	$(RM) $@
-	$(AR) rcs $@ $^
-
-$(WAYLAND_LIBRARY): $(WAYLAND_OBJECTS) | $(BUILD_DIR) verify-native-wayland-archive
-	$(RM) $@
-	$(AR) rcs $@ $^
-
-$(OPENGL_RENDERER_LIBRARY): $(OPENGL_RENDERER_OBJECTS) | $(BUILD_DIR)
-	$(RM) $@
-	$(AR) rcs $@ $^
-
-$(X11_OPENGL_LIBRARY): $(X11_OPENGL_OBJECTS) | $(BUILD_DIR) \
-		verify-native-x11-opengl-archive
-	$(RM) $@
-	$(AR) rcs $@ $^
-
-$(WAYLAND_OPENGL_LIBRARY): $(WAYLAND_OPENGL_OBJECTS) | $(BUILD_DIR) \
-		verify-native-wayland-opengl-archive
-	$(RM) $@
-	$(AR) rcs $@ $^
-
-$(BUILD_DIR)/core/%.o: src/core/%.c | $(BUILD_DIR)/core
-	$(CC) $(CPPFLAGS) $(CORE_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/ui/%.o: src/ui/%.c | $(BUILD_DIR)/ui
-	$(CC) $(CPPFLAGS) $(UI_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/ui/word_break.o: src/ui/word_break_data.inc
-
-$(BUILD_DIR)/opengl/%.o: src/opengl/%.c | $(BUILD_DIR)/opengl
-	$(CC) $(CPPFLAGS) -Isrc $(PROJECT_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		$(OPENGL_RENDERER_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/x11_opengl/%.o: src/x11_opengl/%.c | $(BUILD_DIR)/x11_opengl
-	$(CC) $(CPPFLAGS) -Isrc $(PROJECT_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		$(X11_CPPFLAGS) $(OPENGL_RENDERER_CPPFLAGS) $(CFLAGS) \
-		$(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/wayland_opengl/%.o: src/wayland_opengl/%.c \
-		$(WAYLAND_PRIVATE_HEADERS) $(WAYLAND_GENERATED_HEADERS) | \
-		$(BUILD_DIR)/wayland_opengl
-	$(CC) $(CPPFLAGS) -Isrc $(PROJECT_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		-I$(WAYLAND_PROTOCOL_DIR) $(WAYLAND_CPPFLAGS) \
-		$(WAYLAND_OPENGL_CPPFLAGS) $(PANGO_CAIRO_CPPFLAGS) $(CFLAGS) \
-		$(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/session/%.o: src/session/%.c | $(BUILD_DIR)/session
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/posix/%.o: src/posix/%.c | $(BUILD_DIR)/posix
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(POSIX_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/x11/%.o: src/x11/%.c | $(BUILD_DIR)/x11
-	$(CC) $(CPPFLAGS) $(FRONTEND_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		$(X11_CPPFLAGS) $(DBUS_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/gtk4/%.o: src/gtk4/%.c | $(BUILD_DIR)/gtk4
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		$(GTK4_CPPFLAGS) $(CFLAGS) $(GTK4_PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/gtk4/gl_%.o: src/gtk/gl_%.c src/gtk/gl_area.h src/gtk/gl_surface.h | $(BUILD_DIR)/gtk4
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		$(GTK4_CPPFLAGS) $(CFLAGS) $(GTK4_PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/gtk4/pangocairo_renderer.o: src/pangocairo/renderer.c $(PANGO_CANDIDATE_OBJECT) \
-		src/pangocairo/renderer.h src/pangocairo/renderer_private.h src/pangocairo/glyph_fit.h src/ui/glyph_fit.h \
-		src/ui/view_private.h src/ui/color_private.h | \
-		$(BUILD_DIR)/gtk4
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		$(GTK4_CPPFLAGS) $(CFLAGS) $(GTK4_PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/gtk3/%.o: src/gtk3/%.c | $(BUILD_DIR)/gtk3
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		$(GTK3_CPPFLAGS) $(CFLAGS) $(GTK3_PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/gtk3/accessible_text.o: src/gtk/accessible_text.c src/gtk/accessible_text.h src/ui/accessible.h | $(BUILD_DIR)/gtk3
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(GTK3_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/gtk3/accessible.o $(BUILD_DIR)/gtk3/terminal_widget.o: src/gtk3/accessible.h src/gtk/accessible_text.h src/ui/accessible.h
-
-$(BUILD_DIR)/gtk4/accessible_text.o: src/gtk/accessible_text.c src/gtk/accessible_text.h src/ui/accessible.h | $(BUILD_DIR)/gtk4
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(GTK4_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/gtk4/accessible.o $(BUILD_DIR)/gtk4/terminal_widget.o: src/gtk4/accessible.h src/gtk/accessible_text.h src/ui/accessible.h
-
-$(BUILD_DIR)/gtk3/gl_%.o: src/gtk/gl_%.c src/gtk/gl_area.h src/gtk/gl_surface.h | $(BUILD_DIR)/gtk3
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		$(GTK3_CPPFLAGS) $(CFLAGS) $(GTK3_PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/gtk3/pangocairo_renderer.o: src/pangocairo/renderer.c $(PANGO_CANDIDATE_OBJECT) \
-		src/pangocairo/renderer.h src/pangocairo/renderer_private.h src/pangocairo/glyph_fit.h src/ui/glyph_fit.h \
-		src/ui/view_private.h src/ui/color_private.h | \
-		$(BUILD_DIR)/gtk3
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		$(GTK3_CPPFLAGS) $(CFLAGS) $(GTK3_PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/wayland/%.o: src/wayland/%.c $(WAYLAND_PRIVATE_HEADERS) \
-		$(WAYLAND_GENERATED_HEADERS) | $(BUILD_DIR)/wayland
-	$(CC) $(CPPFLAGS) $(FRONTEND_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		-I$(WAYLAND_PROTOCOL_DIR) $(WAYLAND_CPPFLAGS) $(PANGO_CAIRO_CPPFLAGS) $(CFLAGS) \
-		$(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/wayland/pangocairo_renderer.o: src/pangocairo/renderer.c $(PANGO_CANDIDATE_OBJECT) \
-		src/pangocairo/renderer.h src/pangocairo/renderer_private.h src/pangocairo/glyph_fit.h src/ui/glyph_fit.h \
-		src/ui/view_private.h src/ui/color_private.h | \
-		$(BUILD_DIR)/wayland
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(POSIX_CPPFLAGS) \
-		$(PANGO_CAIRO_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/wayland/viewporter-protocol.o: $(WAYLAND_VIEWPORTER_SOURCE) | $(BUILD_DIR)/wayland
-	$(CC) $(CPPFLAGS) -I$(WAYLAND_PROTOCOL_DIR) $(WAYLAND_CPPFLAGS) \
-		$(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/wayland/fractional-scale-v1-protocol.o: \
-		$(WAYLAND_FRACTIONAL_SCALE_SOURCE) | $(BUILD_DIR)/wayland
-	$(CC) $(CPPFLAGS) -I$(WAYLAND_PROTOCOL_DIR) $(WAYLAND_CPPFLAGS) \
-		$(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/wayland/text-input-v3-protocol.o: \
-		$(WAYLAND_TEXT_INPUT_SOURCE) | $(BUILD_DIR)/wayland
-	$(CC) $(CPPFLAGS) -I$(WAYLAND_PROTOCOL_DIR) $(WAYLAND_CPPFLAGS) \
-		$(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/wayland/primary-selection-v1-protocol.o: \
-		$(WAYLAND_PRIMARY_SELECTION_SOURCE) | $(BUILD_DIR)/wayland
-	$(CC) $(CPPFLAGS) -I$(WAYLAND_PROTOCOL_DIR) $(WAYLAND_CPPFLAGS) \
-		$(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-# Initialize all definitions once, including when parallel generators need them.
-$(WAYLAND_PROTOCOL_XMLS) &:
-	git submodule update --init --checkout -- $(WAYLAND_PROTOCOLS_DIR)
-	@for protocol in $(WAYLAND_PROTOCOL_XMLS); do \
-		test -f "$$protocol" || { \
-			printf 'Missing Wayland protocol definition: %s\n' "$$protocol" >&2; \
-			exit 1; \
-		}; \
-	done
-
-$(WAYLAND_VIEWPORTER_HEADER): $(WAYLAND_VIEWPORTER_XML) | $(WAYLAND_PROTOCOL_DIR)
-	@printf 'wayland protocol: %s (wayland-protocols %s, wp_viewporter max 1)\n' '$<' '$(WAYLAND_PROTOCOLS_VERSION)'
-	$(WAYLAND_SCANNER) client-header $< $@
-
-$(WAYLAND_VIEWPORTER_SOURCE): $(WAYLAND_VIEWPORTER_XML) | $(WAYLAND_PROTOCOL_DIR)
-	$(WAYLAND_SCANNER) private-code $< $@
-
-$(WAYLAND_VIEWPORTER_SERVER_HEADER): $(WAYLAND_VIEWPORTER_XML) | $(WAYLAND_PROTOCOL_DIR)
-	$(WAYLAND_SCANNER) server-header $< $@
-
-$(WAYLAND_FRACTIONAL_SCALE_HEADER): $(WAYLAND_FRACTIONAL_SCALE_XML) | $(WAYLAND_PROTOCOL_DIR)
-	@printf 'wayland protocol: %s (wayland-protocols %s, wp_fractional_scale_manager_v1 max 1)\n' '$<' '$(WAYLAND_PROTOCOLS_VERSION)'
-	$(WAYLAND_SCANNER) client-header $< $@
-
-$(WAYLAND_FRACTIONAL_SCALE_SOURCE): $(WAYLAND_FRACTIONAL_SCALE_XML) | $(WAYLAND_PROTOCOL_DIR)
-	$(WAYLAND_SCANNER) private-code $< $@
-
-$(WAYLAND_FRACTIONAL_SCALE_SERVER_HEADER): $(WAYLAND_FRACTIONAL_SCALE_XML) | $(WAYLAND_PROTOCOL_DIR)
-	$(WAYLAND_SCANNER) server-header $< $@
-
-$(WAYLAND_TEXT_INPUT_HEADER): $(WAYLAND_TEXT_INPUT_XML) | $(WAYLAND_PROTOCOL_DIR)
-	@printf 'wayland protocol: %s (wayland-protocols %s, zwp_text_input_manager_v3 max 2)\n' '$<' '$(WAYLAND_PROTOCOLS_VERSION)'
-	$(WAYLAND_SCANNER) client-header $< $@
-
-$(WAYLAND_TEXT_INPUT_SOURCE): $(WAYLAND_TEXT_INPUT_XML) | $(WAYLAND_PROTOCOL_DIR)
-	$(WAYLAND_SCANNER) private-code $< $@
-
-$(WAYLAND_TEXT_INPUT_SERVER_HEADER): $(WAYLAND_TEXT_INPUT_XML) | $(WAYLAND_PROTOCOL_DIR)
-	$(WAYLAND_SCANNER) server-header $< $@
-
-$(WAYLAND_PRIMARY_SELECTION_HEADER): $(WAYLAND_PRIMARY_SELECTION_XML) | $(WAYLAND_PROTOCOL_DIR)
-	@printf 'wayland protocol: %s (wayland-protocols %s, zwp_primary_selection_device_manager_v1 max 1)\n' '$<' '$(WAYLAND_PROTOCOLS_VERSION)'
-	$(WAYLAND_SCANNER) client-header $< $@
-
-$(WAYLAND_PRIMARY_SELECTION_SOURCE): $(WAYLAND_PRIMARY_SELECTION_XML) | $(WAYLAND_PROTOCOL_DIR)
-	$(WAYLAND_SCANNER) private-code $< $@
-
-$(WAYLAND_PRIMARY_SELECTION_SERVER_HEADER): $(WAYLAND_PRIMARY_SELECTION_XML) | $(WAYLAND_PROTOCOL_DIR)
-	$(WAYLAND_SCANNER) server-header $< $@
-
-$(WAYLAND_XDG_SHELL_HEADER): $(WAYLAND_XDG_SHELL_XML) | $(WAYLAND_PROTOCOL_DIR)
-	@printf 'wayland sample protocol: %s (wayland-protocols %s, xdg_wm_base max 7)\n' '$<' '$(WAYLAND_PROTOCOLS_VERSION)'
-	$(WAYLAND_SCANNER) client-header $< $@
-
-$(WAYLAND_XDG_SHELL_SOURCE): $(WAYLAND_XDG_SHELL_XML) | $(WAYLAND_PROTOCOL_DIR)
-	$(WAYLAND_SCANNER) private-code $< $@
-
-$(WAYLAND_XDG_DECORATION_HEADER): $(WAYLAND_XDG_DECORATION_XML) | $(WAYLAND_PROTOCOL_DIR)
-	@printf 'wayland sample protocol: %s (wayland-protocols %s, zxdg_decoration_manager_v1 max 1)\n' '$<' '$(WAYLAND_PROTOCOLS_VERSION)'
-	$(WAYLAND_SCANNER) client-header $< $@
-
-$(WAYLAND_XDG_DECORATION_SOURCE): $(WAYLAND_XDG_DECORATION_XML) | $(WAYLAND_PROTOCOL_DIR)
-	$(WAYLAND_SCANNER) private-code $< $@
-
-$(UTF8PROC_OBJECT): $(UTF8PROC_SOURCE) deps/utf8proc/utf8proc.h | $(BUILD_DIR)/core
-	$(CC) $(CPPFLAGS) -Ideps/utf8proc -DUTF8PROC_STATIC $(CFLAGS) $(NATIVE_DEPENDENCY_CFLAGS) -std=c99 -c $< -o $@
-
-$(BUILD_DIR)/deps/zlib/%.o: deps/zlib/%.c | $(BUILD_DIR)/deps/zlib
-	$(CC) $(CPPFLAGS) -Ideps/zlib $(CFLAGS) $(NATIVE_DEPENDENCY_CFLAGS) -std=c99 -c $< -o $@
-
-$(BUILD_DIR)/deps/libpng/%.o: deps/libpng/%.c $(PNG_CONFIG) | $(BUILD_DIR)/deps/libpng
-	mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(DEPENDENCY_CPPFLAGS) $(CFLAGS) $(NATIVE_DEPENDENCY_CFLAGS) -std=c99 -c $< -o $@
-
-$(UTF8PROC_OBJECT) $(LIBPNG_OBJECTS) $(ZLIB_OBJECTS): Makefile
-
-$(CORE_OBJECTS): $(CORE_HEADERS) $(if $(LIBPNG_SOURCES),$(PNG_CONFIG)) Makefile
-
-$(MINGW_AMD64_LIBRARY): $(MINGW_AMD64_CORE_OBJECTS) $(MINGW_AMD64_UTF8PROC_OBJECT) $(MINGW_AMD64_LIBPNG_OBJECTS) $(MINGW_AMD64_ZLIB_OBJECTS) | $(MINGW_AMD64_BUILD_DIR) verify-amd64-core-archive
-	$(RM) $@
-	$(MINGW_AMD64_AR) rcs $@ $^
-
-$(MINGW_I686_LIBRARY): $(MINGW_I686_CORE_OBJECTS) $(MINGW_I686_UTF8PROC_OBJECT) $(MINGW_I686_LIBPNG_OBJECTS) $(MINGW_I686_ZLIB_OBJECTS) | $(MINGW_I686_BUILD_DIR) verify-i686-core-archive
-	$(RM) $@
-	$(MINGW_I686_AR) rcs $@ $^
-
-$(MINGW_AMD64_UI_LIBRARY): $(MINGW_AMD64_UI_OBJECTS) | $(MINGW_AMD64_BUILD_DIR) verify-amd64-ui-archive
-	$(RM) $@
-	$(MINGW_AMD64_AR) rcs $@ $^
-
-$(MINGW_I686_UI_LIBRARY): $(MINGW_I686_UI_OBJECTS) | $(MINGW_I686_BUILD_DIR) verify-i686-ui-archive
-	$(RM) $@
-	$(MINGW_I686_AR) rcs $@ $^
-
-$(MINGW_AMD64_SESSION_LIBRARY): $(MINGW_AMD64_SESSION_OBJECTS) | $(MINGW_AMD64_BUILD_DIR) verify-amd64-session-archive
-	$(RM) $@
-	$(MINGW_AMD64_AR) rcs $@ $^
-
-$(MINGW_I686_SESSION_LIBRARY): $(MINGW_I686_SESSION_OBJECTS) | $(MINGW_I686_BUILD_DIR) verify-i686-session-archive
-	$(RM) $@
-	$(MINGW_I686_AR) rcs $@ $^
-
-$(MINGW_AMD64_WIN32_LIBRARY): $(MINGW_AMD64_WIN32_OBJECTS) | $(MINGW_AMD64_BUILD_DIR) verify-amd64-win32-archive
-	$(RM) $@
-	$(MINGW_AMD64_AR) rcs $@ $^
-
-$(MINGW_I686_WIN32_LIBRARY): $(MINGW_I686_WIN32_OBJECTS) | $(MINGW_I686_BUILD_DIR) verify-i686-win32-archive
-	$(RM) $@
-	$(MINGW_I686_AR) rcs $@ $^
-
-$(MINGW_AMD64_BUILD_DIR)/core/%.o: src/core/%.c | $(MINGW_AMD64_BUILD_DIR)/core
-	$(MINGW_AMD64_CC) $(CPPFLAGS) $(CORE_CPPFLAGS) $(MINGW_AMD64_CORE_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_I686_BUILD_DIR)/core/%.o: src/core/%.c | $(MINGW_I686_BUILD_DIR)/core
-	$(MINGW_I686_CC) $(CPPFLAGS) $(CORE_CPPFLAGS) $(MINGW_I686_CORE_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_AMD64_BUILD_DIR)/ui/%.o: src/ui/%.c | $(MINGW_AMD64_BUILD_DIR)/ui
-	$(MINGW_AMD64_CC) $(CPPFLAGS) $(UI_CPPFLAGS) $(MINGW_AMD64_CORE_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_I686_BUILD_DIR)/ui/%.o: src/ui/%.c | $(MINGW_I686_BUILD_DIR)/ui
-	$(MINGW_I686_CC) $(CPPFLAGS) $(UI_CPPFLAGS) $(MINGW_I686_CORE_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_AMD64_BUILD_DIR)/ui/word_break.o: src/ui/word_break_data.inc
-
-$(MINGW_I686_BUILD_DIR)/ui/word_break.o: src/ui/word_break_data.inc
-
-$(MINGW_AMD64_BUILD_DIR)/session/%.o: src/session/%.c | $(MINGW_AMD64_BUILD_DIR)/session
-	$(MINGW_AMD64_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_AMD64_CORE_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_I686_BUILD_DIR)/session/%.o: src/session/%.c | $(MINGW_I686_BUILD_DIR)/session
-	$(MINGW_I686_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_I686_CORE_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_AMD64_BUILD_DIR)/win32/session.o \
-$(MINGW_I686_BUILD_DIR)/win32/session.o: \
-	private MINGW_UI_CPPFLAGS := $(MINGW_TERM_CPPFLAGS)
-
-$(MINGW_AMD64_BUILD_DIR)/win32/%.o: src/win32/%.c | $(MINGW_AMD64_BUILD_DIR)/win32
-	$(MINGW_AMD64_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_UI_CPPFLAGS) \
-		$(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_I686_BUILD_DIR)/win32/%.o: src/win32/%.c | $(MINGW_I686_BUILD_DIR)/win32
-	$(MINGW_I686_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_UI_CPPFLAGS) \
-		$(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(MINGW_AMD64_UTF8PROC_OBJECT): $(UTF8PROC_SOURCE) deps/utf8proc/utf8proc.h | $(MINGW_AMD64_BUILD_DIR)/core
-	$(MINGW_AMD64_CC) $(CPPFLAGS) -Ideps/utf8proc -DUTF8PROC_STATIC $(MINGW_AMD64_CORE_CPPFLAGS) $(CFLAGS) -std=c99 -c $< -o $@
-
-$(MINGW_I686_UTF8PROC_OBJECT): $(UTF8PROC_SOURCE) deps/utf8proc/utf8proc.h | $(MINGW_I686_BUILD_DIR)/core
-	$(MINGW_I686_CC) $(CPPFLAGS) -Ideps/utf8proc -DUTF8PROC_STATIC $(MINGW_I686_CORE_CPPFLAGS) $(CFLAGS) -std=c99 -c $< -o $@
-
-$(MINGW_AMD64_BUILD_DIR)/deps/zlib/%.o: deps/zlib/%.c | $(MINGW_AMD64_BUILD_DIR)/deps/zlib
-	$(MINGW_AMD64_CC) $(CPPFLAGS) -Ideps/zlib $(MINGW_AMD64_CORE_CPPFLAGS) $(CFLAGS) -std=c99 -c $< -o $@
-
-$(MINGW_I686_BUILD_DIR)/deps/zlib/%.o: deps/zlib/%.c | $(MINGW_I686_BUILD_DIR)/deps/zlib
-	$(MINGW_I686_CC) $(CPPFLAGS) -Ideps/zlib $(MINGW_I686_CORE_CPPFLAGS) $(CFLAGS) -std=c99 -c $< -o $@
-
-$(MINGW_AMD64_BUILD_DIR)/deps/libpng/%.o: deps/libpng/%.c $(PNG_CONFIG) | $(MINGW_AMD64_BUILD_DIR)/deps/libpng
-	mkdir -p $(@D)
-	$(MINGW_AMD64_CC) $(CPPFLAGS) $(DEPENDENCY_CPPFLAGS) $(MINGW_AMD64_CORE_CPPFLAGS) $(CFLAGS) -std=c99 -c $< -o $@
-
-$(MINGW_I686_BUILD_DIR)/deps/libpng/%.o: deps/libpng/%.c $(PNG_CONFIG) | $(MINGW_I686_BUILD_DIR)/deps/libpng
-	mkdir -p $(@D)
-	$(MINGW_I686_CC) $(CPPFLAGS) $(DEPENDENCY_CPPFLAGS) $(MINGW_I686_CORE_CPPFLAGS) $(CFLAGS) -std=c99 -c $< -o $@
-
-$(MINGW_AMD64_UTF8PROC_OBJECT) $(MINGW_I686_UTF8PROC_OBJECT) \
-$(MINGW_AMD64_ZLIB_OBJECTS) $(MINGW_I686_ZLIB_OBJECTS) \
-$(MINGW_AMD64_LIBPNG_OBJECTS) $(MINGW_I686_LIBPNG_OBJECTS): Makefile
-
-$(MINGW_AMD64_CORE_OBJECTS) $(MINGW_I686_CORE_OBJECTS): \
-	$(CORE_HEADERS) $(if $(LIBPNG_SOURCES),$(PNG_CONFIG)) Makefile
-
-$(UI_OBJECTS) $(MINGW_AMD64_UI_OBJECTS) $(MINGW_I686_UI_OBJECTS): \
-	include/boxrig/ui.h include/boxrig/ui/view.h include/boxrig/ui/color.h \
-	include/boxrig/ui/composition.h include/boxrig/ui/image.h \
-	include/boxrig/ui/input.h include/boxrig/ui/input_text.h \
-	include/boxrig/ui/lifecycle.h include/boxrig/ui/notification.h \
-	include/boxrig/ui/scrollbar.h include/boxrig/ui/text_layout.h \
-	src/ui/color_private.h src/ui/renderer_lifecycle.h src/ui/utf8.h \
-	src/ui/view_private.h src/ui/blink_private.h $(UI_HEADERS) Makefile
-
-$(UI_OBJECTS) $(MINGW_AMD64_UI_OBJECTS) $(MINGW_I686_UI_OBJECTS): src/ui/accessible.h src/ui/glyph_fit.h
-
-$(SESSION_OBJECTS) $(MINGW_AMD64_SESSION_OBJECTS) \
-$(MINGW_I686_SESSION_OBJECTS): include/boxrig/session.h \
-	$(CORE_PUBLIC_HEADERS) Makefile
-
-$(POSIX_OBJECTS): include/boxrig/posix.h Makefile
-
 $(BUILD_DIR)/ui/input.o $(MINGW_AMD64_BUILD_DIR)/ui/input.o \
 $(MINGW_I686_BUILD_DIR)/ui/input.o $(BUILD_DIR)/gtk3/input.o \
 $(BUILD_DIR)/gtk4/input.o $(BUILD_DIR)/x11/input.o $(WAYLAND_OBJECTS) \
 $(MINGW_AMD64_BUILD_DIR)/win32/input.o $(MINGW_I686_BUILD_DIR)/win32/input.o \
 $(MINGW_AMD64_INPUT_TEST) $(MINGW_I686_INPUT_TEST): src/ui/input_control.h
-
-$(X11_OBJECTS): $(X11_HEADERS) $(UI_HEADERS) include/boxrig/terminal.h \
-	src/ui/view_private.h src/ui/color_private.h \
-	include/boxrig/posix.h src/ui/renderer_lifecycle.h src/ui/utf8.h \
-	src/x11/component_private.h src/x11/input_private.h src/x11/renderer_private.h src/pangocairo/glyph_fit.h src/ui/glyph_fit.h Makefile
-
-$(OPENGL_RENDERER_OBJECTS): $(OPENGL_RENDERER_HEADERS) $(UI_HEADERS) \
-	src/ui/view_private.h src/ui/color_private.h src/ui/glyph_fit.h src/pangocairo/glyph_fit.h src/opengl/renderer.h src/opengl/runtime.h src/opengl/text_provider.h Makefile
-
-$(X11_OPENGL_OBJECTS): $(X11_HEADERS) $(UI_HEADERS) $(OPENGL_RENDERER_HEADERS) \
-	src/x11/component_private.h src/opengl/renderer.h src/opengl/runtime.h \
-	src/opengl/text_provider.h \
-	src/ui/renderer_lifecycle.h Makefile
-
-$(WAYLAND_OPENGL_OBJECTS): $(WAYLAND_HEADERS) $(WAYLAND_OPENGL_HEADERS) \
-	$(UI_HEADERS) $(OPENGL_RENDERER_HEADERS) $(CORE_PUBLIC_HEADERS) Makefile
-
-$(GTK4_OBJECTS): $(GTK4_HEADERS) $(UI_HEADERS) include/boxrig/terminal.h \
-	src/pangocairo/renderer.h src/pangocairo/renderer_private.h src/pangocairo/glyph_fit.h src/ui/glyph_fit.h \
-	src/ui/renderer_lifecycle.h Makefile
-
-$(GTK3_OBJECTS): $(GTK3_HEADERS) $(UI_HEADERS) include/boxrig/terminal.h \
-	src/pangocairo/renderer.h src/pangocairo/renderer_private.h src/pangocairo/glyph_fit.h src/ui/glyph_fit.h \
-	src/ui/renderer_lifecycle.h Makefile
-
-$(filter $(BUILD_DIR)/gtk3/% $(BUILD_DIR)/gtk4/%,$(GTK3_OBJECTS) $(GTK4_OBJECTS)): $(GTK_RENDER_CONFIG)
-
-.PHONY: force-gtk-render-config
-force-gtk-render-config:
-
-$(GTK_RENDER_CONFIG): $(GTK_RENDER_CONFIG_PREREQUISITE) | $(BUILD_DIR)
-	@printf '%s\n' '$(GTK_OPENGL)' > $@
-
-$(WAYLAND_OBJECTS): $(WAYLAND_HEADERS) $(UI_HEADERS) \
-	include/boxrig/terminal.h src/pangocairo/renderer.h \
-	src/pangocairo/renderer_private.h src/pangocairo/glyph_fit.h src/ui/glyph_fit.h src/ui/renderer_lifecycle.h \
-	src/ui/utf8.h Makefile
-
-$(MINGW_AMD64_WIN32_OBJECTS) $(MINGW_I686_WIN32_OBJECTS): \
-	$(WIN32_HEADERS) $(UI_HEADERS) include/boxrig/terminal.h \
-	src/ui/view_private.h src/ui/color_private.h \
-	src/win32/host_private.h src/win32/renderer_private.h src/win32/system_library.h src/win32/dpi.h src/win32/transparency_private.h $(CONPTY_HEADER) Makefile
 
 $(TEST_BINARY): tests/test_terminal.c $(CORE_SOURCES) $(CORE_HEADERS) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) tests/test_terminal.c $(CORE_SOURCES) $(LIBRARY) $(SANITIZERS) -o $@
@@ -3515,10 +2575,6 @@ $(MINGW_I686_WGL_PROBE): tests/p2/win32_opengl_probe.c tests/win32/wgl_surface_f
 		$(MINGW_I686_WGL_LIBRARY) $(MINGW_I686_OGL_LIBRARY) $(MINGW_I686_WIN32_LIBRARY) \
 		$(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(WIN32_RENDERER_LIBS) -lopengl32 -lm -Wl,--wrap=boxrig_win32_renderer_create -o $@
 
-$(PNG_CONFIG): deps/libpng/scripts/pnglibconf.h.prebuilt | $(PNG_CONFIG_DIR)
-	sed -e '/^#define PNG_FLOATING_ARITHMETIC_SUPPORTED$$/d' \
-		-e '/^#define PNG_FLOATING_POINT_SUPPORTED$$/d' $< > $@
-
 OPENGL_UPDATE_PROBES := $(BUILD_DIR)/boxrig_term/x11/boxrig_term_work $(BUILD_DIR)/boxrig_term/gtk3/boxrig_term_work
 $(OPENGL_UPDATE_PROBES): UPDATE_PROBE_SOURCE := tests/performance/opengl_update_probe.c
 $(OPENGL_UPDATE_PROBES): UPDATE_PROBE_FLAGS := -Wl,--wrap=boxrig_ogl_renderer_lifecycle_create \
@@ -3792,8 +2848,6 @@ test-win32-ui-artifacts: win32-ui-drivers
 		$(MINGW_I686_BUILD_DIR)/tests/test_basic_ui.exe \
 		$(MINGW_I686_BUILD_DIR)/tests/test_legacy_host.exe $(MINGW_I686_HOST_TEST)
 
-$(MINGW_AMD64_BUILD_DIR)/win32/renderer.o $(MINGW_I686_BUILD_DIR)/win32/renderer.o: src/win32/text_private.h src/win32/text_state.h src/opengl/text_provider.h
-
 # Installed public ABI and binary dependency checks run in the complete suite.
 
 .PHONY: test-wgl-package-amd64
@@ -3820,10 +2874,6 @@ $(MINGW_AMD64_BUILD_DIR)/tests/test_win32_opengl_component_fixture.exe: tests/wi
 $(MINGW_I686_BUILD_DIR)/tests/test_win32_opengl_component_fixture.exe: tests/win32/test_win32_component_fixture.c $(FRONTEND_COMPONENT_FIXTURE_SOURCES) $(FRONTEND_COMPONENT_FIXTURE_HEADER) $(MINGW_I686_WGL_LIBRARY) $(MINGW_I686_OGL_LIBRARY) $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY)
 	$(MINGW_I686_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -DBOXRIG_TEST_OPENGL_COMPONENT tests/win32/test_win32_component_fixture.c $(FRONTEND_COMPONENT_FIXTURE_SOURCES) $(MINGW_I686_WGL_LIBRARY) $(MINGW_I686_OGL_LIBRARY) $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(WIN32_RENDERER_LIBS) -lcomctl32 -lopengl32 -o $@
 
-$(MINGW_AMD64_BUILD_DIR)/win32/component.o $(MINGW_I686_BUILD_DIR)/win32/component.o: src/win32/component_private.h
-
-$(MINGW_AMD64_BUILD_DIR)/wgl/component.o $(MINGW_I686_BUILD_DIR)/wgl/component.o $(MINGW_AMD64_BUILD_DIR)/opengl/text_provider.o $(MINGW_I686_BUILD_DIR)/opengl/text_provider.o: src/win32_opengl/component_private.h src/win32/component_private.h include/boxrig/win32/opengl_component.h
-
 $(MINGW_AMD64_BUILD_DIR)/tests/test_win32_opengl_component.exe: tests/win32/test_win32_opengl_component.c tests/win32/opengl_component_capture.h src/win32_opengl/component_private.h $(MINGW_AMD64_WGL_LIBRARY) $(MINGW_AMD64_OGL_LIBRARY) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY)
 	$(MINGW_AMD64_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< $(MINGW_AMD64_WGL_LIBRARY) $(MINGW_AMD64_OGL_LIBRARY) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(WIN32_RENDERER_LIBS) -lcomctl32 -lopengl32 -Wl,--wrap=boxrig_wgl_resolve_procedure -Wl,--wrap=boxrig_wgl_surface_create -Wl,--wrap=boxrig_wgl_surface_make_current -Wl,--wrap=boxrig_wgl_surface_swap -Wl,--wrap=boxrig_win32_input_adapter_create -Wl,--wrap=boxrig_ogl_renderer_lifecycle_create -Wl,--wrap=boxrig_win32_renderer_create -Wl,--wrap=boxrig_wgl_surface_get_info -Wl,--wrap=boxrig_ogl_renderer_create_with_win32_font -o $@
 
@@ -3845,7 +2895,6 @@ test-p2-win32: $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term_ogl.exe
 $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term_ogl_ime_probe.exe: $(WIN32_EXAMPLE_SOURCES) examples/boxrig_term/win32/application_internal.h examples/boxrig_term/common/color_demo.h examples/boxrig_term/common/scrollbar_demo.h tests/win32/opengl_sample.c tests/p2/win32_ime_placement_probe.c $(MINGW_I686_EXAMPLE_RESOURCE) $(MINGW_I686_WGL_LIBRARY) $(MINGW_I686_OGL_LIBRARY) $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_SESSION_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(CONPTY_HEADER)
 	$(MINGW_I686_CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -DBOXRIG_TERM_ENABLE_OPENGL $(WIN32_EXAMPLE_SOURCES) tests/win32/opengl_sample.c tests/p2/win32_ime_placement_probe.c $(MINGW_I686_EXAMPLE_RESOURCE) $(MINGW_I686_WGL_LIBRARY) $(MINGW_I686_OGL_LIBRARY) $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_SESSION_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) -municode -mwindows $(WIN32_RENDERER_LIBS) $(WIN32_HOST_LIBS) $(WIN32_TRANSPARENCY_LIBS) -lcomctl32 -lopengl32 -ladvapi32 -Wl,--wrap=boxrig_term_win32_run -Wl,--wrap=boxrig_win32_opengl_terminal_component_create_child -Wl,--wrap=boxrig_win32_input_adapter_create -Wl,--wrap=boxrig_win32_input_adapter_synchronize_candidate -Wl,--wrap=boxrig_win32_input_adapter_resynchronize_candidate -lcomctl32 -o $@
 test-p2-win32: $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term_ogl_ime_probe.exe
-
 
 # Keep the renderer-only example responsive while GPU completion is pending.
 $(MINGW_AMD64_BUILD_DIR)/tests/test_renderer_example.exe: tests/win32/test_renderer_example.c examples/win32/renderer.c $(MINGW_AMD64_WGL_LIBRARY) $(MINGW_AMD64_OGL_LIBRARY) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY)
@@ -3917,16 +2966,7 @@ test-d3d11-prototype: $(D3D11_PROTOTYPE_AMD64) $(D3D11_PROTOTYPE_I686)
 
 test-p2-win32: $(D3D11_PROTOTYPE_AMD64) $(D3D11_PROTOTYPE_I686)
 
-# Optional renderer-only Direct3D 11 backend; software archives stay independent.
 D3D11_FIXTURE_SOURCES := tests/win32/test_d3d11_renderer.c tests/test_ui_platform_fixture.c tests/color_renderer_fixture.c tests/blink_renderer_fixture.c tests/selection_renderer_fixture.c tests/decoration_integration_fixture.c
-D3D11_RENDERER_SOURCES := $(wildcard src/d3d11/*.c)
-D3D11_RENDERER_HEADERS := $(wildcard include/boxrig/render/d3d11.h src/d3d11/*.h)
-D3D11_AMD64_OBJECTS := $(patsubst src/d3d11/%.c,$(MINGW_AMD64_BUILD_DIR)/d3d11/%.o,$(D3D11_RENDERER_SOURCES))
-D3D11_I686_OBJECTS := $(patsubst src/d3d11/%.c,$(MINGW_I686_BUILD_DIR)/d3d11/%.o,$(D3D11_RENDERER_SOURCES))
-D3D11_AMD64_OBJECTS += $(MINGW_AMD64_BUILD_DIR)/d3d11/background.o
-D3D11_I686_OBJECTS += $(MINGW_I686_BUILD_DIR)/d3d11/background.o
-D3D11_AMD64_LIBRARY := $(MINGW_AMD64_BUILD_DIR)/libboxrig-render-d3d11.a
-D3D11_I686_LIBRARY := $(MINGW_I686_BUILD_DIR)/libboxrig-render-d3d11.a
 D3D11_RENDERER_AMD64 := $(MINGW_AMD64_BUILD_DIR)/tests/test_d3d11_renderer.exe
 D3D11_RENDERER_I686 := $(MINGW_I686_BUILD_DIR)/tests/test_d3d11_renderer.exe
 
@@ -3943,33 +2983,6 @@ test-d3d11-renderer: $(D3D11_RENDERER_AMD64) $(D3D11_RENDERER_I686)
 	$(WINE_RUN) $(abspath $(D3D11_RENDERER_I686))
 test-p2-win32: $(D3D11_RENDERER_AMD64) $(D3D11_RENDERER_I686)
 
-$(MINGW_AMD64_BUILD_DIR)/win32/text.o $(MINGW_I686_BUILD_DIR)/win32/text.o: src/win32/text_private.h src/win32/text_state.h src/opengl/text_provider.h
-
-$(MINGW_AMD64_BUILD_DIR)/d3d11/%.o: src/d3d11/%.c $(D3D11_RENDERER_HEADERS) src/win32/text_private.h
-	mkdir -p $(@D)
-	$(MINGW_AMD64_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-$(MINGW_I686_BUILD_DIR)/d3d11/%.o: src/d3d11/%.c $(D3D11_RENDERER_HEADERS) src/win32/text_private.h
-	mkdir -p $(@D)
-	$(MINGW_I686_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-$(D3D11_AMD64_LIBRARY): $(D3D11_AMD64_OBJECTS)
-	$(MINGW_AMD64_AR) rcs $@ $^
-$(D3D11_I686_LIBRARY): $(D3D11_I686_OBJECTS)
-	$(MINGW_I686_AR) rcs $@ $^
-$(MINGW_AMD64_BUILD_DIR)/d3d11/background.o: src/d3d11/background.cpp src/d3d11/background.h
-	mkdir -p $(@D)
-	$(MINGW_AMD64_CXX) $(CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) $(CFLAGS) -std=c++20 $(WARNINGS) -fno-exceptions -fno-rtti -c $< -o $@
-$(MINGW_I686_BUILD_DIR)/d3d11/background.o: src/d3d11/background.cpp src/d3d11/background.h
-	mkdir -p $(@D)
-	$(MINGW_I686_CXX) $(CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) $(CFLAGS) -std=c++20 $(WARNINGS) -fno-exceptions -fno-rtti -c $< -o $@
-.PHONY: render-d3d11-amd64 render-d3d11-i686
-render-d3d11-amd64: $(D3D11_AMD64_LIBRARY) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY)
-render-d3d11-i686: $(D3D11_I686_LIBRARY) $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY)
-
-MINGW_AMD64_CXX ?= x86_64-w64-mingw32-g++
-MINGW_I686_CXX ?= i686-w64-mingw32-g++
-D3D11_MANAGED_HEADERS := include/boxrig/win32/d3d11_component.h src/win32_d3d11/native.h src/win32/component_private.h src/d3d11/renderer_private.h
-D3D11_MANAGED_AMD64_LIBRARY := $(MINGW_AMD64_BUILD_DIR)/libboxrig-win32-d3d11.a
-D3D11_MANAGED_I686_LIBRARY := $(MINGW_I686_BUILD_DIR)/libboxrig-win32-d3d11.a
 # DirectComposition managed adapter, separate from the borrowed renderer archive.
 D3D11_COMPONENT_AMD64 := $(MINGW_AMD64_BUILD_DIR)/tests/test_d3d11_component.exe
 D3D11_COMPONENT_I686 := $(MINGW_I686_BUILD_DIR)/tests/test_d3d11_component.exe
@@ -3984,17 +2997,6 @@ test-d3d11-component: $(D3D11_COMPONENT_AMD64) $(D3D11_COMPONENT_I686)
 	$(WINE_RUN) $(abspath $(D3D11_COMPONENT_I686))
 test-p2-win32: $(D3D11_COMPONENT_AMD64) $(D3D11_COMPONENT_I686)
 
-$(MINGW_AMD64_BUILD_DIR)/dcomp/component.o: src/win32_d3d11/component.c $(D3D11_MANAGED_HEADERS)
-	mkdir -p $(@D)
-	$(MINGW_AMD64_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-$(MINGW_AMD64_BUILD_DIR)/dcomp/native.o: src/win32_d3d11/native.cpp $(D3D11_MANAGED_HEADERS)
-	mkdir -p $(@D)
-	$(MINGW_AMD64_CXX) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) $(CFLAGS) -std=c++20 $(WARNINGS) -fno-exceptions -fno-rtti -c $< -o $@
-$(D3D11_MANAGED_AMD64_LIBRARY): $(MINGW_AMD64_BUILD_DIR)/dcomp/component.o $(MINGW_AMD64_BUILD_DIR)/dcomp/native.o
-	$(MINGW_AMD64_AR) rcs $@ $^
-.PHONY: win32-d3d11-amd64
-win32-d3d11-amd64: $(D3D11_MANAGED_AMD64_LIBRARY) render-d3d11-amd64
-
 $(BUILD_DIR)/boxrig_term/win32/amd64/boxrig_term_d3d11.exe: $(WIN32_EXAMPLE_SOURCES) examples/boxrig_term/win32/application_internal.h examples/boxrig_term/common/color_demo.h examples/boxrig_term/common/scrollbar_demo.h tests/win32/opengl_sample.c $(MINGW_AMD64_EXAMPLE_RESOURCE) $(D3D11_MANAGED_AMD64_LIBRARY) $(D3D11_AMD64_LIBRARY) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_SESSION_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(CONPTY_HEADER)
 	$(MINGW_AMD64_CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -DBOXRIG_TEST_D3D11_COMPONENT -DBOXRIG_TERM_ENABLE_D3D11 $(WIN32_EXAMPLE_SOURCES) tests/win32/opengl_sample.c $(MINGW_AMD64_EXAMPLE_RESOURCE) $(D3D11_MANAGED_AMD64_LIBRARY) $(D3D11_AMD64_LIBRARY) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_SESSION_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) -municode -mwindows $(WIN32_RENDERER_LIBS) $(WIN32_HOST_LIBS) $(WIN32_TRANSPARENCY_LIBS) -lcomctl32 -ld3d11 -ld2d1 -ldxguid -ldcomp -Wl,--wrap=boxrig_term_win32_run -Wl,--wrap=boxrig_win32_d3d11_terminal_component_create_child -lcomctl32 -o $@
 test-p2-win32: $(BUILD_DIR)/boxrig_term/win32/amd64/boxrig_term_d3d11.exe
@@ -4002,17 +3004,6 @@ test-p2-win32: $(BUILD_DIR)/boxrig_term/win32/amd64/boxrig_term_d3d11.exe
 $(BUILD_DIR)/boxrig_term/win32/amd64/boxrig_term_d3d11_ime_probe.exe: $(WIN32_EXAMPLE_SOURCES) examples/boxrig_term/win32/application_internal.h examples/boxrig_term/common/color_demo.h examples/boxrig_term/common/scrollbar_demo.h tests/win32/opengl_sample.c tests/p2/win32_ime_placement_probe.c $(MINGW_AMD64_EXAMPLE_RESOURCE) $(D3D11_MANAGED_AMD64_LIBRARY) $(D3D11_AMD64_LIBRARY) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_SESSION_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(CONPTY_HEADER)
 	$(MINGW_AMD64_CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -DBOXRIG_TEST_D3D11_COMPONENT -DBOXRIG_TERM_ENABLE_D3D11 $(WIN32_EXAMPLE_SOURCES) tests/win32/opengl_sample.c tests/p2/win32_ime_placement_probe.c $(MINGW_AMD64_EXAMPLE_RESOURCE) $(D3D11_MANAGED_AMD64_LIBRARY) $(D3D11_AMD64_LIBRARY) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_SESSION_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) -municode -mwindows $(WIN32_RENDERER_LIBS) $(WIN32_HOST_LIBS) $(WIN32_TRANSPARENCY_LIBS) -lcomctl32 -ld3d11 -ld2d1 -ldxguid -ldcomp -Wl,--wrap=boxrig_term_win32_run -Wl,--wrap=boxrig_win32_d3d11_terminal_component_create_child -Wl,--wrap=boxrig_win32_input_adapter_create -Wl,--wrap=boxrig_win32_input_adapter_synchronize_candidate -Wl,--wrap=boxrig_win32_input_adapter_resynchronize_candidate -lcomctl32 -o $@
 test-p2-win32: $(BUILD_DIR)/boxrig_term/win32/amd64/boxrig_term_d3d11_ime_probe.exe
-
-$(MINGW_I686_BUILD_DIR)/dcomp/component.o: src/win32_d3d11/component.c $(D3D11_MANAGED_HEADERS)
-	mkdir -p $(@D)
-	$(MINGW_I686_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-$(MINGW_I686_BUILD_DIR)/dcomp/native.o: src/win32_d3d11/native.cpp $(D3D11_MANAGED_HEADERS)
-	mkdir -p $(@D)
-	$(MINGW_I686_CXX) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) $(CFLAGS) -std=c++20 $(WARNINGS) -fno-exceptions -fno-rtti -c $< -o $@
-$(D3D11_MANAGED_I686_LIBRARY): $(MINGW_I686_BUILD_DIR)/dcomp/component.o $(MINGW_I686_BUILD_DIR)/dcomp/native.o
-	$(MINGW_I686_AR) rcs $@ $^
-.PHONY: win32-d3d11-i686
-win32-d3d11-i686: $(D3D11_MANAGED_I686_LIBRARY) render-d3d11-i686
 
 $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term_d3d11.exe: $(WIN32_EXAMPLE_SOURCES) examples/boxrig_term/win32/application_internal.h examples/boxrig_term/common/color_demo.h examples/boxrig_term/common/scrollbar_demo.h tests/win32/opengl_sample.c $(MINGW_I686_EXAMPLE_RESOURCE) $(D3D11_MANAGED_I686_LIBRARY) $(D3D11_I686_LIBRARY) $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_SESSION_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(CONPTY_HEADER)
 	$(MINGW_I686_CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -DBOXRIG_TEST_D3D11_COMPONENT -DBOXRIG_TERM_ENABLE_D3D11 $(WIN32_EXAMPLE_SOURCES) tests/win32/opengl_sample.c $(MINGW_I686_EXAMPLE_RESOURCE) $(D3D11_MANAGED_I686_LIBRARY) $(D3D11_I686_LIBRARY) $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_SESSION_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) -municode -mwindows $(WIN32_RENDERER_LIBS) $(WIN32_HOST_LIBS) $(WIN32_TRANSPARENCY_LIBS) -lcomctl32 -ld3d11 -ld2d1 -ldxguid -ldcomp -Wl,--wrap=boxrig_term_win32_run -Wl,--wrap=boxrig_win32_d3d11_terminal_component_create_child -lcomctl32 -o $@
@@ -4023,7 +3014,6 @@ $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term_d3d11_ime_probe.exe: $(WIN32_EXA
 test-p2-win32: $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term_d3d11_ime_probe.exe
 
 $(D3D11_COMPONENT_AMD64) $(D3D11_COMPONENT_I686): $(D3D11_MANAGED_HEADERS)
-$(D3D11_AMD64_OBJECTS) $(D3D11_I686_OBJECTS): src/win32/text_state.h
 
 # Relocatable optional Direct3D SDKs, independently removable.
 
@@ -4314,7 +3304,6 @@ test-d3d11-optional: $(D3D11_OPTIONAL_AMD64) $(D3D11_OPTIONAL_I686)
 	$(WINE_RUN) $(abspath $(D3D11_OPTIONAL_AMD64))
 	$(WINE_RUN) $(abspath $(D3D11_OPTIONAL_I686))
 test-p2-win32: $(D3D11_OPTIONAL_AMD64) $(D3D11_OPTIONAL_I686)
-$(MINGW_AMD64_BUILD_DIR)/d3d11/renderer.o $(MINGW_I686_BUILD_DIR)/d3d11/renderer.o $(MINGW_AMD64_BUILD_DIR)/dcomp/native.o $(MINGW_I686_BUILD_DIR)/dcomp/native.o: src/win32/system_library.h
 
 # Modal sizing must consume a presentation notification on its owning thread.
 $(MINGW_AMD64_BUILD_DIR)/tests/test_presentation_wait.exe: tests/win32/test_presentation_wait.c examples/boxrig_term/win32/presentation_wait.c examples/boxrig_term/win32/application_internal.h | $(MINGW_AMD64_BUILD_DIR)/tests
@@ -4326,7 +3315,6 @@ test: test-presentation-wait
 test-presentation-wait: $(MINGW_AMD64_BUILD_DIR)/tests/test_presentation_wait.exe $(MINGW_I686_BUILD_DIR)/tests/test_presentation_wait.exe
 	$(WINE_RUN) $(abspath $(MINGW_AMD64_BUILD_DIR)/tests/test_presentation_wait.exe)
 	$(WINE_RUN) $(abspath $(MINGW_I686_BUILD_DIR)/tests/test_presentation_wait.exe)
-
 
 $(MINGW_AMD64_BUILD_DIR)/tests/d3d11_completion.o: tests/win32/d3d11_completion.cpp $(D3D11_MANAGED_HEADERS) | $(MINGW_AMD64_BUILD_DIR)/tests
 	$(MINGW_AMD64_CXX) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) -Isrc/win32_d3d11 $(CFLAGS) -std=c++20 $(WARNINGS) -fno-exceptions -fno-rtti -c $< -o $@
@@ -4348,7 +3336,6 @@ test-d3d11-fallback: $(D3D11_FALLBACK_AMD64) $(D3D11_FALLBACK_I686)
 	$(WINE_RUN) $(abspath $(D3D11_FALLBACK_I686))
 test-p2-win32: $(D3D11_FALLBACK_AMD64) $(D3D11_FALLBACK_I686)
 
-
 # The same distributable CLI exercises application-owned fallback with optional DComp absent.
 $(BUILD_DIR)/boxrig_term/win32/amd64/boxrig_term_no_dcomp.exe: tests/win32/dcomp_unavailable.c $(WIN32_TERM_AMD64_RENDERER_LIBRARIES) $(WIN32_EXAMPLE_SOURCES) examples/boxrig_term/win32/application_internal.h examples/boxrig_term/common/color_demo.h examples/boxrig_term/common/scrollbar_demo.h $(MINGW_AMD64_EXAMPLE_RESOURCE) $(UI_HEADERS) $(WIN32_HEADERS) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_SESSION_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(CONPTY_HEADER) | $(BUILD_DIR)/boxrig_term/win32/amd64
 	$(MINGW_AMD64_CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $(WIN32_TERM_RENDERER_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(WIN32_EXAMPLE_SOURCES) tests/win32/dcomp_unavailable.c $(MINGW_AMD64_EXAMPLE_RESOURCE) $(WIN32_TERM_AMD64_RENDERER_LIBRARIES) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_SESSION_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) -municode -mwindows $(WIN32_RENDERER_LIBS) $(WIN32_HOST_LIBS) $(WIN32_TRANSPARENCY_LIBS) $(WIN32_TERM_RENDERER_LIBS) -ladvapi32 -Wl,--wrap=boxrig_win32_library_system_default -lcomctl32 -o $@
@@ -4358,7 +3345,6 @@ $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term_no_dcomp.exe: tests/win32/dcomp_
 	$(MINGW_I686_CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(MINGW_TERM_CPPFLAGS) $(WIN32_TERM_RENDERER_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(WIN32_EXAMPLE_SOURCES) tests/win32/dcomp_unavailable.c $(MINGW_I686_EXAMPLE_RESOURCE) $(WIN32_TERM_I686_RENDERER_LIBRARIES) $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_SESSION_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) -municode -mwindows $(WIN32_RENDERER_LIBS) $(WIN32_HOST_LIBS) $(WIN32_TRANSPARENCY_LIBS) $(WIN32_TERM_RENDERER_LIBS) -ladvapi32 -Wl,--wrap=boxrig_win32_library_system_default -lcomctl32 -o $@
 
 test-p2-win32: $(BUILD_DIR)/boxrig_term/win32/i686/boxrig_term_no_dcomp.exe
-
 
 # The same distributable CLI exercises application-owned fallback with owner mode exchanges and frame rollback.
 $(BUILD_DIR)/boxrig_term/win32/amd64/boxrig_term_opacity_probe.exe: tests/win32/opacity_mode_probe.c $(WIN32_TERM_AMD64_RENDERER_LIBRARIES) $(WIN32_EXAMPLE_SOURCES) examples/boxrig_term/win32/application_internal.h examples/boxrig_term/common/color_demo.h examples/boxrig_term/common/scrollbar_demo.h $(MINGW_AMD64_EXAMPLE_RESOURCE) $(UI_HEADERS) $(WIN32_HEADERS) $(MINGW_AMD64_WIN32_LIBRARY) $(MINGW_AMD64_SESSION_LIBRARY) $(MINGW_AMD64_UI_LIBRARY) $(MINGW_AMD64_LIBRARY) $(CONPTY_HEADER) | $(BUILD_DIR)/boxrig_term/win32/amd64
@@ -4440,11 +3426,6 @@ test-native-blink: $(BUILD_DIR)/tests/test_gtk_animation \
 	$(WINE_RUN) $(abspath $(MINGW_AMD64_BUILD_DIR)/tests/test_win32_animation.exe)
 	$(WINE_RUN) $(abspath $(MINGW_I686_BUILD_DIR)/tests/test_win32_animation.exe)
 
-$(BUILD_DIR)/gtk3/terminal_widget.o $(BUILD_DIR)/gtk4/terminal_widget.o: src/gtk/animation.h
-$(MINGW_AMD64_BUILD_DIR)/win32/component.o $(MINGW_I686_BUILD_DIR)/win32/component.o: src/win32/animation.h src/win32/input_private.h
-$(MINGW_AMD64_BUILD_DIR)/win32/input.o $(MINGW_I686_BUILD_DIR)/win32/input.o: src/win32/input_private.h
-$(MINGW_AMD64_BUILD_DIR)/win32/animation.o $(MINGW_I686_BUILD_DIR)/win32/animation.o: src/win32/animation.h
-
 $(BUILD_DIR)/tests/test_gtk_animation: tests/gtk/test_animation.c src/gtk/animation.h $(UI_HEADERS) $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) -Isrc/gtk $(GTK3_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) $< $(UI_LIBRARY) $(LIBRARY) $(GTK3_LIBS) -Wl,--wrap=g_get_monotonic_time -o $@
 
@@ -4486,10 +3467,6 @@ $(MINGW_I686_BUILD_DIR)/tests/test_win32_animation.exe: tests/win32/test_win32_a
 	$(MINGW_I686_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -mnop-fun-dllimport $< src/win32/animation.c $(MINGW_I686_WIN32_LIBRARY) $(MINGW_I686_UI_LIBRARY) $(MINGW_I686_LIBRARY) $(WIN32_RENDERER_LIBS) -Wl,--wrap=GetTickCount64@0 -Wl,--wrap=SetTimer@16 -Wl,--wrap=KillTimer@8 -o $@
 
 test-p2-win32: $(MINGW_AMD64_BUILD_DIR)/tests/test_win32_animation.exe $(MINGW_I686_BUILD_DIR)/tests/test_win32_animation.exe $(MINGW_AMD64_BUILD_DIR)/tests/test_win32_blink.exe $(MINGW_I686_BUILD_DIR)/tests/test_win32_blink.exe
-
-# Adapters embed frontend configuration values whose layout depends on UI headers.
-$(MINGW_AMD64_WGL_OBJECTS) $(MINGW_I686_WGL_OBJECTS): $(WIN32_HEADERS) $(UI_HEADERS)
-$(MINGW_AMD64_BUILD_DIR)/dcomp/component.o $(MINGW_I686_BUILD_DIR)/dcomp/component.o: $(WIN32_HEADERS) $(UI_HEADERS)
 
 .PHONY: test-x11-scheduler-required
 test-x11-scheduler-required: $(BUILD_DIR)/tests/test_x11_scheduler_required
@@ -4952,7 +3929,6 @@ $(MINGW_AMD64_BUILD_DIR)/tests/decoration_gdi.o: tests/win32/test_win32_blink.c 
 $(MINGW_I686_BUILD_DIR)/tests/decoration_gdi.o: tests/win32/test_win32_blink.c tests/selection_renderer_fixture.h tests/blink_renderer_fixture.h tests/color_renderer_fixture.h $(UI_HEADERS) | $(MINGW_I686_BUILD_DIR)/tests
 	$(MINGW_I686_CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(MINGW_WIN32_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -Dmain=boxrig_test_win32_standalone -c $< -o $@
 
-
 .PHONY: test-terminal-newline test-terminal-newline-win32 example-newline
 test-terminal-newline: $(BUILD_DIR)/tests/test_terminal_newline $(BUILD_DIR)/examples/newline
 	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $(BUILD_DIR)/tests/test_terminal_newline
@@ -5106,7 +4082,6 @@ test-scrollbar-gtk-scale: $(GTK3_WIDGET_TEST_BINARY) $(GTK4_WIDGET_TEST_BINARY)
 	$(XVFB_RUN) -a env GDK_BACKEND=x11 GDK_SCALE=2 NO_AT_BRIDGE=1 BOXRIG_TEST_SCROLLBAR_ONLY=1 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $(GTK3_WIDGET_TEST_BINARY) "$(TEST_FONT_FILE)"
 	$(XVFB_RUN) -a env $(GTK4_TEST_IM_ENV) GDK_BACKEND=x11 GDK_SCALE=2 GSK_RENDERER=cairo NO_AT_BRIDGE=1 BOXRIG_TEST_SCROLLBAR_ONLY=1 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $(GTK4_WIDGET_TEST_BINARY) "$(TEST_FONT_FILE)"
 
-
 .PHONY: test-terminal-io-integration
 test: test-terminal-io-integration
 
@@ -5119,7 +4094,6 @@ $(BUILD_DIR)/tests/test_terminal_io_work: tests/test_terminal_io_work.c $(LIBRAR
 
 $(BUILD_DIR)/tests/test_terminal_io_views: tests/test_terminal_io_views.c $(UI_LIBRARY) $(LIBRARY) $(UI_HEADERS) $(CORE_HEADERS) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) $< $(UI_LIBRARY) $(LIBRARY) -lm -o $@
-
 
 test-p2-win32: $(MINGW_AMD64_BUILD_DIR)/tests/test_terminal_io_views.exe
 
@@ -5484,33 +4458,6 @@ test-gtk-ibus-direct: $(BUILD_DIR)/tests/test_gtk3_ibus $(BUILD_DIR)/tests/test_
 		$(XVFB_RUN) -a env BOXRIG_TEST_WESTON_BACKEND=x11 GDK_SCALE=$$scale BOXRIG_TEST_DELAY_ESCAPE_RELEASE=1 BOXRIG_TEST_IBUS_WAYLAND=1 GIO_USE_VFS=local GTK_A11Y=none dbus-run-session --config-file=tests/ime/session.conf -- bash tests/gtk/run_gl_wayland.sh node tests/wayland/run_ibus_context.mjs "$(BUILD_DIR)/tests/test_gtk$${gtk}_ibus" "$(TEST_FONT_FILE)" "$(BUILD_DIR)/tests/wayland_ibus_engine" "$(BUILD_DIR)/test-results/gtk$${gtk}-ibus/$$scale-$$renderer" $$renderer || exit $$?; \
 	done; done; done
 
-$(BUILD_DIR)/ime:
-	mkdir -p $@
-
-$(BUILD_DIR)/ime/client.o: src/ime/client.c $(IME_HEADERS) | $(BUILD_DIR)/ime
-	$(CC) $(CPPFLAGS) $(FRONTEND_CPPFLAGS) $(IBUS_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/ime/detect.o: src/ime/detect.c $(IME_HEADERS) | $(BUILD_DIR)/ime
-	$(CC) $(CPPFLAGS) $(FRONTEND_CPPFLAGS) $(IBUS_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/ime/fcitx5.o: src/fcitx5/client.c $(IME_HEADERS) | $(BUILD_DIR)/ime
-	$(CC) $(CPPFLAGS) $(FRONTEND_CPPFLAGS) $(IBUS_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/ime/fcitx4.o: src/fcitx4/client.c $(IME_HEADERS) | $(BUILD_DIR)/ime
-	$(CC) $(CPPFLAGS) $(FRONTEND_CPPFLAGS) $(IBUS_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/ime/fcitx4_connection.o: src/fcitx4/connection.c $(IME_HEADERS) | $(BUILD_DIR)/ime
-	$(CC) $(CPPFLAGS) $(FRONTEND_CPPFLAGS) $(POSIX_CPPFLAGS) $(IBUS_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/ime/ibus.o: src/ibus/client.c $(IME_HEADERS) | $(BUILD_DIR)/ime
-	$(CC) $(CPPFLAGS) $(FRONTEND_CPPFLAGS) $(IBUS_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/ime/source.o: src/ime/source.c $(IME_HEADERS) | $(BUILD_DIR)/ime
-	$(CC) $(CPPFLAGS) $(FRONTEND_CPPFLAGS) $(IBUS_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/ime/preedit.o: src/ime/preedit.c $(IME_HEADERS) | $(BUILD_DIR)/ime
-	$(CC) $(CPPFLAGS) $(FRONTEND_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
 $(GTK3_OBJECTS) $(GTK4_OBJECTS) $(WAYLAND_OBJECTS): $(IME_HEADERS)
 
 .PHONY: test-gtk-ibus-auto
@@ -5523,14 +4470,6 @@ test-gtk-ibus-auto: $(BUILD_DIR)/tests/test_gtk3_ibus $(BUILD_DIR)/tests/test_gt
 test-gtk-ime-startup: $(POSIX_EXAMPLE_COMMON_TEST_BINARY) $(GTK3_EXAMPLE_BINARY) $(GTK4_EXAMPLE_BINARY) $(BUILD_DIR)/tests/wayland_ibus_engine
 	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $(POSIX_EXAMPLE_COMMON_TEST_BINARY)
 	xvfb-run -a env GDK_BACKEND=x11 GTK_USE_PORTAL=0 dbus-run-session -- node tests/wayland/run_ibus_context.mjs "$(shell command -v node)" tests/gtk/test_sample_ime.mjs "$(BUILD_DIR)/tests/wayland_ibus_engine" "$(BUILD_DIR)/test-results/gtk-ime-startup" "$(GTK3_EXAMPLE_BINARY)" "$(GTK4_EXAMPLE_BINARY)"
-
-$(BUILD_DIR)/gtk3/ime_probe.o: src/gtk/ime_probe.c src/gtk/ime_probe.h include/boxrig/gtk/input.h | $(BUILD_DIR)/gtk3
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(POSIX_CPPFLAGS) $(GTK3_CPPFLAGS) $(CFLAGS) $(GTK3_PROJECT_CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/gtk4/ime_probe.o: src/gtk/ime_probe.c src/gtk/ime_probe.h include/boxrig/gtk/input.h | $(BUILD_DIR)/gtk4
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(POSIX_CPPFLAGS) $(GTK4_CPPFLAGS) $(CFLAGS) $(GTK4_PROJECT_CFLAGS) -c $< -o $@
-
-$(GTK3_OBJECTS) $(GTK4_OBJECTS): src/gtk/ime_probe.h src/gtk/ime_cursor.h
 
 # A private compositor drives the real loaded GTK library through text-input-v3.
 GTK_IME_XDG_SERVER_HEADER := $(WAYLAND_PROTOCOL_DIR)/xdg-shell-server-protocol.h
@@ -5595,14 +4534,6 @@ test-pangocairo-candidates: $(BUILD_DIR)/tests/test_pangocairo_candidates
 
 test: test-ui-candidates test-pangocairo-candidates
 
-$(PANGO_CANDIDATE_OBJECT): src/pangocairo/candidates.c src/pangocairo/candidates.h src/ui/candidates_private.h $(UI_HEADERS) | $(BUILD_DIR)
-	mkdir -p $(dir $@)
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(POSIX_CPPFLAGS) $(PANGO_CAIRO_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(UI_OBJECTS) $(MINGW_AMD64_UI_OBJECTS) $(MINGW_I686_UI_OBJECTS): src/ui/candidates_private.h
-$(BUILD_DIR)/gtk3/pangocairo_renderer.o $(BUILD_DIR)/gtk4/pangocairo_renderer.o $(BUILD_DIR)/wayland/pangocairo_renderer.o: src/pangocairo/candidates.h
-$(BUILD_DIR)/opengl/text_provider.o: src/pangocairo/candidates.h src/ui/candidates_private.h
-
 $(BUILD_DIR)/tests/test_opengl_candidates: tests/test_opengl_candidates.c tests/opengl_host.c tests/opengl_host.h $(OPENGL_RENDERER_LIBRARY) $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PROJECT_CPPFLAGS) -Isrc -Itests $(POSIX_CPPFLAGS) $(OPENGL_RENDERER_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) $< tests/opengl_host.c $(OPENGL_RENDERER_LIBRARY) $(UI_LIBRARY) $(LIBRARY) $(OPENGL_RENDERER_LIBS) -o $@
 
@@ -5635,15 +4566,6 @@ test-win32-notifications: $(MINGW_AMD64_HOST_TEST) $(MINGW_I686_HOST_TEST) $(MIN
 	$(WINE_RUN) $(abspath $(MINGW_I686_HOST_TEST))
 	$(WINE_RUN) $(abspath $(MINGW_AMD64_SAMPLE_TEST)) --notifications $(abspath $(MINGW_AMD64_NOTIFICATION_EXAMPLE)) $(abspath $(MINGW_AMD64_PTY_HELPER))
 	$(WINE_RUN) $(abspath $(MINGW_I686_SAMPLE_TEST)) --notifications $(abspath $(MINGW_I686_NOTIFICATION_EXAMPLE)) $(abspath $(MINGW_I686_PTY_HELPER))
-
-$(BUILD_DIR)/notification:
-	$(INSTALL) -d $@
-
-$(BUILD_DIR)/notification/%.o: src/notification/%.c $(NOTIFICATION_HEADERS) $(UI_HEADERS) Makefile | $(BUILD_DIR)/notification
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(NOTIFICATION_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-
-$(NOTIFICATION_LIBRARY): $(NOTIFICATION_OBJECTS)
-	$(AR) rcs $@ $^
 
 .PHONY: test-freedesktop-notifications
 test: test-freedesktop-notifications
@@ -5709,24 +4631,6 @@ test-x11-background-effect: $(BUILD_DIR)/tests/test_x11_background_effect
 $(BUILD_DIR)/tests/test_x11_background_effect: tests/test_x11_background_effect.c $(X11_LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) $< $(X11_LIBRARY) -lX11 -lXfixes -o $@
 
-BACKGROUND_WAYLAND_HEADER := $(WAYLAND_PROTOCOL_DIR)/background-effect-v1-client-protocol.h
-BACKGROUND_WAYLAND_SERVER_HEADER := $(WAYLAND_PROTOCOL_DIR)/background-effect-v1-server-protocol.h
-BACKGROUND_WAYLAND_SOURCE := $(WAYLAND_PROTOCOL_DIR)/background-effect-v1-protocol.c
-BACKGROUND_WAYLAND_LIBRARY := $(BUILD_DIR)/libboxrig-background-wayland.a
-$(BACKGROUND_WAYLAND_HEADER): $(BACKGROUND_WAYLAND_XML) | $(WAYLAND_PROTOCOL_DIR)
-	$(WAYLAND_SCANNER) client-header $< $@
-$(BACKGROUND_WAYLAND_SERVER_HEADER): $(BACKGROUND_WAYLAND_XML) | $(WAYLAND_PROTOCOL_DIR)
-	$(WAYLAND_SCANNER) server-header $< $@
-$(BACKGROUND_WAYLAND_SOURCE): $(BACKGROUND_WAYLAND_XML) | $(WAYLAND_PROTOCOL_DIR)
-	$(WAYLAND_SCANNER) private-code $< $@
-$(BUILD_DIR)/background_effect:
-	mkdir -p $@
-$(BUILD_DIR)/background_effect/wayland.o: src/background_effect/wayland.c include/boxrig/wayland/background_effect.h include/boxrig/ui/background_effect.h $(BACKGROUND_WAYLAND_HEADER) | $(BUILD_DIR)/background_effect
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) -I$(WAYLAND_PROTOCOL_DIR) $(shell pkg-config --cflags wayland-client) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-$(BUILD_DIR)/background_effect/protocol.o: $(BACKGROUND_WAYLAND_SOURCE) | $(BUILD_DIR)/background_effect
-	$(CC) $(CPPFLAGS) $(shell pkg-config --cflags wayland-client) $(CFLAGS) $(PROJECT_CFLAGS) -c $< -o $@
-$(BACKGROUND_WAYLAND_LIBRARY): $(BUILD_DIR)/background_effect/wayland.o $(BUILD_DIR)/background_effect/protocol.o
-	$(AR) rcs $@ $^
 .PHONY: test-wayland-background-effect
 test: test-wayland-background-effect
 test-wayland-background-effect: $(BUILD_DIR)/tests/test_wayland_background_effect
@@ -5734,17 +4638,6 @@ test-wayland-background-effect: $(BUILD_DIR)/tests/test_wayland_background_effec
 $(BUILD_DIR)/tests/test_wayland_background_effect: tests/wayland/test_background_effect.c $(BACKGROUND_WAYLAND_SERVER_HEADER) $(BACKGROUND_WAYLAND_LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) -I$(WAYLAND_PROTOCOL_DIR) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) $< $(BACKGROUND_WAYLAND_LIBRARY) $(shell pkg-config --libs wayland-client wayland-server) -o $@
 
-BACKGROUND_GTK3_LIBRARY := $(BUILD_DIR)/libboxrig-background-gtk3.a
-BACKGROUND_GTK4_LIBRARY := $(BUILD_DIR)/libboxrig-background-gtk4.a
-BACKGROUND_GTK4_PKG_CONFIG := $(if $(shell pkg-config --atleast-version=4.18 gtk4 && echo supported),pkgconfig/boxrig-background-gtk4.pc,pkgconfig/gtk4-legacy/boxrig-background-gtk4.pc)
-$(BUILD_DIR)/background_effect/gtk3.o: src/background_effect/gtk.c include/boxrig/gtk3/background_effect.h include/boxrig/wayland/background_effect.h include/boxrig/x11/background_effect.h | $(BUILD_DIR)/background_effect
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(GTK3_CPPFLAGS) $(shell pkg-config --cflags wayland-client) $(CFLAGS) $(GTK3_PROJECT_CFLAGS) -Werror=deprecated-declarations -DBOXRIG_BACKGROUND_GTK3=1 -c $< -o $@
-$(BUILD_DIR)/background_effect/gtk4.o: src/background_effect/gtk.c include/boxrig/gtk4/background_effect.h include/boxrig/wayland/background_effect.h | $(BUILD_DIR)/background_effect
-	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(GTK4_CPPFLAGS) $(shell pkg-config --cflags wayland-client) $(CFLAGS) $(GTK4_PROJECT_CFLAGS) -c $< -o $@
-$(BACKGROUND_GTK3_LIBRARY): $(BUILD_DIR)/background_effect/gtk3.o $(BUILD_DIR)/x11/background_effect.o
-	$(AR) rcs $@ $^
-$(BACKGROUND_GTK4_LIBRARY): $(BUILD_DIR)/background_effect/gtk4.o
-	$(AR) rcs $@ $^
 .PHONY: test-gtk-background-effect
 test: test-gtk-background-effect
 test-gtk-background-effect: $(BUILD_DIR)/tests/test_gtk3_background_effect $(BUILD_DIR)/tests/test_gtk4_background_effect

@@ -19,3 +19,12 @@ if [ "$status" -ne 1 ]; then
     echo "Expected the Fcitx test driver to need rebuilding after its rule changed (make -q returned $status)." >&2
     exit 1
 fi
+
+# A change to the core compilation rules has the opposite effect.
+"$make_command" --no-print-directory -q -W src/core/rules.mk BUILD_DIR="$build" "$server"
+status=0
+"$make_command" --no-print-directory -q -W src/core/rules.mk BUILD_DIR="$build" "$core" || status=$?
+if [ "$status" -ne 1 ]; then
+    echo "Expected the core object to need rebuilding after its rule changed (make -q returned $status)." >&2
+    exit 1
+fi
