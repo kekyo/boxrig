@@ -2,7 +2,7 @@
 LICENSE_INSTALL_DIR = $(DESTDIR)$(PREFIX)/share/licenses/boxrig
 
 .PHONY: install-common-licenses install-linux-licenses install-win32-licenses
-install-common-licenses:
+install-common-licenses: $(SDK_CONFIG)
 	$(INSTALL) -d $(LICENSE_INSTALL_DIR)
 	$(INSTALL) -m 644 LICENSE $(LICENSE_INSTALL_DIR)/LICENSE
 	$(INSTALL) -m 644 packaging/licenses/README.md packaging/licenses/README_ja.md packaging/licenses/sources.json $(LICENSE_INSTALL_DIR)
@@ -42,3 +42,9 @@ $(CONPTY_NOTICE_ASSETS): packaging/licenses/ConPTY-NOTICE.md
 test-package-licenses: test-conpty-license-notices
 test-conpty-license-notices:
 	sh tests/check_conpty_notices.sh "$(MAKE)"
+
+install-gtk3 install-gtk4 install-wayland install-render-ogl install-x11-opengl \
+	install-wayland-opengl install-core-win32-amd64 install-win32-amd64 install-win32-opengl-amd64 \
+	install-render-d3d11-amd64 install-win32-d3d11-amd64 install-core-win32-i686 install-win32-i686 \
+	install-win32-opengl-i686 install-render-d3d11-i686 install-win32-d3d11-i686: \
+	install-common-licenses

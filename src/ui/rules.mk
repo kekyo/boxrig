@@ -1,3 +1,5 @@
+.PHONY: verify-native-ui-archive verify-amd64-ui-archive verify-i686-ui-archive
+
 UI_SOURCES := $(wildcard src/ui/*.c)
 UI_OBJECTS := $(patsubst src/ui/%.c,$(BUILD_DIR)/ui/%.o,$(UI_SOURCES))
 UI_HEADERS := include/boxrig/ui.h $(wildcard include/boxrig/ui/*.h)

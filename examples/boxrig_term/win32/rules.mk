@@ -65,3 +65,5 @@ $(MINGW_AMD64_EXAMPLE): $(WIN32_TERM_AMD64_RENDERER_LIBRARIES) examples/boxrig_t
 $(MINGW_I686_EXAMPLE): $(WIN32_TERM_I686_RENDERER_LIBRARIES) examples/boxrig_term/win32/arguments.h
 
 $(MINGW_AMD64_EXAMPLE) $(MINGW_I686_EXAMPLE): examples/boxrig_term/common/link_gesture.h examples/boxrig_term/win32/uri_launcher.h
+
+$(MINGW_AMD64_EXAMPLE) $(MINGW_I686_EXAMPLE): examples/boxrig_term/common/background_demo.h

@@ -26,7 +26,7 @@ UI_CPPFLAGS := $(PUBLIC_CPPFLAGS)
 FRONTEND_CPPFLAGS := $(PUBLIC_CPPFLAGS) -Isrc/ui
 PROJECT_CPPFLAGS := $(CORE_CPPFLAGS)
 PROJECT_CFLAGS := -std=c99 $(WARNINGS)
-SANITIZERS := -fsanitize=address,undefined -fno-omit-frame-pointer
+
 POSIX_CPPFLAGS := -D_POSIX_C_SOURCE=200809L -D_XOPEN_SOURCE=700 -D_DEFAULT_SOURCE
 X11_CPPFLAGS := $(shell pkg-config --cflags x11 xcomposite xrender xfixes 'pango >= 1.50' 'cairo >= 1.18' pangocairo pangoft2 fontconfig)
 X11_LIBS := $(shell pkg-config --libs x11 xcomposite xrender xfixes 'pango >= 1.50' 'cairo >= 1.18' pangocairo pangoft2 fontconfig)

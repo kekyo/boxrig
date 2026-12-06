@@ -1,3 +1,5 @@
+.PHONY: verify-amd64-win32-archive verify-i686-win32-archive
+
 WIN32_SOURCES := $(wildcard src/win32/*.c)
 WIN32_HEADERS := include/boxrig/win32.h $(wildcard include/boxrig/win32/*.h)
 MINGW_AMD64_WIN32_OBJECTS := $(patsubst src/win32/%.c,$(MINGW_AMD64_BUILD_DIR)/win32/%.o,$(WIN32_SOURCES))

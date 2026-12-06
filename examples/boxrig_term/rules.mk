@@ -1,3 +1,5 @@
+.PHONY: boxrig-term-gtk4 boxrig-term-gtk3 boxrig-term-wayland force-wayland-example-config
+
 WAYLAND_EXAMPLE_CONFIG_STAMP := \
 	$(BUILD_DIR)/generated/wayland/boxrig-term-libdecor.config
 WAYLAND_EXAMPLE_PREVIOUS_CONFIG := \
@@ -172,3 +174,7 @@ force-wayland-example-config:
 $(POSIX_URI_OBJECT): $(POSIX_URI_SOURCE) $(POSIX_URI_HEADERS) deps/cardio/include/cardio.h examples/boxrig_term/rules.mk src/build-config.mk
 	@mkdir -p $(@D)
 	$(CXX) $(CPPFLAGS) $(POSIX_URI_CPPFLAGS) -Ideps/cardio/include -DCARDIO_WITH_GLIB=1 -DCARDIO_WITH_GIO=1 $(CFLAGS) -std=c++20 $(WARNINGS) -c $< -o $@
+
+$(EXAMPLE_BINARY) $(GTK3_EXAMPLE_BINARY) $(GTK4_EXAMPLE_BINARY) $(WAYLAND_EXAMPLE_BINARY): examples/boxrig_term/common/color_demo.h
+
+$(EXAMPLE_BINARY) $(GTK3_EXAMPLE_BINARY) $(GTK4_EXAMPLE_BINARY) $(WAYLAND_EXAMPLE_BINARY): examples/boxrig_term/common/font_demo.h

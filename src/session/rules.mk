@@ -1,3 +1,5 @@
+.PHONY: verify-native-session-archive verify-amd64-session-archive verify-i686-session-archive
+
 SESSION_SOURCES := $(wildcard src/session/*.c)
 SESSION_OBJECTS := $(patsubst src/session/%.c,$(BUILD_DIR)/session/%.o,$(SESSION_SOURCES))
 

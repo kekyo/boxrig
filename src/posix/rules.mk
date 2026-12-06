@@ -1,3 +1,5 @@
+.PHONY: verify-native-posix-archive
+
 POSIX_SOURCES := $(wildcard src/posix/*.c)
 POSIX_OBJECTS := $(patsubst src/posix/%.c,$(BUILD_DIR)/posix/%.o,$(POSIX_SOURCES))
 

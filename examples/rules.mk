@@ -1,3 +1,5 @@
+.PHONY: example-pty-handoff example-newline example-key-mapping example-encoding
+
 example-pty-handoff: $(BUILD_DIR)/examples/pty_handoff
 
 $(BUILD_DIR)/examples/pty_handoff: examples/pty_handoff/main.c $(POSIX_LIBRARY) $(SESSION_LIBRARY) $(LIBRARY) examples/rules.mk src/build-config.mk

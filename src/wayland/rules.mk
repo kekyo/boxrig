@@ -1,3 +1,5 @@
+.PHONY: verify-native-wayland-archive
+
 WAYLAND_HEADERS := include/boxrig/wayland.h include/boxrig/ime.h
 
 WAYLAND_PROTOCOL_DIR := $(BUILD_DIR)/generated/wayland

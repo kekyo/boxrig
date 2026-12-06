@@ -1,3 +1,5 @@
+.PHONY: verify-native-gtk4-archive verify-native-gtk3-archive
+
 GTK_RENDER_CONFIG := $(BUILD_DIR)/gtk-render.config
 ifneq ($(shell cat $(GTK_RENDER_CONFIG) 2>/dev/null),$(GTK_OPENGL))
 GTK_RENDER_CONFIG_PREREQUISITE := force-gtk-render-config

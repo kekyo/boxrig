@@ -1,3 +1,5 @@
+.PHONY: verify-native-x11-archive
+
 X11_SOURCES := $(wildcard src/x11/*.c)
 X11_OBJECTS := $(patsubst src/x11/%.c,$(BUILD_DIR)/x11/%.o,$(X11_SOURCES)) \
 	$(BUILD_DIR)/posix/graphics_transport.o

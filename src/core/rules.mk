@@ -1,3 +1,5 @@
+.PHONY: verify-native-core-archive verify-amd64-core-archive verify-i686-core-archive
+
 CORE_SOURCES := $(wildcard src/core/*.c)
 ifneq ($(filter BOXRIG_FEATURE_TEXT_RECOGNIZER=0,$(BOXRIG_FEATURE_SETTINGS)),)
 CORE_SOURCES := $(filter-out src/core/recognizer.c,$(CORE_SOURCES))

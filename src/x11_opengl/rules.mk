@@ -1,3 +1,5 @@
+.PHONY: verify-native-x11-opengl-archive
+
 X11_OPENGL_SOURCES := $(wildcard src/x11_opengl/*.c)
 X11_OPENGL_OBJECTS := $(patsubst src/x11_opengl/%.c,$(BUILD_DIR)/x11_opengl/%.o,$(X11_OPENGL_SOURCES))
 X11_OPENGL_LIBRARY := $(BUILD_DIR)/libboxrig-x11-ogl.a

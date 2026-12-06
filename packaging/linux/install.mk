@@ -1,3 +1,6 @@
+.PHONY: install-core install-gtk4 install-gtk3 install-wayland install-render-ogl \
+	install-x11-opengl install-wayland-opengl install-notification
+
 install-gtk4: $(LIBRARY) $(UI_LIBRARY) $(GTK4_LIBRARY) \
 		$(GTK4_HEADERS) $(UI_HEADERS) $(GTK4_PKG_CONFIG)
 	$(INSTALL) -d $(DESTDIR)$(LIBDIR) \
