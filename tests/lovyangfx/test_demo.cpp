@@ -1,5 +1,5 @@
 /* boxrig - Under MIT. Compare the public Arduino UI with the original 54 screens. */
-#include <Boxrig.h>
+#include <boxrig.h>
 #include "demo.h"
 #include <cassert>
 #include <cstdio>

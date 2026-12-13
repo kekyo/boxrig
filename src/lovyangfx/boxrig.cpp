@@ -1,5 +1,5 @@
 /* boxrig - Under MIT. */
-#include "Boxrig.h"
+#include "boxrig.h"
 #include "font8x13.h"
 #include <stdlib.h>
 #include <string.h>

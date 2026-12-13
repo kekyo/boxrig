@@ -14,5 +14,5 @@ arduino-library: $(SDK_CONFIG) $(CODEGEN_DIR)/generate-arduino-metadata.mjs
 	cp $(SDK_CONFIG) include/boxrig/terminal.h include/boxrig/regex.h include/boxrig/status.h "$(ARDUINO_DIR)/src/boxrig/"
 	cp $(COMPACT_CORE_SOURCES) src/core/codec.h src/core/compact_vector.h src/core/dcs.h src/core/graphics.h \
 		src/core/log_controls.h src/core/parser.h src/core/terminal_internal.h src/core/unicode.h "$(ARDUINO_DIR)/src/core/"
-	cp src/simd.h src/lovyangfx/Boxrig.h src/lovyangfx/Boxrig.cpp src/lovyangfx/font8x13.h "$(ARDUINO_DIR)/src/"
+	cp src/simd.h src/lovyangfx/boxrig.h src/lovyangfx/boxrig.cpp src/lovyangfx/font8x13.h "$(ARDUINO_DIR)/src/"
 	cp -R examples/BoxrigWrover "$(ARDUINO_DIR)/examples/"

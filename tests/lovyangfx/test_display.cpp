@@ -1,5 +1,5 @@
 /* boxrig - Under MIT. Exercise the Arduino API against a deferred memory display. */
-#include <Boxrig.h>
+#include <boxrig.h>
 #include <cassert>
 #include <cstdio>
 #include <cstring>

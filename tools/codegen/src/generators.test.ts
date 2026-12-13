@@ -138,7 +138,7 @@ test('one release version drives Arduino and PlatformIO dependency resolution', 
   );
   expect(arduino).toContain('name=boxrig\n');
   expect(arduino).toContain('version=' + version + '\n');
-  expect(arduino).toContain('includes=Boxrig.h');
+  expect(arduino).toContain('includes=boxrig.h');
   expect(arduino).toContain('depends=LovyanGFX');
   expect(pio.name).toBe('boxrig');
   expect(pio.version).toBe(version);

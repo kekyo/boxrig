@@ -1,5 +1,5 @@
 /* boxrig - Under MIT. Check a non-panel LovyanGFX target without configuring any pins. */
-#include <Boxrig.h>
+#include <boxrig.h>
 
 static bool check_viewport(bool dma)
 {

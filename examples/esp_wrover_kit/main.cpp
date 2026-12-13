@@ -11,7 +11,7 @@
 #endif
 #include "demo.h"
 #ifdef WROVER_BOXRIG
-#include <Boxrig.h>
+#include <boxrig.h>
 static Boxrig console;
 #else
 #include "lcd.h"

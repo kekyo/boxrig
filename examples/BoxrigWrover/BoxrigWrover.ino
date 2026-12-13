@@ -1,5 +1,5 @@
 /* boxrig - Under MIT. Send UTF-8 text and ANSI log controls at 115200 baud. */
-#include <Boxrig.h>
+#include <boxrig.h>
 #include "WroverKit.h"
 
 static lgfx::LGFX_Device display;
