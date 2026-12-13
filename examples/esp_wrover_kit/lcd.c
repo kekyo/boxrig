@@ -62,8 +62,11 @@ static ucg_int_t draw_mask(ucg_t *lcd, ucg_int_t message, void *data)
     }
 }
 
-void wrover_lcd_init_rows(wrover_lcd_rows *rows)
+void wrover_lcd_init_rows(wrover_lcd_rows *rows, wrover_lcd_cache *cache)
 {
+    rows->cache = cache;
+    /* Every compact cell contains printable ASCII, so zero marks an unwritten cell. */
+    if (cache) memset(cache, 0, sizeof(*cache));
     struct glyph_device device = {0};
     ucg_Init(&device.lcd, draw_mask, NULL, NULL);
     ucg_SetFontMode(&device.lcd, UCG_FONT_MODE_TRANSPARENT);
@@ -80,6 +83,23 @@ void wrover_lcd_init_rows(wrover_lcd_rows *rows)
     }
 }
 
+static void send_span(wrover_lcd_rows *rows, const uint16_t *cells, unsigned row,
+                      unsigned start, unsigned end, wrover_write_rect_fn write_rect)
+{
+    unsigned width = (end - start) * 8;
+    for (unsigned i = start; i < end; i++) {
+        uint16_t fg = rows->colors[(cells[i] >> 8) & 15];
+        uint16_t bg = rows->colors[cells[i] >> 12];
+        const uint8_t *glyph = rows->glyphs[(cells[i] & 255) - ' '];
+        for (unsigned y = 0; y < 13; y++) {
+            uint16_t *dst = rows->pixels + y * width + (i - start) * 8;
+            for (unsigned x = 0; x < 8; x++)
+                dst[x] = glyph[y] & (1u << x) ? fg : bg;
+        }
+    }
+    write_rect(start * 8, row * 13, width, rows->pixels);
+}
+
 size_t wrover_lcd_draw_rows(wrover_lcd_rows *rows, boxrig_terminal *terminal, wrover_write_rect_fn write_rect)
 {
     boxrig_cursor_view cursor;
@@ -87,23 +107,26 @@ size_t wrover_lcd_draw_rows(wrover_lcd_rows *rows, boxrig_terminal *terminal, wr
     size_t count = 0;
     boxrig_dirty dirty;
     while (boxrig_terminal_take_dirty(terminal, &dirty)) {
-        unsigned width = dirty.column_count * 8;
-        for (size_t i = 0; i < dirty.column_count; i++) {
-            size_t column = dirty.column + i;
+        uint16_t line[40];
+        uint16_t *cells = rows->cache ? rows->cache->cells[dirty.row] : line;
+        unsigned start = dirty.column;
+        unsigned end = start + dirty.column_count;
+        for (unsigned column = start; column < end; column++) {
             boxrig_cell_view cell;
             boxrig_terminal_get_cell(terminal, dirty.row, column, &cell);
             bool block = cursor.visible && cursor.row == dirty.row && cursor.column == column;
-            uint16_t fg = rows->colors[block ? cell.background.index : cell.foreground.index];
-            uint16_t bg = rows->colors[block ? cell.foreground.index : cell.background.index];
-            const uint8_t *glyph = rows->glyphs[cell.text[0] - ' '];
-            for (unsigned y = 0; y < 13; y++) {
-                uint16_t *dst = rows->pixels + y * width + i * 8;
-                for (unsigned x = 0; x < 8; x++)
-                    dst[x] = glyph[y] & (1u << x) ? fg : bg;
+            unsigned fg = block ? cell.background.index : cell.foreground.index;
+            unsigned bg = block ? cell.foreground.index : cell.background.index;
+            uint16_t value = cell.text[0] | (fg << 8) | (bg << 12);
+            if (rows->cache && cells[column] == value) {
+                if (start < column) send_span(rows, cells, dirty.row, start, column, write_rect);
+                start = column + 1;
+            } else {
+                cells[column] = value;
+                count++;
             }
         }
-        write_rect(dirty.column * 8, dirty.row * 13, width, rows->pixels);
-        count += dirty.column_count;
+        if (start < end) send_span(rows, cells, dirty.row, start, end, write_rect);
     }
     return count;
 }

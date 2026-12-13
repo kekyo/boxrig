@@ -46,7 +46,12 @@ static bool begin_display()
     display.setRotation(3);
     display.setColorDepth(16);
     display.setSwapBytes(true);
-    wrover_lcd_init_rows(&rows);
+#ifdef WROVER_LCD_DIFF
+    static wrover_lcd_cache cache;
+    wrover_lcd_init_rows(&rows, &cache);
+#else
+    wrover_lcd_init_rows(&rows, nullptr);
+#endif
     Serial.printf("LovyanGFX write_hz=%u read_hz=%u\n", bus.getClock(), bus.getReadClock());
     return true;
 }

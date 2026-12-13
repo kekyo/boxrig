@@ -18,11 +18,17 @@ extern "C" {
  */
 size_t wrover_lcd_draw(ucg_t *lcd, boxrig_terminal *terminal);
 
+/** Optional copy of the last screen sent to the LCD. */
+typedef struct wrover_lcd_cache {
+    uint16_t cells[18][40]; /**< ASCII and two color indices, after cursor inversion. */
+} wrover_lcd_cache;
+
 /** Working storage for the 40-column RGB565 renderer. */
 typedef struct wrover_lcd_rows {
     uint8_t glyphs[95][13]; /**< One bit per pixel, indexed from ASCII space. */
     uint16_t colors[16]; /**< Foreground and background palette in native RGB565. */
     uint16_t pixels[320 * 13]; /**< One packed rectangle, reused after each write. */
+    wrover_lcd_cache *cache; /**< Borrowed previous screen, or NULL for whole dirty ranges. */
 } wrover_lcd_rows;
 
 /**
@@ -37,8 +43,10 @@ typedef void (*wrover_write_rect_fn)(unsigned x, unsigned y, unsigned width, con
 /**
  * Decode the Ucglib font and convert the palette before the first update.
  * @param rows Caller-owned storage, retained across frames.
+ * @param cache Caller-owned storage to skip unchanged cells, or NULL to send all damage.
+ * @remarks Reinitialize the cache and invalidate the terminal if the panel loses its contents.
  */
-void wrover_lcd_init_rows(wrover_lcd_rows *rows);
+void wrover_lcd_init_rows(wrover_lcd_rows *rows, wrover_lcd_cache *cache);
 
 /**
  * Rasterize pending damage on a 40 by 18 compact terminal.

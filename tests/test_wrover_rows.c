@@ -9,6 +9,7 @@
 static wrover_lcd_rows rows;
 static uint16_t screen[240][320];
 static unsigned rectangles;
+static bool differences;
 
 static void write_rect(unsigned x, unsigned y, unsigned width, const uint16_t *pixels)
 {
@@ -28,8 +29,12 @@ static void show(void *context, const char *event, const char *text, unsigned ho
     assert(used == strlen(text));
     rectangles = 0;
     size_t cells = wrover_lcd_draw_rows(&rows, terminal, write_rect);
-    if (!strcmp(event, "scroll") || !strcmp(event, "palette"))
+    if (!strcmp(event, "palette") || (!differences && !strcmp(event, "scroll")))
         assert(rectangles == 18 && cells == 720);
+    if (differences && !strcmp(event, "scroll")) {
+        assert(cells < 720);
+        if (strstr(text, "24 / 24")) assert(cells == 92 && rectangles == 36);
+    }
     if (!strcmp(event, "right-edge")) assert(rectangles == 1 && cells == 1);
     if (!strcmp(event, "character")) assert(rectangles == 1 && cells == 2);
     assert(!wrover_lcd_draw_rows(&rows, terminal, write_rect));
@@ -47,15 +52,17 @@ static void show(void *context, const char *event, const char *text, unsigned ho
     printf("readback=%08" PRIx32 "\n", hash);
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    differences = argc == 2 && !strcmp(argv[1], "diff");
     boxrig_terminal_config config = boxrig_terminal_config_default();
     config.columns = 40;
     config.rows = 18;
     config.scrollback_capacity = 0;
     boxrig_terminal *terminal;
     assert(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
-    wrover_lcd_init_rows(&rows);
+    wrover_lcd_cache cache;
+    wrover_lcd_init_rows(&rows, differences ? &cache : NULL);
     wrover_demo(terminal, show);
     assert(getchar() == EOF && !ferror(stdin));
     boxrig_terminal_destroy(terminal);
