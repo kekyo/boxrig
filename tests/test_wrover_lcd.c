@@ -1,5 +1,6 @@
 /* boxrig - Under MIT. Render into a memory-backed Ucglib device on Linux. */
 #include "lcd.h"
+#include "demo.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -49,6 +50,46 @@ static size_t update(ucg_t *lcd, boxrig_terminal *terminal, const char *text)
     assert(wrover_lcd_draw(lcd, terminal) == 720);
     assert(!memcmp(screen, partial, sizeof(screen)));
     return count;
+}
+
+struct demo_state {
+    ucg_t *lcd;
+    boxrig_terminal *terminal;
+    const char *path;
+    unsigned references, characters, single_cells, scrolls;
+};
+
+static void show(void *context, const char *event, const char *text, unsigned hold_ms)
+{
+    (void)hold_ms;
+    struct demo_state *state = context;
+    size_t cells = update(state->lcd, state->terminal, text);
+    assert(fwrite(screen, 1, sizeof(screen), stdout) == sizeof(screen));
+    if (!strcmp(event, "reference")) {
+        boxrig_cursor_view cursor;
+        boxrig_terminal_get_cursor(state->terminal, &cursor);
+        assert(cursor.visible && cursor.row == 17 && cursor.column == 16);
+        for (int i = 0; i < 16; i++) {
+            boxrig_cell_view cell;
+            assert(boxrig_terminal_get_cell(state->terminal, 5 + i / 8, 2 + 4 * (i % 8), &cell) == BOXRIG_STATUS_OK);
+            assert(cell.background.index == i);
+        }
+        FILE *file = fopen(state->path, "wb");
+        assert(file);
+        fprintf(file, "P6\n320 240\n255\n");
+        assert(fwrite(screen, 1, sizeof(screen), file) == sizeof(screen));
+        assert(fclose(file) == 0);
+        state->references++;
+    } else if (!strcmp(event, "character")) {
+        assert(cells == 2);
+        state->characters++;
+    } else if (!strcmp(event, "right-edge")) {
+        assert(cells == 1);
+        state->single_cells++;
+    } else if (!strcmp(event, "scroll")) {
+        assert(cells == 720);
+        state->scrolls++;
+    }
 }
 
 int main(int argc, char **argv)
@@ -112,12 +153,10 @@ int main(int argc, char **argv)
     update(&lcd, terminal, "\033[18;1H\033[92m[OK] last row");
     assert(update(&lcd, terminal, "\r\n\033[0m> ") == 720);
 
-    FILE *file = fopen(argv[1], "wb");
-    assert(file);
-    fprintf(file, "P6\n320 240\n255\n");
-    assert(fwrite(screen, 1, sizeof(screen), file) == sizeof(screen));
-    assert(fclose(file) == 0);
     update(&lcd, terminal, "\033[2J");
+    struct demo_state demo = {.lcd = &lcd, .terminal = terminal, .path = argv[1]};
+    wrover_demo(&demo, show);
+    assert(demo.references == 1 && demo.characters > 1 && demo.single_cells > 1 && demo.scrolls >= 18);
     boxrig_terminal_destroy(terminal);
-    puts("PASS ESP-WROVER-KIT colors, ASCII fallback, damage, block cursor, erase, wrap and scroll");
+    assert(fflush(stdout) == 0);
 }

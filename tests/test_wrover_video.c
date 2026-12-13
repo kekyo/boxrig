@@ -1,0 +1,67 @@
+/* boxrig - Under MIT. Read a single demo cycle cropped to the LCD, RGB24. */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+static uint8_t frame[240][320][3];
+
+/* Sample the padding on both sides of the two-digit line number. The
+   background alternates between blue and magenta on successive lines. */
+static int tag(int row)
+{
+    int r = 0, g = 0, b = 0, samples = 0;
+    for (int y = row * 13 + 3; y < row * 13 + 10; y++) {
+        for (int x = 18; x < 47; x++) {
+            if (x >= 23 && x < 42) continue;
+            r += frame[y][x][0];
+            g += frame[y][x][1];
+            b += frame[y][x][2];
+            samples++;
+        }
+    }
+    if (b - g < 20 * samples) return 0;
+    if (g - r > 12 * samples) return 1;
+    if (r - g > 20 * samples) return 2;
+    return 0;
+}
+
+int main(void)
+{
+    unsigned frames = 0, scrolling = 0, transitions = 0, split = 0;
+    int previous = 0;
+    size_t bytes;
+    while ((bytes = fread(frame, 1, sizeof(frame), stdin)) == sizeof(frame)) {
+        frames++;
+        int tags[18], visible = 0, repeated = 0;
+        for (int row = 0; row < 18; row++) {
+            tags[row] = tag(row);
+            if (tags[row]) {
+                visible++;
+                if (row && tags[row] == tags[row - 1]) repeated++;
+            }
+        }
+        if (tags[17] && tags[17] != previous) {
+            if (!previous && tags[17] != 1) continue;
+            previous = tags[17];
+            transitions++;
+        }
+        if (!transitions || transitions > 24) continue;
+        scrolling++;
+        if (!visible) {
+            fprintf(stderr, "All line numbers disappeared at frame %u\n", frames);
+            return EXIT_FAILURE;
+        }
+        /* A repeated color exposes the boundary between the old and new rows. */
+        if (visible == 18 && repeated) split++;
+    }
+    printf("frames=%u scroll_frames=%u lines=%u split_frames=%u\n",
+        frames, scrolling, transitions, split);
+    if (ferror(stdin) || bytes || transitions != 24) return EXIT_FAILURE;
+    for (int row = 0; row < 18; row++) {
+        if (tag(row) != 1 + row % 2) {
+            fprintf(stderr, "Incorrect final scroll pattern at row %d\n", row + 1);
+            return EXIT_FAILURE;
+        }
+    }
+    return EXIT_SUCCESS;
+}

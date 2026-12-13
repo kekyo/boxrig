@@ -16,5 +16,9 @@ for file in init dev_msg_api dev_default_cb clip ccs pixel line font pixel_font_
 done
 example=examples/esp_wrover_kit
 "${CC:-cc}" -std=c99 -Wall -Wextra -Werror -O2 -Iinclude -I"$ucg" -I"$example" $flags \
-    tests/test_wrover_lcd.c "$example/lcd.c" "$root/libboxrig.a" "$root"/ucg_*.o -o "$root/driver"
-"$root/driver" "$root/screen.ppm"
+    tests/test_wrover_lcd.c "$example/lcd.c" "$example/demo.c" \
+    "$root/libboxrig.a" "$root"/ucg_*.o -o "$root/driver"
+"$root/driver" "$root/screen.ppm" > "$root/demo.rgb"
+"${CC:-cc}" -std=c99 -Wall -Wextra -Werror -O2 tests/test_wrover_video.c -o "$root/video-check"
+"$root/video-check" < "$root/demo.rgb"
+echo "PASS ESP-WROVER-KIT colors, ASCII fallback, damage, block cursor, erase, wrap and scroll"
