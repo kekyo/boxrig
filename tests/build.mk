@@ -61,6 +61,15 @@ test-embedded-log: $(LIBRARY)
 	+sh tests/check_embedded_log.sh "$(MAKE)" "$(BUILD_DIR)/embedded-log" "$(LIBRARY)"
 test: test-embedded-log
 
+.PHONY: test-wrover-lcd
+test-wrover-lcd:
+	+sh tests/check_wrover_lcd.sh "$(MAKE)" "$(BUILD_DIR)/wrover-lcd"
+
+# Keep the desktop suite usable without the embedded toolchain.
+ifneq ($(shell command -v pio),)
+test: test-wrover-lcd
+endif
+
 .PHONY: test-encoding-sdk
 test-encoding-sdk: $(CODEGEN_DIR)/generate-config.mjs
 	+sh tests/check_encoding_sdk.sh "$(MAKE)" "$(BUILD_DIR)/encoding-sdk" "$(abspath $(CODEGEN_DIR))"
