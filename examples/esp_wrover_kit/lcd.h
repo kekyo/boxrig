@@ -25,9 +25,9 @@ typedef struct wrover_lcd_cache {
 
 /** Working storage for the 40-column RGB565 renderer. */
 typedef struct wrover_lcd_rows {
+    uint16_t pixels[320 * 13]; /**< Initial rectangle storage for each frame. */
     uint8_t glyphs[95][13]; /**< One bit per pixel, indexed from ASCII space. */
-    uint16_t colors[16]; /**< Foreground and background palette in native RGB565. */
-    uint16_t pixels[320 * 13]; /**< One packed rectangle, reused after each write. */
+    uint16_t colors[16]; /**< RGB565 palette, initially in native byte order. */
     wrover_lcd_cache *cache; /**< Borrowed previous screen, or NULL for whole dirty ranges. */
 } wrover_lcd_rows;
 
@@ -36,9 +36,12 @@ typedef struct wrover_lcd_rows {
  * @param x Left edge, in pixels.
  * @param y Top edge, in pixels.
  * @param width Number of pixels per scanline.
- * @param pixels Borrowed row-major RGB565 pixels, valid until the callback returns.
+ * @param pixels Packed row-major RGB565 pixels in the palette's byte order.
+ * @return Writable storage for the next rectangle, with room for 320 by 13 pixels.
+ * @remarks Synchronous outputs can return pixels. DMA outputs can return a second
+ *          buffer and must finish with both buffers before the next frame.
  */
-typedef void (*wrover_write_rect_fn)(unsigned x, unsigned y, unsigned width, const uint16_t *pixels);
+typedef uint16_t *(*wrover_write_rect_fn)(unsigned x, unsigned y, unsigned width, uint16_t *pixels);
 
 /**
  * Decode the Ucglib font and convert the palette before the first update.
@@ -52,7 +55,7 @@ void wrover_lcd_init_rows(wrover_lcd_rows *rows, wrover_lcd_cache *cache);
  * Rasterize pending damage on a 40 by 18 compact terminal.
  * @param rows Initialized rendering storage.
  * @param terminal Terminal whose dirty ranges are consumed.
- * @param write_rect Synchronous destination for each rectangle.
+ * @param write_rect Destination for each rectangle.
  * @return Number of cells sent to the destination.
  */
 size_t wrover_lcd_draw_rows(wrover_lcd_rows *rows, boxrig_terminal *terminal, wrover_write_rect_fn write_rect);

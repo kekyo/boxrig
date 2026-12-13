@@ -20,7 +20,7 @@ static boxrig_terminal *terminal;
 static lgfx::Bus_SPI bus;
 static lgfx::Panel_ILI9341 panel;
 static lgfx::LGFX_Device display;
-static wrover_lcd_rows rows;
+alignas(4) static wrover_lcd_rows rows;
 
 static bool begin_display()
 {
@@ -52,17 +52,33 @@ static bool begin_display()
 #else
     wrover_lcd_init_rows(&rows, nullptr);
 #endif
+#ifdef WROVER_LCD_DMA
+    // Prepare the 16 palette entries in SPI byte order just once.
+    for (auto &color : rows.colors) color = (color >> 8) | (color << 8);
+#endif
     Serial.printf("LovyanGFX write_hz=%u read_hz=%u\n", bus.getClock(), bus.getReadClock());
     return true;
 }
 
-static void write_rect(unsigned x, unsigned y, unsigned width, const uint16_t *pixels)
+static uint16_t *write_rect(unsigned x, unsigned y, unsigned width, uint16_t *pixels)
 {
+#ifdef WROVER_LCD_DMA
+    // Keep the SPI source alive while the renderer prepares the next rectangle.
+    alignas(4) static uint16_t alternate[320 * 13];
+    display.waitDMA();
+    display.pushImageDMA(x, y, width, 13, pixels);
+    return pixels == rows.pixels ? alternate : rows.pixels;
+#else
     display.pushImage(x, y, width, 13, pixels);
+    return pixels;
+#endif
 }
 
 static size_t draw()
 {
+#ifdef WROVER_LCD_DMA
+    display.setSwapBytes(false);
+#endif
     display.startWrite();
     const auto count = wrover_lcd_draw_rows(&rows, terminal, write_rect);
     display.waitDMA();
@@ -74,6 +90,7 @@ static size_t draw()
 static bool check_first_cycle = true;
 static uint32_t readback()
 {
+    display.setSwapBytes(true);
     uint32_t hash = 2166136261u;
     for (unsigned y = 0; y < 240; y++) {
         display.readRect(0, y, 320, 1, rows.pixels);

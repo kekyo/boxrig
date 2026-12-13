@@ -83,8 +83,8 @@ void wrover_lcd_init_rows(wrover_lcd_rows *rows, wrover_lcd_cache *cache)
     }
 }
 
-static void send_span(wrover_lcd_rows *rows, const uint16_t *cells, unsigned row,
-                      unsigned start, unsigned end, wrover_write_rect_fn write_rect)
+static uint16_t *send_span(const wrover_lcd_rows *rows, const uint16_t *cells, unsigned row,
+                           unsigned start, unsigned end, uint16_t *pixels, wrover_write_rect_fn write_rect)
 {
     unsigned width = (end - start) * 8;
     for (unsigned i = start; i < end; i++) {
@@ -92,16 +92,17 @@ static void send_span(wrover_lcd_rows *rows, const uint16_t *cells, unsigned row
         uint16_t bg = rows->colors[cells[i] >> 12];
         const uint8_t *glyph = rows->glyphs[(cells[i] & 255) - ' '];
         for (unsigned y = 0; y < 13; y++) {
-            uint16_t *dst = rows->pixels + y * width + (i - start) * 8;
+            uint16_t *dst = pixels + y * width + (i - start) * 8;
             for (unsigned x = 0; x < 8; x++)
                 dst[x] = glyph[y] & (1u << x) ? fg : bg;
         }
     }
-    write_rect(start * 8, row * 13, width, rows->pixels);
+    return write_rect(start * 8, row * 13, width, pixels);
 }
 
 size_t wrover_lcd_draw_rows(wrover_lcd_rows *rows, boxrig_terminal *terminal, wrover_write_rect_fn write_rect)
 {
+    uint16_t *pixels = rows->pixels;
     boxrig_cursor_view cursor;
     boxrig_terminal_get_cursor(terminal, &cursor);
     size_t count = 0;
@@ -119,14 +120,16 @@ size_t wrover_lcd_draw_rows(wrover_lcd_rows *rows, boxrig_terminal *terminal, wr
             unsigned bg = block ? cell.foreground.index : cell.background.index;
             uint16_t value = cell.text[0] | (fg << 8) | (bg << 12);
             if (rows->cache && cells[column] == value) {
-                if (start < column) send_span(rows, cells, dirty.row, start, column, write_rect);
+                if (start < column)
+                    pixels = send_span(rows, cells, dirty.row, start, column, pixels, write_rect);
                 start = column + 1;
             } else {
                 cells[column] = value;
                 count++;
             }
         }
-        if (start < end) send_span(rows, cells, dirty.row, start, end, write_rect);
+        if (start < end)
+            pixels = send_span(rows, cells, dirty.row, start, end, pixels, write_rect);
     }
     return count;
 }

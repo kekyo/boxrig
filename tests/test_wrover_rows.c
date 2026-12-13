@@ -10,14 +10,22 @@ static wrover_lcd_rows rows;
 static uint16_t screen[240][320];
 static unsigned rectangles;
 static bool differences;
+static const uint16_t *in_flight;
 
-static void write_rect(unsigned x, unsigned y, unsigned width, const uint16_t *pixels)
+static uint16_t *write_rect(unsigned x, unsigned y, unsigned width, uint16_t *pixels)
 {
     assert(x % 8 == 0 && width && width % 8 == 0 && x + width <= 320);
     assert(y % 13 == 0 && y + 13 <= 234);
+    if (differences) {
+        /* The last buffer is still owned by DMA when the next rectangle arrives. */
+        assert(pixels != in_flight);
+        in_flight = pixels;
+    }
     for (unsigned i = 0; i < 13; i++)
         memcpy(&screen[y + i][x], pixels + i * width, width * sizeof(*pixels));
     rectangles++;
+    static uint16_t alternate[320 * 13];
+    return differences && pixels == rows.pixels ? alternate : rows.pixels;
 }
 
 static void show(void *context, const char *event, const char *text, unsigned hold_ms)
@@ -28,6 +36,7 @@ static void show(void *context, const char *event, const char *text, unsigned ho
     assert(boxrig_terminal_feed(terminal, (const uint8_t *)text, strlen(text), &used) == BOXRIG_STATUS_OK);
     assert(used == strlen(text));
     rectangles = 0;
+    in_flight = NULL;
     size_t cells = wrover_lcd_draw_rows(&rows, terminal, write_rect);
     if (!strcmp(event, "palette") || (!differences && !strcmp(event, "scroll")))
         assert(rectangles == 18 && cells == 720);
