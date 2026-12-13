@@ -39,6 +39,9 @@ int main()
     assert(boxrig_terminal_output_peek(vt.terminal(), &reply) == sizeof(expected)-1);
     assert(memcmp(reply, expected, sizeof(expected)-1) == 0);
     assert(boxrig_terminal_update_monotonic_time(vt.terminal(), 0) == BOXRIG_STATUS_OK);
+    boxrig_terminal_output_consume(vt.terminal(), sizeof(expected)-1);
+    vt.print("\033_Gi=1,a=q;\033\\");
+    assert(!boxrig_terminal_output_peek(vt.terminal(), &reply));
     const auto primary = lcd.pixels;
     assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels != primary);
     vt.print("\033[?1049l");

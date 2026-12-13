@@ -73,6 +73,11 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     settings.host_payload_capacity = 4096;
     settings.notification_capacity = settings.notification_pending_capacity = 0;
     settings.clipboard_capacity = 0;
+    // A desktop build of this cell renderer must not advertise image support.
+    settings.graphics_storage_capacity = settings.graphics_decode_capacity = 0;
+    settings.graphics_image_capacity = settings.graphics_placement_capacity = 0;
+    settings.graphics_transport_name_capacity = 0;
+    settings.graphics_animation_storage_capacity = settings.graphics_frame_capacity = 0;
 #endif
     const auto status = boxrig_terminal_create(&settings, &terminal_);
     if (status != BOXRIG_STATUS_OK) return status;
