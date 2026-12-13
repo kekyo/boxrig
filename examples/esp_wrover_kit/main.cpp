@@ -1,7 +1,7 @@
 /* boxrig - Under MIT. ESP-WROVER-KIT with the onboard ILI9341. */
 #include <Arduino.h>
 #ifdef WROVER_LOVYANGFX
-#include <LovyanGFX.hpp>
+#include "../BoxrigWrover/WroverKit.h"
 #ifndef WROVER_LCD_SPI_HZ
 #define WROVER_LCD_SPI_HZ 40000000
 #endif
@@ -10,41 +10,33 @@
 #include <Ucglib.h>
 #endif
 #include "demo.h"
+#ifdef WROVER_BOXRIG
+#include <Boxrig.h>
+static Boxrig console;
+#else
 #include "lcd.h"
+#endif
 
+#ifndef WROVER_LOVYANGFX
 static constexpr int lcd_reset = 18, lcd_clock = 19, lcd_dc = 21, lcd_select = 22;
 static constexpr int lcd_mosi = 23, lcd_miso = 25, lcd_backlight = 5;
+#endif
 static boxrig_terminal *terminal;
 
 #ifdef WROVER_LOVYANGFX
-static lgfx::Bus_SPI bus;
-static lgfx::Panel_ILI9341 panel;
 static lgfx::LGFX_Device display;
+#ifdef WROVER_BOXRIG
+static size_t draw()
+{
+    size_t cells;
+    if (console.draw(&cells) != BOXRIG_STATUS_OK) Serial.println("LCD draw failed");
+    return cells;
+}
+#else
 alignas(4) static wrover_lcd_rows rows;
 
-static bool begin_display()
+static void init_rows()
 {
-    // Match LovyanGFX's ESP-WROVER-KIT ILI9341 preset, including the separate MISO line.
-    auto spi = bus.config();
-    spi.spi_host = SPI3_HOST;
-    spi.pin_sclk = lcd_clock;
-    spi.pin_mosi = lcd_mosi;
-    spi.pin_miso = lcd_miso;
-    spi.pin_dc = lcd_dc;
-    spi.spi_3wire = false;
-    spi.dma_channel = SPI_DMA_CH_AUTO;
-    spi.freq_write = WROVER_LCD_SPI_HZ;
-    spi.freq_read = 20000000;
-    bus.config(spi);
-    panel.setBus(&bus);
-    auto cfg = panel.config();
-    cfg.pin_cs = lcd_select;
-    cfg.pin_rst = lcd_reset;
-    panel.config(cfg);
-    display.setPanel(&panel);
-    if (!display.init()) return false;
-    display.setRotation(3);
-    display.setColorDepth(16);
     display.setSwapBytes(true);
 #ifdef WROVER_LCD_DIFF
     static wrover_lcd_cache cache;
@@ -56,8 +48,6 @@ static bool begin_display()
     // Prepare the 16 palette entries in SPI byte order just once.
     for (auto &color : rows.colors) color = (color >> 8) | (color << 8);
 #endif
-    Serial.printf("LovyanGFX write_hz=%u read_hz=%u\n", bus.getClock(), bus.getReadClock());
-    return true;
 }
 
 static uint16_t *write_rect(unsigned x, unsigned y, unsigned width, uint16_t *pixels)
@@ -85,17 +75,19 @@ static size_t draw()
     display.endWrite();
     return count;
 }
+#endif
 
 // Read the complete panel, including the six unused lines, outside the timed section.
 static bool check_first_cycle = true;
 static uint32_t readback()
 {
     display.setSwapBytes(true);
+    uint16_t pixels[320];
     uint32_t hash = 2166136261u;
     for (unsigned y = 0; y < 240; y++) {
-        display.readRect(0, y, 320, 1, rows.pixels);
+        display.readRect(0, y, 320, 1, pixels);
         for (unsigned x = 0; x < 320; x++)
-            hash = (hash ^ rows.pixels[x]) * 16777619u;
+            hash = (hash ^ pixels[x]) * 16777619u;
     }
     return hash;
 }
@@ -121,9 +113,14 @@ static void show(void *context, const char *event, const char *text, unsigned ho
 {
     (void)context;
     const auto length = strlen(text);
+#ifdef WROVER_BOXRIG
+    const bool accepted = console.write(text) == length;
+#else
     size_t used;
-    if (boxrig_terminal_feed(terminal, reinterpret_cast<const uint8_t *>(text), length, &used)
-            != BOXRIG_STATUS_OK || used != length) {
+    const bool accepted = boxrig_terminal_feed(terminal, reinterpret_cast<const uint8_t *>(text),
+        length, &used) == BOXRIG_STATUS_OK && used == length;
+#endif
+    if (!accepted) {
         Serial.printf("Input failed for %s\n", event);
         return;
     }
@@ -142,6 +139,9 @@ static void show(void *context, const char *event, const char *text, unsigned ho
 void setup()
 {
     Serial.begin(115200);
+#ifdef WROVER_LOVYANGFX
+    if (!begin_wrover_lcd(display, WROVER_LCD_SPI_HZ)) return;
+#else
     // GPIO21 also carries the microSD card detect signal on the WROVER-KIT.
     // Check it before the driver configures D/C as a push-pull output.
     pinMode(lcd_dc, INPUT_PULLUP);
@@ -150,6 +150,14 @@ void setup()
         Serial.println("LCD D/C (GPIO21) held low. Check the microSD slot and reset.");
         return;
     }
+#endif
+#ifdef WROVER_BOXRIG
+    if (console.begin(display) != BOXRIG_STATUS_OK) {
+        Serial.println("Cannot create LCD terminal");
+        return;
+    }
+    terminal = console.terminal();
+#else
     auto config = boxrig_terminal_config_default();
     config.columns = 40;
     config.rows = 18;
@@ -158,6 +166,9 @@ void setup()
         Serial.println("Cannot create LCD terminal");
         return;
     }
+#ifdef WROVER_LOVYANGFX
+    init_rows();
+#else
     pinMode(lcd_backlight, OUTPUT);
     digitalWrite(lcd_backlight, HIGH);
     if (!begin_display()) {
@@ -167,6 +178,8 @@ void setup()
         return;
     }
     digitalWrite(lcd_backlight, LOW);
+#endif
+#endif
 }
 
 /** Repeat the presentation without an external input device. */
