@@ -17,18 +17,22 @@ size_t wrover_lcd_draw(ucg_t *lcd, boxrig_terminal *terminal)
     ucg_SetFontMode(lcd, UCG_FONT_MODE_SOLID);
     ucg_SetFont(lcd, ucg_font_8x13_mr);
     ucg_SetFontRefHeightAll(lcd);
-    size_t rows, columns;
-    boxrig_terminal_size(terminal, &rows, &columns);
-    for (size_t row = 0; row < rows; row++) {
-        for (size_t column = 0; column < columns; column++) {
+    boxrig_cursor_view cursor;
+    boxrig_terminal_get_cursor(terminal, &cursor);
+    size_t count = 0;
+    boxrig_dirty dirty;
+    while (boxrig_terminal_take_dirty(terminal, &dirty)) {
+        for (size_t column = dirty.column; column < dirty.column + dirty.column_count; column++) {
             boxrig_cell_view cell;
-            boxrig_terminal_get_cell(terminal, row, column, &cell);
+            boxrig_terminal_get_cell(terminal, dirty.row, column, &cell);
             const uint8_t *fg = palette[cell.foreground.index];
             const uint8_t *bg = palette[cell.background.index];
-            ucg_SetColor(lcd, 0, fg[0], fg[1], fg[2]);
-            ucg_SetColor(lcd, 1, bg[0], bg[1], bg[2]);
-            ucg_DrawGlyph(lcd, column * 8, row * 13 + ucg_GetFontAscent(lcd), 0, cell.text[0]);
+            bool block = cursor.visible && cursor.row == dirty.row && cursor.column == column;
+            ucg_SetColor(lcd, block ? 1 : 0, fg[0], fg[1], fg[2]);
+            ucg_SetColor(lcd, block ? 0 : 1, bg[0], bg[1], bg[2]);
+            ucg_DrawGlyph(lcd, column * 8, dirty.row * 13 + ucg_GetFontAscent(lcd), 0, cell.text[0]);
         }
+        count += dirty.column_count;
     }
-    return rows * columns;
+    return count;
 }

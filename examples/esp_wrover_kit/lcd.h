@@ -10,10 +10,11 @@ extern "C" {
 #endif
 
 /**
- * Draw a compact terminal in 8 by 13 pixel cells.
+ * Consume pending damage and draw compact cells with a steady block cursor.
  * @param lcd Initialized Ucglib device in landscape orientation.
  * @param terminal Borrowed 40-column, 18-row terminal.
  * @return Number of cells rendered.
+ * @remarks Call boxrig_terminal_invalidate() to request a full repaint.
  */
 size_t wrover_lcd_draw(ucg_t *lcd, boxrig_terminal *terminal);
 
