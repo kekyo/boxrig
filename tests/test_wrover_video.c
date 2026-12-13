@@ -22,7 +22,10 @@ static int tag(int row)
     }
     /* Both tags stand out in blue against the adjacent blank cells. Use
        channel differences to separate them even under a blue camera cast. */
-    if (b - outside < 50 * samples || b - g < 5 * samples) return 0;
+    /* The blue tag can look cyan with RGB565. Its red channel still separates
+       it from neutral text even when blue and green are nearly equal. */
+    if (b - outside < 50 * samples || (b - g < 5 * samples && b - r < 50 * samples))
+        return 0;
     int contrast = 2 * (g - r) - (b - g);
     if (contrast > 40 * samples) return 1;
     if (contrast < 25 * samples) return 2;
