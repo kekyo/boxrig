@@ -2,6 +2,9 @@
 #include <Arduino.h>
 #ifdef WROVER_LOVYANGFX
 #include <LovyanGFX.hpp>
+#ifndef WROVER_LCD_SPI_HZ
+#define WROVER_LCD_SPI_HZ 40000000
+#endif
 #else
 #include <SPI.h>
 #include <Ucglib.h>
@@ -30,7 +33,7 @@ static bool begin_display()
     spi.pin_dc = lcd_dc;
     spi.spi_3wire = false;
     spi.dma_channel = SPI_DMA_CH_AUTO;
-    spi.freq_write = 40000000;
+    spi.freq_write = WROVER_LCD_SPI_HZ;
     spi.freq_read = 20000000;
     bus.config(spi);
     panel.setBus(&bus);
