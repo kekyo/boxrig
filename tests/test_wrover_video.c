@@ -9,19 +9,23 @@ static uint8_t frame[240][320][3];
    background alternates between blue and magenta on successive lines. */
 static int tag(int row)
 {
-    int r = 0, g = 0, b = 0, samples = 0;
+    int r = 0, g = 0, b = 0, outside = 0, samples = 0;
     for (int y = row * 13 + 3; y < row * 13 + 10; y++) {
         for (int x = 18; x < 47; x++) {
             if (x >= 23 && x < 42) continue;
             r += frame[y][x][0];
             g += frame[y][x][1];
             b += frame[y][x][2];
+            outside += frame[y][x < 23 ? x - 10 : x + 10][2];
             samples++;
         }
     }
-    if (b - g < 20 * samples) return 0;
-    if (g - r > 12 * samples) return 1;
-    if (r - g > 20 * samples) return 2;
+    /* Both tags stand out in blue against the adjacent blank cells. Use
+       channel differences to separate them even under a blue camera cast. */
+    if (b - outside < 50 * samples || b - g < 5 * samples) return 0;
+    int contrast = 2 * (g - r) - (b - g);
+    if (contrast > 40 * samples) return 1;
+    if (contrast < 25 * samples) return 2;
     return 0;
 }
 
