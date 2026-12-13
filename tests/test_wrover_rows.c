@@ -1,0 +1,58 @@
+/* boxrig - Under MIT. Compare the SPI rectangles with the original Ucglib demo. */
+#include "lcd.h"
+#include "demo.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static wrover_lcd_rows rows;
+static uint16_t screen[240][320];
+static unsigned rectangles;
+
+static void write_rect(unsigned x, unsigned y, unsigned width, const uint16_t *pixels)
+{
+    assert(x % 8 == 0 && width && width % 8 == 0 && x + width <= 320);
+    assert(y % 13 == 0 && y + 13 <= 234);
+    for (unsigned i = 0; i < 13; i++)
+        memcpy(&screen[y + i][x], pixels + i * width, width * sizeof(*pixels));
+    rectangles++;
+}
+
+static void show(void *context, const char *event, const char *text, unsigned hold_ms)
+{
+    (void)hold_ms;
+    boxrig_terminal *terminal = context;
+    size_t used;
+    assert(boxrig_terminal_feed(terminal, (const uint8_t *)text, strlen(text), &used) == BOXRIG_STATUS_OK);
+    assert(used == strlen(text));
+    rectangles = 0;
+    size_t cells = wrover_lcd_draw_rows(&rows, terminal, write_rect);
+    if (!strcmp(event, "scroll") || !strcmp(event, "palette"))
+        assert(rectangles == 18 && cells == 720);
+    if (!strcmp(event, "right-edge")) assert(rectangles == 1 && cells == 1);
+    if (!strcmp(event, "character")) assert(rectangles == 1 && cells == 2);
+    assert(!wrover_lcd_draw_rows(&rows, terminal, write_rect));
+    for (unsigned y = 0; y < 240; y++) {
+        uint8_t rgb[320][3];
+        assert(fread(rgb, 1, sizeof(rgb), stdin) == sizeof(rgb));
+        for (unsigned x = 0; x < 320; x++) {
+            uint16_t expected = (rgb[x][0] / 8) * 2048 + (rgb[x][1] / 4) * 32 + rgb[x][2] / 8;
+            assert(screen[y][x] == expected);
+        }
+    }
+}
+
+int main(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.columns = 40;
+    config.rows = 18;
+    config.scrollback_capacity = 0;
+    boxrig_terminal *terminal;
+    assert(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    wrover_lcd_init_rows(&rows);
+    wrover_demo(terminal, show);
+    assert(getchar() == EOF && !ferror(stdin));
+    boxrig_terminal_destroy(terminal);
+    puts("PASS RGB565 rectangles match all Ucglib frames");
+}
