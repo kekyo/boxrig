@@ -87,7 +87,21 @@ test-lovyangfx:
 
 .PHONY: test-lovyangfx-vt
 test: test-lovyangfx-vt
-test-lovyangfx-vt: $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
+test-lovyangfx-vt: wrover-reference $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
 		tests/lovyangfx/test_vt.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-vt
 	$(BUILD_DIR)/tests/lovyangfx-vt
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
+		tests/lovyangfx/test_link.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-link
+	$(BUILD_DIR)/tests/lovyangfx-link
+
+.PHONY: test-wrover-relay
+test: test-wrover-relay
+test-wrover-relay: example-wrover-relay | $(BUILD_DIR)/tests
+	$(CC) -std=c99 -Wall -Wextra -Werror $(SANITIZERS) tests/lovyangfx/test_relay.c -lutil -o $(BUILD_DIR)/tests/wrover-relay
+	$(BUILD_DIR)/tests/wrover-relay $(BUILD_DIR)/examples/wrover-relay
+
+.PHONY: wrover-reference
+wrover-reference: $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
+	$(CXX) -std=c++20 -O2 -Wall -Wextra -Werror -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
+		tests/lovyangfx/compare_vt.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/wrover-reference
