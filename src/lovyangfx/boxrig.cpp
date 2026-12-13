@@ -1,14 +1,18 @@
 /* boxrig - Under MIT. */
 #include "boxrig.h"
+#if BOXRIG_FEATURE_COMPACT_CELLS
 #include "font8x13.h"
+#else
+#include "font4x8.h"
+#endif
 #include <stdlib.h>
 #include <string.h>
 #if defined(ESP32)
 #include <esp_heap_caps.h>
 #endif
 
-#if !BOXRIG_FEATURE_COMPACT_CELLS || !BOXRIG_FEATURE_LOG_CURSOR
-#error "The LovyanGFX UI requires the compact boxrig log terminal with cursor controls."
+#if BOXRIG_FEATURE_COMPACT_CELLS && !BOXRIG_FEATURE_LOG_CURSOR
+#error "The LovyanGFX UI requires cursor controls with the compact boxrig log terminal."
 #endif
 
 // Prepare wire-order RGB565 once. LovyanGFX can transfer the row without a copy.
@@ -17,12 +21,26 @@ static constexpr uint16_t wire(uint8_t r, uint8_t g, uint8_t b)
     return static_cast<uint16_t>(((g & 0x1c) << 11) | ((b >> 3) << 8) | (r & 0xf8) | (g >> 5));
 }
 
+#if BOXRIG_FEATURE_COMPACT_CELLS
 static constexpr uint16_t palette[] = {
     wire(  0,   0,   0), wire(205,  49,  49), wire( 13, 188, 121), wire(229, 229,  16),
     wire( 36, 114, 200), wire(188,  63, 188), wire( 17, 168, 205), wire(229, 229, 229),
     wire(102, 102, 102), wire(241,  76,  76), wire( 35, 209, 139), wire(245, 245,  67),
     wire( 59, 142, 234), wire(214, 112, 214), wire( 41, 184, 219), wire(255, 255, 255)
 };
+
+#else
+static uint16_t resolve(boxrig_terminal *terminal, const boxrig_color &color, boxrig_dynamic_color role)
+{
+    if (color.kind == BOXRIG_COLOR_RGB) return wire(color.red, color.green, color.blue);
+    boxrig_rgb rgb;
+    if (color.kind == BOXRIG_COLOR_INDEXED)
+        boxrig_terminal_get_palette_color(terminal, color.index, &rgb);
+    else
+        boxrig_terminal_get_dynamic_color(terminal, role, &rgb);
+    return wire(rgb.red, rgb.green, rgb.blue);
+}
+#endif
 
 Boxrig::~Boxrig() { end(); }
 
@@ -39,17 +57,37 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
         return BOXRIG_STATUS_INVALID_ARGUMENT;
 
     const size_t rowBytes = cellWidth * cellHeight * sizeof(uint16_t) * (config.dma ? 2 : 1);
-    if (cols > SIZE_MAX / rowBytes || lines > SIZE_MAX / sizeof(uint16_t) / cols)
+    if (cols > SIZE_MAX / rowBytes || lines > SIZE_MAX / sizeof(StoredCell) / cols)
         return BOXRIG_STATUS_LIMIT_EXCEEDED;
 
     auto settings = boxrig_terminal_config_default();
     settings.columns = cols;
     settings.rows = lines;
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+    // Keep both screens and terminal replies, without desktop-sized queues.
+    settings.scrollback_capacity = 0;
+    settings.control_string_capacity = 4096;
+    settings.output_capacity = 16384;
+    settings.hyperlink_capacity = 4096;
+    settings.host_item_capacity = 16;
+    settings.host_payload_capacity = 4096;
+    settings.notification_capacity = settings.notification_pending_capacity = 0;
+    settings.clipboard_capacity = 0;
+#endif
     const auto status = boxrig_terminal_create(&settings, &terminal_);
     if (status != BOXRIG_STATUS_OK) return status;
 
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+    const auto geometry = boxrig_terminal_set_cell_pixel_geometry(terminal_, cellWidth, cellHeight);
+    if (geometry != BOXRIG_STATUS_OK) {
+        end();
+        return geometry;
+    }
+    repaint_ = true;
+    revision_ = boxrig_terminal_color_revision(terminal_);
+#endif
     // Zero cannot be an ASCII cell, including a blank or an inverted cursor.
-    cache_ = static_cast<uint16_t *>(calloc(lines * cols, sizeof(uint16_t)));
+    cache_ = static_cast<StoredCell *>(calloc(lines * cols, sizeof(StoredCell)));
 #if defined(ESP32)
     if (config.dma)
         pixels_ = static_cast<uint16_t *>(heap_caps_malloc(cols * rowBytes, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
@@ -77,7 +115,8 @@ void Boxrig::end()
     free(pixels_);
     terminal_ = nullptr;
     display_ = nullptr;
-    cache_ = pixels_ = nullptr;
+    cache_ = nullptr;
+    pixels_ = nullptr;
     columns_ = rows_ = 0;
 }
 
@@ -97,7 +136,11 @@ size_t Boxrig::write(const uint8_t *data, size_t length)
 void Boxrig::invalidate()
 {
     if (!terminal_) return;
+#if BOXRIG_FEATURE_COMPACT_CELLS
     memset(cache_, 0, rows_ * columns_ * sizeof(*cache_));
+#else
+    repaint_ = true;
+#endif
     boxrig_terminal_invalidate(terminal_);
 }
 
@@ -106,13 +149,19 @@ void Boxrig::send(size_t row, size_t start, size_t end, uint16_t *&pixels)
     const auto width = (end - start) * cellWidth;
     for (size_t column = start; column < end; ++column) {
         const auto cell = cache_[row * columns_ + column];
+#if BOXRIG_FEATURE_COMPACT_CELLS
         const auto fg = palette[(cell >> 8) & 15];
         const auto bg = palette[cell >> 12];
         const auto *glyph = glyphs[(cell & 255) - ' '];
+#endif
         for (int y = 0; y < cellHeight; ++y) {
             auto *dst = pixels + y * width + (column - start) * cellWidth;
             for (int x = 0; x < cellWidth; ++x)
+#if BOXRIG_FEATURE_COMPACT_CELLS
                 dst[x] = (glyph[y] & (1u << x)) ? fg : bg;
+#else
+                dst[x] = (cell.mask & (0x80000000u >> (y * cellWidth + x))) ? cell.foreground : cell.background;
+#endif
         }
     }
 
@@ -136,6 +185,14 @@ boxrig_status Boxrig::draw(size_t *updated)
     boxrig_terminal_size(terminal_, &rows, &columns);
     if (rows != rows_ || columns != columns_) return BOXRIG_STATUS_INVALID_ARGUMENT;
 
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+    if (boxrig_terminal_synchronized_output(terminal_)) return BOXRIG_STATUS_OK;
+    const auto revision = boxrig_terminal_color_revision(terminal_);
+    if (revision_ != revision) {
+        revision_ = revision;
+        boxrig_terminal_invalidate(terminal_);
+    }
+#endif
     boxrig_cursor_view cursor;
     boxrig_terminal_get_cursor(terminal_, &cursor);
     boxrig_dirty dirty;
@@ -149,11 +206,25 @@ boxrig_status Boxrig::draw(size_t *updated)
             boxrig_cell_view cell;
             boxrig_terminal_get_cell(terminal_, dirty.row, column, &cell);
             const bool block = cursor.visible && cursor.row == dirty.row && cursor.column == column;
+            auto &last = cache_[dirty.row * columns_ + column];
+#if BOXRIG_FEATURE_COMPACT_CELLS
             const auto fg = block ? cell.background.index : cell.foreground.index;
             const auto bg = block ? cell.foreground.index : cell.background.index;
             const uint16_t value = cell.text[0] | (fg << 8) | (bg << 12);
-            auto &last = cache_[dirty.row * columns_ + column];
-            if (last == value) {
+            const bool unchanged = last == value;
+#else
+            const auto fg = resolve(terminal_, cell.foreground, BOXRIG_DYNAMIC_COLOR_FOREGROUND);
+            const auto bg = resolve(terminal_, cell.background, BOXRIG_DYNAMIC_COLOR_BACKGROUND);
+            const bool inverse = block != ((cell.attributes & BOXRIG_CELL_INVERSE) != 0);
+            uint32_t mask = tinyGlyph(cell);
+            if (cell.attributes & BOXRIG_CELL_UNDERLINE) mask |= 0xf;
+            if (cell.attributes & BOXRIG_CELL_STRIKETHROUGH) mask |= 0x000f0000;
+            if (cell.attributes & BOXRIG_CELL_CONCEALED) mask = 0;
+            const StoredCell value{mask, inverse ? bg : fg, inverse ? fg : bg};
+            const bool unchanged = !repaint_ && last.mask == value.mask &&
+                last.foreground == value.foreground && last.background == value.background;
+#endif
+            if (unchanged) {
                 if (start < column) send(dirty.row, start, column, pixels);
                 start = column + 1;
             } else {
@@ -172,6 +243,9 @@ boxrig_status Boxrig::draw(size_t *updated)
         display_->endWrite();
         display_->setSwapBytes(swap);
     }
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+    repaint_ = false;
+#endif
     if (updated) *updated = count;
     return BOXRIG_STATUS_OK;
 }

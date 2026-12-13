@@ -84,3 +84,10 @@ test-lovyangfx:
 		tests/lovyangfx/test_display.cpp src/lovyangfx/boxrig.cpp $(BUILD_DIR)/lovyangfx/libboxrig.a \
 		-o $(BUILD_DIR)/lovyangfx/display
 	$(BUILD_DIR)/lovyangfx/display
+
+.PHONY: test-lovyangfx-vt
+test: test-lovyangfx-vt
+test-lovyangfx-vt: $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
+		tests/lovyangfx/test_vt.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-vt
+	$(BUILD_DIR)/tests/lovyangfx-vt

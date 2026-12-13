@@ -1,4 +1,4 @@
-/* boxrig - Under MIT. Compact terminal UI for Arduino and LovyanGFX. */
+/* boxrig - Under MIT. Terminal UI for Arduino and LovyanGFX. */
 #ifndef BOXRIG_LOVYANGFX_H
 #define BOXRIG_LOVYANGFX_H
 
@@ -16,10 +16,11 @@ struct BoxrigConfig {
 };
 
 /**
- * A single 16-color ASCII terminal with an Arduino Print input.
+ * A terminal with an Arduino Print input. The compact core uses the 8x13
+ * ASCII font and 16 colors. The Unicode core uses the 4x8 VT renderer.
  * @remarks Configure and initialize LovyanGFX before begin(). Serialize access to
  * the terminal and display. Writes update the model immediately, draw() presents
- * the current screen. Unsupported Unicode scalars occupy one '?' cell.
+ * the current screen. Unsupported glyphs use '?' with core-defined widths.
  */
 class Boxrig final : public Print {
 public:
@@ -32,11 +33,16 @@ public:
     /** A terminal owns unique storage and cannot be assigned. */
     Boxrig &operator=(const Boxrig &) = delete;
 
+#if BOXRIG_FEATURE_COMPACT_CELLS
     static constexpr int cellWidth = 8;   /**< Width of one fixed-size character in pixels. */
     static constexpr int cellHeight = 13; /**< Height of one fixed-size character in pixels. */
+#else
+    static constexpr int cellWidth = 4;   /**< Width of a VT cell in pixels. */
+    static constexpr int cellHeight = 8;  /**< Height of a VT cell in pixels. */
+#endif
 
     /**
-     * Create the compact core and reserve storage for the first redraw.
+     * Create the core and reserve storage for the first redraw.
      * @param display Initialized LovyanGFX destination, borrowed until end().
      * @param config Optional viewport and transfer policy.
      * @return OK, BUSY if already attached, INVALID_ARGUMENT for an empty or
@@ -66,6 +72,8 @@ public:
 
     /**
      * Present pending changes and finish all transfers before returning.
+     * @remarks The VT renderer defers synchronized updates. Advance the core's
+     * monotonic clock to recover from an unterminated batch.
      * @param updated Optional output for the number of cells sent.
      * @return OK on success, INVALID_ARGUMENT if detached or the grid changed.
      */
@@ -77,7 +85,7 @@ public:
     /** @return Height in cells, or zero when detached. */
     size_t rows() const { return rows_; }
     /**
-     * @return Borrowed compact core, or null before begin() and after end().
+     * @return Borrowed core, or null before begin() and after end().
      * @remarks Do not destroy, resize or consume damage on this handle. Use
      * invalidate() to discard the UI's cache after modifying the display.
      */
@@ -88,7 +96,17 @@ private:
 
     lgfx::LGFXBase *display_ = nullptr;
     boxrig_terminal *terminal_ = nullptr;
-    uint16_t *cache_ = nullptr;
+#if BOXRIG_FEATURE_COMPACT_CELLS
+    using StoredCell = uint16_t;
+#else
+    struct StoredCell {
+        uint32_t mask;
+        uint16_t foreground, background;
+    };
+    bool repaint_ = true;
+    uint64_t revision_ = 0;
+#endif
+    StoredCell *cache_ = nullptr;
     uint16_t *pixels_ = nullptr;
     size_t columns_ = 0, rows_ = 0;
     int32_t x_ = 0, y_ = 0;
