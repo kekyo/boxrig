@@ -74,3 +74,13 @@ endif
 test-encoding-sdk: $(CODEGEN_DIR)/generate-config.mjs
 	+sh tests/check_encoding_sdk.sh "$(MAKE)" "$(BUILD_DIR)/encoding-sdk" "$(abspath $(CODEGEN_DIR))"
 test: test-encoding-sdk
+
+.PHONY: test-lovyangfx
+test: test-lovyangfx
+test-lovyangfx:
+	+$(MAKE) BUILD_DIR="$(BUILD_DIR)/lovyangfx" CPPFLAGS="-DBOXRIG_FEATURE_COMPACT_CELLS=1 -DBOXRIG_FEATURE_LOG_CURSOR=1 -DBOXRIG_FEATURE_ENCODING_HOOKS=0" core
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
+		-DBOXRIG_FEATURE_COMPACT_CELLS=1 -DBOXRIG_FEATURE_LOG_CURSOR=1 -DBOXRIG_FEATURE_ENCODING_HOOKS=0 \
+		tests/lovyangfx/test_display.cpp src/lovyangfx/Boxrig.cpp $(BUILD_DIR)/lovyangfx/libboxrig.a \
+		-o $(BUILD_DIR)/lovyangfx/display
+	$(BUILD_DIR)/lovyangfx/display

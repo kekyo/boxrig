@@ -17,11 +17,12 @@ test-cppcheck:
 		--platform=unix64 --library=posix --library=gtk --library=cairo \
 		-D__linux__ -D_POSIX_C_SOURCE=200809L -DBOXRIG_GTK_OPENGL=1 -DBOXRIG_HAVE_LIBDECOR=1 \
 		-DGDK_WINDOWING_WAYLAND -DGTK_MAJOR_VERSION=4 '-DGTK_CHECK_VERSION(major,minor,micro)=1' \
-		$(addprefix -i,$(CPPCHECK_WINDOWS_DIRS)) -isrc/core/compact.c -iexamples/esp_wrover_kit \
+		$(addprefix -i,$(CPPCHECK_WINDOWS_DIRS)) -isrc/core/compact.c -isrc/lovyangfx -iexamples/esp_wrover_kit \
 		src examples docs/ja/step-by-step
 	# The compact implementation uses a different terminal structure.
 	$(CPPCHECK) $(CPPCHECK_FLAGS) --platform=unix64 -DBOXRIG_FEATURE_COMPACT_CELLS=1 \
-		-DBOXRIG_FEATURE_LOG_CURSOR=1 src/core/compact.c examples/esp_wrover_kit
+		-DBOXRIG_FEATURE_LOG_CURSOR=1 -DBOXRIG_FEATURE_ENCODING_HOOKS=0 \
+		src/core/compact.c src/lovyangfx examples/esp_wrover_kit
 	$(CPPCHECK) $(CPPCHECK_FLAGS) --cppcheck-build-dir="$(BUILD_DIR)/cppcheck/win64" \
 		--platform=win64 --library=windows -D_WIN32 -D_WIN64 -DUNICODE -D_UNICODE \
 		-D_WIN32_WINNT=0x0a00 -DBOXRIG_TERM_ENABLE_D3D11 -DBOXRIG_TERM_ENABLE_OPENGL \
