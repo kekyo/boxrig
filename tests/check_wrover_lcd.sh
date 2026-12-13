@@ -22,7 +22,8 @@ example=examples/esp_wrover_kit
 "${CC:-cc}" -std=c99 -Wall -Wextra -Werror -O2 -Iinclude -I"$ucg" -I"$example" $flags \
     tests/test_wrover_rows.c "$example/lcd.c" "$example/demo.c" \
     "$root/libboxrig.a" "$root"/ucg_*.o -o "$root/rows"
-"$root/rows" < "$root/demo.rgb"
+"$root/rows" < "$root/demo.rgb" > "$root/readback.log"
+echo "PASS RGB565 rectangles match all Ucglib frames"
 "${CC:-cc}" -std=c99 -Wall -Wextra -Werror -O2 tests/test_wrover_video.c -o "$root/video-check"
 "$root/video-check" < "$root/demo.rgb"
 echo "PASS ESP-WROVER-KIT colors, ASCII fallback, damage, block cursor, erase, wrap and scroll"

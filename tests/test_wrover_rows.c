@@ -2,6 +2,7 @@
 #include "lcd.h"
 #include "demo.h"
 #include <assert.h>
+#include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -32,14 +33,18 @@ static void show(void *context, const char *event, const char *text, unsigned ho
     if (!strcmp(event, "right-edge")) assert(rectangles == 1 && cells == 1);
     if (!strcmp(event, "character")) assert(rectangles == 1 && cells == 2);
     assert(!wrover_lcd_draw_rows(&rows, terminal, write_rect));
+    /* Use the original host image as the reference for the panel readback. */
+    uint32_t hash = 2166136261u;
     for (unsigned y = 0; y < 240; y++) {
         uint8_t rgb[320][3];
         assert(fread(rgb, 1, sizeof(rgb), stdin) == sizeof(rgb));
         for (unsigned x = 0; x < 320; x++) {
             uint16_t expected = (rgb[x][0] / 8) * 2048 + (rgb[x][1] / 4) * 32 + rgb[x][2] / 8;
             assert(screen[y][x] == expected);
+            hash = (hash ^ expected) * 16777619u;
         }
     }
+    printf("readback=%08" PRIx32 "\n", hash);
 }
 
 int main(void)
@@ -54,5 +59,5 @@ int main(void)
     wrover_demo(terminal, show);
     assert(getchar() == EOF && !ferror(stdin));
     boxrig_terminal_destroy(terminal);
-    puts("PASS RGB565 rectangles match all Ucglib frames");
+    assert(fflush(stdout) == 0);
 }
