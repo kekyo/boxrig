@@ -34,5 +34,17 @@ int main()
     const uint8_t text[] = "\033[2;1Hhello world";
     assert(feed_packet(vt, text, sizeof(text)-1) == BOXRIG_STATUS_OK);
     assert(screen.writes == before + 1);
+    // An idle timeout must count as a presentation, even if the next packet
+    // only ends the batch or immediately starts another synchronized update.
+    bool presented = false;
+    assert(advance_time(vt, 100, &presented) == BOXRIG_STATUS_OK);
+    const uint8_t partial[] = "\033[?2026h\033[44m\033[H ";
+    assert(feed_packet(vt, partial, sizeof(partial)-1, &presented) == BOXRIG_STATUS_OK);
+    assert(advance_time(vt, 1099, &presented) == BOXRIG_STATUS_OK);
+    assert(!presented && screen.pixels[0] == 0x0def);
+    assert(advance_time(vt, 1100, &presented) == BOXRIG_STATUS_OK);
+    assert(presented && screen.pixels[0] != 0x0def);
+    assert(feed_packet(vt, done, sizeof(done)-1, &presented) == BOXRIG_STATUS_OK);
+    assert(presented);
     puts("PASS binary transport integrity and synchronized updates across packets");
 }

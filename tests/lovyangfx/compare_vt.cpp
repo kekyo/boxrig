@@ -24,7 +24,7 @@ int main(int argc, char **argv)
         if (fields != 6 || sampled > 1 || !n || n > sizeof(data) || fread(data, 1, n, raw) != n) return 1;
         total += n;
         bool presented = false;
-        if (boxrig_terminal_update_monotonic_time(vt.terminal(), time) != BOXRIG_STATUS_OK ||
+        if (advance_time(vt, time, &presented) != BOXRIG_STATUS_OK ||
             feed_packet(vt, data, n, &presented) != BOXRIG_STATUS_OK) return 1;
         const uint8_t *reply;
         const auto count = boxrig_terminal_output_peek(vt.terminal(), &reply);
@@ -38,8 +38,8 @@ int main(int argc, char **argv)
             ++samples;
         }
         if (count != replyLength || hash != replyHash || screen != lcdHash || sampled != presented) {
-            fprintf(stderr, "Offset %zu: PC %zu/%08x/%08x LCD %zu/%08x/%08x\n",
-                total, count, hash, screen, replyLength, replyHash, lcdHash);
+            fprintf(stderr, "Offset %zu: PC %zu/%08x/%d/%08x LCD %zu/%08x/%u/%08x\n",
+                total, count, hash, presented, screen, replyLength, replyHash, sampled, lcdHash);
             ++mismatches;
         }
     }

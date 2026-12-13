@@ -11,6 +11,7 @@ static size_t received;
 static uint8_t expected;
 static uint64_t lastByte;
 static uint64_t started;
+static bool presented;
 
 // Optional verification reads the ILI9341 itself, after all DMA has finished.
 static uint32_t readback()
@@ -49,25 +50,25 @@ static boxrig_status accept_packet(uint64_t now)
     const auto *data = packet + BR_HEADER;
     const auto size = br_length(packet);
     const auto kind = packet[2];
-    bool presented = false;
     if (!br_valid(packet, data)) return BOXRIG_STATUS_INVALID_ARGUMENT;
     if (kind == 'S' && !size) {
         started = now;
+        presented = false;
         const auto status = start();
         if (status != BOXRIG_STATUS_OK) return status;
     } else {
         if (!vt.terminal() || packet[3] != expected) return BOXRIG_STATUS_STALE;
-        boxrig_terminal_update_monotonic_time(vt.terminal(), now - started);
+        auto status = advance_time(vt, now - started, &presented);
+        if (status != BOXRIG_STATUS_OK) return status;
         if (kind == 'F' && !size) {
-            const auto status = boxrig_terminal_finish_input(vt.terminal());
-            if (status != BOXRIG_STATUS_OK) return status;
-            vt.draw();
+            status = boxrig_terminal_finish_input(vt.terminal());
+            if (status == BOXRIG_STATUS_OK) status = vt.draw();
         } else if ((kind == 'D' || kind == 'V') && size) {
-            const auto status = feed_packet(vt, data, size, &presented);
-            if (status != BOXRIG_STATUS_OK) return status;
+            status = feed_packet(vt, data, size, &presented);
         } else {
             return BOXRIG_STATUS_INVALID_ARGUMENT;
         }
+        if (status != BOXRIG_STATUS_OK) return status;
     }
     expected = packet[3] + 1;
     const uint8_t *reply;
@@ -80,6 +81,7 @@ static boxrig_status accept_packet(uint64_t now)
         if (presented) br_store(result + 4, readback());
         respond('L', result, presented ? 8 : 4);
     }
+    presented = false;
     respond('A', reply, count);
     if (count) boxrig_terminal_output_consume(vt.terminal(), count);
     return BOXRIG_STATUS_OK;
@@ -108,18 +110,22 @@ void setup()
 void loop()
 {
     if (!ready) return;
-    const uint64_t now = esp_timer_get_time() / 1000;
-    if (received && now - lastByte > 1000) received = 0;
-    const auto size = received < BR_HEADER ? BR_HEADER : BR_HEADER + br_length(packet);
-    const auto count = Serial.read(packet + received, size - received);
-    if (!count) {
-        uint64_t deadline;
-        if (boxrig_terminal_next_animation_deadline(vt.terminal(), &deadline) && now - started >= deadline) {
-            boxrig_terminal_update_monotonic_time(vt.terminal(), now - started);
-            vt.draw();
-        }
+    const uint64_t before = esp_timer_get_time() / 1000;
+    if (received && before - lastByte >= 1000) received = 0;
+    // Sleep in the UART driver until the packet arrives or a deadline expires.
+    uint64_t wake = (received ? lastByte : before) + 1000;
+    uint64_t deadline;
+    if (boxrig_terminal_next_animation_deadline(vt.terminal(), &deadline) &&
+        started + deadline < wake) wake = started + deadline;
+    if (wake <= before) {
+        if (advance_time(vt, before - started, &presented) != BOXRIG_STATUS_OK) ready = false;
         return;
     }
+    const auto size = received < BR_HEADER ? BR_HEADER : BR_HEADER + br_length(packet);
+    Serial.setTimeout(static_cast<unsigned long>(wake - before));
+    const auto count = Serial.readBytes(packet + received, size - received);
+    if (!count) return;
+    const uint64_t now = esp_timer_get_time() / 1000;
     received += count;
     lastByte = now;
     if (received < BR_HEADER) return;

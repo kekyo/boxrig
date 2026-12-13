@@ -3,6 +3,26 @@
 #include <boxrig.h>
 #include "link.h"
 
+static boxrig_status present(Boxrig &vt, bool *presented)
+{
+    size_t changed;
+    const auto status = vt.draw(&changed);
+    if (presented && changed) *presented = true;
+    return status;
+}
+
+// On the board this can run during a pause in the PTY stream. The PC replay
+// sees the same deadline just before consuming the following packet.
+static boxrig_status advance_time(Boxrig &vt, uint64_t now, bool *presented)
+{
+    auto *terminal = vt.terminal();
+    const bool held = boxrig_terminal_synchronized_output(terminal);
+    const auto status = boxrig_terminal_update_monotonic_time(terminal, now);
+    if (status != BOXRIG_STATUS_OK || !held || boxrig_terminal_synchronized_output(terminal))
+        return status;
+    return present(vt, presented);
+}
+
 static boxrig_status feed_packet(Boxrig &vt, const uint8_t *bytes, size_t length, bool *presented = nullptr)
 {
     auto *terminal = vt.terminal();
@@ -29,9 +49,7 @@ static boxrig_status feed_packet(Boxrig &vt, const uint8_t *bytes, size_t length
             }
         }
         if ((!length || held) && !boxrig_terminal_synchronized_output(terminal)) {
-            size_t changed;
-            status = vt.draw(&changed);
-            if (presented && changed) *presented = true;
+            status = present(vt, presented);
             if (status != BOXRIG_STATUS_OK) return status;
         }
     }
