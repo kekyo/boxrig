@@ -36,6 +36,7 @@ The public API is C99 and can be called from C++ or through an FFI.
 - Configurable fonts, display colors, backgrounds, transparency, and scrollbars
 - Support for X11, Wayland, GTK 3/4, and Windows (Win32)
 - [A 16-color log terminal on LovyanGFX displays](./docs/en/platforms/lovyangfx.md) for Arduino
+- [Run notcurses-demo on a PC and display it on an ESP-WROVER-KIT](./docs/en/platforms/wrover-notcurses.md)
 - OpenGL (GL3, EGL) and Direct2D/Direct3D acceleration
 
 The following screenshots show the `boxrig_term` terminal implementation example.

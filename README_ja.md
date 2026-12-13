@@ -33,6 +33,7 @@
 - フォント、表示色、背景、透過、スクロールバーの設定
 - X11、Wayland、GTK3/4、Windows (Win32)環境に対応
 - Arduinoでは[LovyanGFXの画面に16色のログ端末を表示](./docs/ja/platforms/lovyangfx.md)
+- [ESP-WROVER-KITでPCのnotcurses-demoを表示](./docs/ja/platforms/wrover-notcurses.md)
 - OpenGL (GL3, EGL)、Direct 2D/3Dアクセラレーションに対応
 
 以下の画像は、ターミナル実装コード例 `boxrig_term` で表示したものです。
