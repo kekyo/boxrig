@@ -11,6 +11,8 @@ arduino-library: $(SDK_CONFIG) $(CODEGEN_DIR)/generate-arduino-metadata.mjs
 	mkdir -p "$(ARDUINO_DIR)/src/boxrig" "$(ARDUINO_DIR)/src/core" "$(ARDUINO_DIR)/examples"
 	node $(CODEGEN_DIR)/generate-arduino-metadata.mjs "$(ARDUINO_DIR)" "$(BOXRIG_VERSION)"
 	cp LICENSE "$(ARDUINO_DIR)/"
+	cp docs/ja/platforms/lovyangfx.md "$(ARDUINO_DIR)/README_ja.md"
+	cp docs/en/platforms/lovyangfx.md "$(ARDUINO_DIR)/README.md"
 	cp $(SDK_CONFIG) include/boxrig/terminal.h include/boxrig/regex.h include/boxrig/status.h "$(ARDUINO_DIR)/src/boxrig/"
 	cp $(COMPACT_CORE_SOURCES) src/core/codec.h src/core/compact_vector.h src/core/dcs.h src/core/graphics.h \
 		src/core/log_controls.h src/core/parser.h src/core/terminal_internal.h src/core/unicode.h "$(ARDUINO_DIR)/src/core/"

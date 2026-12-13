@@ -30,6 +30,9 @@ OS、描画方式、入力メソッド、アプリケーション側の接続に
 
 ## 環境別の違い
 
+[Arduino向けboxrig UI](./platforms/lovyangfx.md)は、LovyanGFXの画面にASCIIと16色のログを表示します。
+実機で表示を確認したのはILI9341搭載のESP-WROVER-KITです。以下のデスクトップ向け機能の対応表はArduino版には適用されません。
+
 UIはX11、GTK 3、GTK 4、native Wayland、Win32へ組み込めます。
 標準の描画に加え、任意のOpenGLとWindowsのDirect3D 11を選べます。
 coreだけならウィンドウや描画ライブラリは不要です。
