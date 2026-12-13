@@ -105,3 +105,9 @@ test-wrover-relay: example-wrover-relay | $(BUILD_DIR)/tests
 wrover-reference: $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CXX) -std=c++20 -O2 -Wall -Wextra -Werror -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
 		tests/lovyangfx/compare_vt.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/wrover-reference
+
+# Optional camera check. Supply 320x240 RGB24 frames cropped to the LCD.
+.PHONY: check-wrover-dragon-video
+check-wrover-dragon-video: | $(BUILD_DIR)/tests
+	$(CC) -std=c99 -Wall -Wextra -Werror -O2 tests/lovyangfx/test_dragon_video.c -o $(BUILD_DIR)/tests/wrover-dragon-video
+	$(BUILD_DIR)/tests/wrover-dragon-video
