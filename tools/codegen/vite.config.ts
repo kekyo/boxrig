@@ -10,6 +10,7 @@ export default defineConfig({
     lib: {
       entry: {
         'generate-config': 'src/generate-config.ts',
+        'generate-arduino-metadata': 'src/generate-arduino-metadata.ts',
         'generate-wayland-notices': 'src/generate-wayland-notices.ts',
         'generate-linux-metadata': 'src/generate-linux-metadata.ts',
       },

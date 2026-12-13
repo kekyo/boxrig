@@ -117,3 +117,35 @@ test('a protocol without a copyright block fails without publishing notices', as
     code: 'ENOENT',
   });
 });
+
+test('one release version drives Arduino and PlatformIO dependency resolution', async () => {
+  await cp(
+    resolve(repository, 'packaging/arduino'),
+    resolve(root, 'packaging/arduino'),
+    { recursive: true }
+  );
+  const generator = 'build/tools/codegen/generate-arduino-metadata.mjs';
+  const version = '1.2.3';
+  await execute(process.execPath, [generator, 'boxrig', version], {
+    cwd: root,
+  });
+  const arduino = await readFile(
+    resolve(root, 'boxrig/library.properties'),
+    'utf8'
+  );
+  const pio = JSON.parse(
+    await readFile(resolve(root, 'boxrig/library.json'), 'utf8')
+  );
+  expect(arduino).toContain('name=boxrig\n');
+  expect(arduino).toContain('version=' + version + '\n');
+  expect(arduino).toContain('includes=Boxrig.h');
+  expect(arduino).toContain('depends=LovyanGFX');
+  expect(pio.name).toBe('boxrig');
+  expect(pio.version).toBe(version);
+  expect(pio.dependencies['lovyan03/LovyanGFX']).toBeTruthy();
+  await expect(
+    execute(process.execPath, [generator, 'bad', '1.0.0\nname=oops'], {
+      cwd: root,
+    })
+  ).rejects.toThrow('Invalid package version');
+});
