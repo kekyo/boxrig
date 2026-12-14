@@ -35,7 +35,11 @@ static int connect_board(const char *port, struct termios *raw)
 static pid_t spawn(int *pty, const struct termios *raw, char **argv)
 {
     const struct winsize size = {30, 80, 320, 240};
-    pid_t child = forkpty(pty, NULL, raw, &size);
+    // Give ordinary text the same line endings as a Linux terminal. Programs
+    // can put their slave in raw mode. Relay the master bytes unchanged.
+    struct termios slave = *raw;
+    slave.c_oflag = OPOST | ONLCR;
+    pid_t child = forkpty(pty, NULL, &slave, &size);
     if (child < 0) fail("forkpty");
     if (!child) {
         setenv("TERM", "xterm-256color", 1);
@@ -81,19 +85,20 @@ static void send_pending(int fd, struct buffer *b)
 
 static int usage(const char *name)
 {
-    fprintf(stderr, "Usage: %s PORT [--record FILE | --replay FILE] [-- COMMAND ...]\n", name);
+    fprintf(stderr, "Usage: %s PORT [--record FILE | --replay FILE] [--replies FILE] [-- COMMAND ...]\n", name);
     return 2;
 }
 
 int main(int argc, char **argv)
 {
     if (argc < 2) return usage(argv[0]);
-    const char *record = NULL, *replay = NULL;
+    const char *record = NULL, *replay = NULL, *responses = NULL;
     char *demo[] = {"notcurses-demo", "-c", "d", NULL};
     char **command = demo;
     for (int i = 2; i < argc; ++i) {
         if (!strcmp(argv[i], "--record") && i+1 < argc) record = argv[++i];
         else if (!strcmp(argv[i], "--replay") && i+1 < argc) replay = argv[++i];
+        else if (!strcmp(argv[i], "--replies") && i+1 < argc) responses = argv[++i];
         else if (!strcmp(argv[i], "--") && i+1 < argc) {
             command = argv + i+1;
             break;
@@ -104,8 +109,9 @@ int main(int argc, char **argv)
     if (replay && (source = open(replay, O_RDONLY)) < 0) fail(replay);
     struct termios raw;
     int fd = connect_board(argv[1], &raw);
-    FILE *log = NULL;
+    FILE *log = NULL, *incoming = NULL;
     if (record && !(log = fopen(record, "wbxe"))) fail(record);
+    if (responses && !(incoming = fopen(responses, "wbxe"))) fail(responses);
     pid_t child = replay ? -1 : spawn(&source, &raw, command);
     struct buffer to_board = {0}, to_child = {0};
     size_t total = 0, replies = 0;
@@ -137,6 +143,8 @@ int main(int argc, char **argv)
                 fprintf(stderr, "Serial input closed\n");
                 return 1;
             }
+            if (incoming && fwrite(to_child.data, 1, to_child.length, incoming) != to_child.length)
+                fail(responses);
             replies += to_child.length;
             if (replay) to_child.length = 0;
         }
@@ -145,6 +153,7 @@ int main(int argc, char **argv)
     close(fd);
     close(source);
     if (log && fclose(log)) fail(record);
+    if (incoming && fclose(incoming)) fail(responses);
     fprintf(stderr, "Sent %zu PTY bytes, received %zu reply bytes\n", total, replies);
     if (!replay) {
         int status;

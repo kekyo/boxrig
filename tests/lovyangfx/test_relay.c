@@ -34,6 +34,12 @@ int main(int argc, char **argv)
         assert(ioctl(0, TIOCGWINSZ, &size) == 0);
         assert(size.ws_col == 80 && size.ws_row == 30);
         assert(size.ws_xpixel == 320 && size.ws_ypixel == 240);
+        // Like the demo, write an ordinary line before entering raw mode.
+        assert(write(1, "A\n", 2) == 2);
+        struct termios mode;
+        assert(tcgetattr(0, &mode) == 0);
+        cfmakeraw(&mode);
+        assert(tcsetattr(0, TCSANOW, &mode) == 0);
         transfer(1, query, sizeof(query)-1, 1);
         transfer(0, received, sizeof(answer)-1, 0);
         assert(!memcmp(answer, received, sizeof(answer)-1));
@@ -46,6 +52,9 @@ int main(int argc, char **argv)
     }
     assert(argc == 2);
     int master, slave;
+    char replies[] = "/tmp/boxrig-replies-XXXXXX";
+    int temp = mkstemp(replies);
+    assert(temp >= 0 && close(temp) == 0 && unlink(replies) == 0);
     char port[128];
     assert(openpty(&master, &slave, port, NULL, NULL) == 0);
     pid_t child = fork();
@@ -53,9 +62,11 @@ int main(int argc, char **argv)
     if (!child) {
         close(master);
         close(slave);
-        execl(argv[1], argv[1], port, "--", argv[0], (char *)NULL);
+        execl(argv[1], argv[1], port, "--replies", replies, "--", argv[0], (char *)NULL);
         _exit(127);
     }
+    transfer(master, received, 3, 0);
+    assert(!memcmp("A\r\n", received, 3));
     transfer(master, received, sizeof(query)-1, 0);
     assert(!memcmp(query, received, sizeof(query)-1));
     struct termios mode;
@@ -72,6 +83,13 @@ int main(int argc, char **argv)
     int status;
     assert(waitpid(writer, &status, 0) == writer && status == 0);
     assert(waitpid(child, &status, 0) == child && status == 0);
+    int log = open(replies, O_RDONLY);
+    assert(log >= 0 && unlink(replies) == 0);
+    transfer(log, received, sizeof(answer)-1, 0);
+    assert(!memcmp(answer, received, sizeof(answer)-1));
+    transfer(log, received, sizeof(data), 0);
+    assert(!memcmp(data, received, sizeof(data)) && read(log, received, 1) == 0);
+    close(log);
     assert(fcntl(master, F_SETFL, O_NONBLOCK) == 0);
     assert(read(master, received, 1) == -1 && errno == EAGAIN);
     close(slave);
