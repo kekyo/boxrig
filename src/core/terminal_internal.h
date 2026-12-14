@@ -244,6 +244,12 @@ typedef struct boxrig_screen_graphics_sink {
     void (*buffer_reset)(boxrig_terminal *terminal, bool alternate);
 } boxrig_screen_graphics_sink;
 
+enum {
+    BOXRIG_SYNC_PRIMARY = 1,
+    BOXRIG_SYNC_ALTERNATE = 2,
+    BOXRIG_SYNC_BOTH = BOXRIG_SYNC_PRIMARY | BOXRIG_SYNC_ALTERNATE
+};
+
 typedef struct boxrig_screen {
     boxrig_terminal *owner;
     boxrig_screen_graphics_sink graphics_sink;
@@ -274,7 +280,7 @@ typedef struct boxrig_screen {
     bool text_identity_limit;
     /* Input changed text fragments since the last document sync. Structural
      * operations such as resize and checkpoint restore can force a full sync. */
-    bool text_sync_pending;
+    uint8_t text_sync_pending;
     boxrig_cursor_shape cursor_shape;
     bool cursor_blinking;
     boxrig_history_line *history;
@@ -472,6 +478,7 @@ void boxrig_screen_text_reset_fragment(
     boxrig_screen *screen,
     boxrig_text_fragment_metadata *fragment);
 void boxrig_screen_text_sync(boxrig_screen *screen);
+void boxrig_screen_text_sync_pending(boxrig_screen *screen);
 /* Borrows a document cell, validating the namespace and physical coordinates. */
 const boxrig_cell *boxrig_screen_text_fragment_cell(
     const boxrig_screen *screen, boxrig_text_screen text_screen,

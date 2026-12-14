@@ -400,7 +400,8 @@ static void damage_interval(
 
 static void mark_text(boxrig_screen *screen, size_t row)
 {
-    screen->text_sync_pending = true;
+    screen->text_sync_pending |= screen->active == &screen->primary
+        ? BOXRIG_SYNC_PRIMARY : BOXRIG_SYNC_ALTERNATE;
     screen->active->text_fragments[row].needs_sync = true;
 }
 
@@ -547,7 +548,7 @@ boxrig_status boxrig_screen_initialize_configured(
 #endif
     }
     boxrig_screen_text_initialize(screen);
-    boxrig_screen_mark_all(screen);
+    boxrig_screen_damage_all(screen);
     return BOXRIG_STATUS_OK;
 }
 
@@ -2113,7 +2114,7 @@ static void clear_history(boxrig_screen *screen)
     boxrig_history_forget_reads(screen->history_cache);
     boxrig_history_refresh_view(screen);
     if (screen->rows != 0) {
-        screen->text_sync_pending = true;
+        screen->text_sync_pending |= BOXRIG_SYNC_PRIMARY;
         screen->primary.text_fragments[0].needs_sync = true;
     }
 }
@@ -4139,7 +4140,7 @@ static void switch_screen_buffer(boxrig_screen *screen, bool alternate)
             screen->graphics_sink.buffer_did_switch(screen->owner);
         }
     }
-    boxrig_screen_mark_all(screen);
+    boxrig_screen_damage_all(screen);
 }
 
 static void set_alternate_screen_mode(

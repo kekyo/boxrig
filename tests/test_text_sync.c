@@ -405,6 +405,30 @@ static bool test_single_width_overwrite(void)
     return true;
 }
 
+static bool test_independent_documents(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.rows = 8;
+    config.columns = 10;
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    for (size_t i = 0; i < 2; ++i) {
+        boxrig_text_workload_counters_reset();
+        size_t used;
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)"X", 1, &used) ==
+            BOXRIG_STATUS_OK && used == 1);
+        boxrig_text_workload_counters work;
+        boxrig_text_workload_counters_read(&work);
+        CHECK(work.synced_fragments <= config.rows && work.visited_cells == config.columns);
+        CHECK(check_against_full_sync(terminal));
+        if (!i) CHECK(feed_and_check(terminal, "\033[?47h"));
+    }
+    /* One feed may edit both documents, even without resetting either one. */
+    CHECK(feed_and_check(terminal, "alt\033[?47lmain\033[?47h!"));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
 static bool test_visual_updates_preserve_text(void)
 {
     boxrig_terminal_config config = boxrig_terminal_config_default();
@@ -507,6 +531,7 @@ static bool test_render_spans(void)
 
 int main(void)
 {
+    if (!test_independent_documents()) return 1;
     if (!test_render_spans()) return 1;
     if (!test_styled_scalars()) return 1;
     if (!test_visual_updates_preserve_text()) return 1;
