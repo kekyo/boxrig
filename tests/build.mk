@@ -137,3 +137,8 @@ wrover-sd-sample: test-wrover-sd
 check-wrover-dragon-video: | $(BUILD_DIR)/tests
 	$(CC) -std=c99 -Wall -Wextra -Werror -O2 tests/lovyangfx/test_dragon_video.c -o $(BUILD_DIR)/tests/wrover-dragon-video
 	$(BUILD_DIR)/tests/wrover-dragon-video
+
+.PHONY: check-wrover-motion-video
+check-wrover-motion-video: | $(BUILD_DIR)/tests
+	$(CC) -std=c99 -Wall -Wextra -Werror -O2 tests/lovyangfx/test_motion_video.c -o $(BUILD_DIR)/tests/wrover-motion-video
+	$(BUILD_DIR)/tests/wrover-motion-video
