@@ -157,8 +157,43 @@ static void test_cursor_shapes()
     assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels == hidden);
 }
 
+static void test_blink()
+{
+    lgfx::LGFXBase lcd(20, 8);
+    Boxrig vt;
+    assert(vt.begin(lcd) == BOXRIG_STATUS_OK);
+    uint64_t deadline;
+    bool due;
+    const auto step = [&](uint64_t ms, bool expected) {
+        assert(vt.advanceTime(ms, &due) == BOXRIG_STATUS_OK && due == expected);
+        if (due) assert(vt.draw() == BOXRIG_STATUS_OK);
+    };
+    step(100, false);
+    vt.print("\033[38;2;255;255;255;48;2;0;0;0m\033[2J\033[5m█\033[6m█\033[25m█\033[5 q");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    const auto visible = lcd.pixels;
+    assert(vt.nextDeadline(deadline) && deadline == 250);
+    step(249, false);
+    step(250, true);
+    assert(lcd.pixels[0] == 0xffff && !lcd.pixels[4] && lcd.pixels[8] == 0xffff);
+    step(400, true);
+    assert(lcd.pixels == visible);
+    step(600, true);
+    assert(!lcd.pixels[0] && !lcd.pixels[4] && !lcd.pixels[12]);
+    step(1100, true);
+    assert(lcd.pixels[0] == 0xffff && lcd.pixels[12] == visible[12]);
+    vt.print("\033[H\033[5;25m██\033[2 q");
+    assert(vt.draw() == BOXRIG_STATUS_OK && !vt.nextDeadline(deadline));
+    vt.print("\033[?2026h\033[H\033[5mA");
+    assert(vt.draw() == BOXRIG_STATUS_OK && vt.nextDeadline(deadline));
+    assert(deadline == 2100);
+    step(2100, true);
+    assert(vt.nextDeadline(deadline));
+}
+
 int main()
 {
+    test_blink();
     test_cursor_shapes();
     test_rendition();
     for (bool dma : {true, false}) {

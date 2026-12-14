@@ -15,6 +15,10 @@ struct DisplayTiming {
     }
 
     boxrig_status draw(Boxrig &vt) {
+        if (!last) {
+            const auto status = vt.advanceTime(now());
+            if (status != BOXRIG_STATUS_OK) return status;
+        }
         size_t updated;
         const auto status = vt.draw(&updated);
         if (status == BOXRIG_STATUS_OK && updated) last = now();
@@ -24,11 +28,9 @@ struct DisplayTiming {
 
 static boxrig_status advance_time(Boxrig &vt, DisplayTiming &timing)
 {
-    auto *terminal = vt.terminal();
-    const bool held = boxrig_terminal_synchronized_output(terminal);
-    const auto status = boxrig_terminal_update_monotonic_time(terminal, timing.now());
-    if (status != BOXRIG_STATUS_OK || !held || boxrig_terminal_synchronized_output(terminal))
-        return status;
+    bool redraw;
+    const auto status = vt.advanceTime(timing.now(), &redraw);
+    if (status != BOXRIG_STATUS_OK || !redraw) return status;
     return timing.draw(vt);
 }
 

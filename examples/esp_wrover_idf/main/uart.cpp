@@ -38,7 +38,7 @@ extern "C" void app_main()
     for (;;) {
         uint64_t deadline;
         TickType_t wait = portMAX_DELAY;
-        if (boxrig_terminal_next_animation_deadline(vt.terminal(), &deadline)) {
+        if (vt.nextDeadline(deadline)) {
             const auto now = timing.now();
             wait = deadline <= now ? 0 : pdMS_TO_TICKS(deadline - now) + 1;
         }

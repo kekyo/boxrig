@@ -11,6 +11,7 @@ void setup()
     Serial.begin(115200);
     if (!begin_wrover_lcd(display) || terminal.begin(display) != BOXRIG_STATUS_OK) return;
     terminal.print("\033[38;2;30;208;160mboxrig VT\033[0m\r\n");
+    terminal.advanceTime(millis());
     terminal.draw();
 }
 
@@ -26,5 +27,6 @@ void loop()
     const uint8_t *reply;
     const size_t count = boxrig_terminal_output_peek(core, &reply);
     if (count) boxrig_terminal_output_consume(core, Serial.write(reply, count));
+    terminal.advanceTime(millis());
     terminal.draw();
 }

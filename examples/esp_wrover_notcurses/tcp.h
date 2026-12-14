@@ -49,7 +49,7 @@ enum class TcpResult { ready, incoming, closed, error };
 static TcpResult service_tcp(int fd, Boxrig &vt, DisplayTiming &timing, bool listening = false)
 {
     uint64_t deadline;
-    if (boxrig_terminal_next_animation_deadline(vt.terminal(), &deadline)) {
+    if (vt.nextDeadline(deadline)) {
         const uint64_t now = timing.now();
         const uint64_t ms = deadline > now ? deadline - now : 0;
         timeval timeout{long(ms / 1000), long(ms % 1000 * 1000)};

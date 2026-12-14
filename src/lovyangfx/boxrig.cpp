@@ -101,6 +101,8 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
         end();
         return geometry;
     }
+    timed_ = cursorBlink_ = off_[0] = off_[1] = false;
+    blinking_[0] = blinking_[1] = 0;
     repaint_ = true;
     revision_ = 0;
 #endif
@@ -151,6 +153,51 @@ size_t Boxrig::write(const uint8_t *data, size_t length)
     boxrig_terminal_feed(terminal_, data, length, &used);
     return used;
 }
+
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+// Match the slow text, rapid text and cursor intervals of the desktop UI.
+static constexpr uint64_t intervals[] = {500, 150};
+
+boxrig_status Boxrig::advanceTime(uint64_t milliseconds, bool *redraw)
+{
+    if (redraw) *redraw = false;
+    if (!terminal_) return BOXRIG_STATUS_INVALID_ARGUMENT;
+    const bool wasHeld = boxrig_terminal_synchronized_output(terminal_);
+    const auto status = boxrig_terminal_update_monotonic_time(terminal_, milliseconds);
+    if (status != BOXRIG_STATUS_OK) return status;
+    if (!timed_) {
+        timed_ = true;
+        origin_ = milliseconds;
+    }
+    now_ = milliseconds;
+    bool changed = false;
+    for (unsigned i = 0; i < 2; ++i) {
+        const bool hidden = ((now_ - origin_) / intervals[i]) & 1;
+        if (hidden != off_[i] && (blinking_[i] || (i == 0 && cursorBlink_))) changed = true;
+        off_[i] = hidden;
+    }
+    // Preserve the pixel cache. Only cells whose appearance changes are sent.
+    if (changed) boxrig_terminal_invalidate(terminal_);
+    if (redraw) *redraw = (wasHeld || changed) && !boxrig_terminal_synchronized_output(terminal_);
+    return BOXRIG_STATUS_OK;
+}
+
+bool Boxrig::nextDeadline(uint64_t &milliseconds) const
+{
+    if (!terminal_) return false;
+    bool found = boxrig_terminal_next_animation_deadline(terminal_, &milliseconds);
+    if (!timed_ || boxrig_terminal_synchronized_output(terminal_)) return found;
+    for (unsigned i = 0; i < 2; ++i) {
+        if (!blinking_[i] && (i || !cursorBlink_)) continue;
+        const auto remaining = intervals[i] - (now_ - origin_) % intervals[i];
+        if (remaining > UINT64_MAX - now_) continue;
+        const auto next = now_ + remaining;
+        if (!found || next < milliseconds) milliseconds = next;
+        found = true;
+    }
+    return found;
+}
+#endif
 
 void Boxrig::invalidate()
 {
@@ -278,6 +325,10 @@ boxrig_status Boxrig::draw(size_t *updated)
     const auto begin = profile ? sample_time() : 0;
 #endif
     boxrig_terminal_get_cursor(terminal_, &cursor);
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+    cursorBlink_ = cursor.visible && cursor.blinking;
+    if (cursorBlink_ && off_[0]) cursor.visible = false;
+#endif
     boxrig_dirty dirty;
     auto *pixels = pixels_;
     size_t count = 0;
@@ -337,7 +388,18 @@ boxrig_status Boxrig::draw(size_t *updated)
                 }
             }
             if (cell.attributes & BOXRIG_CELL_STRIKETHROUGH) mask |= 0x000f0000;
-            if (cell.attributes & BOXRIG_CELL_CONCEALED) mask = 0;
+            const uint8_t blink = cell.attributes & BOXRIG_CELL_RAPID_BLINK ? 2 :
+                (cell.attributes & BOXRIG_CELL_BLINK ? 1 : 0);
+            if (blink != last.blink) {
+                if (last.blink) --blinking_[last.blink - 1];
+                if (blink) ++blinking_[blink - 1];
+                last.blink = blink;
+            }
+            if ((cell.attributes & BOXRIG_CELL_CONCEALED) || (blink && off_[blink - 1])) {
+                mask = 0;
+                underline = 0;
+                lineColor = 0;
+            }
             if (block && cursor.shape == BOXRIG_CURSOR_BLOCK) {
                 // Cut the glyph out of the cursor using the underlying paper.
                 const auto paper = inverse ? fg : bg;
@@ -358,7 +420,7 @@ boxrig_status Boxrig::draw(size_t *updated)
             if (complement) mask = ~mask;
             if (fg == bg) mask = 0;
             const auto paper = swapColors ? fg : bg;
-            const StoredCell value{mask, mask ? (swapColors ? bg : fg) : paper, paper, lineColor, underline, caret};
+            const StoredCell value{mask, mask ? (swapColors ? bg : fg) : paper, paper, lineColor, underline, caret, blink};
             const bool unchanged = !repaint_ && last.mask == value.mask &&
                 last.foreground == value.foreground && last.background == value.background &&
                 last.underline == underline && last.lineColor == lineColor &&

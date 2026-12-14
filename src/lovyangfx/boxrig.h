@@ -89,6 +89,21 @@ public:
      * @return OK on success, INVALID_ARGUMENT if detached or the grid changed.
      */
     boxrig_status draw(size_t *updated = nullptr);
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+    /**
+     * Advance the VT and blink clocks without transferring pixels.
+     * @param milliseconds Absolute nondecreasing time since an application-defined epoch.
+     * @param redraw Optional flag to request draw() when a timer changes the visible screen.
+     * @return Core clock status, or INVALID_ARGUMENT before begin().
+     */
+    boxrig_status advanceTime(uint64_t milliseconds, bool *redraw = nullptr);
+    /**
+     * Return the earliest VT timeout or blink transition.
+     * @param milliseconds Receives the absolute time in the advanceTime() clock domain.
+     * @return True if a deadline exists. Call advanceTime() even during idle periods.
+     */
+    bool nextDeadline(uint64_t &milliseconds) const;
+#endif
     /** Force a complete repaint on the next draw(), e.g. after external display writes. */
     void invalidate();
     /** @return Width in cells, or zero when detached. */
@@ -114,8 +129,13 @@ private:
         uint32_t mask;
         uint16_t foreground, background;
         uint16_t lineColor;
-        uint8_t underline, caret;
+        uint8_t underline;
+        uint8_t caret : 2;
+        uint8_t blink : 2;
     };
+    size_t blinking_[2] = {};
+    uint64_t now_ = 0, origin_ = 0;
+    bool timed_ = false, off_[2] = {}, cursorBlink_ = false;
     bool repaint_ = true;
     uint64_t revision_ = 0;
     uint16_t foreground_, background_, cursorColor_ = 0;
