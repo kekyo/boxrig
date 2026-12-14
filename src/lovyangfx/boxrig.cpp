@@ -33,14 +33,12 @@ static constexpr uint16_t palette[] = {
 };
 
 #else
-static uint16_t resolve(boxrig_terminal *terminal, const boxrig_color &color, boxrig_dynamic_color role)
+static uint16_t resolve(boxrig_terminal *terminal, const boxrig_color &color, uint16_t fallback)
 {
     if (color.kind == BOXRIG_COLOR_RGB) return wire(color.red, color.green, color.blue);
+    if (color.kind != BOXRIG_COLOR_INDEXED) return fallback;
     boxrig_rgb rgb;
-    if (color.kind == BOXRIG_COLOR_INDEXED)
-        boxrig_terminal_get_palette_color(terminal, color.index, &rgb);
-    else
-        boxrig_terminal_get_dynamic_color(terminal, role, &rgb);
+    boxrig_terminal_get_palette_color(terminal, color.index, &rgb);
     return wire(rgb.red, rgb.green, rgb.blue);
 }
 #endif
@@ -92,7 +90,7 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
         return geometry;
     }
     repaint_ = true;
-    revision_ = boxrig_terminal_color_revision(terminal_);
+    revision_ = 0;
 #endif
     // Zero cannot be an ASCII cell, including a blank or an inverted cursor.
     cache_ = static_cast<StoredCell *>(calloc(lines * cols, sizeof(StoredCell)));
@@ -176,8 +174,7 @@ void Boxrig::send(size_t row, size_t start, size_t end, uint16_t *&pixels)
         const auto fg = cell.foreground;
         const auto bg = cell.background;
         const uint32_t ink = fg * 0x10001u, paper = bg * 0x10001u;
-        if ((cell.mask == 0 || cell.mask == UINT32_MAX ||
-             cell.mask == 0xffff0000 || cell.mask == 0xffff) || fg == bg) {
+        if (cell.mask == 0 || cell.mask == 0xffff) {
             // Each half of a block glyph is a solid rectangle.
             for (int half = 0; half < 2; ++half) {
                 const auto pair = (cell.mask & (0x80000000u >> (16 * half))) ? ink : paper;
@@ -236,8 +233,13 @@ boxrig_status Boxrig::draw(size_t *updated)
     if (boxrig_terminal_synchronized_output(terminal_)) return BOXRIG_STATUS_OK;
     const auto revision = boxrig_terminal_color_revision(terminal_);
     if (revision_ != revision) {
+        // Color changes already damage every row in the core.
+        boxrig_rgb rgb;
+        boxrig_terminal_get_dynamic_color(terminal_, BOXRIG_DYNAMIC_COLOR_FOREGROUND, &rgb);
+        foreground_ = wire(rgb.red, rgb.green, rgb.blue);
+        boxrig_terminal_get_dynamic_color(terminal_, BOXRIG_DYNAMIC_COLOR_BACKGROUND, &rgb);
+        background_ = wire(rgb.red, rgb.green, rgb.blue);
         revision_ = revision;
-        boxrig_terminal_invalidate(terminal_);
     }
 #endif
     boxrig_cursor_view cursor;
@@ -248,6 +250,9 @@ boxrig_status Boxrig::draw(size_t *updated)
     boxrig_dirty dirty;
     auto *pixels = pixels_;
     size_t count = 0;
+#ifdef BOXRIG_WROVER_PROFILE
+    size_t changed = 0;
+#endif
     const bool swap = display_->getSwapBytes();
     while (boxrig_terminal_take_dirty(terminal_, &dirty)) {
 #ifdef BOXRIG_WROVER_PROFILE
@@ -256,6 +261,7 @@ boxrig_status Boxrig::draw(size_t *updated)
 #endif
         const auto end = dirty.column + dirty.column_count;
         auto start = dirty.column;
+        auto spanEnd = start;
         for (auto column = start; column < end; ++column) {
             boxrig_cell_view cell;
             boxrig_terminal_get_cell(terminal_, dirty.row, column, &cell);
@@ -267,8 +273,8 @@ boxrig_status Boxrig::draw(size_t *updated)
             const uint16_t value = cell.text[0] | (fg << 8) | (bg << 12);
             const bool unchanged = last == value;
 #else
-            const auto fg = resolve(terminal_, cell.foreground, BOXRIG_DYNAMIC_COLOR_FOREGROUND);
-            const auto bg = resolve(terminal_, cell.background, BOXRIG_DYNAMIC_COLOR_BACKGROUND);
+            const auto fg = resolve(terminal_, cell.foreground, foreground_);
+            const auto bg = resolve(terminal_, cell.background, background_);
             const bool inverse = block != ((cell.attributes & BOXRIG_CELL_INVERSE) != 0);
             uint32_t mask = tinyGlyph(cell);
             if (cell.attributes & BOXRIG_CELL_UNDERLINE) mask |= 0xf;
@@ -278,23 +284,40 @@ boxrig_status Boxrig::draw(size_t *updated)
             sample.solid += mask == 0 || mask == UINT32_MAX || fg == bg;
             sample.half += mask == 0xffff0000 || mask == 0xffff;
 #endif
-            const StoredCell value{mask, inverse ? bg : fg, inverse ? fg : bg};
+            // Store the top-left pixel as background. Complementary masks
+            // with exchanged colors and all single-color fills then compare equal.
+            const bool complement = (mask >> 31) != 0;
+            const bool swapColors = inverse != complement;
+            if (complement) mask = ~mask;
+            if (fg == bg) mask = 0;
+            const auto paper = swapColors ? fg : bg;
+            const StoredCell value{mask, mask ? (swapColors ? bg : fg) : paper, paper};
             const bool unchanged = !repaint_ && last.mask == value.mask &&
                 last.foreground == value.foreground && last.background == value.background;
 #endif
-            if (unchanged) {
-                if (start < column) send(dirty.row, start, column, pixels);
-                start = column + 1;
-            } else {
+            if (!unchanged) {
                 if (!count) {
                     display_->setSwapBytes(false);
                     display_->startWrite();
                 }
+                // A single 4x8 cell costs 64 bytes. Never extend a span
+                // until another changed cell actually follows the gap.
+                constexpr size_t gap = BOXRIG_FEATURE_COMPACT_CELLS ? 0 : 1;
+                if (start == spanEnd || column - spanEnd > gap) {
+                    if (start < spanEnd) send(dirty.row, start, spanEnd, pixels);
+                    start = column;
+                } else {
+                    count += column - spanEnd;
+                }
+                spanEnd = column + 1;
                 last = value;
                 ++count;
+#ifdef BOXRIG_WROVER_PROFILE
+                ++changed;
+#endif
             }
         }
-        if (start < end) send(dirty.row, start, end, pixels);
+        if (start < spanEnd) send(dirty.row, start, spanEnd, pixels);
     }
     if (count) {
 #ifdef BOXRIG_WROVER_PROFILE
@@ -313,7 +336,7 @@ boxrig_status Boxrig::draw(size_t *updated)
     if (updated) *updated = count;
 #ifdef BOXRIG_WROVER_PROFILE
     ++sample.draws;
-    sample.changed += count;
+    sample.changed += changed;
     sample.draw += sample_time() - begin;
     sample_present();
 #endif

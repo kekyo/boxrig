@@ -53,8 +53,61 @@ static void test_tiles(bool dma)
     assert(lcd.pixels.front() == 0x1234 && lcd.pixels.back() == 0x1234);
 }
 
+static void test_visible_damage(bool dma)
+{
+    lgfx::LGFXBase lcd(40, 16);
+    Boxrig vt;
+    BoxrigConfig config;
+    config.dma = dma;
+    assert(vt.begin(lcd, config) == BOXRIG_STATUS_OK);
+    vt.print("\033[?25l\033[31;44m █▀\033[32;42mA");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    const auto old = lcd.pixels;
+    const auto writes = lcd.writes;
+    // Unused foreground/background, swapped half blocks, uniform ink.
+    vt.print("\033[H\033[32;44m \033[31;45m█\033[34;41m▄\033[32;42mB");
+    size_t sent;
+    assert(vt.draw(&sent) == BOXRIG_STATUS_OK && sent == 0);
+    assert(lcd.writes == writes && lcd.pixels == old);
+    // Keep the actual cell style for a later palette change.
+    vt.print("\033]4;4;#ffff00\007");
+    assert(vt.draw(&sent) == BOXRIG_STATUS_OK && sent >= 2 && lcd.pixels != old);
+    assert(lcd.pixels[0] == 0xffe0 && lcd.pixels[8+7*40] == 0xffe0);
+    vt.print("\033]104;4\007");
+    assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels == old);
+    vt.print("\033[H\033[4;32;44m ");
+    assert(vt.draw(&sent) == BOXRIG_STATUS_OK && sent == 1 && lcd.pixels != old);
+    vt.invalidate();
+    assert(vt.draw(&sent) == BOXRIG_STATUS_OK && sent == 20);
+}
+
+static void test_gaps(bool dma)
+{
+    lgfx::LGFXBase lcd(61, 11);
+    Boxrig vt;
+    BoxrigConfig config;
+    config.x = 2;
+    config.y = 1;
+    config.dma = dma;
+    assert(vt.begin(lcd, config) == BOXRIG_STATUS_OK);
+    vt.print("\033[?25l");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    const unsigned before = lcd.writes;
+    vt.print("\033[HA B C     D  ");
+    size_t sent;
+    assert(vt.draw(&sent) == BOXRIG_STATUS_OK && sent == 6 && lcd.writes == before + 2);
+    const auto pixels = lcd.pixels;
+    vt.invalidate();
+    assert(vt.draw(&sent) == BOXRIG_STATUS_OK && sent == 14 && lcd.pixels == pixels);
+    assert(pixels[0] == 0x1234 && pixels.back() == 0x1234);
+}
+
 int main()
 {
+    test_gaps(true);
+    test_gaps(false);
+    test_visible_damage(true);
+    test_visible_damage(false);
     test_tiles(true);
     test_tiles(false);
     lgfx::LGFXBase lcd(320, 240);

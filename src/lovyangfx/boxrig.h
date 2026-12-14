@@ -105,6 +105,7 @@ private:
     };
     bool repaint_ = true;
     uint64_t revision_ = 0;
+    uint16_t foreground_, background_;
 #endif
     StoredCell *cache_ = nullptr;
     uint16_t *pixels_ = nullptr;
