@@ -7,21 +7,30 @@ static constexpr size_t receive_size = 4096;
 
 // Coalesce updates when another full read is ready, but keep the display
 // moving during long transfers. Replies never wait for this interval.
-static bool paint_due(size_t waiting, uint64_t now, uint64_t &last)
-{
-    if (waiting >= receive_size && now - last < 65) return false;
-    last = now;
-    return true;
-}
+struct DisplayTiming {
+    uint64_t (*now)();
+    uint64_t last;
 
-static boxrig_status advance_time(Boxrig &vt, uint64_t now)
+    bool due(size_t waiting) const {
+        return waiting < receive_size || now() - last >= 65;
+    }
+
+    boxrig_status draw(Boxrig &vt) {
+        size_t updated;
+        const auto status = vt.draw(&updated);
+        if (status == BOXRIG_STATUS_OK && updated) last = now();
+        return status;
+    }
+};
+
+static boxrig_status advance_time(Boxrig &vt, DisplayTiming &timing)
 {
     auto *terminal = vt.terminal();
     const bool held = boxrig_terminal_synchronized_output(terminal);
-    const auto status = boxrig_terminal_update_monotonic_time(terminal, now);
+    const auto status = boxrig_terminal_update_monotonic_time(terminal, timing.now());
     if (status != BOXRIG_STATUS_OK || !held || boxrig_terminal_synchronized_output(terminal))
         return status;
-    return vt.draw();
+    return timing.draw(vt);
 }
 
 static boxrig_status drain_output(boxrig_terminal *terminal, Print &wire, boxrig_status status)
@@ -48,8 +57,8 @@ static boxrig_status drain_output(boxrig_terminal *terminal, Print &wire, boxrig
     return status;
 }
 
-static boxrig_status feed_terminal(Boxrig &vt, Print &wire, const uint8_t *bytes, size_t length,
-                                   bool paint = true)
+static boxrig_status feed_terminal(Boxrig &vt, Print &wire, DisplayTiming &timing,
+                                   const uint8_t *bytes, size_t length, size_t waiting)
 {
     auto *terminal = vt.terminal();
     // A read may span adjacent synchronized updates. Split at possible mode
@@ -57,8 +66,8 @@ static boxrig_status feed_terminal(Boxrig &vt, Print &wire, const uint8_t *bytes
     bool held = boxrig_terminal_synchronized_output(terminal);
     while (length) {
         size_t used;
-        const auto *cut = paint ? static_cast<const uint8_t *>(
-            std::memchr(bytes, held ? 'l' : 'h', length)) : nullptr;
+        const auto *cut = static_cast<const uint8_t *>(
+            std::memchr(bytes, held ? 'l' : 'h', length));
         const size_t part = cut ? size_t(cut - bytes) + 1 : length;
         auto status = boxrig_terminal_feed(terminal, bytes, part, &used);
         bytes += used;
@@ -67,11 +76,13 @@ static boxrig_status feed_terminal(Boxrig &vt, Print &wire, const uint8_t *bytes
         status = drain_output(terminal, wire, status);
         if (status != BOXRIG_STATUS_OK) return status;
         const bool next = boxrig_terminal_synchronized_output(terminal);
-        if (paint && held && !next && length) {
-            status = vt.draw();
-            if (status != BOXRIG_STATUS_OK) return status;
+        if (held && !next) {
+            // A completed batch is the only opportunity to present this
+            // frame before the next synchronized update hides it.
+            status = timing.draw(vt);
+            if (status != BOXRIG_STATUS_OK || !length) return status;
         }
         held = next;
     }
-    return paint ? vt.draw() : BOXRIG_STATUS_OK;
+    return !held && timing.due(waiting) ? timing.draw(vt) : BOXRIG_STATUS_OK;
 }

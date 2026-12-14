@@ -6,6 +6,7 @@
 
 static lgfx::LGFX_Device display;
 static Boxrig vt;
+static DisplayTiming timing{[] { return uint64_t(esp_timer_get_time() / 1000); }, 0};
 static std::atomic<bool> failed{false};
 #ifdef WROVER_RTSCTS
 static constexpr bool hardwareFlow = true;
@@ -34,7 +35,7 @@ void setup()
     });
     if (!begin_wrover_lcd(display)) return;
     if (vt.begin(display) != BOXRIG_STATUS_OK) return;
-    if (vt.draw() != BOXRIG_STATUS_OK) failed = true;
+    if (timing.draw(vt) != BOXRIG_STATUS_OK) failed = true;
 }
 
 /** Sleep on the UART until input arrives or synchronized output expires. */
@@ -51,11 +52,11 @@ void loop()
         vt.end();
         return;
     }
-    const uint64_t now = esp_timer_get_time() / 1000;
+    const uint64_t now = timing.now();
     uint64_t deadline;
     if (boxrig_terminal_next_animation_deadline(vt.terminal(), &deadline)) {
         if (deadline <= now) {
-            if (advance_time(vt, now) != BOXRIG_STATUS_OK) failed = true;
+            if (advance_time(vt, timing) != BOXRIG_STATUS_OK) failed = true;
             return;
         }
         Serial.setTimeout(deadline - now);
@@ -63,12 +64,9 @@ void loop()
         Serial.setTimeout(1000);
     }
     static uint8_t bytes[receive_size];
-    static uint64_t lastPaint;
     if (!Serial.readBytes(bytes, 1)) return;
     const auto count = 1 + Serial.read(bytes + 1, sizeof(bytes) - 1);
-    const uint64_t received = esp_timer_get_time() / 1000;
-    const bool paint = paint_due(Serial.available(), received, lastPaint);
-    if (advance_time(vt, received) != BOXRIG_STATUS_OK ||
-        feed_terminal(vt, Serial, bytes, count, paint) != BOXRIG_STATUS_OK)
+    if (advance_time(vt, timing) != BOXRIG_STATUS_OK ||
+        feed_terminal(vt, Serial, timing, bytes, count, Serial.available()) != BOXRIG_STATUS_OK)
         failed = true;
 }
