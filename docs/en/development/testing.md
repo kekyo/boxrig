@@ -158,6 +158,19 @@ With probes enabled, the renderer examined 90,507 cells across the five inputs, 
 
 Subtracting measurements from different builds can overstate probe overhead. Before optimization, the `rules` case with line drawing and Braille took 242.767 ms in `plain`. With both modes in one firmware image, it took 313.285 ms with probes `off` and 313.438 ms with probes `on`. The median paired difference was 0.159 ms.
 
+### Replay the same recording over Wi-Fi
+
+We replayed a 124,177,974-byte recording of all 25 parts of notcurses-demo 3.0.7 on the [standard Wi-Fi firmware](../platforms/wrover-notcurses.md). Timing began when the PC started the relay and ended when it received the last reply to the status and cursor position queries sent after replay. We rebooted before each run and alternated the order of the three pairs, starting with the older version.
+
+| Version | Run 1 (s) | Run 2 (s) | Run 3 (s) | Median (s) | Throughput at median time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before | 398.970 | 399.790 | 399.211 | 399.211 | 311.058 kB/s |
+| After | 351.510 | 368.014 | 347.839 | 351.510 | 353.270 kB/s |
+
+Median time fell by 47.701 seconds (11.9%), and throughput rose by 13.6%. Throughput is the number of input bytes divided by elapsed time, including TCP, terminal processing and drawing on the LCD. The fastest and slowest runs after optimization differed by 20.175 seconds. Timing over the network still varies.
+
+All six runs matched the PC's 7,186 reply bytes during playback and ended with the cursor at row 30, column 1. A live demo on the updated firmware also completed all 25 parts. Use the same recording for speed comparisons because the demo generates a different amount of data on each run.
+
 ## Prepare a physical Windows machine
 
 Prepare an amd64 Windows 11 PC with the GPU and monitor used for testing.
