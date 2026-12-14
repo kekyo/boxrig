@@ -7,6 +7,9 @@
 #endif
 #include <stdlib.h>
 #include <string.h>
+#ifdef BOXRIG_WROVER_PROFILE
+#include "wrover_profile.h"
+#endif
 #if defined(ESP32)
 #include <esp_heap_caps.h>
 #endif
@@ -152,6 +155,11 @@ void Boxrig::invalidate()
 void Boxrig::send(size_t row, size_t start, size_t end, uint16_t *&pixels)
 {
     const auto width = (end - start) * cellWidth;
+#ifdef BOXRIG_WROVER_PROFILE
+    ++sample.spans;
+    sample.sent += end - start;
+    const auto begin = sample_time();
+#endif
     for (size_t column = start; column < end; ++column) {
         const auto cell = cache_[row * columns_ + column];
 #if BOXRIG_FEATURE_COMPACT_CELLS
@@ -172,14 +180,26 @@ void Boxrig::send(size_t row, size_t start, size_t end, uint16_t *&pixels)
 
     const auto left = x_ + start * cellWidth;
     const auto top = y_ + row * cellHeight;
+#ifdef BOXRIG_WROVER_PROFILE
+    auto stamp = sample_time();
+    sample.raster += stamp - begin;
+#endif
     if (dma_) {
         // Rasterize in the other half while the previous span is in flight.
         display_->waitDMA();
+#ifdef BOXRIG_WROVER_PROFILE
+        const auto ready = sample_time();
+        sample.wait += ready - stamp;
+        stamp = ready;
+#endif
         display_->pushImageDMA(left, top, width, cellHeight, pixels);
         pixels = pixels == pixels_ ? pixels_ + columns_ * cellWidth * cellHeight : pixels_;
     } else {
         display_->pushImage(left, top, width, cellHeight, pixels);
     }
+#ifdef BOXRIG_WROVER_PROFILE
+    sample.push += sample_time() - stamp;
+#endif
 }
 
 boxrig_status Boxrig::draw(size_t *updated)
@@ -199,12 +219,19 @@ boxrig_status Boxrig::draw(size_t *updated)
     }
 #endif
     boxrig_cursor_view cursor;
+#ifdef BOXRIG_WROVER_PROFILE
+    const auto begin = sample_time();
+#endif
     boxrig_terminal_get_cursor(terminal_, &cursor);
     boxrig_dirty dirty;
     auto *pixels = pixels_;
     size_t count = 0;
     const bool swap = display_->getSwapBytes();
     while (boxrig_terminal_take_dirty(terminal_, &dirty)) {
+#ifdef BOXRIG_WROVER_PROFILE
+        ++sample.rows;
+        sample.cells += dirty.column_count;
+#endif
         const auto end = dirty.column + dirty.column_count;
         auto start = dirty.column;
         for (auto column = start; column < end; ++column) {
@@ -225,6 +252,10 @@ boxrig_status Boxrig::draw(size_t *updated)
             if (cell.attributes & BOXRIG_CELL_UNDERLINE) mask |= 0xf;
             if (cell.attributes & BOXRIG_CELL_STRIKETHROUGH) mask |= 0x000f0000;
             if (cell.attributes & BOXRIG_CELL_CONCEALED) mask = 0;
+#ifdef BOXRIG_WROVER_PROFILE
+            sample.solid += mask == 0 || mask == UINT32_MAX || fg == bg;
+            sample.half += mask == 0xffff0000 || mask == 0xffff;
+#endif
             const StoredCell value{mask, inverse ? bg : fg, inverse ? fg : bg};
             const bool unchanged = !repaint_ && last.mask == value.mask &&
                 last.foreground == value.foreground && last.background == value.background;
@@ -244,7 +275,13 @@ boxrig_status Boxrig::draw(size_t *updated)
         if (start < end) send(dirty.row, start, end, pixels);
     }
     if (count) {
+#ifdef BOXRIG_WROVER_PROFILE
+        const auto stamp = sample_time();
+#endif
         if (dma_) display_->waitDMA();
+#ifdef BOXRIG_WROVER_PROFILE
+        sample.wait += sample_time() - stamp;
+#endif
         display_->endWrite();
         display_->setSwapBytes(swap);
     }
@@ -252,5 +289,11 @@ boxrig_status Boxrig::draw(size_t *updated)
     repaint_ = false;
 #endif
     if (updated) *updated = count;
+#ifdef BOXRIG_WROVER_PROFILE
+    ++sample.draws;
+    sample.changed += count;
+    sample.draw += sample_time() - begin;
+    sample_present();
+#endif
     return BOXRIG_STATUS_OK;
 }

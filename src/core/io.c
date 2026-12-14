@@ -3,6 +3,9 @@
 
 #include <stdlib.h>
 #include <string.h>
+#ifdef BOXRIG_WROVER_PROFILE
+#include "wrover_profile.h"
+#endif
 
 boxrig_status boxrig_terminal_feed(
     boxrig_terminal *terminal,
@@ -20,18 +23,29 @@ boxrig_status boxrig_terminal_feed(
     if (length == 0) {
         return BOXRIG_STATUS_OK;
     }
+#ifdef BOXRIG_WROVER_PROFILE
+    sample.feeds++;
+    uint32_t start = sample_time();
+#endif
 #if BOXRIG_FEATURE_ENCODING_HOOKS
     if (terminal->encoding_hooks.convert)
         status = boxrig_encoding_feed(terminal, bytes, length, consumed_out);
     else
 #endif
         status = boxrig_parser_feed(&terminal->parser, bytes, length, consumed_out);
+#ifdef BOXRIG_WROVER_PROFILE
+    uint32_t parsed = sample_time();
+    sample.parse += parsed - start;
+#endif
 #if !BOXRIG_FEATURE_COMPACT_CELLS
     boxrig_screen_pack_pending_history(&terminal->screen);
 #if BOXRIG_FEATURE_KITTY_GRAPHICS
     boxrig_kitty_graphics_refresh_placeholders(terminal);
 #endif
     if (terminal->screen.text_sync_pending) boxrig_screen_text_sync(&terminal->screen);
+#endif
+#ifdef BOXRIG_WROVER_PROFILE
+    sample.sync += sample_time() - parsed;
 #endif
     return status;
 }
