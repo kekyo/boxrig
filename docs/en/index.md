@@ -56,7 +56,7 @@ You can try its display and controls, then inspect the source to see how to conn
 | [Native Wayland](./platforms/wayland.md) | Child surfaces, event waiting, and parent commits |
 | [Win32](./platforms/win32.md) | Child windows, messages, and DPI |
 | [Arduino and LovyanGFX](./platforms/lovyangfx.md) | Arduino IDE and PlatformIO installation, viewport and transfer options |
-| [ESP-WROVER-KIT and notcurses-demo](./platforms/wrover-notcurses.md) | Relay PTY output from Linux and compare the 80×30 LCD with PC playback |
+| [ESP-WROVER-KIT and notcurses-demo](./platforms/wrover-notcurses.md) | Relay bytes in both directions between Linux and the ESP32 and compare terminal replies with the desktop build |
 | [Rendering options](./renderers.md) | Default rendering, OpenGL, and custom targets |
 | [Direct3D 11 component](./d3d11-component.md) | A GPU-rendered Win32 child window |
 | [Direct3D 11 renderer](./d3d11-renderer.md) | Rendering to an application-owned texture |
