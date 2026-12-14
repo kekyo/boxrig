@@ -111,6 +111,7 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     x_ = config.x;
     y_ = config.y;
     dma_ = config.dma;
+    mergeGap_ = config.mergeGap;
     return BOXRIG_STATUS_OK;
 }
 
@@ -322,10 +323,9 @@ boxrig_status Boxrig::draw(size_t *updated)
                     display_->setSwapBytes(false);
                     display_->startWrite();
                 }
-                // A single 4x8 cell costs 64 bytes. Never extend a span
-                // until another changed cell actually follows the gap.
-                constexpr size_t gap = BOXRIG_FEATURE_COMPACT_CELLS ? 0 : 1;
-                if (start == spanEnd || column - spanEnd > gap) {
+                // A 4x8 cell costs 64 bytes. Never extend a span until
+                // another changed cell actually follows the gap.
+                if (start == spanEnd || column - spanEnd > mergeGap_) {
                     if (start < spanEnd) send(dirty.row, start, spanEnd, pixels);
                     start = column;
                 } else {
