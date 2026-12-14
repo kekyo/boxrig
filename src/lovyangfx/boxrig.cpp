@@ -212,6 +212,11 @@ void Boxrig::send(size_t row, size_t start, size_t end, uint16_t *&pixels)
                 if (pattern & (0x800 >> i)) dst[(5 + i / 4) * width + i % 4] = cell.lineColor;
             }
         }
+        if (cell.caret == BOXRIG_CURSOR_BAR) {
+            for (int y = 0; y < cellHeight; ++y) dst[y * width] = cursorColor_;
+        } else if (cell.caret == BOXRIG_CURSOR_UNDERLINE) {
+            for (int x = 0; x < cellWidth; ++x) dst[(cellHeight - 1) * width + x] = cursorColor_;
+        }
 #endif
     }
 
@@ -253,6 +258,7 @@ boxrig_status Boxrig::draw(size_t *updated)
 
 #if !BOXRIG_FEATURE_COMPACT_CELLS
     if (boxrig_terminal_synchronized_output(terminal_)) return BOXRIG_STATUS_OK;
+    const auto previousCursor = cursorColor_;
     const auto revision = boxrig_terminal_color_revision(terminal_);
     if (revision_ != revision) {
         // Color changes already damage every row in the core.
@@ -261,6 +267,8 @@ boxrig_status Boxrig::draw(size_t *updated)
         foreground_ = wire(rgb.red, rgb.green, rgb.blue);
         boxrig_terminal_get_dynamic_color(terminal_, BOXRIG_DYNAMIC_COLOR_BACKGROUND, &rgb);
         background_ = wire(rgb.red, rgb.green, rgb.blue);
+        boxrig_terminal_get_dynamic_color(terminal_, BOXRIG_DYNAMIC_COLOR_CURSOR, &rgb);
+        cursorColor_ = wire(rgb.red, rgb.green, rgb.blue);
         revision_ = revision;
     }
 #endif
@@ -313,8 +321,9 @@ boxrig_status Boxrig::draw(size_t *updated)
             const bool unchanged = last == value;
 #else
             auto fg = resolve(terminal_, cell.foreground, foreground_);
-            const auto bg = resolve(terminal_, cell.background, background_);
-            const bool inverse = block != ((cell.attributes & BOXRIG_CELL_INVERSE) != 0);
+            auto bg = resolve(terminal_, cell.background, background_);
+            bool inverse = (cell.attributes & BOXRIG_CELL_INVERSE) != 0;
+            const auto caret = uint8_t(block ? cursor.shape : BOXRIG_CURSOR_BLOCK);
             if (cell.attributes & BOXRIG_CELL_FAINT) fg = faint(fg, bg);
             uint32_t mask = tinyGlyph(cell);
             uint8_t underline = 0;
@@ -329,6 +338,13 @@ boxrig_status Boxrig::draw(size_t *updated)
             }
             if (cell.attributes & BOXRIG_CELL_STRIKETHROUGH) mask |= 0x000f0000;
             if (cell.attributes & BOXRIG_CELL_CONCEALED) mask = 0;
+            if (block && cursor.shape == BOXRIG_CURSOR_BLOCK) {
+                // Cut the glyph out of the cursor using the underlying paper.
+                const auto paper = inverse ? fg : bg;
+                fg = paper != cursorColor_ ? paper : (inverse ? bg : fg);
+                bg = cursorColor_;
+                inverse = false;
+            }
 #ifdef BOXRIG_WROVER_PROFILE
             if (profile) {
                 sample.solid += mask == 0 || mask == UINT32_MAX || fg == bg;
@@ -342,10 +358,11 @@ boxrig_status Boxrig::draw(size_t *updated)
             if (complement) mask = ~mask;
             if (fg == bg) mask = 0;
             const auto paper = swapColors ? fg : bg;
-            const StoredCell value{mask, mask ? (swapColors ? bg : fg) : paper, paper, lineColor, underline};
+            const StoredCell value{mask, mask ? (swapColors ? bg : fg) : paper, paper, lineColor, underline, caret};
             const bool unchanged = !repaint_ && last.mask == value.mask &&
                 last.foreground == value.foreground && last.background == value.background &&
-                last.underline == underline && last.lineColor == lineColor;
+                last.underline == underline && last.lineColor == lineColor &&
+                last.caret == caret && (!caret || previousCursor == cursorColor_);
 #endif
             if (!unchanged) {
                 if (!count) {

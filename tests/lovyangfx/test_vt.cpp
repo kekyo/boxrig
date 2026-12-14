@@ -130,8 +130,36 @@ static void test_rendition()
     assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels[7 * 48] == 0x0def);
 }
 
+static void test_cursor_shapes()
+{
+    lgfx::LGFXBase lcd(20, 8);
+    Boxrig vt;
+    assert(vt.begin(lcd) == BOXRIG_STATUS_OK);
+    vt.print("\033[?25l\033[48;2;0;0;0mA字  \033[H");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    const auto hidden = lcd.pixels;
+    vt.print("\033[?25h\033[6 q\033]12;#ff0000\007");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    for (size_t i = 0; i < hidden.size(); ++i)
+        assert(lcd.pixels[i] == (i % 20 == 0 ? 0xf800 : hidden[i]));
+    vt.print("\033]12;#00ff00\007");
+    assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels[0] == 0x07e0);
+    vt.print("\033[3G\033[4 q");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    for (size_t i = 0; i < hidden.size(); ++i)
+        assert(lcd.pixels[i] == (i >= 148 && i < 152 ? 0x07e0 : hidden[i]));
+    vt.print("\033[2 q");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    for (int y = 0; y < 8; ++y) assert(lcd.pixels[y * 20 + 8] == 0x07e0);
+    vt.print("\033]112\007");
+    assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels[8] == 0xd69a);
+    vt.print("\033[?25l");
+    assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels == hidden);
+}
+
 int main()
 {
+    test_cursor_shapes();
     test_rendition();
     for (bool dma : {true, false}) {
         test_gaps(dma, -1, 6, 2);

@@ -114,11 +114,11 @@ private:
         uint32_t mask;
         uint16_t foreground, background;
         uint16_t lineColor;
-        uint8_t underline;
+        uint8_t underline, caret;
     };
     bool repaint_ = true;
     uint64_t revision_ = 0;
-    uint16_t foreground_, background_;
+    uint16_t foreground_, background_, cursorColor_ = 0;
 #endif
     StoredCell *cache_ = nullptr;
     uint16_t *pixels_ = nullptr;
