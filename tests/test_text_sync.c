@@ -405,8 +405,42 @@ static bool test_single_width_overwrite(void)
     return true;
 }
 
+static bool test_visual_updates_preserve_text(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.columns = 5;
+    config.rows = 4;
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    CHECK(feed_and_check(terminal, "abcdef"));
+    const uint64_t revision = boxrig_terminal_text_revision(terminal);
+    const char *commands[] = {"\033[3;2H", "\033[?25l", "\033]4;1;#123456\007",
+        "\033]10;#abcdef\007", "\033[?5h", "\033[?25h"};
+    for (size_t i = 0; i < sizeof(commands) / sizeof(*commands); ++i) {
+        boxrig_dirty dirty;
+        while (boxrig_terminal_take_dirty(terminal, &dirty)) {}
+        boxrig_text_workload_counters_reset();
+        if (i == 5) boxrig_terminal_invalidate(terminal);
+        size_t used;
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)commands[i],
+            strlen(commands[i]), &used) == BOXRIG_STATUS_OK && used == strlen(commands[i]));
+        CHECK(boxrig_terminal_take_dirty(terminal, &dirty));
+        CHECK(boxrig_terminal_text_revision(terminal) == revision);
+        boxrig_text_workload_counters work;
+        boxrig_text_workload_counters_read(&work);
+        CHECK(work.synced_fragments == 0 && work.visited_cells == 0);
+    }
+    /* A hard break must still split an earlier soft wrap. */
+    CHECK(feed_and_check(terminal, "\033[H\n"));
+    CHECK(boxrig_terminal_text_revision(terminal) != revision);
+    CHECK(feed_and_check(terminal, "Z\033[H\033]104\007"));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
 int main(void)
 {
+    if (!test_visual_updates_preserve_text()) return 1;
     if (!test_single_width_overwrite()) return 1;
     if (!test_wrapped_tail_edit(16) || !test_wrapped_tail_edit(96)) return 1;
     if (!test_image_payload_does_not_rescan_text()) {

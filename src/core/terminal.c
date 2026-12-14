@@ -897,7 +897,7 @@ bool boxrig_terminal_take_dirty(
 void boxrig_terminal_invalidate(boxrig_terminal *terminal)
 {
     if (terminal != NULL) {
-        boxrig_screen_mark_all(&terminal->screen);
+        boxrig_screen_damage_all(&terminal->screen);
     }
 }
 

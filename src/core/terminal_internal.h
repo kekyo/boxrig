@@ -592,6 +592,8 @@ void boxrig_screen_dispatch_csi(
     size_t intermediate_count,
     uint8_t final_byte);
 void boxrig_screen_mark_all(boxrig_screen *screen);
+/* Redraw the viewport without invalidating measured logical text. */
+void boxrig_screen_damage_all(boxrig_screen *screen);
 bool boxrig_screen_query_mode(
     const boxrig_screen *screen,
     bool private_mode,

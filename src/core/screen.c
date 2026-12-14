@@ -410,15 +410,12 @@ void boxrig_screen_pack_pending_history(boxrig_screen *screen)
     (void)boxrig_history_seal(screen, 0, screen->history_count);
 }
 
-static void mark_interval(
+static void damage_interval(
     boxrig_screen *screen,
     size_t row,
     size_t start,
     size_t end)
 {
-    if (row >= screen->rows || start >= end || start >= screen->columns) {
-        return;
-    }
     if (end > screen->columns) {
         end = screen->columns;
     }
@@ -428,35 +425,48 @@ static void mark_interval(
     if (screen->dirty_end[row] < end) {
         screen->dirty_end[row] = end;
     }
-    screen->text_sync_pending = true;
-    screen->active->text_fragments[row].needs_sync = true;
     if (screen->graphics_sink.text_row_changed != NULL) {
         screen->graphics_sink.text_row_changed(screen->owner, row);
     }
 }
 
+static void mark_text(boxrig_screen *screen, size_t row)
+{
+    screen->text_sync_pending = true;
+    screen->active->text_fragments[row].needs_sync = true;
+}
+
+static void mark_interval(boxrig_screen *screen, size_t row, size_t start, size_t end)
+{
+    if (row >= screen->rows || start >= end || start >= screen->columns) return;
+    mark_text(screen, row);
+    damage_interval(screen, row, start, end);
+}
+
 static void mark_cursor(boxrig_screen *screen)
 {
-    mark_interval(
+    damage_interval(
         screen,
         screen->cursor_row,
         screen->cursor_column,
         screen->cursor_column + 1);
 }
 
-void boxrig_screen_mark_all(boxrig_screen *screen)
+void boxrig_screen_damage_all(boxrig_screen *screen)
 {
-    size_t row;
-
-    screen->text_sync_pending = true;
-    for (row = 0; row < screen->rows; row++) {
+    for (size_t row = 0; row < screen->rows; row++) {
         screen->dirty_start[row] = 0;
         screen->dirty_end[row] = screen->columns;
-        screen->active->text_fragments[row].needs_sync = true;
         if (screen->graphics_sink.text_row_changed != NULL) {
             screen->graphics_sink.text_row_changed(screen->owner, row);
         }
     }
+}
+
+void boxrig_screen_mark_all(boxrig_screen *screen)
+{
+    for (size_t row = 0; row < screen->rows; ++row) mark_text(screen, row);
+    boxrig_screen_damage_all(screen);
 }
 
 static void initialize_tabs(boxrig_screen *screen)
@@ -2546,7 +2556,10 @@ static void linefeed(boxrig_screen *screen, bool soft_wrapped)
 {
     mark_cursor(screen);
     screen->wrap_pending = false;
-    screen->active->line_soft_wrapped[screen->cursor_row] = soft_wrapped;
+    if (screen->active->line_soft_wrapped[screen->cursor_row] != soft_wrapped) {
+        screen->active->line_soft_wrapped[screen->cursor_row] = soft_wrapped;
+        mark_text(screen, screen->cursor_row);
+    }
     if (screen->cursor_row >= screen->scroll_top &&
         screen->cursor_row <= screen->scroll_bottom &&
         screen->cursor_row == screen->scroll_bottom) {
@@ -4212,7 +4225,7 @@ void boxrig_screen_update_synchronized_output_time(
     if (milliseconds >= screen->synchronized_output_deadline_milliseconds) {
         screen->synchronized_output = false;
         screen->synchronized_output_deadline_set = false;
-        boxrig_screen_mark_all(screen);
+        boxrig_screen_damage_all(screen);
     }
 }
 
@@ -4232,7 +4245,7 @@ static void set_private_modes(
         case 5:
             if (screen->reverse_video != enabled) {
                 screen->reverse_video = enabled;
-                boxrig_screen_mark_all(screen);
+                boxrig_screen_damage_all(screen);
             }
             break;
         case 6:

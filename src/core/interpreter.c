@@ -960,7 +960,7 @@ static void finish_color_change(boxrig_terminal *terminal, bool changed)
     if (changed) {
         terminal->color_revision = next_color_revision(
             terminal->color_revision);
-        boxrig_screen_mark_all(&terminal->screen);
+        boxrig_screen_damage_all(&terminal->screen);
     }
 }
 
