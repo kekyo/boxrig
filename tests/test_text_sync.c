@@ -438,8 +438,34 @@ static bool test_visual_updates_preserve_text(void)
     return true;
 }
 
+static bool test_styled_scalars(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.columns = 12;
+    config.rows = 3;
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    const char *input = "\033[31mA\xcc\x81\033[32m▀\033[34m⣿\033[2b";
+    for (size_t i = 0; input[i]; ++i) {
+        size_t used;
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)input + i, 1, &used) ==
+              BOXRIG_STATUS_OK && used == 1);
+    }
+    const char *expected[] = {"A\xcc\x81", "▀", "⣿", "⣿", "⣿"};
+    for (size_t i = 0; i < 5; ++i) {
+        boxrig_cell_view cell;
+        CHECK(boxrig_terminal_get_cell(terminal, 0, i, &cell) == BOXRIG_STATUS_OK);
+        CHECK(cell.text_length == strlen(expected[i]) && cell.column_width == 1);
+        CHECK(memcmp(cell.text, expected[i], cell.text_length) == 0);
+    }
+    CHECK(check_against_full_sync(terminal));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
 int main(void)
 {
+    if (!test_styled_scalars()) return 1;
     if (!test_visual_updates_preserve_text()) return 1;
     if (!test_single_width_overwrite()) return 1;
     if (!test_wrapped_tail_edit(16) || !test_wrapped_tail_edit(96)) return 1;

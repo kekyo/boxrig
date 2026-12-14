@@ -188,38 +188,6 @@ static inline void set_blank(boxrig_terminal *owner, boxrig_cell *cell, boxrig_c
     cell->style = style;
 }
 
-static boxrig_status set_cell_text(
-    boxrig_cell *cell,
-    const uint8_t *text,
-    size_t text_length,
-    uint8_t column_width,
-    boxrig_cell_style style)
-{
-    char *replacement = NULL;
-    char inline_text[BOXRIG_CELL_INLINE_BYTES];
-
-    if (text_length > BOXRIG_CELL_INLINE_BYTES) {
-        replacement = malloc(text_length);
-        if (replacement == NULL) {
-            return BOXRIG_STATUS_OUT_OF_MEMORY;
-        }
-        memcpy(replacement, text, text_length);
-    } else if (text_length != 0) {
-        memcpy(inline_text, text, text_length);
-    }
-    release_cell_text(cell);
-    if (text_length > BOXRIG_CELL_INLINE_BYTES) {
-        cell->text_storage.heap = replacement;
-    } else if (text_length != 0) {
-        memcpy(cell->text_storage.bytes, inline_text, text_length);
-    }
-    cell->text_length = text_length;
-    cell->column_width = column_width;
-    cell->continuation = false;
-    cell->style = style;
-    return BOXRIG_STATUS_OK;
-}
-
 static boxrig_status append_cell_text(
     boxrig_cell *cell,
     const uint8_t *text,
@@ -2811,10 +2779,8 @@ static boxrig_status put_cluster(
     uint8_t column_width,
     bool remember)
 {
-    boxrig_cell prepared;
     size_t right = effective_right_margin(screen);
     size_t left = effective_left_margin(screen);
-    boxrig_status status;
 
     if (column_width == 0) {
         column_width = 1;
@@ -2822,17 +2788,23 @@ static boxrig_status put_cluster(
     if ((size_t)column_width > right - left + 1) {
         column_width = 1;
     }
-    memset(&prepared, 0, sizeof(prepared));
-    status = set_cell_text(
-        &prepared,
-        text,
-        text_length,
-        column_width,
-        screen->style);
-    if (status != BOXRIG_STATUS_OK) {
-        return status;
+    /* The destination is a fresh cell. Copy directly into its final storage
+     * before a wrap or scroll can invalidate the borrowed source. */
+    boxrig_cell prepared = {
+        .text_length = text_length,
+        .column_width = column_width,
+        .hyperlink_handle = screen->active_hyperlink,
+        .style = screen->style
+    };
+    if (text_length > BOXRIG_CELL_INLINE_BYTES) {
+        prepared.text_storage.heap = malloc(text_length);
+        if (!prepared.text_storage.heap) return BOXRIG_STATUS_OUT_OF_MEMORY;
+        memcpy(prepared.text_storage.heap, text, text_length);
+    } else if (text_length == 1) {
+        prepared.text_storage.bytes[0] = (char)text[0];
+    } else if (text_length) {
+        memcpy(prepared.text_storage.bytes, text, text_length);
     }
-    prepared.hyperlink_handle = screen->active_hyperlink;
     retain_cell_hyperlink(screen->owner, prepared.hyperlink_handle);
 
     place_cluster(screen, &prepared, remember);
