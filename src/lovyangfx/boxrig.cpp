@@ -262,9 +262,23 @@ boxrig_status Boxrig::draw(size_t *updated)
         const auto end = dirty.column + dirty.column_count;
         auto start = dirty.column;
         auto spanEnd = start;
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+        // Bound stack usage independently of the display's row length.
+        constexpr size_t batch = 16;
+        boxrig_render_cell cells[batch];
+#endif
         for (auto column = start; column < end; ++column) {
+#if BOXRIG_FEATURE_COMPACT_CELLS
             boxrig_cell_view cell;
             boxrig_terminal_get_cell(terminal_, dirty.row, column, &cell);
+#else
+            const auto offset = (column - dirty.column) % batch;
+            if (!offset) {
+                const auto count = end - column < batch ? end - column : batch;
+                boxrig_terminal_get_render_cells(terminal_, dirty.row, column, count, cells);
+            }
+            const auto &cell = cells[offset];
+#endif
             const bool block = cursor.visible && cursor.row == dirty.row && cursor.column == column;
             auto &last = cache_[dirty.row * columns_ + column];
 #if BOXRIG_FEATURE_COMPACT_CELLS

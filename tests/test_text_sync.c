@@ -463,8 +463,46 @@ static bool test_styled_scalars(void)
     return true;
 }
 
+static bool test_render_spans(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.columns = 8;
+    config.rows = 3;
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    const char *changes[] = {"\033[31;44;1mA界a\xcc\x81\033[?5h", "\033[?1049h\033[7mB", "\033[?1049l"};
+    for (size_t step = 0; step < sizeof(changes) / sizeof(*changes); ++step) {
+        CHECK(feed_and_check(terminal, changes[step]));
+        boxrig_render_cell cells[6];
+        CHECK(boxrig_terminal_get_render_cells(terminal, 0, 1, 6, cells) == BOXRIG_STATUS_OK);
+        for (size_t i = 0; i < 6; ++i) {
+            boxrig_cell_view ref;
+            CHECK(boxrig_terminal_get_cell(terminal, 0, 1 + i, &ref) == BOXRIG_STATUS_OK);
+            CHECK(cells[i].text_length == ref.text_length);
+            CHECK(!memcmp(cells[i].text, ref.text, ref.text_length));
+            CHECK(cells[i].attributes == ref.attributes);
+            CHECK(cells[i].continuation == ref.continuation && cells[i].column_width == ref.column_width);
+            CHECK(cells[i].foreground.kind == ref.foreground.kind && cells[i].foreground.index == ref.foreground.index);
+            CHECK(cells[i].background.kind == ref.background.kind && cells[i].background.index == ref.background.index);
+        }
+        CHECK(boxrig_terminal_get_render_cells(terminal, 0, 3, SIZE_MAX, cells) == BOXRIG_STATUS_INVALID_ARGUMENT);
+        CHECK(boxrig_terminal_get_render_cells(terminal, 3, 0, 1, cells) == BOXRIG_STATUS_INVALID_ARGUMENT);
+        CHECK(boxrig_terminal_get_render_cells(terminal, 0, 0, 1, NULL) == BOXRIG_STATUS_INVALID_ARGUMENT);
+    }
+    boxrig_dirty dirty;
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty) && dirty.row == 0);
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty) && dirty.row == 1);
+    CHECK(feed_and_check(terminal, "\033[HA"));
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty) && dirty.row == 0);
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty) && dirty.row == 2);
+    CHECK(!boxrig_terminal_take_dirty(terminal, &dirty));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
 int main(void)
 {
+    if (!test_render_spans()) return 1;
     if (!test_styled_scalars()) return 1;
     if (!test_visual_updates_preserve_text()) return 1;
     if (!test_single_width_overwrite()) return 1;

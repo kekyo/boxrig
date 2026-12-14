@@ -86,7 +86,7 @@ static constexpr uint32_t tinyShapes[] = {
     0xffff3333, 0x33330000, 0x3333cccc, 0x3333ffff,
 };
 
-static uint32_t tinyGlyph(const boxrig_cell_view &cell)
+static uint32_t tinyGlyph(const boxrig_render_cell &cell)
 {
     if (cell.continuation || !cell.text_length) return 0;
     const auto *bytes = reinterpret_cast<const uint8_t *>(cell.text);

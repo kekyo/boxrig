@@ -630,26 +630,56 @@ void boxrig_terminal_test_fail_text_snapshot_allocation(
     }
 }
 
+static inline const char *visible_text(
+    const boxrig_terminal *terminal, const boxrig_cell *cell, size_t *length)
+{
+    const char *text = boxrig_cell_text(cell);
+#if BOXRIG_FEATURE_KITTY_GRAPHICS
+    if (terminal->graphics_protocol.enabled && !cell->continuation &&
+        cell->text_length >= 4 && text && memcmp(text, "\xf4\x8e\xbb\xae", 4) == 0) {
+        *length = 1;
+        return " ";
+    }
+#else
+    (void)terminal;
+#endif
+    if (cell->text_length == 0 && !cell->continuation) {
+        *length = 1;
+        return " ";
+    }
+    *length = cell->text_length;
+    return text ? text : "";
+}
+
+boxrig_status boxrig_terminal_get_render_cells(
+    const boxrig_terminal *terminal, size_t row, size_t column,
+    size_t count, boxrig_render_cell *cells_out)
+{
+    if (!terminal || !cells_out || !count || row >= terminal->screen.rows ||
+        column >= terminal->screen.columns || count > terminal->screen.columns - column)
+        return BOXRIG_STATUS_INVALID_ARGUMENT;
+
+    const boxrig_cell *cells = boxrig_screen_view_cell(&terminal->screen, row, column);
+    const uint32_t reverse = terminal->screen.reverse_video ? BOXRIG_CELL_INVERSE : 0;
+    for (size_t i = 0; i < count; ++i) {
+        const boxrig_cell *cell = &cells[i];
+        boxrig_render_cell *out = &cells_out[i];
+        out->text = visible_text(terminal, cell, &out->text_length);
+        out->column_width = cell->column_width;
+        out->continuation = cell->continuation;
+        out->attributes = cell->style.attributes ^ reverse;
+        out->foreground = cell->style.foreground;
+        out->background = cell->style.background;
+    }
+    return BOXRIG_STATUS_OK;
+}
+
 static boxrig_status describe_cell(
     const boxrig_terminal *terminal,
     const boxrig_cell *cell,
     boxrig_cell_view *cell_out)
 {
-#if BOXRIG_FEATURE_KITTY_GRAPHICS
-    if (terminal->graphics_protocol.enabled && !cell->continuation &&
-        cell->text_length >= 4 && boxrig_cell_text(cell) != NULL &&
-        memcmp(boxrig_cell_text(cell), "\xf4\x8e\xbb\xae", 4) == 0) {
-        cell_out->text = " ";
-        cell_out->text_length = 1;
-    } else
-#endif
-    if (cell->text_length == 0 && !cell->continuation) {
-        cell_out->text = " ";
-        cell_out->text_length = 1;
-    } else {
-        cell_out->text = boxrig_cell_text(cell) != NULL ? boxrig_cell_text(cell) : "";
-        cell_out->text_length = cell->text_length;
-    }
+    cell_out->text = visible_text(terminal, cell, &cell_out->text_length);
     cell_out->column_width = cell->column_width;
     cell_out->continuation = cell->continuation;
     cell_out->font_dependent = terminal->screen.ambiguous_width == BOXRIG_AMBIGUOUS_WIDTH_FONT &&
