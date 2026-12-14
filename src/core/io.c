@@ -3,12 +3,16 @@
 
 #include <stdlib.h>
 #include <string.h>
+#ifdef BOXRIG_WROVER_PROFILE
+#include "wrover_profile.h"
+#endif
 
-boxrig_status boxrig_terminal_feed(
+static boxrig_status feed(
     boxrig_terminal *terminal,
     const uint8_t *bytes,
     size_t length,
-    size_t *consumed_out)
+    size_t *consumed_out,
+    boxrig_parser_boundary *boundary)
 {
     boxrig_status status;
 
@@ -20,12 +24,20 @@ boxrig_status boxrig_terminal_feed(
     if (length == 0) {
         return BOXRIG_STATUS_OK;
     }
+#ifdef BOXRIG_WROVER_PROFILE
+    sample.feeds++;
+    uint32_t start = sample_time();
+#endif
 #if BOXRIG_FEATURE_ENCODING_HOOKS
     if (terminal->encoding_hooks.convert)
-        status = boxrig_encoding_feed(terminal, bytes, length, consumed_out);
+        status = boxrig_encoding_feed(terminal, bytes, length, consumed_out, boundary);
     else
 #endif
-        status = boxrig_parser_feed(&terminal->parser, bytes, length, consumed_out);
+        status = boxrig_parser_feed_until(&terminal->parser, bytes, length, consumed_out, boundary);
+#ifdef BOXRIG_WROVER_PROFILE
+    uint32_t parsed = sample_time();
+    sample.parse += parsed - start;
+#endif
 #if !BOXRIG_FEATURE_COMPACT_CELLS
     boxrig_screen_pack_pending_history(&terminal->screen);
 #if BOXRIG_FEATURE_KITTY_GRAPHICS
@@ -33,8 +45,30 @@ boxrig_status boxrig_terminal_feed(
 #endif
     if (terminal->screen.text_sync_pending) boxrig_screen_text_sync(&terminal->screen);
 #endif
+#ifdef BOXRIG_WROVER_PROFILE
+    sample.sync += sample_time() - parsed;
+#endif
     return status;
 }
+
+boxrig_status boxrig_terminal_feed(
+    boxrig_terminal *terminal, const uint8_t *bytes, size_t length, size_t *consumed_out)
+{
+    return feed(terminal, bytes, length, consumed_out, NULL);
+}
+
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+boxrig_status boxrig_terminal_feed_until_update(
+    boxrig_terminal *terminal, const uint8_t *bytes, size_t length,
+    size_t *consumed_out, bool *ended_out)
+{
+    if (!terminal || !ended_out) return BOXRIG_STATUS_INVALID_ARGUMENT;
+    boxrig_parser_boundary boundary = {&terminal->screen.synchronized_output, false};
+    boxrig_status status = feed(terminal, bytes, length, consumed_out, &boundary);
+    *ended_out = boundary.ended;
+    return status;
+}
+#endif
 
 boxrig_status boxrig_terminal_append_output(boxrig_terminal *terminal, const uint8_t *bytes, size_t length)
 {
@@ -62,24 +96,32 @@ boxrig_status boxrig_terminal_append_wire(
     if (length > terminal->output_capacity - terminal->output_usage) {
         return BOXRIG_STATUS_WOULD_BLOCK;
     }
-    if (terminal->output_tail != NULL &&
-        terminal->output_tail->kind == BOXRIG_OUTPUT_SEGMENT_DATA) {
-        size_t retained = terminal->output_tail->length -
-                          terminal->output_tail->offset;
-
-        copy = malloc(retained + length);
-        if (copy == NULL) {
-            return BOXRIG_STATUS_OUT_OF_MEMORY;
+    boxrig_output_segment *tail = terminal->output_tail;
+    if (tail && tail->kind == BOXRIG_OUTPUT_SEGMENT_DATA) {
+        if (length <= tail->spare) {
+            memcpy(tail->bytes + tail->length, bytes, length);
+            tail->length += length;
+            tail->spare -= length;
+        } else {
+            /* Grow geometrically within the remaining queue budget. Keep
+             * the old segment alive until both input ranges are copied. */
+            const size_t retained = tail->length - tail->offset;
+            const size_t room = terminal->output_capacity - terminal->output_usage - length;
+            size_t spare = retained < room ? retained : room;
+            copy = malloc(retained + length + spare);
+            if (!copy && spare) {
+                spare = 0;
+                copy = malloc(retained + length);
+            }
+            if (!copy) return BOXRIG_STATUS_OUT_OF_MEMORY;
+            memcpy(copy, tail->bytes + tail->offset, retained);
+            memcpy(copy + retained, bytes, length);
+            free(tail->bytes);
+            tail->bytes = copy;
+            tail->offset = 0;
+            tail->length = retained + length;
+            tail->spare = spare;
         }
-        memcpy(
-            copy,
-            terminal->output_tail->bytes + terminal->output_tail->offset,
-            retained);
-        memcpy(copy + retained, bytes, length);
-        free(terminal->output_tail->bytes);
-        terminal->output_tail->bytes = copy;
-        terminal->output_tail->length = retained + length;
-        terminal->output_tail->offset = 0;
         terminal->output_usage += length;
         return BOXRIG_STATUS_OK;
     }

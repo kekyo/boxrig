@@ -142,10 +142,23 @@ void boxrig_parser_initialize(
 /* Finalizes pending text and cancels incomplete syntax; safe to retry. */
 boxrig_status boxrig_parser_finish(boxrig_parser *parser);
 
-boxrig_status boxrig_parser_feed(
+/* Optional per-call observation of mode changes committed by dispatch. */
+typedef struct boxrig_parser_boundary {
+    const bool *held;
+    bool ended;
+} boxrig_parser_boundary;
+
+boxrig_status boxrig_parser_feed_until(
+    boxrig_parser *parser, const uint8_t *bytes, size_t length,
+    size_t *consumed_out, boxrig_parser_boundary *boundary);
+
+static inline boxrig_status boxrig_parser_feed(
     boxrig_parser *parser,
     const uint8_t *bytes,
     size_t length,
-    size_t *consumed_out);
+    size_t *consumed_out)
+{
+    return boxrig_parser_feed_until(parser, bytes, length, consumed_out, NULL);
+}
 
 #endif

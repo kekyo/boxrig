@@ -33,6 +33,28 @@ static bool output_is(boxrig_terminal *terminal, const void *expected, size_t le
     return length == 0 || boxrig_terminal_output_consume(terminal, length) == BOXRIG_STATUS_OK;
 }
 
+static bool partial_reply_burst(void)
+{
+    boxrig_terminal *terminal = NULL;
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.output_capacity = 24;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    const uint8_t queries[] = "\033[5n\033[6n\033[5n\033[6n\033[5n";
+    CHECK(feed(terminal, queries, sizeof(queries) - 1));
+    CHECK(boxrig_terminal_output_consume(terminal, 4) == BOXRIG_STATUS_OK);
+    size_t used;
+    CHECK(boxrig_terminal_feed(terminal, queries, 8, &used) == BOXRIG_STATUS_WOULD_BLOCK);
+    CHECK(used == 7);
+    CHECK(boxrig_terminal_output_consume(terminal, 6) == BOXRIG_STATUS_OK);
+    CHECK(feed(terminal, queries + used, 8 - used));
+    CHECK(output_is(terminal, "\033[0n\033[1;1R\033[0n\033[0n\033[1;1R", 24));
+    boxrig_terminal_destroy(terminal);
+    return true;
+fail:
+    boxrig_terminal_destroy(terminal);
+    return false;
+}
+
 static bool receive_every_split(void)
 {
     boxrig_terminal *terminal = NULL;
@@ -288,6 +310,7 @@ int main(void)
 {
     const struct {const char *name; bool (*run)(void);} cases[] = {
         {"receive_every_split", receive_every_split},
+        {"partial_reply_burst", partial_reply_burst},
         {"malformed_and_eof", malformed_and_eof},
         {"outgoing_text_and_raw", outgoing_text_and_raw},
         {"keys_paste_and_protocols", keys_paste_and_protocols},

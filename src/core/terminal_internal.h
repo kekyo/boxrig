@@ -149,6 +149,7 @@ typedef struct boxrig_output_segment {
     uint8_t *bytes;
     size_t length;
     size_t offset;
+    size_t spare; /* Unused bytes after length, never counted as pending output. */
     size_t reservation;
     uint64_t request_id;
     uint8_t clipboard_selectors[12];
@@ -592,6 +593,8 @@ void boxrig_screen_dispatch_csi(
     size_t intermediate_count,
     uint8_t final_byte);
 void boxrig_screen_mark_all(boxrig_screen *screen);
+/* Redraw the viewport without invalidating measured logical text. */
+void boxrig_screen_damage_all(boxrig_screen *screen);
 bool boxrig_screen_query_mode(
     const boxrig_screen *screen,
     bool private_mode,

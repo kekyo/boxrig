@@ -651,11 +651,12 @@ boxrig_status boxrig_parser_finish(boxrig_parser *parser)
     return status;
 }
 
-boxrig_status boxrig_parser_feed(
+boxrig_status boxrig_parser_feed_until(
     boxrig_parser *parser,
     const uint8_t *bytes,
     size_t length,
-    size_t *consumed_out)
+    size_t *consumed_out,
+    boxrig_parser_boundary *boundary)
 {
     size_t consumed = 0;
 
@@ -757,15 +758,29 @@ boxrig_status boxrig_parser_feed(
                 }
                 break;
             case BOXRIG_PARSER_ESCAPE:
-            case BOXRIG_PARSER_ESCAPE_INTERMEDIATE:
+            case BOXRIG_PARSER_ESCAPE_INTERMEDIATE: {
+                const bool reset = byte == 'c' && boundary && *boundary->held;
                 status = feed_escape_byte(parser, byte);
+                if (reset && status == BOXRIG_STATUS_OK && !*boundary->held) {
+                    boundary->ended = true;
+                    length = consumed + used;
+                }
                 break;
+            }
             case BOXRIG_PARSER_CSI_ENTRY:
             case BOXRIG_PARSER_CSI_PARAMETER:
             case BOXRIG_PARSER_CSI_INTERMEDIATE:
-            case BOXRIG_PARSER_CSI_IGNORE:
+            case BOXRIG_PARSER_CSI_IGNORE: {
+                /* Only DECRST and RIS can release a held screen here. Avoid
+                 * reading the screen on every parameter and SGR. */
+                const bool reset = byte == 'l' && boundary && *boundary->held;
                 status = feed_csi(parser, bytes + consumed, length - consumed, &used);
+                if (reset && status == BOXRIG_STATUS_OK && !*boundary->held) {
+                    boundary->ended = true;
+                    length = consumed + used;
+                }
                 break;
+            }
             case BOXRIG_PARSER_DCS_ENTRY:
             case BOXRIG_PARSER_DCS_PARAMETER:
             case BOXRIG_PARSER_DCS_INTERMEDIATE:

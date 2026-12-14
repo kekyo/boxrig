@@ -1,7 +1,6 @@
 /* boxrig - Under MIT. The UART and TCP displays have no clipboard or desktop host. */
 #pragma once
 #include <boxrig.h>
-#include <cstring>
 
 static constexpr size_t receive_size = 4096;
 
@@ -61,28 +60,23 @@ static boxrig_status feed_terminal(Boxrig &vt, Print &wire, DisplayTiming &timin
                                    const uint8_t *bytes, size_t length, size_t waiting)
 {
     auto *terminal = vt.terminal();
-    // A read may span adjacent synchronized updates. Split at possible mode
-    // changes without removing any bytes. Only the core can confirm a change.
-    bool held = boxrig_terminal_synchronized_output(terminal);
+    // The core can release several adjacent updates within a single read.
     while (length) {
         size_t used;
-        const auto *cut = static_cast<const uint8_t *>(
-            std::memchr(bytes, held ? 'l' : 'h', length));
-        const size_t part = cut ? size_t(cut - bytes) + 1 : length;
-        auto status = boxrig_terminal_feed(terminal, bytes, part, &used);
+        bool ended;
+        auto status = boxrig_terminal_feed_until_update(terminal, bytes, length, &used, &ended);
         bytes += used;
         length -= used;
         if (status != BOXRIG_STATUS_OK && status != BOXRIG_STATUS_WOULD_BLOCK) return status;
         status = drain_output(terminal, wire, status);
         if (status != BOXRIG_STATUS_OK) return status;
-        const bool next = boxrig_terminal_synchronized_output(terminal);
-        if (held && !next) {
+        if (ended) {
             // A completed batch is the only opportunity to present this
             // frame before the next synchronized update hides it.
             status = timing.draw(vt);
             if (status != BOXRIG_STATUS_OK || !length) return status;
         }
-        held = next;
     }
-    return !held && timing.due(waiting) ? timing.draw(vt) : BOXRIG_STATUS_OK;
+    return !boxrig_terminal_synchronized_output(terminal) && timing.due(waiting)
+        ? timing.draw(vt) : BOXRIG_STATUS_OK;
 }

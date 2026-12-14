@@ -405,8 +405,106 @@ static bool test_single_width_overwrite(void)
     return true;
 }
 
+static bool test_visual_updates_preserve_text(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.columns = 5;
+    config.rows = 4;
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    CHECK(feed_and_check(terminal, "abcdef"));
+    const uint64_t revision = boxrig_terminal_text_revision(terminal);
+    const char *commands[] = {"\033[3;2H", "\033[?25l", "\033]4;1;#123456\007",
+        "\033]10;#abcdef\007", "\033[?5h", "\033[?25h"};
+    for (size_t i = 0; i < sizeof(commands) / sizeof(*commands); ++i) {
+        boxrig_dirty dirty;
+        while (boxrig_terminal_take_dirty(terminal, &dirty)) {}
+        boxrig_text_workload_counters_reset();
+        if (i == 5) boxrig_terminal_invalidate(terminal);
+        size_t used;
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)commands[i],
+            strlen(commands[i]), &used) == BOXRIG_STATUS_OK && used == strlen(commands[i]));
+        CHECK(boxrig_terminal_take_dirty(terminal, &dirty));
+        CHECK(boxrig_terminal_text_revision(terminal) == revision);
+        boxrig_text_workload_counters work;
+        boxrig_text_workload_counters_read(&work);
+        CHECK(work.synced_fragments == 0 && work.visited_cells == 0);
+    }
+    /* A hard break must still split an earlier soft wrap. */
+    CHECK(feed_and_check(terminal, "\033[H\n"));
+    CHECK(boxrig_terminal_text_revision(terminal) != revision);
+    CHECK(feed_and_check(terminal, "Z\033[H\033]104\007"));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
+static bool test_styled_scalars(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.columns = 12;
+    config.rows = 3;
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    const char *input = "\033[31mA\xcc\x81\033[32m▀\033[34m⣿\033[2b";
+    for (size_t i = 0; input[i]; ++i) {
+        size_t used;
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)input + i, 1, &used) ==
+              BOXRIG_STATUS_OK && used == 1);
+    }
+    const char *expected[] = {"A\xcc\x81", "▀", "⣿", "⣿", "⣿"};
+    for (size_t i = 0; i < 5; ++i) {
+        boxrig_cell_view cell;
+        CHECK(boxrig_terminal_get_cell(terminal, 0, i, &cell) == BOXRIG_STATUS_OK);
+        CHECK(cell.text_length == strlen(expected[i]) && cell.column_width == 1);
+        CHECK(memcmp(cell.text, expected[i], cell.text_length) == 0);
+    }
+    CHECK(check_against_full_sync(terminal));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
+static bool test_render_spans(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.columns = 8;
+    config.rows = 3;
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    const char *changes[] = {"\033[31;44;1mA界a\xcc\x81\033[?5h", "\033[?1049h\033[7mB", "\033[?1049l"};
+    for (size_t step = 0; step < sizeof(changes) / sizeof(*changes); ++step) {
+        CHECK(feed_and_check(terminal, changes[step]));
+        boxrig_render_cell cells[6];
+        CHECK(boxrig_terminal_get_render_cells(terminal, 0, 1, 6, cells) == BOXRIG_STATUS_OK);
+        for (size_t i = 0; i < 6; ++i) {
+            boxrig_cell_view ref;
+            CHECK(boxrig_terminal_get_cell(terminal, 0, 1 + i, &ref) == BOXRIG_STATUS_OK);
+            CHECK(cells[i].text_length == ref.text_length);
+            CHECK(!memcmp(cells[i].text, ref.text, ref.text_length));
+            CHECK(cells[i].attributes == ref.attributes);
+            CHECK(cells[i].continuation == ref.continuation && cells[i].column_width == ref.column_width);
+            CHECK(cells[i].foreground.kind == ref.foreground.kind && cells[i].foreground.index == ref.foreground.index);
+            CHECK(cells[i].background.kind == ref.background.kind && cells[i].background.index == ref.background.index);
+        }
+        CHECK(boxrig_terminal_get_render_cells(terminal, 0, 3, SIZE_MAX, cells) == BOXRIG_STATUS_INVALID_ARGUMENT);
+        CHECK(boxrig_terminal_get_render_cells(terminal, 3, 0, 1, cells) == BOXRIG_STATUS_INVALID_ARGUMENT);
+        CHECK(boxrig_terminal_get_render_cells(terminal, 0, 0, 1, NULL) == BOXRIG_STATUS_INVALID_ARGUMENT);
+    }
+    boxrig_dirty dirty;
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty) && dirty.row == 0);
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty) && dirty.row == 1);
+    CHECK(feed_and_check(terminal, "\033[HA"));
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty) && dirty.row == 0);
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty) && dirty.row == 2);
+    CHECK(!boxrig_terminal_take_dirty(terminal, &dirty));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
 int main(void)
 {
+    if (!test_render_spans()) return 1;
+    if (!test_styled_scalars()) return 1;
+    if (!test_visual_updates_preserve_text()) return 1;
     if (!test_single_width_overwrite()) return 1;
     if (!test_wrapped_tail_edit(16) || !test_wrapped_tail_edit(96)) return 1;
     if (!test_image_payload_does_not_rescan_text()) {

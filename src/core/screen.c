@@ -188,38 +188,6 @@ static inline void set_blank(boxrig_terminal *owner, boxrig_cell *cell, boxrig_c
     cell->style = style;
 }
 
-static boxrig_status set_cell_text(
-    boxrig_cell *cell,
-    const uint8_t *text,
-    size_t text_length,
-    uint8_t column_width,
-    boxrig_cell_style style)
-{
-    char *replacement = NULL;
-    char inline_text[BOXRIG_CELL_INLINE_BYTES];
-
-    if (text_length > BOXRIG_CELL_INLINE_BYTES) {
-        replacement = malloc(text_length);
-        if (replacement == NULL) {
-            return BOXRIG_STATUS_OUT_OF_MEMORY;
-        }
-        memcpy(replacement, text, text_length);
-    } else if (text_length != 0) {
-        memcpy(inline_text, text, text_length);
-    }
-    release_cell_text(cell);
-    if (text_length > BOXRIG_CELL_INLINE_BYTES) {
-        cell->text_storage.heap = replacement;
-    } else if (text_length != 0) {
-        memcpy(cell->text_storage.bytes, inline_text, text_length);
-    }
-    cell->text_length = text_length;
-    cell->column_width = column_width;
-    cell->continuation = false;
-    cell->style = style;
-    return BOXRIG_STATUS_OK;
-}
-
 static boxrig_status append_cell_text(
     boxrig_cell *cell,
     const uint8_t *text,
@@ -410,15 +378,12 @@ void boxrig_screen_pack_pending_history(boxrig_screen *screen)
     (void)boxrig_history_seal(screen, 0, screen->history_count);
 }
 
-static void mark_interval(
+static void damage_interval(
     boxrig_screen *screen,
     size_t row,
     size_t start,
     size_t end)
 {
-    if (row >= screen->rows || start >= end || start >= screen->columns) {
-        return;
-    }
     if (end > screen->columns) {
         end = screen->columns;
     }
@@ -428,35 +393,48 @@ static void mark_interval(
     if (screen->dirty_end[row] < end) {
         screen->dirty_end[row] = end;
     }
-    screen->text_sync_pending = true;
-    screen->active->text_fragments[row].needs_sync = true;
     if (screen->graphics_sink.text_row_changed != NULL) {
         screen->graphics_sink.text_row_changed(screen->owner, row);
     }
 }
 
+static void mark_text(boxrig_screen *screen, size_t row)
+{
+    screen->text_sync_pending = true;
+    screen->active->text_fragments[row].needs_sync = true;
+}
+
+static void mark_interval(boxrig_screen *screen, size_t row, size_t start, size_t end)
+{
+    if (row >= screen->rows || start >= end || start >= screen->columns) return;
+    mark_text(screen, row);
+    damage_interval(screen, row, start, end);
+}
+
 static void mark_cursor(boxrig_screen *screen)
 {
-    mark_interval(
+    damage_interval(
         screen,
         screen->cursor_row,
         screen->cursor_column,
         screen->cursor_column + 1);
 }
 
-void boxrig_screen_mark_all(boxrig_screen *screen)
+void boxrig_screen_damage_all(boxrig_screen *screen)
 {
-    size_t row;
-
-    screen->text_sync_pending = true;
-    for (row = 0; row < screen->rows; row++) {
+    for (size_t row = 0; row < screen->rows; row++) {
         screen->dirty_start[row] = 0;
         screen->dirty_end[row] = screen->columns;
-        screen->active->text_fragments[row].needs_sync = true;
         if (screen->graphics_sink.text_row_changed != NULL) {
             screen->graphics_sink.text_row_changed(screen->owner, row);
         }
     }
+}
+
+void boxrig_screen_mark_all(boxrig_screen *screen)
+{
+    for (size_t row = 0; row < screen->rows; ++row) mark_text(screen, row);
+    boxrig_screen_damage_all(screen);
 }
 
 static void initialize_tabs(boxrig_screen *screen)
@@ -2546,7 +2524,10 @@ static void linefeed(boxrig_screen *screen, bool soft_wrapped)
 {
     mark_cursor(screen);
     screen->wrap_pending = false;
-    screen->active->line_soft_wrapped[screen->cursor_row] = soft_wrapped;
+    if (screen->active->line_soft_wrapped[screen->cursor_row] != soft_wrapped) {
+        screen->active->line_soft_wrapped[screen->cursor_row] = soft_wrapped;
+        mark_text(screen, screen->cursor_row);
+    }
     if (screen->cursor_row >= screen->scroll_top &&
         screen->cursor_row <= screen->scroll_bottom &&
         screen->cursor_row == screen->scroll_bottom) {
@@ -2798,10 +2779,8 @@ static boxrig_status put_cluster(
     uint8_t column_width,
     bool remember)
 {
-    boxrig_cell prepared;
     size_t right = effective_right_margin(screen);
     size_t left = effective_left_margin(screen);
-    boxrig_status status;
 
     if (column_width == 0) {
         column_width = 1;
@@ -2809,17 +2788,23 @@ static boxrig_status put_cluster(
     if ((size_t)column_width > right - left + 1) {
         column_width = 1;
     }
-    memset(&prepared, 0, sizeof(prepared));
-    status = set_cell_text(
-        &prepared,
-        text,
-        text_length,
-        column_width,
-        screen->style);
-    if (status != BOXRIG_STATUS_OK) {
-        return status;
+    /* The destination is a fresh cell. Copy directly into its final storage
+     * before a wrap or scroll can invalidate the borrowed source. */
+    boxrig_cell prepared = {
+        .text_length = text_length,
+        .column_width = column_width,
+        .hyperlink_handle = screen->active_hyperlink,
+        .style = screen->style
+    };
+    if (text_length > BOXRIG_CELL_INLINE_BYTES) {
+        prepared.text_storage.heap = malloc(text_length);
+        if (!prepared.text_storage.heap) return BOXRIG_STATUS_OUT_OF_MEMORY;
+        memcpy(prepared.text_storage.heap, text, text_length);
+    } else if (text_length == 1) {
+        prepared.text_storage.bytes[0] = (char)text[0];
+    } else if (text_length) {
+        memcpy(prepared.text_storage.bytes, text, text_length);
     }
-    prepared.hyperlink_handle = screen->active_hyperlink;
     retain_cell_hyperlink(screen->owner, prepared.hyperlink_handle);
 
     place_cluster(screen, &prepared, remember);
@@ -4212,7 +4197,7 @@ void boxrig_screen_update_synchronized_output_time(
     if (milliseconds >= screen->synchronized_output_deadline_milliseconds) {
         screen->synchronized_output = false;
         screen->synchronized_output_deadline_set = false;
-        boxrig_screen_mark_all(screen);
+        boxrig_screen_damage_all(screen);
     }
 }
 
@@ -4232,7 +4217,7 @@ static void set_private_modes(
         case 5:
             if (screen->reverse_video != enabled) {
                 screen->reverse_video = enabled;
-                boxrig_screen_mark_all(screen);
+                boxrig_screen_damage_all(screen);
             }
             break;
         case 6:

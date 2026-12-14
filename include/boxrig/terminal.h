@@ -1616,6 +1616,27 @@ boxrig_status boxrig_terminal_feed(
     size_t length,
     size_t *consumed_out);
 
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+/**
+ * Interprets client input up to and including the first instruction that
+ * releases synchronized output, even when the same call started the update.
+ * @param terminal Terminal to mutate.
+ * @param bytes Input bytes, or NULL for an empty input.
+ * @param length Number of input bytes.
+ * @param consumed_out Receives the committed input length.
+ * @param ended_out Receives true if an update ended, including at end of input.
+ * @return BOXRIG_STATUS_OK at a boundary or end of input, otherwise the same
+ * errors as boxrig_terminal_feed().
+ * @remarks Present the released frame before resuming with the unconsumed
+ * suffix. If a decoder expands a byte across a boundary, the byte remains
+ * unconsumed until its last decoded character is accepted. In this case an
+ * update may end with zero input bytes consumed.
+ */
+boxrig_status boxrig_terminal_feed_until_update(
+    boxrig_terminal *terminal, const uint8_t *bytes, size_t length,
+    size_t *consumed_out, bool *ended_out);
+#endif
+
 /**
  * Changes the terminal grid size and reflows primary-screen logical lines.
  *
@@ -2364,6 +2385,39 @@ boxrig_status boxrig_terminal_get_cell(
     boxrig_cell_view *cell_out);
 
 #if !BOXRIG_FEATURE_COMPACT_CELLS
+/** Basic visible cell for renderers that do not need links or font metrics. */
+typedef struct boxrig_render_cell {
+    /** Borrowed UTF-8 cluster, with blanks represented by a space. */
+    const char *text;
+    /** Number of bytes in text. */
+    size_t text_length;
+    /** Logical foreground color. */
+    boxrig_color foreground;
+    /** Logical background color. */
+    boxrig_color background;
+    /** Cell attributes including the effect of screen-wide reverse video. */
+    uint32_t attributes;
+    /** Terminal columns occupied by the originating cell. */
+    uint8_t column_width;
+    /** True for the trailing storage cell of a wide character. */
+    bool continuation;
+} boxrig_render_cell;
+
+/**
+ * Reads a consecutive range from one visible row without consuming damage.
+ * @param terminal Terminal to inspect.
+ * @param row Zero-based viewport row.
+ * @param column Zero-based first column.
+ * @param count Positive number of cells, limited to the remainder of the row.
+ * @param cells_out Caller storage for at least count entries.
+ * @return BOXRIG_STATUS_OK or BOXRIG_STATUS_INVALID_ARGUMENT without writing.
+ * @remarks Text pointers remain valid until the next terminal mutation.
+ * Ranges may start or end inside a wide character.
+ */
+boxrig_status boxrig_terminal_get_render_cells(
+    const boxrig_terminal *terminal, size_t row, size_t column,
+    size_t count, boxrig_render_cell *cells_out);
+
 /**
  * Reads a storage cell from any retained physical text fragment.
  * @param terminal Terminal to inspect without changing its viewport.

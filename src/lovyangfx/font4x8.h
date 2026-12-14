@@ -1,12 +1,17 @@
 /* boxrig - Under MIT. A 4 x 8 cell, most significant bit at the top left. */
 #pragma once
-#include <utf8proc.h>
-extern "C" {
-#include "../ui/glyph_fit.h"
-}
+
+// The fourth column is spare in the 3-pixel ASCII strokes. Shift
+// the top half for italic, then widen within each 4-bit scan line.
+struct TinyLetter {
+    uint32_t mask[4];
+    static constexpr uint32_t italic(uint32_t m) { return ((m >> 1) & 0x77770000u) | (m & 0xffffu); }
+    static constexpr uint32_t bold(uint32_t m) { return m | ((m >> 1) & 0x77777777u); }
+    constexpr TinyLetter(uint32_t m) : mask{m, bold(m), italic(m), bold(italic(m))} {}
+};
 
 // Original three-pixel-wide ASCII strokes, one hex digit per scan line.
-static constexpr uint32_t tinyAscii[] = {
+static constexpr TinyLetter tinyAscii[] = {
     0x00000000, 0x04444040, 0x0aa00000, 0x0aeaea00, // space ! " #
     0x04e8e2e4, 0x0a248a00, 0x04a4ca60, 0x04400000,
     0x02444420, 0x08444480, 0x00a4ea00, 0x0004e400,
@@ -35,80 +40,76 @@ static constexpr uint32_t tinyAscii[] = {
 
 // Use edge-to-edge strokes for the box families used by terminal applications.
 // The two horizontal strokes of a double rule cross rows 3 and 5.
-static uint32_t tinyRule(unsigned c)
-{
-    static constexpr uint32_t left = 0x000c0000, right = 0x00070000;
-    static constexpr uint32_t up = 0x44440000, down = 0x00044444;
-    static constexpr uint32_t corners[] = {right|down, left|down, right|up, left|up};
-    if (c < 12 || (c >= 76 && c < 80)) {
-        const auto line = (c & 2) ? up|down : left|right;
-        return (c & 1) ? line | (line >> ((c & 2) ? 1 : 4)) : line;
-    }
-    if (c >= 80 && c < 109) {
-        static constexpr uint32_t h = 0x000f0f00, v = 0x55555555;
-        if (c == 80) return h;
-        if (c == 81) return v;
-        // Single/double, double/single, double/double.
-        const unsigned k = (c - 82) / 3, style = (c - 82) % 3;
-        const auto horizontal = style == 1 ? left|right : h;
-        const auto vertical = style == 0 ? up|down : v;
-        const bool hasLeft = k == 1 || k == 3 || k >= 5;
-        const bool hasRight = k == 0 || k == 2 || k == 4 || k >= 6;
-        const bool hasUp = k == 2 || k == 3 || k == 4 || k == 5 || k >= 7;
-        const bool hasDown = k < 2 || (k >= 4 && k != 7);
-        return (horizontal & (hasLeft ? (hasRight ? 0xffffffffu : 0xccccccccu) : 0x77777777u)) |
-               (vertical & (hasUp ? (hasDown ? 0xffffffffu : 0xffffff00u) : 0x000fffffu));
-    }
-    if (c < 28) return corners[(c - 12) / 4] | ((c & 1) ? (corners[(c - 12) / 4] & (left|right)) >> 4 : 0);
-    if (c < 44) return up|down|((c < 36) ? right : left) | ((c & 7) == 5 ? (c < 36 ? right : left) >> 4 : 0);
-    if (c < 60) return left|right|((c < 52) ? down : up) | ((c & 7) == 7 ? (left|right) >> 4 : 0);
-    if (c < 76) return left|right|up|down | (c == 63 ? (left|right) >> 4 : 0);
-    if (c < 113) return corners[(c == 111 || c == 112) ? 114 - c : c - 109];
-    if (c < 116) return (c == 114 ? 0u : 0x11224488u) | (c == 113 ? 0u : 0x88442211u);
-    static constexpr uint32_t half[] = {left, up, right, down};
-    return c < 124 ? half[c & 3] : ((c & 1) ? up|down : left|right);
-}
+static constexpr uint32_t tinyShapes[] = {
+    // U+2500 through U+257F.
+    0x000f0000, 0x000ff000, 0x44444444, 0x66666666,
+    0x000f0000, 0x000ff000, 0x44444444, 0x66666666,
+    0x000f0000, 0x000ff000, 0x44444444, 0x66666666,
+    0x00074444, 0x00077444, 0x00074444, 0x00077444,
+    0x000c4444, 0x000cc444, 0x000c4444, 0x000cc444,
+    0x44470000, 0x44477000, 0x44470000, 0x44477000,
+    0x444c0000, 0x444cc000, 0x444c0000, 0x444cc000,
+    0x44474444, 0x44477444, 0x44474444, 0x44474444,
+    0x44474444, 0x44474444, 0x44474444, 0x44474444,
+    0x444c4444, 0x444cc444, 0x444c4444, 0x444c4444,
+    0x444c4444, 0x444c4444, 0x444c4444, 0x444c4444,
+    0x000f4444, 0x000f4444, 0x000f4444, 0x000ff444,
+    0x000f4444, 0x000f4444, 0x000f4444, 0x000f4444,
+    0x444f0000, 0x444f0000, 0x444f0000, 0x444ff000,
+    0x444f0000, 0x444f0000, 0x444f0000, 0x444f0000,
+    0x444f4444, 0x444f4444, 0x444f4444, 0x444ff444,
+    0x444f4444, 0x444f4444, 0x444f4444, 0x444f4444,
+    0x444f4444, 0x444f4444, 0x444f4444, 0x444f4444,
+    0x444f4444, 0x444f4444, 0x444f4444, 0x444f4444,
+    0x000f0000, 0x000ff000, 0x44444444, 0x66666666,
+    // Double rules followed by single/double, double/single, double/double.
+    0x000f0f00, 0x55555555, 0x00074744, 0x00075555,
+    0x00075755, 0x000c4c44, 0x000d5555, 0x000d5d55,
+    0x44474700, 0x55575500, 0x55575700, 0x444c4c00,
+    0x555d5500, 0x555d5d00, 0x44474744, 0x55575555,
+    0x55575755, 0x444c4c44, 0x555d5555, 0x555d5d55,
+    0x000f4f44, 0x000f5555, 0x000f5f55, 0x444f4f00,
+    0x555f5500, 0x555f5f00, 0x444f4f44, 0x555f5555,
+    0x555f5f55, 0x00074444, 0x000c4444, 0x444c0000,
+    0x44470000, 0x11224488, 0x88442211, 0x99666699,
+    0x000c0000, 0x44440000, 0x00070000, 0x00044444,
+    0x000c0000, 0x44440000, 0x00070000, 0x00044444,
+    0x000f0000, 0x44444444, 0x000f0000, 0x44444444,
+    // U+2580 through U+259F. Round shared eighth boundaries as in block_glyph.c.
+    0xffff0000, 0x0000000f, 0x000000ff, 0x00000fff,
+    0x0000ffff, 0x000fffff, 0x00ffffff, 0x0fffffff,
+    0xffffffff, 0xffffffff, 0xeeeeeeee, 0xeeeeeeee,
+    0xcccccccc, 0xcccccccc, 0x88888888, 0x88888888,
+    0x33333333, 0x82828282, 0xa5a5a5a5, 0x7d7d7d7d,
+    0xf0000000, 0x00000000, 0x0000cccc, 0x00003333,
+    0xcccc0000, 0xccccffff, 0xcccc3333, 0xffffcccc,
+    0xffff3333, 0x33330000, 0x3333cccc, 0x3333ffff,
+};
 
-static uint32_t tinyGlyph(const boxrig_cell_view &cell)
+static uint32_t tinyGlyph(const boxrig_render_cell &cell)
 {
     if (cell.continuation || !cell.text_length) return 0;
     const auto *bytes = reinterpret_cast<const uint8_t *>(cell.text);
-    int32_t c = bytes[0];
-    if (c >= 128 && utf8proc_iterate(bytes, cell.text_length, &c) < 0) c = '?';
-    if (c >= ' ' && c <= '~') {
-        auto mask = tinyAscii[c - ' '];
-        // The fourth column is spare in the 3-pixel ASCII strokes. Shift
-        // the top half for italic, then widen within each 4-bit scan line.
-        if (cell.attributes & BOXRIG_CELL_ITALIC)
-            mask = ((mask >> 1) & 0x77770000u) | (mask & 0xffffu);
-        if (cell.attributes & BOXRIG_CELL_BOLD)
-            mask |= (mask >> 1) & 0x77777777u;
-        return mask;
+    const auto first = bytes[0];
+    if (first >= ' ' && first <= '~') {
+        const auto style = (cell.attributes & BOXRIG_CELL_BOLD ? 1u : 0u) |
+                           (cell.attributes & BOXRIG_CELL_ITALIC ? 2u : 0u);
+        return tinyAscii[first - ' '].mask[style];
     }
-    if (c == 0xa0) return 0;
-    if (c >= 0x2500 && c <= 0x257f) return tinyRule(c - 0x2500);
-    if (c >= 0x2800 && c <= 0x28ff) {
-        // Braille dot order is 1,2,3,7 on the left and 4,5,6,8 on the right.
-        static constexpr unsigned shift[] = {24, 16, 8, 22, 14, 6, 0};
-        uint32_t dots = 0;
-        for (unsigned i = 0; i < 7; ++i)
-            if (c & (1u << i)) dots |= 0xccu << shift[i];
-        return dots | ((c & 128) ? 0x33u : 0u);
-    }
-    if (c >= 0x2580 && c <= 0x259f) {
-        if (c == 0x2591) return 0x82828282;
-        if (c == 0x2592) return 0xa5a5a5a5;
-        if (c == 0x2593) return 0x7d7d7d7d;
-        boxrig_ui_block_rectangle rects[3];
-        const auto n = boxrig_ui_block_glyph_rectangles(c, 4, 8, rects);
-        uint32_t mask = 0;
-        for (size_t i = 0; i < n; ++i) {
-            const auto &r = rects[i];
-            const auto line = (15u >> r.x) & (15u << (4 - r.x - r.width));
-            for (unsigned y = r.y; y < r.y + r.height; ++y)
-                mask |= line << (28 - 4*y);
+    // The core supplies complete UTF-8 clusters. Only their first scalar is drawn.
+    if (first == 0xc2 && cell.text_length >= 2 && bytes[1] == 0xa0) return 0;
+    if (first == 0xe2 && cell.text_length >= 3) {
+        const unsigned c = ((bytes[1] & 63u) << 6) | (bytes[2] & 63u);
+        if (c >= 0x500 && c < 0x5a0) return tinyShapes[c - 0x500];
+        if (c >= 0x800 && c < 0x900) {
+            // Braille dot order is 1,2,3,7 on the left and 4,5,6,8 on the right.
+            static constexpr uint32_t dots[] = {
+                0, 0xcc000000, 0x00cc0000, 0xcccc0000,
+                0x0000cc00, 0xcc00cc00, 0x00cccc00, 0xcccccc00
+            };
+            static constexpr uint32_t bottom[] = {0, 0xcc, 0x33, 0xff};
+            return dots[c & 7] | (dots[(c >> 3) & 7] >> 2) | bottom[(c >> 6) & 3];
         }
-        return mask;
     }
-    return tinyAscii['?' - ' '];
+    return tinyAscii['?' - ' '].mask[0];
 }
