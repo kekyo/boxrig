@@ -502,6 +502,28 @@ static bool test_rendition_without_text_mutation(void)
     return true;
 }
 
+static bool test_graphic_boundaries(void)
+{
+    const int32_t ranges[][2] = {{0x20, 0x7e}, {0x2500, 0x259f}, {0x2800, 0x28ff}};
+    /* Compare every pair against the general stateful break rules. */
+    for (size_t i = 0; i < 3; ++i) {
+        for (int32_t a = ranges[i][0]; a <= ranges[i][1]; ++a) {
+            boxrig_unicode_cluster_analyzer first = {0};
+            CHECK(boxrig_unicode_cluster_analyzer_accept(&first, a, false, false));
+            for (size_t j = 0; j < 3; ++j) {
+                for (int32_t b = ranges[j][0]; b <= ranges[j][1]; ++b) {
+                    int32_t state = 0;
+                    boxrig_unicode_cluster_analyzer next = first;
+                    CHECK(boxrig_unicode_grapheme_break(a, b, &state));
+                    CHECK(!boxrig_unicode_cluster_analyzer_accept(&next, b, false, false));
+                }
+            }
+            CHECK(boxrig_unicode_cluster_analyzer_accept(&first, 0x301, false, false));
+        }
+    }
+    return true;
+}
+
 static bool test_styled_scalars(void)
 {
     boxrig_terminal_config config = boxrig_terminal_config_default();
@@ -566,6 +588,7 @@ static bool test_render_spans(void)
 
 int main(void)
 {
+    if (!test_graphic_boundaries()) return 1;
     if (!test_rendition_without_text_mutation()) return 1;
     if (!test_independent_documents()) return 1;
     if (!test_render_spans()) return 1;
