@@ -351,6 +351,13 @@ static boxrig_status interpreter_dispatch_csi(
     boxrig_terminal *terminal = context;
     uint32_t parameter;
 
+    /* SGR changes the style of future cells. It cannot change the text
+     * observed by monitors, even when many colors precede one glyph. */
+    if (final_byte == 'm' && !private_marker && !intermediate_count) {
+        boxrig_screen_dispatch_csi(&terminal->screen, 0, parameters, parameter_count,
+                                   NULL, 0, final_byte);
+        return BOXRIG_STATUS_OK;
+    }
     if (private_marker == 0 && intermediate_count == 1 &&
         intermediates[0] == (uint8_t)'!' && final_byte == (uint8_t)'p' &&
         first_parameter(parameters, parameter_count, 0) == 0) {

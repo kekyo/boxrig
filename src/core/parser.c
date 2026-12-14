@@ -715,7 +715,18 @@ boxrig_status boxrig_parser_feed_until(
             status = BOXRIG_STATUS_OK;
         } else if (byte == 0x1b) {
             clear_sequence(parser);
-            parser->state = BOXRIG_PARSER_ESCAPE;
+            /* Enter a contiguous CSI directly. Keep the final byte separate
+             * so a blocked dispatch retries without replaying parameters. */
+            if (length - consumed >= 2 && bytes[consumed + 1] == '[') {
+                parser->state = BOXRIG_PARSER_CSI_ENTRY;
+                used = 2;
+                if (length - consumed > 2 && is_parameter_byte(bytes[consumed + 2])) {
+                    used += feed_parameters(parser, bytes + consumed + 2, length - consumed - 2,
+                        BOXRIG_PARSER_CSI_PARAMETER, BOXRIG_PARSER_CSI_IGNORE);
+                }
+            } else {
+                parser->state = BOXRIG_PARSER_ESCAPE;
+            }
             status = BOXRIG_STATUS_OK;
         } else if (is_c0(byte)) {
             status = parser->actions.execute(parser->actions.context, byte);

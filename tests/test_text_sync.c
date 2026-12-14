@@ -467,6 +467,41 @@ static bool test_visual_updates_preserve_text(void)
     return true;
 }
 
+static bool test_rendition_without_text_mutation(void)
+{
+    const uint8_t pattern[] = "X";
+    const boxrig_text_monitor_options options = {
+        BOXRIG_TEXT_MONITOR_SCOPE_PRIMARY, BOXRIG_TEXT_MONITOR_FUTURE_ONLY,
+        pattern, 1
+    };
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    boxrig_terminal *terminal = NULL;
+    uint64_t id;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    CHECK(boxrig_terminal_register_text_monitor(terminal, &options, &id) == BOXRIG_STATUS_OK);
+    const uint8_t colors[] = "\033[38;2;0;19;255m\033[48;2;201;2;30m";
+    for (size_t split = 0; split < sizeof(colors); ++split) {
+        size_t used;
+        boxrig_text_workload_counters_reset();
+        CHECK(boxrig_terminal_feed(terminal, colors, split, &used) == BOXRIG_STATUS_OK && used == split);
+        size_t rest = sizeof(colors) - 1 - split;
+        CHECK(boxrig_terminal_feed(terminal, colors + split, rest, &used) == BOXRIG_STATUS_OK && used == rest);
+        boxrig_text_workload_counters work;
+        boxrig_text_workload_counters_read(&work);
+        CHECK(work.synced_fragments == 0 && work.visited_cells == 0);
+        CHECK(feed_and_check(terminal, "\rX\033[m"));
+        boxrig_cell_view cell;
+        CHECK(boxrig_terminal_get_cell(terminal, 0, 0, &cell) == BOXRIG_STATUS_OK);
+        CHECK(cell.foreground.red == 0 && cell.foreground.green == 19 && cell.foreground.blue == 255);
+        CHECK(cell.background.red == 201 && cell.background.green == 2 && cell.background.blue == 30);
+    }
+    boxrig_text_monitor_event event;
+    CHECK(boxrig_terminal_text_monitor_event_peek(terminal, &event));
+    CHECK(event.monitor_id == id);
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
 static bool test_styled_scalars(void)
 {
     boxrig_terminal_config config = boxrig_terminal_config_default();
@@ -531,6 +566,7 @@ static bool test_render_spans(void)
 
 int main(void)
 {
+    if (!test_rendition_without_text_mutation()) return 1;
     if (!test_independent_documents()) return 1;
     if (!test_render_spans()) return 1;
     if (!test_styled_scalars()) return 1;

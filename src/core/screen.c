@@ -3622,6 +3622,21 @@ static void select_graphic_rendition(
         screen->style = default_style();
         return;
     }
+    /* A single semicolon RGB color is common in full-screen applications.
+     * Leave omitted values, colon groups and mixed attributes to the loop. */
+    if (parameter_count == 5 &&
+        (parameters[0].value == 38 || parameters[0].value == 48) &&
+        parameters[1].value == 2 &&
+        parameters[0].has_value && parameters[1].has_value &&
+        !parameters[0].subparameter && !parameters[1].subparameter) {
+        uint8_t red, green, blue;
+        if (byte_parameter(parameters, 5, 2, &red) &&
+            byte_parameter(parameters, 5, 3, &green) &&
+            byte_parameter(parameters, 5, 4, &blue)) {
+            assign_sgr_color(screen, parameters[0].value, rgb_color(red, green, blue));
+            return;
+        }
+    }
     while (index < parameter_count) {
         size_t group_end = index + 1;
         uint32_t value;
@@ -4339,8 +4354,11 @@ void boxrig_screen_dispatch_csi(
     size_t column;
     uint32_t mode;
 
-    boxrig_screen_end_text(screen);
-
+    if (screen->grapheme_active) boxrig_screen_end_text(screen);
+    if (final_byte == 'm' && !private_marker && !intermediate_count) {
+        select_graphic_rendition(screen, parameters, parameter_count);
+        return;
+    }
     if (private_marker == 0 && intermediate_count == 1 &&
         final_byte == (uint8_t)'q' && intermediates[0] == (uint8_t)' ') {
         mode = parameter_value(parameters, parameter_count, 0, 0, false);
@@ -4591,9 +4609,6 @@ void boxrig_screen_dispatch_csi(
     case 'K':
         mode = parameter_value(parameters, parameter_count, 0, 0, false);
         erase_line(screen, mode, false);
-        break;
-    case 'm':
-        select_graphic_rendition(screen, parameters, parameter_count);
         break;
     case 'r':
         row = (size_t)parameter_value(
