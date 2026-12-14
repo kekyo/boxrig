@@ -187,6 +187,17 @@ size_t Boxrig::write(const uint8_t *data, size_t length)
 }
 
 #if !BOXRIG_FEATURE_COMPACT_CELLS
+boxrig_status Boxrig::sendPointer(int32_t x, int32_t y, boxrig_mouse_event event)
+{
+    if (!terminal_ || x < x_ || y < y_) return BOXRIG_STATUS_INVALID_ARGUMENT;
+    event.x = x - x_;
+    event.y = y - y_;
+    event.column = size_t(event.x) / width_;
+    event.row = size_t(event.y) / height_;
+    if (event.column >= columns_ || event.row >= rows_) return BOXRIG_STATUS_INVALID_ARGUMENT;
+    return sendMouse(event);
+}
+
 // Match the slow text, rapid text and cursor intervals of the desktop UI.
 static constexpr uint64_t intervals[] = {500, 150};
 

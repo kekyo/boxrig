@@ -7,15 +7,60 @@
 class Wire final {
 public:
     std::string bytes;
+    bool pause = false;
     size_t write(const uint8_t *data, size_t n) {
+        if (pause && !bytes.empty()) return 0;
         if (n > 3) n = 3;
         bytes.append(reinterpret_cast<const char *>(data), n);
         return n;
     }
 };
 
+static void test_inputs()
+{
+    lgfx::LGFXBase screen(43, 30);
+    Boxrig vt;
+    Wire wire;
+    BoxrigConfig cfg;
+    cfg.x = 3;
+    cfg.y = 2;
+    cfg.cellWidth = 5;
+    cfg.cellHeight = 9;
+    assert(vt.sendFocus(true) == BOXRIG_STATUS_INVALID_ARGUMENT);
+    assert(vt.begin(screen, cfg) == BOXRIG_STATUS_OK);
+    boxrig_key_event key{};
+    key.key = BOXRIG_KEY_UP;
+    assert(vt.sendKey(key) == BOXRIG_STATUS_OK);
+    assert(vt.sendFocus(false) == BOXRIG_STATUS_OK);
+    boxrig_mouse_event left{};
+    left.button = BOXRIG_MOUSE_BUTTON_LEFT;
+    assert(vt.sendMouse(left) == BOXRIG_STATUS_OK);
+    const uint8_t modes[] = "\033[6n\033[>1u\033[?1004h\033[?2004h\033[?1000h\033[?1006h";
+    assert(vt.write(modes, sizeof(modes) - 1) == sizeof(modes) - 1);
+    key.key = BOXRIG_KEY_ESCAPE;
+    assert(vt.sendKey(key) == BOXRIG_STATUS_OK);
+    assert(vt.sendPaste({BOXRIG_PASTE_BEGIN, nullptr, 0}) == BOXRIG_STATUS_OK);
+    assert(vt.sendPaste({BOXRIG_PASTE_CHUNK, "ab", 2}) == BOXRIG_STATUS_OK);
+    assert(vt.sendPaste({BOXRIG_PASTE_END, nullptr, 0}) == BOXRIG_STATUS_OK);
+    assert(vt.sendFocus(true) == BOXRIG_STATUS_OK);
+    assert(vt.sendPointer(2, 2, left) == BOXRIG_STATUS_INVALID_ARGUMENT);
+    assert(vt.sendPointer(3, 29, left) == BOXRIG_STATUS_INVALID_ARGUMENT);
+    assert(vt.sendPointer(43, 28, left) == BOXRIG_STATUS_INVALID_ARGUMENT);
+    assert(vt.sendPointer(42, 28, left) == BOXRIG_STATUS_OK);
+    const uint8_t pixels[] = "\033[?1016h";
+    assert(vt.write(pixels, sizeof(pixels) - 1) == sizeof(pixels) - 1);
+    assert(vt.sendPointer(9, 14, left) == BOXRIG_STATUS_OK);
+    wire.pause = true;
+    assert(vt.drainOutput(wire) == BOXRIG_STATUS_WOULD_BLOCK);
+    assert(wire.bytes == "\033[A");
+    wire.pause = false;
+    assert(vt.drainOutput(wire) == BOXRIG_STATUS_OK);
+    assert(wire.bytes == "\033[A\033[1;1R\033[27u\033[200~ab\033[201~\033[I\033[<0;8;3M\033[<0;7;13M");
+}
+
 int main()
 {
+    test_inputs();
     lgfx::LGFXBase screen(320, 240);
     Boxrig vt;
     Wire wire;

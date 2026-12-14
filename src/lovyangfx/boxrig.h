@@ -139,6 +139,72 @@ public:
      * @return True if a deadline exists. Call advanceTime() even during idle periods.
      */
     bool nextDeadline(uint64_t &milliseconds) const;
+
+    /**
+     * Queue a key using the current legacy or Kitty keyboard mode.
+     * @param event Logical key transition with optional UTF-8 text.
+     * @return Encoder status. Retry the same event on WOULD_BLOCK.
+     */
+    boxrig_status sendKey(const boxrig_key_event &event) {
+        return boxrig_terminal_send_key(terminal_, &event);
+    }
+    /**
+     * Queue a paste transaction, honoring bracketed paste mode.
+     * @param event Begin, complete UTF-8 chunk without ESC, or end.
+     * @return Encoder status. Retry the same phase on WOULD_BLOCK.
+     */
+    boxrig_status sendPaste(const boxrig_paste_event &event) {
+        return boxrig_terminal_send_paste(terminal_, &event);
+    }
+    /**
+     * Report focus when requested by the client.
+     * @param focused True on focus gain, false on loss.
+     * @return Encoder status. Retry on WOULD_BLOCK.
+     */
+    boxrig_status sendFocus(bool focused) {
+        const boxrig_focus_event event{focused};
+        return boxrig_terminal_send_focus(terminal_, &event);
+    }
+    /**
+     * Report a mouse event using the client's tracking mode.
+     * @param event Button state and zero-based content-local pixels and cells.
+     * @return Encoder status. Retry on WOULD_BLOCK.
+     */
+    boxrig_status sendMouse(const boxrig_mouse_event &event) {
+        return boxrig_terminal_send_mouse(terminal_, &event);
+    }
+    /**
+     * Convert a display position to a local mouse event.
+     * @param x Horizontal display pixel after rotation.
+     * @param y Vertical display pixel after rotation.
+     * @param event Button, action and modifiers. Coordinates are replaced.
+     * @return INVALID_ARGUMENT outside the grid, otherwise sendMouse() status.
+     */
+    boxrig_status sendPointer(int32_t x, int32_t y, boxrig_mouse_event event);
+
+    /**
+     * Deliver queued terminal replies and input events in order.
+     * @tparam Output Stream with write(const uint8_t *, size_t) returning the accepted count.
+     * @param wire Destination borrowed for this call.
+     * @param progress Optional indication that queue space was released.
+     * @return OK if drained, WOULD_BLOCK on zero progress by the stream, or a core error.
+     * @remarks Retry after the stream becomes writable. Only accepted bytes are removed.
+     */
+    template<typename Output>
+    boxrig_status drainOutput(Output &wire, bool *progress = nullptr) {
+        if (progress) *progress = false;
+        if (!terminal_) return BOXRIG_STATUS_INVALID_ARGUMENT;
+        const uint8_t *data;
+        while (const auto length = boxrig_terminal_output_peek(terminal_, &data)) {
+            const size_t count = wire.write(data, length);
+            if (!count) return BOXRIG_STATUS_WOULD_BLOCK;
+            if (count > length) return BOXRIG_STATUS_INVALID_ARGUMENT;
+            const auto status = boxrig_terminal_output_consume(terminal_, count);
+            if (status != BOXRIG_STATUS_OK) return status;
+            if (progress) *progress = true;
+        }
+        return BOXRIG_STATUS_OK;
+    }
 #endif
     /** Force a complete repaint on the next draw(), e.g. after external display writes. */
     void invalidate();
