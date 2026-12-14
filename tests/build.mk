@@ -124,6 +124,14 @@ check-wrover-uart-rtscts: example-wrover-relay
 check-wrover-tcp: example-wrover-relay
 	bash tests/lovyangfx/check_uart.sh $(BUILD_DIR)/examples/wrover-relay --tcp "$(HOST)" 8023
 
+.PHONY: test-wrover-sd wrover-sd-sample
+test: test-wrover-sd
+test-wrover-sd: | $(BUILD_DIR)/tests
+	$(CXX) -std=c++20 -O2 -Wall -Wextra -Werror $(SANITIZERS) tests/lovyangfx/test_sd.cpp -o $(BUILD_DIR)/tests/wrover-sd
+	$(BUILD_DIR)/tests/wrover-sd
+wrover-sd-sample: test-wrover-sd
+	$(BUILD_DIR)/tests/wrover-sd --sample > $(BUILD_DIR)/tests/BOXRIG.BIN
+
 # Optional camera check. Supply 320x240 RGB24 frames cropped to the LCD.
 .PHONY: check-wrover-dragon-video
 check-wrover-dragon-video: | $(BUILD_DIR)/tests

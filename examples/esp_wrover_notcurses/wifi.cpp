@@ -3,6 +3,9 @@
 #include <esp_timer.h>
 #include "tcp.h"
 #include "../BoxrigWrover/WroverKit.h"
+#ifdef WROVER_SD_KHZ
+#include "sd_card.h"
+#endif
 
 static constexpr uint16_t port = 8023;
 static lgfx::LGFX_Device display;
@@ -55,6 +58,12 @@ void setup()
         return;
     }
     while (!join_network()) Serial.println("Wi-Fi connection failed.");
+#ifdef WROVER_SD_KHZ
+    if (mount_sd()) {
+        sample = fopen("/sdcard/BOXRIG.BIN", "rb");
+        if (!sample) Serial.println("SD probe skipped: cannot open BOXRIG.BIN.");
+    }
+#endif
     listener = listen_tcp(htonl(INADDR_ANY), port);
     if (listener < 0) {
         Serial.println("TCP listen failed.");
@@ -73,6 +82,9 @@ void loop()
         return;
     }
     const auto result = service_tcp(peer < 0 ? listener : peer, vt, timing, peer < 0);
+#ifdef WROVER_SD_KHZ
+    if (peer >= 0 && result == TcpResult::ready) probe_sd();
+#endif
     if (result == TcpResult::incoming) {
         peer = accept(listener, nullptr, nullptr);
         const int enabled = 1;
