@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include "../BoxrigWrover/WroverKit.h"
 #include "demo.h"
+#include "readback.h"
 #include <boxrig.h>
 static Boxrig console;
 static lgfx::LGFX_Device display;
@@ -13,20 +14,7 @@ static size_t draw()
     return cells;
 }
 
-// Read the complete panel, including the six unused lines, outside the timed section.
 static bool check_first_cycle = true;
-static uint32_t readback()
-{
-    display.setSwapBytes(true);
-    uint16_t pixels[320];
-    uint32_t hash = 2166136261u;
-    for (unsigned y = 0; y < 240; y++) {
-        display.readRect(0, y, 320, 1, pixels);
-        for (unsigned x = 0; x < 320; x++)
-            hash = (hash ^ pixels[x]) * 16777619u;
-    }
-    return hash;
-}
 
 static void show(void *context, const char *event, const char *text, unsigned hold_ms)
 {
@@ -41,7 +29,7 @@ static void show(void *context, const char *event, const char *text, unsigned ho
     const auto cells = draw();
     const auto elapsed = micros() - start;
     Serial.printf("%s cells=%u draw_us=%lu\n", event, static_cast<unsigned>(cells), elapsed);
-    if (check_first_cycle) Serial.printf("readback=%08x\n", readback());
+    if (check_first_cycle) Serial.printf("readback=%08x\n", readback(display));
     // Let the idle task run between consecutive full-screen transfers.
     delay(hold_ms ? hold_ms : 1);
 }
