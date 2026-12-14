@@ -62,14 +62,21 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     if (terminal_) return BOXRIG_STATUS_BUSY;
     if (config.x < 0 || config.y < 0 || config.x >= display.width() || config.y >= display.height())
         return BOXRIG_STATUS_INVALID_ARGUMENT;
-    const size_t maxColumns = (display.width() - config.x) / cellWidth;
-    const size_t maxRows = (display.height() - config.y) / cellHeight;
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+    width_ = config.cellWidth;
+    height_ = config.cellHeight;
+    if (!width_ || !height_) return BOXRIG_STATUS_INVALID_ARGUMENT;
+#endif
+    const size_t maxColumns = (display.width() - config.x) / width_;
+    const size_t maxRows = (display.height() - config.y) / height_;
     const auto cols = config.columns ? config.columns : maxColumns;
     const auto lines = config.rows ? config.rows : maxRows;
     if (!cols || cols > maxColumns || !lines || lines > maxRows)
         return BOXRIG_STATUS_INVALID_ARGUMENT;
 
-    const size_t rowBytes = cellWidth * cellHeight * sizeof(uint16_t) * (config.dma ? 2 : 1);
+    const size_t bytes = sizeof(uint16_t) * (config.dma ? 2 : 1);
+    if (width_ > SIZE_MAX / bytes / height_) return BOXRIG_STATUS_LIMIT_EXCEEDED;
+    const size_t rowBytes = width_ * height_ * bytes;
     if (cols > SIZE_MAX / rowBytes || lines > SIZE_MAX / sizeof(StoredCell) / cols)
         return BOXRIG_STATUS_LIMIT_EXCEEDED;
 
@@ -96,7 +103,7 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     if (status != BOXRIG_STATUS_OK) return status;
 
 #if !BOXRIG_FEATURE_COMPACT_CELLS
-    const auto geometry = boxrig_terminal_set_cell_pixel_geometry(terminal_, cellWidth, cellHeight);
+    const auto geometry = boxrig_terminal_set_cell_pixel_geometry(terminal_, width_, height_);
     if (geometry != BOXRIG_STATUS_OK) {
         end();
         return geometry;
@@ -105,16 +112,32 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     blinking_[0] = blinking_[1] = 0;
     repaint_ = true;
     revision_ = 0;
+    glyph_ = config.glyph;
+    glyphContext_ = config.glyphContext;
+    if (glyph_ || width_ != cellWidth || height_ != cellHeight) {
+        glyphBits_ = static_cast<uint8_t *>(malloc(2 * width_ * height_));
+        glyphBlink_ = static_cast<uint8_t *>(calloc(lines * cols, 1));
+        if (!glyphBits_ || !glyphBlink_) {
+            end();
+            return BOXRIG_STATUS_OUT_OF_MEMORY;
+        }
+    } else
 #endif
-    // Zero cannot be an ASCII cell, including a blank or an inverted cursor.
-    cache_ = static_cast<StoredCell *>(calloc(lines * cols, sizeof(StoredCell)));
+    {
+        // Zero cannot be an ASCII cell, including a blank or an inverted cursor.
+        cache_ = static_cast<StoredCell *>(calloc(lines * cols, sizeof(StoredCell)));
+        if (!cache_) {
+            end();
+            return BOXRIG_STATUS_OUT_OF_MEMORY;
+        }
+    }
 #if defined(ESP_PLATFORM) || defined(ESP32)
     if (config.dma)
         pixels_ = static_cast<uint16_t *>(heap_caps_malloc(cols * rowBytes, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
     else
 #endif
         pixels_ = static_cast<uint16_t *>(malloc(cols * rowBytes));
-    if (!cache_ || !pixels_) {
+    if (!pixels_) {
         end();
         return BOXRIG_STATUS_OUT_OF_MEMORY;
     }
@@ -132,6 +155,13 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
 void Boxrig::end()
 {
     boxrig_terminal_destroy(terminal_);
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+    free(glyphBits_);
+    free(glyphBlink_);
+    glyphBits_ = glyphBlink_ = nullptr;
+    glyph_ = nullptr;
+    glyphContext_ = nullptr;
+#endif
     free(cache_);
     free(pixels_);
     terminal_ = nullptr;
@@ -267,9 +297,18 @@ void Boxrig::send(size_t row, size_t start, size_t end, uint16_t *&pixels)
 #endif
     }
 
-    const auto left = x_ + start * cellWidth;
-    const auto top = y_ + row * cellHeight;
 #ifdef BOXRIG_WROVER_PROFILE
+    if (profile) sample.raster += sample_time() - begin;
+#endif
+    transfer(row, start, width, pixels);
+}
+
+void Boxrig::transfer(size_t row, size_t start, size_t width, uint16_t *&pixels)
+{
+    const auto left = x_ + start * width_;
+    const auto top = y_ + row * height_;
+#ifdef BOXRIG_WROVER_PROFILE
+    const bool profile = sample_enabled;
     const auto rasterized = profile ? sample_time() : 0;
     auto ready = rasterized;
 #endif
@@ -279,21 +318,87 @@ void Boxrig::send(size_t row, size_t start, size_t end, uint16_t *&pixels)
 #ifdef BOXRIG_WROVER_PROFILE
         if (profile) ready = sample_time();
 #endif
-        display_->pushImageDMA(left, top, width, cellHeight, pixels);
-        pixels = pixels == pixels_ ? pixels_ + columns_ * cellWidth * cellHeight : pixels_;
+        display_->pushImageDMA(left, top, width, height_, pixels);
+        pixels = pixels == pixels_ ? pixels_ + columns_ * width_ * height_ : pixels_;
     } else {
-        display_->pushImage(left, top, width, cellHeight, pixels);
+        display_->pushImage(left, top, width, height_, pixels);
     }
 #ifdef BOXRIG_WROVER_PROFILE
     if (profile) {
         sample.push += sample_time() - ready;
         sample.wait += ready - rasterized;
-        sample.raster += rasterized - begin;
         ++sample.spans;
-        sample.sent += end - start;
+        sample.sent += width / width_;
     }
 #endif
 }
+
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+// A custom glyph is temporary. Rasterize the affected interval directly into
+// the current row buffer and expand damage to cover both halves of a wide cell.
+size_t Boxrig::drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, uint16_t *&pixels)
+{
+    auto first = dirty.column;
+    auto end = first + dirty.column_count;
+    boxrig_render_cell cell;
+    boxrig_terminal_get_render_cells(terminal_, dirty.row, first, 1, &cell);
+    if (first && cell.continuation) --first;
+    if (end < columns_) {
+        boxrig_terminal_get_render_cells(terminal_, dirty.row, end, 1, &cell);
+        if (cell.continuation) ++end;
+    }
+    const auto stride = (end - first) * width_;
+    for (size_t col = first; col < end;) {
+        boxrig_terminal_get_render_cells(terminal_, dirty.row, col, 1, &cell);
+        const size_t span = cell.column_width == 2 && col + 1 < end ? 2 : 1;
+        const auto width = span * width_;
+        const auto attr = cell.attributes;
+        auto ink = resolve(terminal_, cell.foreground, foreground_);
+        auto paper = resolve(terminal_, cell.background, background_);
+        if (attr & BOXRIG_CELL_FAINT) ink = faint(ink, paper);
+        if (attr & BOXRIG_CELL_INVERSE) {
+            const auto swap = ink;
+            ink = paper;
+            paper = swap;
+        }
+        const auto underline = resolve(terminal_, cell.underline_color, ink);
+        const uint8_t blink = attr & BOXRIG_CELL_RAPID_BLINK ? 2 : (attr & BOXRIG_CELL_BLINK ? 1 : 0);
+        for (size_t i = 0; i < span; ++i) {
+            auto &previous = glyphBlink_[dirty.row * columns_ + col + i];
+            if (previous) --blinking_[previous - 1];
+            if (blink) ++blinking_[blink - 1];
+            previous = blink;
+        }
+        const bool hidden = (attr & BOXRIG_CELL_CONCEALED) || (blink && off_[blink - 1]);
+        memset(glyphBits_, 0, width * height_);
+        const bool supplied = !hidden && glyph_ && glyph_(glyphContext_, cell, glyphBits_, width, height_);
+        const auto mask = supplied || hidden ? 0 : tinyGlyph(cell);
+        for (size_t y = 0; y < height_; ++y) {
+            auto *dst = pixels + y * stride + (col - first) * width_;
+            for (size_t x = 0; x < width; ++x) {
+                const auto bit = (y * 8 / height_) * 4 + x * 4 / width_;
+                bool on = supplied ? glyphBits_[y * width + x] != 0 :
+                    x < width_ && (mask & (0x80000000u >> bit));
+                if (!hidden && (attr & BOXRIG_CELL_STRIKETHROUGH) && y == (height_ - 1) / 2) on = true;
+                auto color = on ? ink : paper;
+                const auto bottom = height_ - y - 1;
+                if (!hidden && (attr & BOXRIG_CELL_UNDERLINE) && bottom < 3 &&
+                    (lines[cell.underline_style] & (8u << (bottom * 4) >> (x % 4)))) color = underline;
+                if (cursor.visible && cursor.row == dirty.row && cursor.column == col + x / width_) {
+                    if (cursor.shape == BOXRIG_CURSOR_BLOCK)
+                        color = on ? (paper == cursorColor_ ? ink : paper) : cursorColor_;
+                    else if (cursor.shape == BOXRIG_CURSOR_BAR ? x % width_ == 0 : bottom == 0)
+                        color = cursorColor_;
+                }
+                dst[x] = color;
+            }
+        }
+        col += span;
+    }
+    transfer(dirty.row, first, stride, pixels);
+    return end - first;
+}
+#endif
 
 boxrig_status Boxrig::draw(size_t *updated)
 {
@@ -341,6 +446,16 @@ boxrig_status Boxrig::draw(size_t *updated)
         if (profile) {
             ++sample.rows;
             sample.cells += dirty.column_count;
+        }
+#endif
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+        if (glyphBits_) {
+            if (!count) {
+                display_->setSwapBytes(false);
+                display_->startWrite();
+            }
+            count += drawGlyphs(dirty, cursor, pixels);
+            continue;
         }
 #endif
         const auto end = dirty.column + dirty.column_count;

@@ -211,8 +211,74 @@ static void test_rules()
     for (int y = 0; y < 8; ++y) assert(on(10, 3, y) && !on(10, 2, y));
 }
 
+static bool glyph(void *context, const boxrig_render_cell &cell, uint8_t *bits,
+                  size_t width, size_t height)
+{
+    auto &seen = *static_cast<unsigned *>(context);
+    assert(!cell.continuation && height == 9);
+    if (cell.text_length == 3 && !memcmp(cell.text, "e\xcc\x81", 3)) {
+        assert(width == 5 && (cell.attributes & BOXRIG_CELL_BOLD));
+        seen |= 1;
+        bits[0] = bits[width * height - 1] = 1;
+        return true;
+    }
+    if (cell.text_length == 3 && !memcmp(cell.text, "字", 3)) {
+        assert(width == 10 && cell.column_width == 2);
+        seen |= 2;
+        for (size_t x = 0; x < width; ++x) bits[width * (height - 1) + x] = 1;
+        return true;
+    }
+    return false;
+}
+
+static void test_font(bool dma)
+{
+    lgfx::LGFXBase lcd(25, 25);
+    Boxrig vt;
+    BoxrigConfig cfg;
+    cfg.x = cfg.y = 2;
+    cfg.dma = dma;
+    cfg.cellWidth = 0;
+    assert(vt.begin(lcd, cfg) == BOXRIG_STATUS_INVALID_ARGUMENT);
+    cfg.cellWidth = 5;
+    cfg.cellHeight = 24;
+    assert(vt.begin(lcd, cfg) == BOXRIG_STATUS_INVALID_ARGUMENT);
+    unsigned seen = 0;
+    cfg.cellHeight = 9;
+    cfg.glyph = glyph;
+    cfg.glyphContext = &seen;
+    assert(vt.begin(lcd, cfg) == BOXRIG_STATUS_OK && vt.columns() == 4 && vt.rows() == 2);
+    vt.print("\033[?25l\033[1;38;2;255;255;255;48;2;0;0;0me\xcc\x81字?\033[16t\033[14t");
+    const uint8_t *reply;
+    const char sizes[] = "\033[6;9;5t\033[4;18;20t";
+    assert(boxrig_terminal_output_peek(vt.terminal(), &reply) == sizeof(sizes) - 1);
+    assert(!memcmp(reply, sizes, sizeof(sizes) - 1));
+    assert(vt.draw() == BOXRIG_STATUS_OK && seen == 3);
+    assert(lcd.pixels[2 * 25 + 2] == 0xffff && lcd.pixels[2 * 25 + 3] == 0);
+    for (int x = 6; x < 17; ++x) assert(lcd.pixels[10 * 25 + x] == 0xffff);
+    for (int i = 0; i < 625; ++i)
+        if (i % 25 < 2 || i % 25 >= 22 || i / 25 < 2 || i / 25 >= 20)
+            assert(lcd.pixels[i] == 0x1234);
+    const auto original = lcd.pixels;
+    vt.print("\033[1;3H\033[?25h\033[6 q");
+    assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels != original);
+    vt.print("\033[?25l");
+    assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels == original);
+    vt.print("\033[1;3H ");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    for (int x = 7; x < 17; ++x) assert(lcd.pixels[10 * 25 + x] != 0xffff);
+    const auto erased = lcd.pixels;
+    vt.invalidate();
+    assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels == erased);
+    vt.end();
+    assert(vt.begin(lcd) == BOXRIG_STATUS_OK && vt.columns() == 6 && vt.rows() == 3);
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+}
+
 int main()
 {
+    test_font(true);
+    test_font(false);
     test_rules();
     test_blink();
     test_cursor_shapes();

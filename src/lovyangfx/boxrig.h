@@ -8,6 +8,21 @@
 #include <LovyanGFX.hpp>
 #include <boxrig/terminal.h>
 
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+/**
+ * Supply a monochrome glyph for one complete VT cluster.
+ * @param context Borrowed application state, kept alive until end().
+ * @param cell UTF-8 cluster, attributes and column width. Valid only during this call.
+ * @param bits UI-owned zeroed row-major bytes, one per pixel. Set ink pixels to one.
+ * @param width Full glyph width in pixels, including both columns for a wide glyph.
+ * @param height Glyph height in pixels.
+ * @return True to use the supplied glyph, false for the built-in fallback.
+ * @remarks Do not retain the cell or buffer, or modify the terminal during the call.
+ */
+using BoxrigGlyph = bool (*)(void *context, const boxrig_render_cell &cell,
+    uint8_t *bits, size_t width, size_t height);
+#endif
+
 /** Location, grid and buffer policy for one terminal on an initialized display. */
 struct BoxrigConfig {
     int32_t x = 0;       /**< Left edge in pixels after the application's rotation. */
@@ -18,6 +33,12 @@ struct BoxrigConfig {
     /** Maximum unchanged cells to send between two changes on the same row.
      * Zero sends only changed cells. Larger values trade pixels for fewer transfers. */
     uint8_t mergeGap = BOXRIG_FEATURE_COMPACT_CELLS ? 0 : 1;
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+    uint16_t cellWidth = 4;  /**< Positive width of one VT column in pixels. */
+    uint16_t cellHeight = 8; /**< Positive height of one VT row in pixels. */
+    BoxrigGlyph glyph = nullptr; /**< Optional provider. Unmapped glyphs use the scaled built-in font. */
+    void *glyphContext = nullptr; /**< Borrowed state passed to glyph. */
+#endif
 };
 
 /**
@@ -118,6 +139,7 @@ public:
     boxrig_terminal *terminal() const { return terminal_; }
 
 private:
+    void transfer(size_t row, size_t start, size_t width, uint16_t *&pixels);
     void send(size_t row, size_t start, size_t end, uint16_t *&pixels);
 
     lgfx::LGFXBase *display_ = nullptr;
@@ -133,6 +155,10 @@ private:
         uint8_t caret : 2;
         uint8_t blink : 2;
     };
+    size_t drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, uint16_t *&pixels);
+    BoxrigGlyph glyph_ = nullptr;
+    void *glyphContext_ = nullptr;
+    uint8_t *glyphBits_ = nullptr, *glyphBlink_ = nullptr;
     size_t blinking_[2] = {};
     uint64_t now_ = 0, origin_ = 0;
     bool timed_ = false, off_[2] = {}, cursorBlink_ = false;
@@ -143,6 +169,7 @@ private:
     StoredCell *cache_ = nullptr;
     uint16_t *pixels_ = nullptr;
     size_t columns_ = 0, rows_ = 0;
+    size_t width_ = cellWidth, height_ = cellHeight;
     int32_t x_ = 0, y_ = 0;
     bool dma_ = false;
     uint8_t mergeGap_ = 0;
