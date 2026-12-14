@@ -130,6 +130,8 @@ Run `esp-wrover-kit-boxrig-check` or [ESP-IDF's `lcd` example](../platforms/lovy
 ffmpeg -v error -i scroll.mp4 -pix_fmt rgb24 -f rawvideo - | build/wrover-lcd/video-check
 ```
 
+The video check reports the number of bottom-row changes in `lines` and the number of states with all expected row colors in order in `complete`. Both must reach 24. The `split_frames` count records adjacent numbers with the same apparent background color. If nonzero, inspect neighboring frames to distinguish a captured transition from an error that persists until the next update.
+
 Start the [Wi-Fi VT example](../platforms/wrover-notcurses.md#connect-over-wi-fi) and set `HOST` to the printed IP address. Record five seconds after running `blink.sh`. The test checks that slow blink and cursor blink switch together while rapid blink switches more frequently.
 
 ```sh

@@ -131,6 +131,8 @@ PCでは`make test-wrover-lcd test-lovyangfx test-lovyangfx-vt`を実行して�
 ffmpeg -v error -i scroll.mp4 -pix_fmt rgb24 -f rawvideo - | build/wrover-lcd/video-check
 ```
 
+動画の`lines`は最下行の番号が変わった回数、`complete`は必要な行の背景色がすべて順番に並んだ段階の数です。どちらも24になることを確認します。`split_frames`は隣り合う番号が同じ背景色に見えたフレームの数です。0以外なら該当箇所の前後を見比べ、転送途中を撮影したのか、次の段階まで表示が崩れたままなのかを確認してください。
+
 次に[Wi-Fi版のVT端末](../platforms/wrover-notcurses.md#wi-fiで接続する)を起動し、表示されたIPアドレスを`HOST`に指定してください。点滅の試験では`blink.sh`を実行した後の5秒間を撮影してください。通常点滅とカーソルが同じタイミングで切り替わり、高速点滅だけが短い間隔で切り替わることを検査します。
 
 ```sh
