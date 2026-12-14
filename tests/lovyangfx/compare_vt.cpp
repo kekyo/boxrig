@@ -1,49 +1,51 @@
-/* boxrig - Under MIT. Compare a relay --verify trace with a PC memory LCD. */
-#include "../../examples/esp_wrover_notcurses/session.h"
+/* boxrig - Under MIT. Offline oracle for the two unmodified UART streams. */
+#include <boxrig.h>
 #include <cstdio>
 
 int main(int argc, char **argv)
 {
-    if (argc != 2) {
-        fprintf(stderr, "Usage: %s PTY-RECORDING < VERIFY-TRACE\n", argv[0]);
+    if (argc != 3) {
+        fprintf(stderr, "Usage: %s PTY-RECORDING UART-REPLIES\n", argv[0]);
         return 2;
     }
     auto *raw = fopen(argv[1], "rb");
     if (!raw) { perror(argv[1]); return 1; }
-    lgfx::LGFXBase lcd(320, 240);
+    auto *actual = fopen(argv[2], "rb");
+    if (!actual) { perror(argv[2]); fclose(raw); return 1; }
+    lgfx::LGFXBase screen(320, 240);
     Boxrig vt;
-    if (vt.begin(lcd) != BOXRIG_STATUS_OK || vt.draw() != BOXRIG_STATUS_OK) return 1;
-    unsigned samples = 0, mismatches = 0;
+    if (vt.begin(screen) != BOXRIG_STATUS_OK) return 1;
+    auto *terminal = vt.terminal();
     size_t total = 0, replies = 0;
-    uint8_t data[BR_PACKET];
-    for (;;) {
-        size_t n, replyLength;
-        unsigned replyHash, time, sampled, lcdHash;
-        const int fields = scanf("%zu %zu %x %u %u %x", &n, &replyLength, &replyHash, &time, &sampled, &lcdHash);
-        if (fields == EOF) break;
-        if (fields != 6 || sampled > 1 || !n || n > sizeof(data) || fread(data, 1, n, raw) != n) return 1;
-        total += n;
-        bool presented = false;
-        if (advance_time(vt, time, &presented) != BOXRIG_STATUS_OK ||
-            feed_packet(vt, data, n, &presented) != BOXRIG_STATUS_OK) return 1;
-        const uint8_t *reply;
-        const auto count = boxrig_terminal_output_peek(vt.terminal(), &reply);
-        const auto hash = br_hash(2166136261u, reply, count);
-        replies += count;
-        if (count) boxrig_terminal_output_consume(vt.terminal(), count);
-        uint32_t screen = 0;
-        if (sampled) {
-            screen = 2166136261u;
-            for (auto pixel : lcd.pixels) screen = (screen ^ pixel) * 16777619u;
-            ++samples;
+    uint8_t data[256];
+    while (const auto n = fread(data, 1, sizeof(data), raw)) {
+        size_t used;
+        if (boxrig_terminal_feed(terminal, data, n, &used) != BOXRIG_STATUS_OK || used != n) return 1;
+        total += used;
+        boxrig_host_item item;
+        while (boxrig_terminal_host_item_peek(terminal, &item)) {
+            const auto id = item.request_id;
+            boxrig_terminal_host_item_consume(terminal);
+            if (id && boxrig_terminal_complete_host_request(terminal, id,
+                    BOXRIG_HOST_REQUEST_UNAVAILABLE, nullptr, 0) != BOXRIG_STATUS_OK) return 1;
         }
-        if (count != replyLength || hash != replyHash || screen != lcdHash || sampled != presented) {
-            fprintf(stderr, "Offset %zu: PC %zu/%08x/%d/%08x LCD %zu/%08x/%u/%08x\n",
-                total, count, hash, presented, screen, replyLength, replyHash, sampled, lcdHash);
-            ++mismatches;
+        const uint8_t *expected;
+        while (const auto length = boxrig_terminal_output_peek(terminal, &expected)) {
+            for (size_t i = 0; i < length; ++i) {
+                if (fgetc(actual) != expected[i]) {
+                    fprintf(stderr, "UART reply mismatch at byte %zu\n", replies + i);
+                    return 1;
+                }
+            }
+            replies += length;
+            boxrig_terminal_output_consume(terminal, length);
         }
     }
-    if (!samples || ferror(stdin) || fgetc(raw) != EOF || ferror(raw) || fclose(raw)) return 1;
-    if (mismatches) return 1;
-    printf("PASS %u LCD checks, %zu PTY bytes, %zu reply bytes\n", samples, total, replies);
+    if (!replies || fgetc(actual) != EOF || ferror(actual) || ferror(raw)) {
+        fprintf(stderr, "Expected a complete stream of terminal replies\n");
+        return 1;
+    }
+    fclose(actual);
+    fclose(raw);
+    printf("PASS %zu PTY bytes, %zu identical terminal reply bytes\n", total, replies);
 }

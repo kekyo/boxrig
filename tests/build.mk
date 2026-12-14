@@ -94,6 +94,11 @@ test-lovyangfx-vt: wrover-reference $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/test
 	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
 		tests/lovyangfx/test_link.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-link
 	$(BUILD_DIR)/tests/lovyangfx-link
+	printf '\033c\033[7;14HABCDE\033[6n\033[16t\033[14t' > $(BUILD_DIR)/tests/wrover-input
+	printf '\033[7;19R\033[6;8;4t\033[4;240;320t' > $(BUILD_DIR)/tests/wrover-replies
+	$(BUILD_DIR)/tests/wrover-reference $(BUILD_DIR)/tests/wrover-input $(BUILD_DIR)/tests/wrover-replies
+	printf '!' >> $(BUILD_DIR)/tests/wrover-replies
+	! $(BUILD_DIR)/tests/wrover-reference $(BUILD_DIR)/tests/wrover-input $(BUILD_DIR)/tests/wrover-replies 2>/dev/null
 
 .PHONY: test-wrover-relay
 test: test-wrover-relay
