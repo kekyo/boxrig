@@ -58,10 +58,9 @@ static uint32_t digest(uint32_t h, const uint8_t *p, size_t n)
     return h;
 }
 
-struct Reply final : Print {
+struct Reply final {
     uint32_t hash = 2166136261u;
-    size_t write(uint8_t b) override { return write(&b, 1); }
-    size_t write(const uint8_t *p, size_t n) override {
+    size_t write(const uint8_t *p, size_t n) {
         hash = digest(hash, p, n);
 #ifndef ESP32
         return fwrite(p, 1, n, replies);

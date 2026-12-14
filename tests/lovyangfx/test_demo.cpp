@@ -13,7 +13,7 @@ static FILE *reference;
 static void show(void *context, const char *event, const char *text, unsigned)
 {
     auto &terminal = *static_cast<Boxrig *>(context);
-    assert(terminal.print(text) == strlen(text));
+    assert(terminal.write(reinterpret_cast<const uint8_t *>(text), strlen(text)) == strlen(text));
     size_t cells;
     assert(terminal.draw(&cells) == BOXRIG_STATUS_OK);
     if (!strcmp(event, "character")) assert(cells == 2);

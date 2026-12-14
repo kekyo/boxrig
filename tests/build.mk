@@ -76,7 +76,7 @@ test: test-encoding-sdk
 test: test-lovyangfx
 test-lovyangfx:
 	+$(MAKE) BUILD_DIR="$(BUILD_DIR)/lovyangfx" CPPFLAGS="-DBOXRIG_FEATURE_COMPACT_CELLS=1 -DBOXRIG_FEATURE_LOG_CURSOR=1 -DBOXRIG_FEATURE_ENCODING_HOOKS=0" core
-	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -DARDUINO -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
 		-DBOXRIG_FEATURE_COMPACT_CELLS=1 -DBOXRIG_FEATURE_LOG_CURSOR=1 -DBOXRIG_FEATURE_ENCODING_HOOKS=0 \
 		tests/lovyangfx/test_display.cpp src/lovyangfx/boxrig.cpp $(BUILD_DIR)/lovyangfx/libboxrig.a \
 		-o $(BUILD_DIR)/lovyangfx/display
@@ -86,7 +86,7 @@ test-lovyangfx:
 test: test-lovyangfx-vt
 test-lovyangfx-vt: wrover-reference $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
-		tests/lovyangfx/test_vt.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-vt
+		-DARDUINO tests/lovyangfx/test_vt.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-vt
 	$(BUILD_DIR)/tests/lovyangfx-vt
 	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
 		tests/lovyangfx/test_link.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-link

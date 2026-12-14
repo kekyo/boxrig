@@ -1,8 +1,10 @@
-/* boxrig - Under MIT. Terminal UI for Arduino and LovyanGFX. */
+/* boxrig - Under MIT. Terminal UI for LovyanGFX. */
 #ifndef BOXRIG_LOVYANGFX_H
 #define BOXRIG_LOVYANGFX_H
 
+#if defined(ARDUINO)
 #include <Arduino.h>
+#endif
 #include <LovyanGFX.hpp>
 #include <boxrig/terminal.h>
 
@@ -19,13 +21,17 @@ struct BoxrigConfig {
 };
 
 /**
- * A terminal with an Arduino Print input. The compact core uses the 8x13
+ * A terminal on a borrowed LovyanGFX display. The compact core uses the 8x13
  * ASCII font and 16 colors. The Unicode core uses the 4x8 VT renderer.
  * @remarks Configure and initialize LovyanGFX before begin(). Serialize access to
  * the terminal and display. Writes update the model immediately, draw() presents
  * the current screen. Unsupported glyphs use '?' with core-defined widths.
  */
-class Boxrig final : public Print {
+class Boxrig final
+#if defined(ARDUINO)
+    : public Print
+#endif
+{
 public:
     /** Construct a detached terminal without allocating memory. */
     Boxrig() = default;
@@ -58,20 +64,22 @@ public:
     /** Release the grid and row buffers without clearing or deinitializing the display. */
     void end();
 
+#if defined(ARDUINO)
     using Print::write;
+#endif
     /**
      * Feed one byte, preserving partial UTF-8 and escape sequences across calls.
      * @param byte Next input byte.
      * @return Number of bytes consumed, zero when detached.
      */
-    size_t write(uint8_t byte) override;
+    size_t write(uint8_t byte);
     /**
      * Feed terminal data without issuing display transfers.
      * @param data Borrowed input, not necessarily NUL-terminated.
      * @param length Number of available bytes.
      * @return Number of bytes consumed, zero for invalid input or when detached.
      */
-    size_t write(const uint8_t *data, size_t length) override;
+    size_t write(const uint8_t *data, size_t length);
 
     /**
      * Present pending changes and finish all transfers before returning.

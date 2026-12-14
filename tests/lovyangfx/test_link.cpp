@@ -4,11 +4,10 @@
 #include <string>
 #include "../../examples/esp_wrover_notcurses/session.h"
 
-class Wire final : public Print {
+class Wire final {
 public:
     std::string bytes;
-    size_t write(uint8_t byte) override { bytes.push_back(byte); return 1; }
-    size_t write(const uint8_t *data, size_t n) override {
+    size_t write(const uint8_t *data, size_t n) {
         if (n > 3) n = 3;
         bytes.append(reinterpret_cast<const char *>(data), n);
         return n;

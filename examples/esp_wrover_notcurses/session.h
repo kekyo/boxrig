@@ -32,7 +32,8 @@ static boxrig_status advance_time(Boxrig &vt, DisplayTiming &timing)
     return timing.draw(vt);
 }
 
-static boxrig_status drain_output(boxrig_terminal *terminal, Print &wire, boxrig_status status)
+template<typename Output>
+static boxrig_status drain_output(boxrig_terminal *terminal, Output &wire, boxrig_status status)
 {
     // Retry a blocked feed only if we freed space in a core queue.
     boxrig_host_item item;
@@ -56,7 +57,8 @@ static boxrig_status drain_output(boxrig_terminal *terminal, Print &wire, boxrig
     return status;
 }
 
-static boxrig_status feed_terminal(Boxrig &vt, Print &wire, DisplayTiming &timing,
+template<typename Output>
+static boxrig_status feed_terminal(Boxrig &vt, Output &wire, DisplayTiming &timing,
                                    const uint8_t *bytes, size_t length, size_t waiting)
 {
     auto *terminal = vt.terminal();

@@ -15,4 +15,9 @@ example=examples/esp_wrover_kit
     src/lovyangfx/boxrig.cpp "$root/demo.o" "$root/libboxrig.a" -o "$root/boxrig-ui"
 "$root/boxrig-ui" tests/lovyangfx/demo.rgb565 > "$root/boxrig.rgb"
 "$root/video-check" < "$root/boxrig.rgb"
+"${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -O2 -Iinclude -I"$example" -DARDUINO \
+    -Itests/lovyangfx -Isrc/lovyangfx $flags tests/lovyangfx/test_demo.cpp \
+    src/lovyangfx/boxrig.cpp "$root/demo.o" "$root/libboxrig.a" -o "$root/arduino-ui"
+"$root/arduino-ui" tests/lovyangfx/demo.rgb565 > "$root/arduino.rgb"
+cmp "$root/boxrig.rgb" "$root/arduino.rgb"
 echo "PASS synchronous and DMA transfers match all 54 reference screens"

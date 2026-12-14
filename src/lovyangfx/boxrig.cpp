@@ -10,7 +10,7 @@
 #ifdef BOXRIG_WROVER_PROFILE
 #include "wrover_profile.h"
 #endif
-#if defined(ESP32)
+#if defined(ESP_PLATFORM) || defined(ESP32)
 #include <esp_heap_caps.h>
 #endif
 
@@ -94,7 +94,7 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
 #endif
     // Zero cannot be an ASCII cell, including a blank or an inverted cursor.
     cache_ = static_cast<StoredCell *>(calloc(lines * cols, sizeof(StoredCell)));
-#if defined(ESP32)
+#if defined(ESP_PLATFORM) || defined(ESP32)
     if (config.dma)
         pixels_ = static_cast<uint16_t *>(heap_caps_malloc(cols * rowBytes, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
     else

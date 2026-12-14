@@ -1,5 +1,8 @@
 /* Minimal Arduino stream for host-side rendering tests. */
 #pragma once
+#ifndef ARDUINO
+#error "This test builds the native API without Arduino"
+#endif
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
