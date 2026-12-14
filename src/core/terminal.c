@@ -670,6 +670,8 @@ boxrig_status boxrig_terminal_get_render_cells(
         out->attributes = cell->style.attributes ^ reverse;
         out->foreground = cell->style.foreground;
         out->background = cell->style.background;
+        out->underline_style = cell->style.underline_style;
+        out->underline_color = cell->style.underline_color;
     }
     return BOXRIG_STATUS_OK;
 }

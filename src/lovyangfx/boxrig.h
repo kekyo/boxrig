@@ -113,6 +113,8 @@ private:
     struct StoredCell {
         uint32_t mask;
         uint16_t foreground, background;
+        uint16_t lineColor;
+        uint8_t underline;
     };
     bool repaint_ = true;
     uint64_t revision_ = 0;

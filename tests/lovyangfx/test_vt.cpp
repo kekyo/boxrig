@@ -103,8 +103,36 @@ static void test_gaps(bool dma, int gap, size_t cells, unsigned writes)
     assert(pixels[0] == 0x1234 && pixels.back() == 0x1234);
 }
 
+static void test_rendition()
+{
+    lgfx::LGFXBase lcd(48, 8);
+    Boxrig vt;
+    assert(vt.begin(lcd) == BOXRIG_STATUS_OK);
+    vt.print("\033[?25l\033[38;2;255;255;255;48;2;0;0;0m█\033[2m█\033[22m█");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    assert(lcd.pixels[0] == 0xffff && lcd.pixels[8] == 0xffff);
+    assert(lcd.pixels[4] != 0 && lcd.pixels[4] != 0xffff);
+    vt.print("\033[H\033[58;2;255;0;0;4m \033[21m \033[4:3m \033[4:4m \033[4:5m "
+             "\033[4:0m \033[4;59m \033[8;9mA");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    // Compare the three rows reserved for underline styles, top to bottom.
+    const unsigned marks[] = {0x00f, 0xf0f, 0x069, 0x00a, 0x00e, 0, 0x00f, 0};
+    for (int i = 0; i < 8; ++i) {
+        for (int k = 0; k < 12; ++k) {
+            const auto color = (marks[i] & (0x800 >> k)) ? (i == 6 ? 0xffff : 0xf800) : 0;
+            assert(lcd.pixels[(5 + k / 4) * 48 + 4 * i + k % 4] == color);
+        }
+    }
+    const auto saved = lcd.pixels;
+    vt.invalidate();
+    assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels == saved);
+    vt.print("\033[H\033[0;4;58;5;2m ");
+    assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels[7 * 48] == 0x0def);
+}
+
 int main()
 {
+    test_rendition();
     for (bool dma : {true, false}) {
         test_gaps(dma, -1, 6, 2);
         test_gaps(dma, 0, 4, 4);

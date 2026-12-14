@@ -33,6 +33,18 @@ static constexpr uint16_t palette[] = {
 };
 
 #else
+// Mix the foreground and background per RGB565 channel, in host order.
+static uint16_t faint(uint16_t foreground, uint16_t background)
+{
+    const auto a = uint16_t(foreground << 8 | foreground >> 8);
+    const auto b = uint16_t(background << 8 | background >> 8);
+    const auto mid = (a & b) + (((a ^ b) & 0xf7de) >> 1);
+    return uint16_t(mid << 8 | mid >> 8);
+}
+
+// Bottom three scan lines of a 4x8 cell, in SGR underline order.
+static constexpr uint16_t lines[] = {0, 0x00f, 0xf0f, 0x069, 0x00a, 0x00e};
+
 static uint16_t resolve(boxrig_terminal *terminal, const boxrig_color &color, uint16_t fallback)
 {
     if (color.kind == BOXRIG_COLOR_RGB) return wire(color.red, color.green, color.blue);
@@ -194,6 +206,12 @@ void Boxrig::send(size_t row, size_t start, size_t end, uint16_t *&pixels)
                 memcpy(line + 2, pairs[(mask >> 28) & 3], 4);
             }
         }
+        if (cell.underline) {
+            const auto pattern = lines[cell.underline];
+            for (int i = 0; i < 12; ++i) {
+                if (pattern & (0x800 >> i)) dst[(5 + i / 4) * width + i % 4] = cell.lineColor;
+            }
+        }
 #endif
     }
 
@@ -294,11 +312,21 @@ boxrig_status Boxrig::draw(size_t *updated)
             const uint16_t value = cell.text[0] | (fg << 8) | (bg << 12);
             const bool unchanged = last == value;
 #else
-            const auto fg = resolve(terminal_, cell.foreground, foreground_);
+            auto fg = resolve(terminal_, cell.foreground, foreground_);
             const auto bg = resolve(terminal_, cell.background, background_);
             const bool inverse = block != ((cell.attributes & BOXRIG_CELL_INVERSE) != 0);
+            if (cell.attributes & BOXRIG_CELL_FAINT) fg = faint(fg, bg);
             uint32_t mask = tinyGlyph(cell);
-            if (cell.attributes & BOXRIG_CELL_UNDERLINE) mask |= 0xf;
+            uint8_t underline = 0;
+            uint16_t lineColor = 0;
+            if ((cell.attributes & (BOXRIG_CELL_UNDERLINE | BOXRIG_CELL_CONCEALED)) == BOXRIG_CELL_UNDERLINE) {
+                if (cell.underline_color.kind == BOXRIG_COLOR_DEFAULT)
+                    mask |= lines[cell.underline_style];
+                else {
+                    underline = cell.underline_style;
+                    lineColor = resolve(terminal_, cell.underline_color, fg);
+                }
+            }
             if (cell.attributes & BOXRIG_CELL_STRIKETHROUGH) mask |= 0x000f0000;
             if (cell.attributes & BOXRIG_CELL_CONCEALED) mask = 0;
 #ifdef BOXRIG_WROVER_PROFILE
@@ -314,9 +342,10 @@ boxrig_status Boxrig::draw(size_t *updated)
             if (complement) mask = ~mask;
             if (fg == bg) mask = 0;
             const auto paper = swapColors ? fg : bg;
-            const StoredCell value{mask, mask ? (swapColors ? bg : fg) : paper, paper};
+            const StoredCell value{mask, mask ? (swapColors ? bg : fg) : paper, paper, lineColor, underline};
             const bool unchanged = !repaint_ && last.mask == value.mask &&
-                last.foreground == value.foreground && last.background == value.background;
+                last.foreground == value.foreground && last.background == value.background &&
+                last.underline == underline && last.lineColor == lineColor;
 #endif
             if (!unchanged) {
                 if (!count) {
