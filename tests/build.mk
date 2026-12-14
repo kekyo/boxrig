@@ -152,3 +152,8 @@ test-wrover-replay: $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 check-wrover-blink-video: | $(BUILD_DIR)/tests
 	$(CC) -std=c99 -Wall -Wextra -Werror -O2 tests/lovyangfx/test_blink_video.c -o $(BUILD_DIR)/tests/wrover-blink-video
 	$(BUILD_DIR)/tests/wrover-blink-video
+
+.PHONY: check-wrover-sync-video
+check-wrover-sync-video: | $(BUILD_DIR)/tests
+	$(CC) -std=c99 -Wall -Wextra -Werror -O2 tests/lovyangfx/test_sync_video.c -o $(BUILD_DIR)/tests/wrover-sync-video
+	$(BUILD_DIR)/tests/wrover-sync-video

@@ -121,6 +121,31 @@ UIガイドは、既存の抽出器がMarkdown内のコードを取り出し、�
 既存の動画試験ではframeの順序と変化を確認します。
 静止画1枚を、ちらつきや重複確定がない証拠にはしません。
 
+## LovyanGFXの描画と入出力を確認する
+
+PCでは`make test-wrover-lcd test-lovyangfx test-lovyangfx-vt`を実行してください。検査対象は、Compact版では54画面のRGB565の照合値とスクロール順、VT版では模擬LCDの画素と双方向のバイト列です。実際の発色、転送の途中、点滅の間隔は実機でも確認してください。
+
+検証機で`esp-wrover-kit-boxrig-check`か[ESP-IDFの`lcd`](../platforms/lovyangfx.md)を実行し、115,200 bpsで読み戻し結果を保存します。最初の54件を`tests/lovyangfx/demo.rgb565`と比較してください。LCDの動画は画面の四隅を合わせて320×240画素、毎秒30フレームに補正します。動画の終点は24行目を表示した直後の待機中です。Arduino版は自動的に繰り返すので、次の周回で先頭画面に戻る前に切ってください。
+
+```sh
+ffmpeg -v error -i scroll.mp4 -pix_fmt rgb24 -f rawvideo - | build/wrover-lcd/video-check
+```
+
+次に[Wi-Fi版のVT端末](../platforms/wrover-notcurses.md#wi-fiで接続する)を起動し、表示されたIPアドレスを`HOST`に指定してください。点滅の試験では`blink.sh`を実行した後の5秒間を撮影してください。通常点滅とカーソルが同じタイミングで切り替わり、高速点滅だけが短い間隔で切り替わることを検査します。
+
+```sh
+bash tests/lovyangfx/blink.sh "$HOST"
+ffmpeg -v error -i blink.mp4 -pix_fmt rgb24 -f rawvideo - | make -s check-wrover-blink-video
+```
+
+同期更新の試験は`prepare`で左の四角を表示するところから始めてください。撮影を始めて約1秒後に`exercise`を実行し、合計5秒間を録画してください。更新途中に送った中央の四角は見えず、更新終了で右の四角が現れます。次の更新は終了指示を送らずに切断する試験です。端末の待ち時間が過ぎると左の四角に戻ります。
+
+```sh
+bash tests/lovyangfx/sync.sh "$HOST" prepare
+bash tests/lovyangfx/sync.sh "$HOST" exercise
+ffmpeg -v error -i sync.mp4 -pix_fmt rgb24 -f rawvideo - | make -s check-wrover-sync-video
+```
+
 ## ESP-WROVER-KITで入力と描画の時間を測る
 
 [Wi-Fi版と同じ基板の準備](../platforms/wrover-notcurses.md)を済ませ、JP14とmicroSDカードを外した状態で使います。固定入力の再生には無線LANへの接続は不要です。次の例では7種類の入力をUSBで基板に送り、受信が終わってから最後のLCD転送が完了するまでの処理時間を測ります。
