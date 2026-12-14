@@ -72,7 +72,11 @@ make_command=${MAKE:-make}
 unset MAKEFLAGS MFLAGS MAKEOVERRIDES
 version=$(npx --yes screw-up format -f -e '{version}')
 package_validate_version "$version"
-if [ "$target" != arduino ]; then git submodule update --init; fi
+if [ "$target" = arduino ]; then
+    git submodule update --init deps/utf8proc
+else
+    git submodule update --init
+fi
 if [ "$target" != win32 ]; then
     package_require "$make_command" npm node
     npm ci --prefix tools/codegen
