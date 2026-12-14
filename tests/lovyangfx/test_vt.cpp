@@ -76,5 +76,31 @@ int main()
     assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels != primary);
     vt.invalidate();
     assert(vt.draw(&changed) == BOXRIG_STATUS_OK && changed == 2400);
+    // Samples from uniblock, mojibake and whiteout. Missing bitmaps must
+    // never shift the next printable cell, even for multi-codepoint text.
+    vt.print("\033c\033[?25lB\r\nA䷀B\033[6n\r\nA🫱‍🫲B\033[6n"
+             "\r\nAನನಗೆಹಾನಿಆಗದೆ,ನಾನುಗಜನ್ನುB\033[6n");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    const char positions[] = "\033[2;5R\033[3;5R\033[4;18R";
+    assert(boxrig_terminal_output_peek(vt.terminal(), &reply) == sizeof(positions)-1);
+    assert(memcmp(reply, positions, sizeof(positions)-1) == 0);
+    const auto check_cell = [&](int row, int column, const char *text, int width) {
+        boxrig_cell_view cell;
+        assert(boxrig_terminal_get_cell(vt.terminal(), row-1, column-1, &cell) == BOXRIG_STATUS_OK);
+        assert(cell.column_width == width && !cell.continuation);
+        assert(cell.text_length == strlen(text) && !memcmp(cell.text, text, cell.text_length));
+    };
+    check_cell(2, 2, "䷀", 2);
+    check_cell(3, 2, "🫱‍🫲", 2);
+    check_cell(4, 15, "ನ್", 1);
+    check_cell(4, 16, "ನು", 1);
+    const int columns[] = {4, 4, 17};
+    for (int row = 2; row <= 4; ++row) {
+        const int col = columns[row-2];
+        check_cell(row, col, "B", 1);
+        for (int y = 0; y < 8; ++y)
+            for (int x = 0; x < 4; ++x)
+                assert(pixel((col-1)*4+x, (row-1)*8+y) == pixel(x,y));
+    }
     puts("PASS 80x30 VT colors, graphics, synchronized output, replies and alternate screen");
 }

@@ -48,4 +48,10 @@ if [ "$flow" = crtscts ]; then
     cmp "$tmp/expected" "$tmp/app"
     echo "PASS 8192 cursor reports during continuous RTS/CTS transfer"
 fi
-printf '\033c' >"$port"
+exec 9<>"$port"
+printf '\033cA䷀B\033[6n\r\nA🫱‍🫲B\033[6n\r\nAನನಗೆಹಾನಿಆಗದೆ,ನಾನುಗಜನ್ನುB\033[6n' >&9
+printf '\033[1;5R\033[2;5R\033[3;18R' >"$tmp/expected"
+timeout --foreground 5 dd bs="$(wc -c <"$tmp/expected")" count=1 iflag=fullblock status=none <&9 >"$tmp/widths"
+cmp "$tmp/expected" "$tmp/widths"
+echo "PASS ESP32 cursor positions for uniblock, mojibake and whiteout"
+printf '\033c' >&9
