@@ -61,7 +61,84 @@ test-embedded-log: $(LIBRARY)
 	+sh tests/check_embedded_log.sh "$(MAKE)" "$(BUILD_DIR)/embedded-log" "$(LIBRARY)"
 test: test-embedded-log
 
+.PHONY: test-wrover-lcd
+test-wrover-lcd:
+	+sh tests/check_wrover_lcd.sh "$(MAKE)" "$(BUILD_DIR)/wrover-lcd"
+
+# Keep the desktop suite usable without the embedded toolchain.
+ifneq ($(shell command -v pio),)
+test: test-wrover-lcd
+endif
+
 .PHONY: test-encoding-sdk
 test-encoding-sdk: $(CODEGEN_DIR)/generate-config.mjs
 	+sh tests/check_encoding_sdk.sh "$(MAKE)" "$(BUILD_DIR)/encoding-sdk" "$(abspath $(CODEGEN_DIR))"
 test: test-encoding-sdk
+
+.PHONY: test-lovyangfx
+test: test-lovyangfx
+test-lovyangfx:
+	+$(MAKE) BUILD_DIR="$(BUILD_DIR)/lovyangfx" CPPFLAGS="-DBOXRIG_FEATURE_COMPACT_CELLS=1 -DBOXRIG_FEATURE_LOG_CURSOR=1 -DBOXRIG_FEATURE_ENCODING_HOOKS=0" core
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
+		-DBOXRIG_FEATURE_COMPACT_CELLS=1 -DBOXRIG_FEATURE_LOG_CURSOR=1 -DBOXRIG_FEATURE_ENCODING_HOOKS=0 \
+		tests/lovyangfx/test_display.cpp src/lovyangfx/boxrig.cpp $(BUILD_DIR)/lovyangfx/libboxrig.a \
+		-o $(BUILD_DIR)/lovyangfx/display
+	$(BUILD_DIR)/lovyangfx/display
+
+.PHONY: test-lovyangfx-vt
+test: test-lovyangfx-vt
+test-lovyangfx-vt: wrover-reference $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
+		tests/lovyangfx/test_vt.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-vt
+	$(BUILD_DIR)/tests/lovyangfx-vt
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
+		tests/lovyangfx/test_link.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-link
+	$(BUILD_DIR)/tests/lovyangfx-link
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
+		tests/lovyangfx/test_tcp.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-tcp
+	$(BUILD_DIR)/tests/lovyangfx-tcp
+	printf '\033c\033[7;14HABCDE\033[6n\033[16t\033[14t' > $(BUILD_DIR)/tests/wrover-input
+	printf '\033[7;19R\033[6;8;4t\033[4;240;320t' > $(BUILD_DIR)/tests/wrover-replies
+	$(BUILD_DIR)/tests/wrover-reference $(BUILD_DIR)/tests/wrover-input $(BUILD_DIR)/tests/wrover-replies
+	printf '!' >> $(BUILD_DIR)/tests/wrover-replies
+	! $(BUILD_DIR)/tests/wrover-reference $(BUILD_DIR)/tests/wrover-input $(BUILD_DIR)/tests/wrover-replies 2>/dev/null
+
+.PHONY: test-wrover-relay
+test: test-wrover-relay
+test-wrover-relay: example-wrover-relay | $(BUILD_DIR)/tests
+	$(CC) -std=c99 -Wall -Wextra -Werror $(SANITIZERS) tests/lovyangfx/test_relay.c -lutil -o $(BUILD_DIR)/tests/wrover-relay
+	$(BUILD_DIR)/tests/wrover-relay $(BUILD_DIR)/examples/wrover-relay
+
+.PHONY: wrover-reference
+wrover-reference: $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
+	$(CXX) -std=c++20 -O2 -Wall -Wextra -Werror -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
+		tests/lovyangfx/compare_vt.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/wrover-reference
+
+# Optional board check. Pass PORT=/dev/ttyUSB1 for the board's UART.
+.PHONY: check-wrover-uart check-wrover-uart-rtscts
+check-wrover-uart: example-wrover-relay
+	sh tests/lovyangfx/check_uart.sh $(BUILD_DIR)/examples/wrover-relay "$(PORT)"
+check-wrover-uart-rtscts: example-wrover-relay
+	sh tests/lovyangfx/check_uart.sh $(BUILD_DIR)/examples/wrover-relay "$(PORT)" --rtscts
+.PHONY: check-wrover-tcp
+check-wrover-tcp: example-wrover-relay
+	bash tests/lovyangfx/check_uart.sh $(BUILD_DIR)/examples/wrover-relay --tcp "$(HOST)" 8023
+
+.PHONY: test-wrover-sd wrover-sd-sample
+test: test-wrover-sd
+test-wrover-sd: | $(BUILD_DIR)/tests
+	$(CXX) -std=c++20 -O2 -Wall -Wextra -Werror $(SANITIZERS) tests/lovyangfx/test_sd.cpp -o $(BUILD_DIR)/tests/wrover-sd
+	$(BUILD_DIR)/tests/wrover-sd
+wrover-sd-sample: test-wrover-sd
+	$(BUILD_DIR)/tests/wrover-sd --sample > $(BUILD_DIR)/tests/BOXRIG.BIN
+
+# Optional camera check. Supply 320x240 RGB24 frames cropped to the LCD.
+.PHONY: check-wrover-dragon-video
+check-wrover-dragon-video: | $(BUILD_DIR)/tests
+	$(CC) -std=c99 -Wall -Wextra -Werror -O2 tests/lovyangfx/test_dragon_video.c -o $(BUILD_DIR)/tests/wrover-dragon-video
+	$(BUILD_DIR)/tests/wrover-dragon-video
+
+.PHONY: check-wrover-motion-video
+check-wrover-motion-video: | $(BUILD_DIR)/tests
+	$(CC) -std=c99 -Wall -Wextra -Werror -O2 tests/lovyangfx/test_motion_video.c -o $(BUILD_DIR)/tests/wrover-motion-video
+	$(BUILD_DIR)/tests/wrover-motion-video

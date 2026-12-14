@@ -166,7 +166,11 @@ The following nine targets are provided. Windows packages continue to use the ho
 | Ubuntu | 24.04 | x86_64, arm64 |
 | Ubuntu | 26.04 | x86_64, arm64 |
 
-The host needs Podman, GNU Make, Git, tar, Node.js 22.12 or later, npm, and npx.
+For [boxrig UI for Arduino](./platforms/lovyangfx.md) alone, install Git, GNU Make, a C compiler, Node.js 22.12 or later, npm, npx, and zip. Run `./build_package.sh --target arduino`. The shared Arduino IDE and PlatformIO ZIP contains the compact core, the LovyanGFX UI, an example sketch, and the English and Japanese guides.
+
+Run `make test-arduino-package` to test the extracted library on the host. With Arduino CLI, Espressif's ESP32 board package, LovyanGFX, and PlatformIO installed, `make test-arduino-consumers` builds sketches from the ZIP with both toolchains without uploading to a board.
+
+The Linux build host needs Podman, GNU Make, Git, tar, Node.js 22.12 or later, npm, and npx.
 Use a Node.js version that satisfies the [code generation dependencies](../../tools/codegen/package-lock.json).
 Targets with a different CPU from the host also need QEMU and registered binfmt handlers.
 See [Podman's multi-architecture build documentation](https://docs.podman.io/en/v4.9.3/markdown/podman-build.1.html) for details.
@@ -192,8 +196,8 @@ Each filter accepts a comma-separated list.
 Release aliases `13`, `noble`, and `resolute` select `trixie`, `24.04`, and `26.04`.
 Use `--list-targets` to list the selection without building images or packages.
 
-`build_package.sh` initializes submodules and installs code generation dependencies with `npm ci`.
-Output goes to `artifacts/` at the repository root. The default selection creates nine Linux archives and two Windows archives.
+`build_package.sh` initializes submodules and installs code generation dependencies with `npm ci` as needed.
+Output goes to `artifacts/` at the repository root. The default selection creates nine Linux archives, two Windows archives, and one Arduino archive.
 The version is obtained by running [screw-up's format command](https://github.com/kekyo/screw-up#format-command) as `npx --yes screw-up format -f -e '{version}'`.
 
 | File name | Target |
@@ -201,12 +205,13 @@ The version is obtained by running [screw-up's format command](https://github.co
 | `boxrig-<version>-linux-<distro>-<release>-<arch>.tar.gz` | Linux SDK for the named distribution and CPU |
 | `boxrig-<version>-win32-amd64.zip` | 64-bit Windows |
 | `boxrig-<version>-win32-i686.zip` | 32-bit Windows |
+| `boxrig-<version>-arduino.zip` | Source library for Arduino IDE and PlatformIO |
 
 For example, the Ubuntu 24.04 x86_64 archive is named `boxrig-0.1.0-linux-ubuntu-24.04-x86_64.tar.gz`.
-The extracted directory name includes the same version number.
+The Linux and Windows directory names include the same version number. The Arduino library extracts to `boxrig/`.
 Choose the Linux archive that matches the distribution and CPU where it will be used.
 
-Each archive contains the target OS's SDK, terminal demos, emitter, English README, and license documents.
+Each Linux and Windows archive contains the target OS's SDK, terminal demos, emitter, English README, and license documents.
 Example source files are not included. See the repository's [examples/](../../examples/) directory.
 Japanese documents are available online through the README and are not included in the archives.
 Linux terminal demos are `bin/boxrig_term_x11`, `boxrig_term_gtk3`, `boxrig_term_gtk4`, and `boxrig_term_wayland`.

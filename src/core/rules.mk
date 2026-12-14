@@ -11,7 +11,8 @@ ifneq ($(filter BOXRIG_FEATURE_CHECKPOINT=0,$(BOXRIG_FEATURE_SETTINGS)),)
 CORE_SOURCES := $(filter-out src/core/checkpoint%.c,$(CORE_SOURCES))
 endif
 ifneq ($(filter BOXRIG_FEATURE_COMPACT_CELLS=1,$(BOXRIG_FEATURE_SETTINGS)),)
-CORE_SOURCES := $(addprefix src/core/,compact.c compact_vector.c codec.c encoding.c io.c log_controls.c parser.c printable_vector.c utf8.c)
+include src/core/compact.mk
+CORE_SOURCES := $(COMPACT_CORE_SOURCES)
 else
 CORE_SOURCES := $(filter-out src/core/compact.c src/core/compact_vector.c,$(CORE_SOURCES))
 endif

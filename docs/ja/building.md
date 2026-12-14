@@ -158,6 +158,10 @@ Windows上で実行する条件は[対応状況](./compatibility.md)を確認し
 
 ## 配布用パッケージを生成する
 
+[Arduino向けboxrig UI](./platforms/lovyangfx.md)だけを生成する場合は、Git、GNU Make、Cコンパイラー、Node.js 22.12以降、npm、npx、zipを用意して`./build_package.sh --target arduino`を実行します。Arduino IDEとPlatformIOで共通のZIPに、小型セル構成のcore、LovyanGFX向けUI、スケッチ例、日英の利用ガイドを収録します。
+
+展開したライブラリをホストで試すには`make test-arduino-package`を実行してください。Arduino CLIにEspressifのESP32ボード環境とLovyanGFXを導入し、PlatformIOも用意すると、`make test-arduino-consumers`で配布ZIPから両環境のスケッチをビルドできます。実機への書き込みは行いません。
+
 Linux版は、配布先とCPUごとのPodmanコンテナで生成します。
 対象は次の9種類です。Windows版は、ホストのMinGW-w64で従来どおりamd64とi686向けに生成します。
 
@@ -193,8 +197,8 @@ Windows版も生成する場合は、前述のクロスビルド環境を用意�
 リリースには`13`、`noble`、`resolute`も指定でき、それぞれ`trixie`、`24.04`、`26.04`に対応します。
 `--list-targets`を付けると、イメージやパッケージを作らずに対象一覧を確認できます。
 
-`build_package.sh`はサブモジュールを初期化し、`npm ci`で生成ツールの依存を用意します。
-出力先はリポジトリ直下の`artifacts/`です。既定ではLinux版9種類とWindows版2種類を生成します。
+`build_package.sh`は必要に応じてサブモジュールを初期化し、`npm ci`で生成ツールの依存を用意します。
+出力先はリポジトリ直下の`artifacts/`です。既定ではLinux版9種類、Windows版2種類、Arduino版1種類を生成します。
 バージョン番号は、[screw-upのformatコマンド](https://github.com/kekyo/screw-up#format-command)を`npx --yes screw-up format -f -e '{version}'`で実行して取得します。
 
 | ファイル名 | 対象 |
@@ -202,12 +206,13 @@ Windows版も生成する場合は、前述のクロスビルド環境を用意�
 | `boxrig-<version>-linux-<distro>-<release>-<arch>.tar.gz` | 指定した配布先とCPU向けのLinux SDK |
 | `boxrig-<version>-win32-amd64.zip` | 64ビットWindows |
 | `boxrig-<version>-win32-i686.zip` | 32ビットWindows |
+| `boxrig-<version>-arduino.zip` | Arduino IDEとPlatformIO向けのソースライブラリ |
 
 例えばUbuntu 24.04のx86_64版は`boxrig-0.1.0-linux-ubuntu-24.04-x86_64.tar.gz`です。
-展開先ディレクトリ名にも同じバージョン番号が入ります。
+Linux版とWindows版の展開先ディレクトリ名にも同じバージョン番号が入ります。Arduino版の展開先は`boxrig/`です。
 Linux版は、ファイル名に記された配布先とCPUに合わせて選んでください。
 
-各アーカイブには、対象OSのSDK、端末デモ、emitter、英語のREADME、ライセンス文書が入ります。
+Linux版とWindows版の各アーカイブには、対象OSのSDK、端末デモ、emitter、英語のREADME、ライセンス文書が入ります。
 利用例のソースコードは同梱しません。リポジトリの[examples/](../../examples/)を参照してください。
 日本語文書は同梱せず、READMEからWeb上の日本語版を参照できます。
 Linuxの端末デモは`bin/boxrig_term_x11`、`boxrig_term_gtk3`、`boxrig_term_gtk4`、`boxrig_term_wayland`です。

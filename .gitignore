@@ -1,4 +1,5 @@
 /build/
+/.pio/
 /artifacts/
 node_modules/
 .agent-rover

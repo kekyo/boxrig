@@ -41,3 +41,9 @@ boxrig-regex: $(BUILD_DIR)/boxrig-regex
 
 $(BUILD_DIR)/boxrig-regex: examples/core/regex.c $(LIBRARY) examples/rules.mk src/build-config.mk | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $< $(LIBRARY) -o $@
+
+.PHONY: example-wrover-relay
+example-wrover-relay: $(BUILD_DIR)/examples/wrover-relay
+$(BUILD_DIR)/examples/wrover-relay: examples/esp_wrover_notcurses/relay.c examples/rules.mk
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) $(PROJECT_CFLAGS) $< -lutil -o $@

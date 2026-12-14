@@ -1,0 +1,91 @@
+/* boxrig - Under MIT. Fragment the raw byte stream without a board. */
+#include <cassert>
+#include <cstdio>
+#include <string>
+#include "../../examples/esp_wrover_notcurses/session.h"
+
+class Wire final : public Print {
+public:
+    std::string bytes;
+    size_t write(uint8_t byte) override { bytes.push_back(byte); return 1; }
+    size_t write(const uint8_t *data, size_t n) override {
+        if (n > 3) n = 3;
+        bytes.append(reinterpret_cast<const char *>(data), n);
+        return n;
+    }
+};
+
+int main()
+{
+    lgfx::LGFXBase screen(320, 240);
+    Boxrig vt;
+    Wire wire;
+    assert(vt.begin(screen) == BOXRIG_STATUS_OK);
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    const auto blank = screen.pixels;
+    static uint64_t now = 100;
+    DisplayTiming timing{[] { return now; }, 0};
+    const auto input = [&](const std::string &s, size_t waiting = 0) {
+        assert(feed_terminal(vt, wire, timing, reinterpret_cast<const uint8_t *>(s.data()), s.size(), waiting)
+               == BOXRIG_STATUS_OK);
+    };
+    assert(advance_time(vt, timing) == BOXRIG_STATUS_OK);
+    input("\033[?2026h\033[?25l");
+    input(std::string(1, '\0') + "\033[41m \033[6");
+    assert(wire.bytes.empty());
+    input("n\033[?2026");
+    assert(screen.pixels == blank);
+    assert(wire.bytes == "\033[1;2R");
+    // The first batch must be presented even if the next one starts in this read.
+    input("l\033[?2026h\033[42m\033[H ");
+    assert(screen.pixels[0] == 0xc986);
+    input("\033[?2026l");
+    assert(screen.pixels[0] == 0x0def);
+    const auto before = screen.writes;
+    input("\033[2;1Hhello world");
+    assert(screen.writes == before + 1);
+    input("\033[?2026h\033[44m\033[H ");
+    now = 1099;
+    assert(advance_time(vt, timing) == BOXRIG_STATUS_OK && screen.pixels[0] == 0x0def);
+    now = 1100;
+    assert(advance_time(vt, timing) == BOXRIG_STATUS_OK && screen.pixels[0] != 0x0def);
+    // UART reads can end inside UTF-8, escape sequences or an old header-like string.
+    input("\033cBR\xe7");
+    input("\x95\x8c\033[6n\033[16t\033[14t");
+    assert(wire.bytes == "\033[1;2R\033[1;5R\033[6;8;4t\033[4;240;320t");
+    // A continuous burst must not starve the display or delay replies.
+    now = 1101;
+    assert(!timing.due(8192));
+    const auto held = screen.pixels;
+    const uint8_t burst[] = "\033[42m\033[H \033[6n";
+    wire.bytes.clear();
+    assert(feed_terminal(vt, wire, timing, burst, sizeof(burst) - 1, 8192) == BOXRIG_STATUS_OK);
+    assert(screen.pixels == held && wire.bytes == "\033[1;2R");
+    now = 1165;
+    input("\033[6n", 8192);
+    assert(screen.pixels != held);
+    assert(!timing.due(8192) && timing.due(0));
+    // An eligible read in the middle of a batch has no frame to present.
+    // The end marker and the next start can share a backlogged read.
+    wire.bytes.clear();
+    const auto green = screen.pixels;
+    now = 1230;
+    input("\033[?25l\033[?2026h\033[41m\033[H \033[?2026", 8192);
+    assert(screen.pixels == green && timing.due(8192));
+    now++;
+    input("l\033[?2026h\033[42m\033[H \033[6n", 8192);
+    assert(screen.pixels[0] == 0xc986 && wire.bytes == "\033[1;2R");
+    now++;
+    input("\033[?2026l", 8192);
+    assert(screen.pixels[0] == 0x0def);
+    // Cross the configured 16 KiB output capacity in a single feed.
+    std::string queries, expected;
+    for (int i = 0; i < 1600; ++i) {
+        queries += "\033[14t";
+        expected += "\033[4;240;320t";
+    }
+    wire.bytes.clear();
+    input(queries);
+    assert(wire.bytes == expected);
+    puts("PASS raw VT input, partial reply writes, synchronized updates and idle recovery");
+}

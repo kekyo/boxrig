@@ -44,7 +44,15 @@ for argument in "$@"; do
         PREFIX=*) prefix=${argument#PREFIX=} ;;
     esac
 done
-if [ -n "$destination" ]; then
+if [[ " $* " == *' arduino-library '* ]]; then
+    for argument in "$@"; do
+        case "$argument" in
+            ARDUINO_DIR=*) library=${argument#ARDUINO_DIR=} ;;
+        esac
+    done
+    mkdir -p "$library/src"
+    printf 'Arduino library\n' > "$library/src/boxrig.h"
+elif [ -n "$destination" ]; then
     sdk="$destination$prefix"
     mkdir -p "$sdk/include/boxrig" "$sdk/lib/pkgconfig" "$sdk/bin" \
         "$sdk/share/licenses/boxrig" "$sdk/share/boxrig/examples"
@@ -320,7 +328,8 @@ test "$(grep -c '^npx version' "$BOXRIG_PACKAGE_TEST_LOG")" -eq 1
 for arch in amd64 i686; do
     test -s "$project/artifacts/boxrig-0.1.0-win32-$arch.zip"
 done
-printf '%s\n' 'PASS all-target packaging combines nine Linux and two Windows archives'
+unzip -p "$project/artifacts/boxrig-0.1.0-arduino.zip" boxrig/src/boxrig.h | grep -q 'Arduino library'
+printf '%s\n' 'PASS all-target packaging combines nine Linux, two Windows and one Arduino archive'
 
 # Use an existing ELF executable; these checks do not compile a test program.
 source "$repository/packaging/common.sh"
