@@ -36,6 +36,9 @@ static void test_tiles(bool dma)
                 if (i >= 32) {
                     const unsigned dots[] = {1, 8, 2, 16, 4, 32, 64, 128};
                     ink = ((i - 32) & dots[y / 2 * 2 + x / 2]) != 0;
+                } else if (i == 21) {
+                    // A right eighth needs at least one visible pixel.
+                    ink = x == 3;
                 } else if (i >= 17 && i <= 19) {
                     const unsigned shades[] = {0x82, 0xa5, 0x7d};
                     ink = (shades[i - 17] & (0x80u >> (4 * (y % 2) + x))) != 0;
@@ -191,8 +194,26 @@ static void test_blink()
     assert(vt.nextDeadline(deadline));
 }
 
+static void test_rules()
+{
+    lgfx::LGFXBase lcd(44, 8);
+    Boxrig vt;
+    assert(vt.begin(lcd) == BOXRIG_STATUS_OK);
+    vt.print("\033[?25l\033[38;2;255;255;255;48;2;0;0;0m─┄┈┌┎┏┃╋┼╾▕");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    const auto on = [&](int col, int x, int y) { return lcd.pixels[y * 44 + col * 4 + x] == 0xffff; };
+    for (int x = 0; x < 4; ++x) assert(on(0, x, 3));
+    assert(!on(1, 1, 3) && on(1, 3, 3) && !on(2, 3, 3));
+    assert(!on(3, 2, 7) && on(4, 2, 7) && !on(4, 3, 4));
+    assert(on(5, 3, 4) && on(5, 2, 7) && on(6, 2, 0));
+    assert(on(7, 2, 7) && on(7, 3, 4) && on(8, 0, 3) && !on(8, 0, 4));
+    assert(on(9, 0, 4) && !on(9, 3, 4));
+    for (int y = 0; y < 8; ++y) assert(on(10, 3, y) && !on(10, 2, y));
+}
+
 int main()
 {
+    test_rules();
     test_blink();
     test_cursor_shapes();
     test_rendition();
