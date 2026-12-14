@@ -135,6 +135,56 @@ build/tests/wrover-reference dragon.bin dragon.replies
 "$relay" "$port" --replay dragon.bin
 ```
 
+## Wi-Fi版のスタックとヒープを測る
+
+アプリケーションを組み込むときのメモリーの余裕は、測定用のWi-Fi版で確認できます。通常版と同じ配線で、次のコマンドを実行してください。
+
+```sh
+pio run -e esp-wrover-kit-notcurses-wifi-memory -t upload --upload-port "$port"
+pio device monitor --port "$port" --baud 115200
+```
+
+通常のWi-Fi版と同じ手順でネットワークに接続します。起動後の最初の接続でデモを測るため、今回は `make check-wrover-tcp` を省きます。別のシェルでアドレスを指定し、デモを実行してください。
+
+```sh
+board=192.0.2.1
+build/examples/wrover-relay --tcp "$board" 8023 -- notcurses-demo
+```
+
+TCP接続を正常に閉じると、USBに `MEM` で始まる4行が表示されます。各行は測定した時点と、バイト単位の数値10個で構成されます。
+
+| 数値の順番 | 測定対象 | 値の並び |
+| --- | --- | --- |
+| 1～2 | Arduinoの `setup()` と `loop()` を実行するタスクのスタック | 設定量、起動からその時点までの最小空き容量 |
+| 3～6 | 内部RAMのヒープ | 割り当て済み、空き、最小空き、確保できる最大の連続領域 |
+| 7～10 | 外部RAM（PSRAM）のヒープ | 内部RAMと同じ順序 |
+
+スタックの使用量の目安は、設定量から[最小空き容量](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/system/freertos.html#uxTaskGetStackHighWaterMark__TaskHandle_t)を引いた値です。ヒープは、1バイト単位でアクセスできる領域を対象にしています。[ヒープの最小空き容量](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/system/mem_alloc.html#heap_caps_get_minimum_free_size__uint32_t)は領域ごとの最小値の合計です。各領域が最小になる時刻は異なる場合があります。
+
+同じ入力で比較するには、基板を再起動してから `--replay` で同じ記録を再生してください。USBの出力をファイルに保存した場合は、`awk -f tests/performance/wrover/check-memory.awk usb.log` で行の順序や空き容量の整合性を確認できます。
+
+### ESP-WROVER-KITでの測定例
+
+80桁×30行の端末で、notcurses-demo 3.0.7の全25パートを記録した124,177,974バイトをWi-Fiで再生しました。端末の初期化と初回描画で、ヒープの割り当て済み容量は内部RAMで22,824バイト、PSRAMで273,408バイト増えました。
+
+スタックの設定量は8,192バイトです。この試験では最大で約5,764バイトを使い、2,428バイトの空きが残りました。表の単位はすべてバイトです。
+
+| 時点 | スタック最小空き | 内部RAM割り当て済み | 内部RAM空き | 内部RAM最小空き | 内部RAM最大連続領域 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `lcd` LCD初期化後 | 6,624 | 28,004 | 247,164 | 241,868 | 110,580 |
+| `terminal` 端末の初回描画後 | 6,444 | 50,828 | 224,116 | 218,820 | 110,580 |
+| `ready` TCP接続待ち | 6,444 | 99,512 | 172,800 | 168,356 | 110,580 |
+| `closed` 初回の切断後 | 2,428 | 100,344 | 171,808 | 153,008 | 110,580 |
+
+| 時点 | PSRAM割り当て済み | PSRAM空き | PSRAM最小空き | PSRAM最大連続領域 |
+| --- | ---: | ---: | ---: | ---: |
+| `lcd` | 0 | 4,192,123 | 4,192,123 | 4,128,756 |
+| `terminal` | 273,408 | 3,918,651 | 3,918,651 | 3,866,612 |
+| `ready` | 273,408 | 3,918,651 | 3,918,651 | 3,866,612 |
+| `closed` | 273,408 | 3,918,651 | 3,900,355 | 3,866,612 |
+
+ヒープの値にはWi-Fiなど、ファームウェア全体の使用分を含みます。PlatformIOが報告する静的RAMは通常版で49,580バイト、測定版で49,820バイトでした。入力やアプリケーションの構成によって必要量は変わるため、実際に使うデータでも確認してください。
+
 ## Wi-Fiで内蔵microSDの読み出しを測る場合
 
 この試験はオプションです。[ESP-WROVER-KIT v4.1の配線](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html#allocation-of-esp32-pins)で、抵抗R167を外してカード検出線をGPIO21から切り離した基板を対象にしています。未加工の基板ではスロットを空にし、標準のWi-Fi版を使ってください。

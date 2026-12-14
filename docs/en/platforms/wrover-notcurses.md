@@ -135,6 +135,56 @@ To display the recording on the LCD again, reset the board and run the following
 "$relay" "$port" --replay dragon.bin
 ```
 
+## Measure stack and heap use over Wi-Fi
+
+To estimate how much memory is available for your application, upload the measurement build using the standard Wi-Fi wiring.
+
+```sh
+pio run -e esp-wrover-kit-notcurses-wifi-memory -t upload --upload-port "$port"
+pio device monitor --port "$port" --baud 115200
+```
+
+Join the network as for the standard Wi-Fi example. Skip `make check-wrover-tcp` so the demo is the first connection after boot. In another shell, set the board address and start the demo.
+
+```sh
+board=192.0.2.1
+build/examples/wrover-relay --tcp "$board" 8023 -- notcurses-demo
+```
+
+After a clean TCP disconnect, the USB monitor shows four lines starting with `MEM`. Each line gives the stage followed by ten values in bytes.
+
+| Values | Resource | Fields in order |
+| --- | --- | --- |
+| 1–2 | Stack of the Arduino task running `setup()` and `loop()` | Configured size, minimum free since task startup |
+| 3–6 | Internal RAM heap | Allocated, free, minimum free, largest available block |
+| 7–10 | External RAM (PSRAM) heap | Same order as internal RAM |
+
+Estimate peak stack usage by subtracting the [minimum free stack](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/system/freertos.html#uxTaskGetStackHighWaterMark__TaskHandle_t) from the configured size. Heap figures cover byte-addressable regions. The [minimum free heap](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/system/mem_alloc.html#heap_caps_get_minimum_free_size__uint32_t) adds the minima of those regions. Individual regions can reach their minima at different times.
+
+For repeatable input, reboot before each measurement and use `--replay` with the same recording. If you save the USB output, run `awk -f tests/performance/wrover/check-memory.awk usb.log` to check stage order and consistency of free memory values.
+
+### Sample measurements on the ESP-WROVER-KIT
+
+We replayed a 124,177,974-byte recording of all 25 parts of notcurses-demo 3.0.7 over Wi-Fi on an 80-column, 30-row terminal. Initializing the terminal and drawing the first frame increased allocated heap memory by 22,824 bytes in internal RAM and 273,408 bytes in PSRAM.
+
+The task used an estimated peak of 5,764 bytes of its 8,192-byte stack, leaving 2,428 bytes free. All figures in the tables are in bytes.
+
+| Stage | Minimum free stack | Internal allocated | Internal free | Internal minimum free | Internal largest block |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `lcd` after LCD initialization | 6,624 | 28,004 | 247,164 | 241,868 | 110,580 |
+| `terminal` after first draw | 6,444 | 50,828 | 224,116 | 218,820 | 110,580 |
+| `ready` listening for TCP connections | 6,444 | 99,512 | 172,800 | 168,356 | 110,580 |
+| `closed` after first disconnect | 2,428 | 100,344 | 171,808 | 153,008 | 110,580 |
+
+| Stage | PSRAM allocated | PSRAM free | PSRAM minimum free | PSRAM largest block |
+| --- | ---: | ---: | ---: | ---: |
+| `lcd` | 0 | 4,192,123 | 4,192,123 | 4,128,756 |
+| `terminal` | 273,408 | 3,918,651 | 3,918,651 | 3,866,612 |
+| `ready` | 273,408 | 3,918,651 | 3,918,651 | 3,866,612 |
+| `closed` | 273,408 | 3,918,651 | 3,900,355 | 3,866,612 |
+
+Heap figures cover the whole firmware, including Wi-Fi. PlatformIO reported 49,580 bytes of static RAM for the standard build and 49,820 bytes for the measurement build. Memory requirements vary with the input and application configuration. Check your own workload as well.
+
 ## Optional microSD read test over Wi-Fi
 
 This test requires an [ESP-WROVER-KIT v4.1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html#allocation-of-esp32-pins) with resistor R167 removed to isolate the card detect signal from GPIO21. On an unmodified board, leave the slot empty and use the standard Wi-Fi example.
