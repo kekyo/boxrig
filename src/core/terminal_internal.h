@@ -27,6 +27,19 @@ typedef struct boxrig_cell_style {
     bool protected_cell;
 } boxrig_cell_style;
 
+static inline bool boxrig_same_color(boxrig_color a, boxrig_color b)
+{
+    return a.kind == b.kind && a.index == b.index && a.red == b.red &&
+        a.green == b.green && a.blue == b.blue;
+}
+
+static inline bool boxrig_same_style(const boxrig_cell_style *a, const boxrig_cell_style *b)
+{
+    return a->attributes == b->attributes && a->underline_style == b->underline_style &&
+        a->protected_cell == b->protected_cell && boxrig_same_color(a->foreground, b->foreground) &&
+        boxrig_same_color(a->background, b->background) && boxrig_same_color(a->underline_color, b->underline_color);
+}
+
 /* Reuse the pointer slot without enlarging cells on 32-bit targets. */
 enum { BOXRIG_CELL_INLINE_BYTES = sizeof(char *) };
 

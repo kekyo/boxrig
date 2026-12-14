@@ -2721,6 +2721,7 @@ static void place_cluster(
     }
     cell = cell_at(screen, screen->cursor_row, screen->cursor_column);
     bool text_changed = true;
+    bool repaint = true;
     if (screen->insert_mode) {
         boxrig_screen_insert_cells(
             screen,
@@ -2737,12 +2738,14 @@ static void place_cluster(
             screen->cursor_row,
             screen->cursor_column,
             screen->cursor_column + column_width);
-    } else if (!screen->active->text_fragments[screen->cursor_row].needs_sync &&
-               cell->text_length == prepared->text_length && cell->text_length) {
+    } else if (cell->text_length == prepared->text_length && cell->text_length) {
         /* Repainting an existing glyph can change its style and link without
-         * changing the projected line. Compare only until the first edit. */
+         * changing the projected line. Keep all cursor and REP updates. */
         text_changed = memcmp(boxrig_cell_text(cell), boxrig_cell_text(prepared),
                               cell->text_length) != 0;
+        repaint = text_changed || screen->cursor_visible ||
+            cell->hyperlink_handle != prepared->hyperlink_handle ||
+            !boxrig_same_style(&cell->style, &prepared->style);
     }
     move_cell(screen->owner, cell, prepared);
     for (column = 1; column < column_width; column++) {
@@ -2766,11 +2769,8 @@ static void place_cluster(
             cell->column_width);
     }
     if (text_changed) mark_text(screen, screen->cursor_row);
-    damage_interval(
-        screen,
-        screen->cursor_row,
-        screen->cursor_column,
-        screen->cursor_column + column_width);
+    if (repaint) damage_interval(screen, screen->cursor_row, screen->cursor_column,
+                                 screen->cursor_column + column_width);
     /* The cursor can stay at the right edge even when autowrap is disabled.
      * Retain the actual anchor for subsequent combining characters. */
     screen->grapheme_row = screen->cursor_row;
@@ -3014,8 +3014,8 @@ size_t boxrig_screen_put_ascii_run(
                 : screen->columns - start;
     end = start + count;
     row_cells = screen->active->row_cells[row];
-    dirty_start = start;
-    dirty_end = end;
+    dirty_start = end;
+    dirty_end = start;
 
     /* Only the two cells crossing the run boundary need separate erasure.
      * Replacing every cell through erase_cell_range would also clear the
@@ -3030,13 +3030,19 @@ size_t boxrig_screen_put_ascii_run(
         set_blank(screen->owner, &row_cells[end], screen->style);
         dirty_end = end + 1;
     }
-    bool text_changed = dirty_start != start || dirty_end != end ||
-        screen->active->text_fragments[row].needs_sync;
+    bool text_changed = dirty_start < start || dirty_end > end;
     for (size_t index = 0; index < count; index++) {
-        boxrig_cell *cell = &row_cells[start + index];
-
-        if (!text_changed && (cell->text_length != 1 || cell->column_width != 1 ||
-            (uint8_t)boxrig_cell_text(cell)[0] != bytes[index])) text_changed = true;
+        size_t column = start + index;
+        boxrig_cell *cell = &row_cells[column];
+        if (cell->text_length != 1 || cell->column_width != 1 ||
+            (uint8_t)boxrig_cell_text(cell)[0] != bytes[index]) {
+            text_changed = true;
+        } else if (!screen->cursor_visible && cell->hyperlink_handle == screen->active_hyperlink &&
+                   boxrig_same_style(&cell->style, &screen->style)) {
+            continue;
+        }
+        if (column < dirty_start) dirty_start = column;
+        if (column >= dirty_end) dirty_end = column + 1;
         set_blank(screen->owner, cell, screen->style);
         cell->text_storage.bytes[0] = (char)bytes[index];
         cell->text_length = 1;
@@ -3045,7 +3051,7 @@ size_t boxrig_screen_put_ascii_run(
         cell->style = screen->style;
     }
     if (text_changed) mark_text(screen, row);
-    damage_interval(screen, row, dirty_start, dirty_end);
+    if (dirty_start < dirty_end) damage_interval(screen, row, dirty_start, dirty_end);
     screen->grapheme_row = row;
     screen->grapheme_column = end - 1;
     screen->grapheme_buffer = screen->active;

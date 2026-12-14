@@ -572,6 +572,27 @@ static bool test_hidden_cursor_damage(void)
     return true;
 }
 
+static bool test_unchanged_run_damage(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    CHECK(feed_and_check(terminal, "\033[?25l▀  A  B  "));
+    boxrig_dirty dirty;
+    while (boxrig_terminal_take_dirty(terminal, &dirty)) {}
+    CHECK(feed_and_check(terminal, "\r▀  A  C  "));
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty));
+    CHECK(dirty.column == 6 && dirty.column_count == 1);
+    CHECK(!boxrig_terminal_take_dirty(terminal, &dirty));
+    CHECK(feed_and_check(terminal, "\r▀  A  C  "));
+    CHECK(!boxrig_terminal_take_dirty(terminal, &dirty));
+    CHECK(feed_and_check(terminal, "\033[4b\033[1;3H\033[41m A"));
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty));
+    CHECK(dirty.column == 2 && dirty.column_count == 11);
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
 static bool test_render_spans(void)
 {
     boxrig_terminal_config config = boxrig_terminal_config_default();
@@ -611,6 +632,7 @@ static bool test_render_spans(void)
 
 int main(void)
 {
+    if (!test_unchanged_run_damage()) return 1;
     if (!test_hidden_cursor_damage()) return 1;
     if (!test_graphic_boundaries()) return 1;
     if (!test_rendition_without_text_mutation()) return 1;
