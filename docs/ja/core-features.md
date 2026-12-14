@@ -153,6 +153,6 @@ APIで使う行と列の先頭は0です。小型セルでは`cell.text[0]`がAS
 
 ASCII・16色のセルを使う画面をリサイズすると、左上で重なるセルは残り、画面全体が次の描画の対象になります。
 アプリから全面再描画を要求するには`boxrig_terminal_invalidate()`を使います。カーソルを重ねる場合は`boxrig_terminal_get_cursor()`で位置と表示状態を取得してください。
-ArduinoでLovyanGFXを使う場合は、[boxrig UIの`draw()`](./platforms/lovyangfx.md)がこの描画処理を担当します。[LVGL](https://github.com/lvgl/lvgl/)などを使って独自に描画する場合は、上の`paint`に相当する処理を用意してください。
+ArduinoやESP-IDFでLovyanGFXを使う場合は、[boxrig UIの`draw()`](./platforms/lovyangfx.md)がこの描画処理を担当します。[LVGL](https://github.com/lvgl/lvgl/)などを使って独自に描画する場合は、上の`paint`に相当する処理を用意してください。
 
 [文書目次](./index.md)

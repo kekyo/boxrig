@@ -2,7 +2,7 @@
 
 [日本語](../ja/getting-started.md)
 
-For a log terminal on an Arduino display, start with the [LovyanGFX guide](./platforms/lovyangfx.md).
+For a terminal on a microcontroller display using Arduino or ESP-IDF, start with the [LovyanGFX guide](./platforms/lovyangfx.md).
 
 Try displaying a shell with boxrig UI and reading characters and colors with boxrig core.
 First look at the [features and screenshots in the README](../../README.md#features) and choose the configuration closest to your application.

@@ -2,7 +2,7 @@
 
 [English](../en/getting-started.md)
 
-Arduinoの画面にログを表示する場合は、[LovyanGFX向けの導入手順](./platforms/lovyangfx.md)から始めてください。
+ArduinoやESP-IDFでマイコンの画面に端末を表示する場合は、[LovyanGFX向けの導入手順](./platforms/lovyangfx.md)から始めてください。
 
 boxrig UIでシェルを表示する例と、boxrig coreで文字と色を読み取る例を試します。
 先に[READMEの機能と表示例](../../README_ja.md#機能)を見て、作りたいアプリケーションに近い構成を選んでください。

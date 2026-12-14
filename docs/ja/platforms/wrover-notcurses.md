@@ -4,7 +4,7 @@ Linuxで[notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/d
 
 文字の保持と端末の制御には、PC版と共通のUnicodeセルとVT制御を使います。表示は1文字4×8画素、80桁×30行です。通常画面と代替画面の切り替え、同期更新、256色、RGB指定に対応します。LCDの色は赤5ビット、緑6ビット、青5ビットです。
 
-[Arduino向けの小型ログ端末](./lovyangfx.md)は、従来どおり8×13画素で動作します。以下のサンプルはリポジトリからPlatformIOでビルドしてください。
+この例では[LovyanGFX向けboxrig UI](./lovyangfx.md)のVT版を使います。実機試験に使ったESP-WROVER-KITは[生産終了品](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/eol/eol-boards.html)です。ほかの機種で使う際は画面の初期化処理と配線を変更し、メモリー容量を確認してください。小型ログ端末には8×13画素のCompact版もあります。
 
 ## 準備する
 
@@ -20,6 +20,17 @@ make example-wrover-relay
 ```
 
 中継プログラムはヘッダーや受信確認を追加しません。送信の再開と停止を指示する制御文字（XONとXOFF）も、そのまま転送します。
+
+## ESP-IDFで試す場合
+
+以下の書き込みコマンドはArduino用です。Arduinoを使わない場合は、JP14を両方外し、書き込みコマンドだけを次のいずれかに置き換えます。
+
+```sh
+pio run -d examples/esp_wrover_idf -e wifi -t upload --upload-port "$port"
+pio run -d examples/esp_wrover_idf -e uart -t upload --upload-port "$port"
+```
+
+`wifi`の接続設定は115,200 bpsで送ってください。受信待ちのデータ量を取得するため、サンプルでは[ESP-IDFの`CONFIG_LWIP_SO_RCVBUF`](https://github.com/espressif/esp-idf/blob/v6.0/components/lwip/Kconfig#L185-L189)を有効にしています。`uart`は起動後に2 Mbpsに切り替わります。フロー制御なしの手順を使ってください。RTS/CTSとmicroSDの測定例はArduino用です。
 
 ## Wi-Fiで接続する
 
@@ -214,7 +225,7 @@ USBにカードの識別名、転送幅、設定上限、ドライバーが選�
 
 ## 表示範囲
 
-用意した字形はASCII、罫線、ブロック文字、点字パターンです。ASCIIでは太字と斜体を併用できます。収録していない文字は`?`に置き換え、全角文字の列幅は維持します。SD測定版も内蔵フォントは同じです。日本語の字形、絵文字、複雑な文字の組版、Kitty画像には対応していません。画像を使うデモの表示はプログラム側の代替表現に依存します。
+このデモでは[VT版の字形を追加する機能](./lovyangfx.md#字形を追加する)を使わず、標準の4×8画素で描画します。用意した字形はASCII、罫線、ブロック文字、点字パターンです。ASCIIでは太字と斜体を併用できます。収録していない文字は`?`に置き換え、全角文字の列幅は維持します。SD測定版も内蔵フォントは同じです。日本語の字形、絵文字、複雑な文字の組版、Kitty画像には対応していません。画像を使うデモの表示はプログラム側の代替表現に依存します。
 
 このサンプルは表示と端末応答を扱います。PCのキーボード入力は転送しません。通常のテキストでは、[PTYの設定](https://man7.org/linux/man-pages/man3/termios.3.html)に従って改行時に行頭に戻ります。バイナリーデータを送る場合は、起動したプログラムでPTYをrawモードに切り替えてください。
 

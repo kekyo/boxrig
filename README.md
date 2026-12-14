@@ -35,8 +35,8 @@ The public API is C99 and can be called from C++ or through an FFI.
 - Text input and preedit display with IBus, fcitx 5/4, and Win32 IME
 - Configurable fonts, display colors, backgrounds, transparency, and scrollbars
 - Support for X11, Wayland, GTK 3/4, and Windows (Win32)
-- [A 16-color log terminal on LovyanGFX displays](./docs/en/platforms/lovyangfx.md) for Arduino
-- [Run notcurses-demo on a PC and display it on an ESP-WROVER-KIT](./docs/en/platforms/wrover-notcurses.md)
+- [Compact log and VT terminals on LovyanGFX displays](./docs/en/platforms/lovyangfx.md) for Arduino and ESP-IDF
+- [Example showing a PC's notcurses-demo on an ESP32 LCD](./docs/en/platforms/wrover-notcurses.md)
 - OpenGL (GL3, EGL) and Direct2D/Direct3D acceleration
 
 The following screenshots show the `boxrig_term` terminal implementation example.
@@ -186,7 +186,7 @@ For the complete example, see [Building a terminal from core](./docs/en/step-by-
 | Purpose | What to use |
 | --- | --- |
 | Embed a terminal in an existing display | boxrig UI and an X11, GTK 3/4, native Wayland, or Win32 component |
-| Show logs on a microcontroller display | [boxrig UI for Arduino](./docs/en/platforms/lovyangfx.md) and LovyanGFX. Arduino IDE and PlatformIO share one ZIP. |
+| Show a terminal on a microcontroller display | [boxrig UI for LovyanGFX](./docs/en/platforms/lovyangfx.md). Choose the Compact or VT ZIP for Arduino IDE and PlatformIO, or use the ESP-IDF component. |
 | Implement rendering yourself | boxrig core, with common UI or rendering APIs as needed |
 | Communicate with a shell or another process | A session and a POSIX or Win32 PTY |
 | Use OpenGL or Direct3D 11 | The corresponding optional rendering library |

@@ -1,21 +1,37 @@
 # Display a boxrig terminal with LovyanGFX
 
-The Arduino edition of boxrig UI draws a 16-color terminal on a [LovyanGFX](https://github.com/lovyan03/LovyanGFX) display initialized by your sketch. Send log messages with the Arduino `Print` methods `print()` and `println()`, then call `draw()` to update the screen.
+boxrig UI draws a terminal on a [LovyanGFX](https://github.com/lovyan03/LovyanGFX/tree/1.3.1) display initialized by your application. Arduino and ESP-IDF share the drawing API. Choose Compact for logs or VT for a two-way connection to a terminal application.
 
-Each character occupies 8 × 13 pixels. The terminal decodes UTF-8, displays printable ASCII, and replaces each unsupported code point with one `?`. It handles newlines, wrapping, scrolling, colors, line and screen erase, cursor movement, and cursor visibility. Scrollback, images, selection, and keyboard handling are outside this edition.
+| Feature | Compact | VT |
+| --- | --- | --- |
+| Display | Printable ASCII, 16 colors | UTF-8, 256 colors and RGB, text styles, alternate screen |
+| Default cell | 8×13 pixels | 4×8 pixels, configurable at startup |
+| On a 320×240 display | 40 columns × 18 rows, leaving 6 pixels at the bottom | 80 columns × 30 rows |
+| I/O | Log output, cursor controls, erase | Terminal replies, keys, paste, focus, mouse |
+| Arduino ZIP | `boxrig-<version>-arduino.zip` | `boxrig-<version>-arduino-vt.zip` |
+| Arduino header | `<boxrig.h>` | `<boxrig_vt.h>` |
+| Sketch | `boxrig/examples/BoxrigWrover` | `boxrig-vt/examples/BoxrigVT` |
 
-## Run the example in Arduino IDE
+Compact displays one `?` for each non-ASCII code point. VT accounts for combining marks and wide characters. Its built-in font covers ASCII, box drawing, block elements and Braille patterns. Your application can supply additional glyphs.
+
+## Prepare the display
+
+Use a device that provides `lgfx::LGFXBase` or an existing memory surface (`LGFX_Sprite`). Follow the [LovyanGFX configuration example](https://github.com/lovyan03/LovyanGFX/blob/1.3.1/examples/HowToUse/2_user_setting/2_user_setting.ino) to set the pins, panel, bus speed, rotation and backlight. Your application initializes and owns the display.
+
+The sketches' `WroverKit.h` targets the ESP-WROVER-KIT used in hardware tests. Espressif has [discontinued this board](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/eol/eol-boards.html). You can use your existing compatible display. Replace the display setup with the configuration for your hardware.
+
+On the test board, the LCD data/command signal [shares GPIO21 with microSD card detection](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html). Remove the card before powering on. The examples stop initialization if the pin reads LOW.
+
+## Run an example in Arduino IDE
 
 1. Install the board support package in Boards Manager and LovyanGFX 1.3.1 or later in Library Manager.
-2. Download `boxrig-<version>-arduino.zip` from [boxrig releases](https://github.com/kekyo/boxrig/releases) and select it under Sketch → Include Library → Add .ZIP Library.
-3. On an ESP-WROVER-KIT with an ILI9341, remove the microSD card. Select your board and serial port, then upload File → Examples → boxrig → BoxrigWrover.
-4. Set Serial Monitor to 115200 baud and both CR and LF. Send `Hello boxrig`. The LCD shows a 40-column, 18-row terminal and the text appears at the cursor.
-
-On the ESP-WROVER-KIT, GPIO21 is shared between LCD data/command selection and microSD card detection. If the pin is low at startup, the example stops initialization. Remove the card and reset the board. See [Espressif’s pin assignments](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html).
+2. Download the ZIP for your chosen configuration from [boxrig releases](https://github.com/kekyo/boxrig/releases). Select Sketch → Include Library → Add .ZIP Library. Use one configuration per sketch.
+3. Under File → Examples, open `BoxrigWrover` under `boxrig` or `BoxrigVT` under `boxrig-vt`. Check the display configuration and upload.
+4. In Serial Monitor, select 115,200 bps and both CR and LF, then send `Hello boxrig`. The text appears at the cursor. The VT example also shows custom glyphs for `é` and `字` at startup.
 
 ## Use PlatformIO
 
-Save the same archive as `boxrig.zip` in the project root and add it to [PlatformIO library dependencies](https://docs.platformio.org/en/latest/projectconf/sections/env/options/library/lib_deps.html). PlatformIO installs LovyanGFX automatically.
+Save the chosen ZIP as `boxrig.zip` in the project root and add it to the [library dependencies](https://docs.platformio.org/en/latest/projectconf/sections/env/options/library/lib_deps.html). Set `board` to your board ID. PlatformIO installs LovyanGFX as a dependency.
 
 ```ini
 [env:console]
@@ -26,11 +42,28 @@ monitor_speed = 115200
 lib_deps = file://boxrig.zip
 ```
 
-To run the example, copy `BoxrigWrover.ino` and `WroverKit.h` from `boxrig/examples/BoxrigWrover/` in the ZIP to your project's `src/` directory and run `pio run -e console -t upload`.
+Copy the `.ino` file and all headers from the example directory in the table to `src/`. Run `pio run -e console -t upload`.
 
-## Use your own display
+## Use ESP-IDF
 
-Your sketch chooses the panel, pin assignments, bus speed, rotation, and backlight. The example's `WroverKit.h` is specific to the test board. For another device, follow the [LovyanGFX configuration example](https://github.com/lovyan03/LovyanGFX/blob/1.3.1/examples/HowToUse/2_user_setting/2_user_setting.ino), check the display, then pass it to `begin()`. This example reserves the top 26 pixels for other content.
+Use `packaging/espidf/boxrig` in the [repository](https://github.com/kekyo/boxrig) as an [ESP-IDF component](https://docs.espressif.com/projects/esp-idf/en/v6.0/esp32/api-guides/build-system.html). Include the [LovyanGFX component](https://github.com/lovyan03/LovyanGFX/blob/1.3.1/boards.cmake/esp-idf.cmake) as well. This configuration builds without Arduino.
+
+From the repository root, build the [PlatformIO project](https://docs.platformio.org/en/latest/frameworks/espidf.html) for the test board. To flash one environment, append `-t upload` to the corresponding command.
+
+```sh
+git submodule update --init deps/utf8proc
+pio run -d examples/esp_wrover_idf -e lcd
+pio run -d examples/esp_wrover_idf -e uart
+pio run -d examples/esp_wrover_idf -e wifi
+```
+
+`lcd` displays 54 Compact screens and prints readback results at 115,200 bps. `uart` runs VT at 2 Mbps without flow control. `wifi` reads connection settings over USB and listens on TCP port 8023. Leave both JP14 jumpers off for the two VT examples. See the [notcurses-demo guide](https://github.com/kekyo/boxrig/blob/main/docs/en/platforms/wrover-notcurses.md) for connection instructions.
+
+In your project, add both component directories to `EXTRA_COMPONENT_DIRS` as in `examples/esp_wrover_idf/CMakeLists.txt`. Compact is the default. For VT, set `set(BOXRIG_VT ON)` before including `project.cmake`. Add `REQUIRES boxrig` to the consumer's `idf_component_register` and include `<boxrig.h>` in either configuration.
+
+## Create a terminal
+
+This Compact example leaves 26 pixels at the top for another view. Arduino applications can also use `Print` methods such as `print()` and `println()`.
 
 ```cpp
 #include <boxrig.h>
@@ -42,46 +75,128 @@ static bool startLog(lgfx::LGFXBase &display)
     BoxrigConfig config;
     config.y = 26;
     if (logView.begin(display, config) != BOXRIG_STATUS_OK) return false;
-    logView.println("\033[92m[OK]\033[0m Ready");
+    const uint8_t text[] = "\033[92m[OK]\033[0m Ready\r\n";
+    if (logView.write(text, sizeof(text) - 1) != sizeof(text) - 1) return false;
     return logView.draw() == BOXRIG_STATUS_OK;
 }
 ```
 
-Call `startLog(display)` in `setup()` after initializing the screen. To append a line, call `logView.println("Next line")` and `logView.draw()`. Pass serial bytes to `logView.write(data, length)`. UTF-8 and control sequences can span multiple writes.
+`write(data, length)` returns the number of bytes consumed. It accepts UTF-8 and control sequences split across calls. Use `columns()` and `rows()` to read the resulting grid dimensions.
 
-| `BoxrigConfig` field | Default | Behavior |
+| `BoxrigConfig` option | Default | Effect |
 | --- | --- | --- |
-| `x`, `y` | 0, 0 | Pixel offset from the top left after rotation. |
-| `columns`, `rows` | 0, 0 | A zero dimension fits as many whole cells as possible in the remaining space. Partial cells are left untouched. |
-| `dma` | `true` | Use two row buffers to prepare the next rectangle during transfer. Set to `false` for synchronous transfers with one buffer. |
-| `mergeGap` | `0` | Allow 0 to 255 unchanged cells between two changes sent in one rectangle on the same row. |
+| `x`, `y` | 0, 0 | Pixel offsets from the top left after rotation. |
+| `columns`, `rows` | 0, 0 | Zero uses as many complete cells as fit. Remaining pixels stay untouched. |
+| `dma` | `true` | Draw into a second row buffer while DMA transfers the first. Use `false` for synchronous transfer with one buffer. |
+| `mergeGap` | Compact 0, VT 1 | Maximum unchanged cells between two changes in a single transfer on one row. |
+| `cellWidth`, `cellHeight` | 4, 8 | VT cell dimensions in pixels. Both must be positive. |
 
-If columns 1 and 3 change, `mergeGap = 0` sends two rectangles. With `mergeGap = 1`, a single transfer includes column 2 as well. This can help when starting each transfer is expensive. Use `0` to minimize pixel traffic. The compact 8×13 log terminal sends 208 bytes per cell. The [4×8 VT terminal](./wrover-notcurses.md) sends 64 bytes per cell and defaults to `1`.
+When columns 1 and 3 change, `mergeGap = 0` sends two transfers. With `mergeGap = 1`, one transfer includes column 2. A custom glyph provider or nonstandard cell dimensions cause the affected span of each row to be redrawn directly, bypassing `mergeGap`.
 
-Use a device that implements `lgfx::LGFXBase` or an allocated in-memory surface (`LGFX_Sprite`). The sketch owns the display and keeps it alive until `end()`. To change the rotation or grid size, call `end()` and create the terminal again. This resets its contents.
+## Redrawing and memory
 
-## Redrawing and memory use
+`draw()` presents pending changes and finishes all transfers before returning. Serialize access to the terminal and the display. If something else draws in the viewport, call `invalidate()` and then `draw()`. To change rotation or resize the terminal, call `end()` and create it again. Recreating a terminal clears its contents.
 
-Read the resulting grid size with `columns()` and `rows()`. A 320 × 240 screen fits 40 columns and 18 rows with six untouched pixel rows at the bottom.
-
-`draw()` groups changed characters, colors, and cursor inversions and waits for transfers to finish. Serialize access to the terminal and the display. If another operation draws over the terminal, call `invalidate()` followed by `draw()`.
-
-`terminal()` returns a borrowed `boxrig_terminal` handle. Let the UI manage its lifetime, size, and pending damage.
-
-| Result of `begin()` | Meaning |
+| `begin()` result | Meaning |
 | --- | --- |
-| `BOXRIG_STATUS_OK` | The terminal is ready. |
-| `BOXRIG_STATUS_INVALID_ARGUMENT` | The grid is empty or extends outside the display. |
+| `BOXRIG_STATUS_OK` | Ready to use. |
+| `BOXRIG_STATUS_INVALID_ARGUMENT` | Check the viewport, cell dimensions and capacities. |
 | `BOXRIG_STATUS_OUT_OF_MEMORY` | Insufficient memory. |
-| `BOXRIG_STATUS_LIMIT_EXCEEDED` | The requested size exceeds the supported limit. |
+| `BOXRIG_STATUS_LIMIT_EXCEEDED` | A size exceeds its supported limit. |
 | `BOXRIG_STATUS_BUSY` | A terminal is already attached. |
 
-At 40 × 18, terminal cells and the previous screen each use 1,440 bytes. Each row buffer uses 8,320 bytes. Allow additional memory for terminal state and LovyanGFX. To reduce memory use, set `config.dma = false` or request fewer columns.
+At 40×18, the Compact cells and drawing cache each occupy 1,440 bytes. Each RGB565 row buffer uses columns × cell width × cell height × 2 bytes. This comes to 8,320 bytes for 40 Compact columns or 5,120 bytes for 80 default VT columns. Allow additional space for terminal state and LovyanGFX. If memory is tight, try `config.dma = false` or fewer columns.
 
-## Tested configurations
+VT exposes the following limits through `BoxrigConfig::limits`. Actual allocation depends on the data received.
 
-The physical display tested was an ESP-WROVER-KIT with an ILI9341. The example uses the [LovyanGFX board settings](https://github.com/lovyan03/LovyanGFX/blob/1.3.1/src/lgfx/v1_autodetect/LGFX_AutoDetect_ESP32_all.hpp#L3013-L3039) of 40 MHz for writes and 20 MHz for reads. These exceed the four-wire SPI limits in [section 18.3.4 of the ILI9341 datasheet](https://cdn-shop.adafruit.com/datasheets/ILI9341.pdf#page=243). Writes at 80 MHz produced readback mismatches.
+| Option | Default | Limit |
+| --- | ---: | --- |
+| `scrollbackRows` | 0 rows | Primary screen history |
+| `controlStringBytes` | 4,096 bytes | One control string |
+| `outputBytes` | 16,384 bytes | Replies and input events combined |
+| `hyperlinkBytes` | 4,096 bytes | Link targets and identifiers combined |
+| `hostItems`, `hostPayloadBytes` | 16 items, 4,096 bytes | Events and requests for the application |
+| `clipboardBytes` | 0 bytes | One clipboard operation |
+| `notificationBytes`, `pendingNotifications` | 0 bytes, 0 items | Data per notification and incomplete transactions |
 
-On the same board, a 55 × 91 `LGFX_Sprite` test verified that pixels outside the requested terminal area stayed unchanged. The in-memory sketch also compiled for ESP32-S3 and ESP8266. Physical displays and DMA support on other devices require testing with your own configuration.
+Zero disables history, clipboard operations and notifications. Set both notification limits together. The other limits must be positive. Allow enough output space for a single reply or input event. Increasing capacities cannot enable features omitted from the embedded build, including Kitty graphics, compressed history and checkpoints.
 
-boxrig is distributed under the MIT license. The 8 × 13 glyphs come from the [public domain X11 Misc Fixed font](https://github.com/olikraus/Ucglib_Arduino/blob/1.5.2/src/clib/ucg_pixel_font_data.c#L9237-L9243).
+## Update a VT display
+
+Pass monotonically increasing milliseconds from a fixed origin to `advanceTime(ms)`. When `nextDeadline(deadline)` returns `true`, call `advanceTime(ms, &redraw)` at that time even if input has stopped. If `redraw` is true, call `draw()`. The application's event loop can handle this timing.
+
+- Slow text blink and blinking cursors switch every 500 ms. Rapid blink switches every 150 ms. Synchronized output holds updates until the closing sequence or a timeout.
+- VT supports faint, bold, italic, inverse, concealed and struck text. Underlines can be colored, single, double, curly, dotted or dashed. The cursor can be a block, underline or bar.
+- Four pixels across give an approximation of line weights and fractional blocks. The right eighth block `▕` occupies one pixel. Transfers use five red, six green and five blue bits.
+
+### Add glyphs
+
+`BoxrigVT/SampleGlyphs.h` draws `e` with a combining acute accent, `é` and the two-column character `字`. Set `config.glyph = sample_glyph` before `begin()`. You can pass application state through `glyphContext`. Keep it alive until `end()`.
+
+The `boxrig_render_cell` argument supplies the UTF-8 cluster, byte length, column count and attributes. The UI provides a zeroed row-major buffer with one byte per pixel, starting at the top left. Its width is the cell width times the number of columns. Set each ink pixel to one and return `true`. Returning `false` selects the built-in glyph for the first code point or `?` when unavailable. Scaling the fallback glyph to the requested cell dimensions preserves the column count.
+
+The text and buffer are valid only during the callback. The UI releases them. Do not modify the terminal from the callback.
+
+### Send replies and input
+
+`drainOutput(stream)` sends replies and input in order. Have `stream.write(data, length)` return the number of bytes accepted. If it returns zero, `drainOutput` retains unsent bytes and returns `BOXRIG_STATUS_WOULD_BLOCK`. Retry when the stream is writable. If `write()` consumed only part of an incoming buffer, drain the queues and retry only the unconsumed suffix.
+
+The application initializes its input devices. You can try these events without any peripherals. Here `vt` is an initialized `Boxrig`. Key events use the client's current legacy or Kitty keyboard mode.
+
+```cpp
+boxrig_key_event key{};
+key.key = BOXRIG_KEY_UP;
+vt.sendKey(key);
+vt.sendPaste({BOXRIG_PASTE_BEGIN, nullptr, 0});
+vt.sendPaste({BOXRIG_PASTE_CHUNK, "hello", 5});
+vt.sendPaste({BOXRIG_PASTE_END, nullptr, 0});
+vt.sendFocus(true);
+
+boxrig_mouse_event tap{};
+tap.button = BOXRIG_MOUSE_BUTTON_LEFT;
+vt.sendPointer(12, 24, tap);
+tap.action = BOXRIG_MOUSE_RELEASE;
+vt.sendPointer(12, 24, tap);
+```
+
+Check every result in your application. On `BOXRIG_STATUS_WOULD_BLOCK`, drain output and retry the same event. Split paste chunks at UTF-8 character boundaries. The client must enable focus and mouse reporting.
+
+`sendPointer()` subtracts the viewport origin from the rotated display coordinates and divides by the cell dimensions to obtain the column and row. Out-of-bounds positions return `BOXRIG_STATUS_INVALID_ARGUMENT`. Use `sendMouse()` if you already have terminal-local pixel and cell coordinates.
+
+### Receive events in the application
+
+Set `config.hostObserver` to observe bells, titles, working directories and grid resize requests during `drainOutput()`. This example records the bell count, the title and directory lengths in bytes and the requested grid size. Pass the configuration to `begin()`.
+
+```cpp
+struct Observed {
+    unsigned bells = 0;
+    size_t titleBytes = 0;
+    size_t directoryBytes = 0;
+    boxrig_grid_size_request requested{};
+};
+static Observed state;
+BoxrigConfig config;
+config.hostContext = &state;
+config.hostObserver = [](void *context, const boxrig_host_item &item) {
+    auto &seen = *static_cast<Observed *>(context);
+    switch (item.type) {
+    case BOXRIG_HOST_ITEM_BELL: ++seen.bells; break;
+    case BOXRIG_HOST_ITEM_TITLE: seen.titleBytes = item.payload_length; break;
+    case BOXRIG_HOST_ITEM_WORKING_DIRECTORY: seen.directoryBytes = item.payload_length; break;
+    case BOXRIG_HOST_ITEM_GRID_RESIZE: seen.requested = item.grid_resize; break;
+    default: break;
+    }
+};
+```
+
+Keep `hostContext` alive until `end()`. For titles (OSC 0, 1, 2) and working directories (OSC 7), read `item.payload_length` bytes from `item.payload`. Copy any data you need during the callback and leave the terminal unchanged. A zero `request_id` needs no reply. With or without an observer, the UI completes nonzero requests as `BOXRIG_HOST_REQUEST_UNAVAILABLE`. It never resizes the grid or performs clipboard operations automatically.
+
+Read `hyperlink_uri` and `hyperlink_uri_length` from the `boxrig_cell_view` returned through `boxrig_terminal_get_cell(vt.terminal(), row, column, &cell)`. The UI leaves links unopened. The core returned by `terminal()` belongs to the UI. Leave destruction, resizing and damage consumption to the UI.
+
+## Tested environments
+
+The physical test board was an ESP-WROVER-KIT with an ILI9341, running LovyanGFX 1.3.1 and either Arduino ESP32 2.0.17 or ESP-IDF 6.0. The examples follow the [LovyanGFX configuration](https://github.com/lovyan03/LovyanGFX/blob/1.3.1/src/lgfx/v1_autodetect/LGFX_AutoDetect_ESP32_all.hpp#L3013-L3039) at 40 MHz for writes and 20 MHz for reads. These exceed the four-wire SPI conditions in [section 18.3.4 of the ILI9341 datasheet](https://cdn-shop.adafruit.com/datasheets/ILI9341.pdf#page=243). Readback showed errors at 80 MHz.
+
+On that board a 55×91 `LGFX_Sprite` test also preserved pixels outside the viewport. ESP32-S3 and ESP8266 coverage is limited to compiling a Compact memory-display sketch. Verify display operation and DMA availability on your hardware.
+
+boxrig uses the MIT license. The 8×13 glyphs come from [public-domain X11 Misc Fixed](https://github.com/olikraus/Ucglib_Arduino/blob/1.5.2/src/clib/ucg_pixel_font_data.c#L9237-L9243). The VT archive includes [utf8proc](https://github.com/JuliaStrings/utf8proc) and its license.

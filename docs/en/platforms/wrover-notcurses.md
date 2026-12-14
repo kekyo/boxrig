@@ -4,7 +4,7 @@ Run [notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/doc/m
 
 The example uses the same Unicode cells and VT interpreter as the desktop edition. It fits 80 columns and 30 rows on the LCD with 4×8 pixel cells. It supports primary and alternate screens, synchronized updates, 256 colors and RGB colors. The panel uses five bits of red, six of green and five of blue.
 
-The [compact Arduino log terminal](./lovyangfx.md) still uses 8×13 pixel cells. Build the following example with PlatformIO from a repository checkout.
+This example uses [boxrig UI for LovyanGFX](./lovyangfx.md) in VT mode. The ESP-WROVER-KIT used in testing is [discontinued](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/eol/eol-boards.html). Adjust panel initialization and wiring for your board and check the available memory. Compact uses 8×13 cells for logging.
 
 ## Prepare the board and relay
 
@@ -20,6 +20,17 @@ make example-wrover-relay
 ```
 
 The relay adds no headers or acknowledgments. Even the start and stop characters for software flow control (XON and XOFF) pass through unchanged.
+
+## Use ESP-IDF
+
+The upload commands below use Arduino. To run directly on ESP-IDF, remove both JP14 jumpers and replace the upload command with one of these.
+
+```sh
+pio run -d examples/esp_wrover_idf -e wifi -t upload --upload-port "$port"
+pio run -d examples/esp_wrover_idf -e uart -t upload --upload-port "$port"
+```
+
+Send `wifi` connection settings at 115,200 bps. The example enables [ESP-IDF's `CONFIG_LWIP_SO_RCVBUF`](https://github.com/espressif/esp-idf/blob/v6.0/components/lwip/Kconfig#L185-L189) to query the amount of buffered data. The `uart` example switches to 2 Mbps after startup. Follow the instructions for operation without flow control. The RTS/CTS and microSD measurement examples use Arduino.
 
 ## Connect over Wi-Fi
 
@@ -214,7 +225,7 @@ After a successful run at 20 MHz, repeat with `esp-wrover-kit-notcurses-wifi-sd4
 
 ## Display coverage
 
-The renderer includes ASCII, box drawing, block elements and Braille patterns. ASCII supports bold, italic and both together. Missing glyphs display as `?` and wide characters retain their column width. The SD test uses the same built-in font. Japanese glyphs, emoji, complex text shaping and Kitty images are unsupported. Demos that use images depend on the application's fallback behavior.
+This example uses the standard 4×8 font without a [custom glyph provider](./lovyangfx.md#add-glyphs). The renderer includes ASCII, box drawing, block elements and Braille patterns. ASCII supports bold, italic and both together. Missing glyphs display as `?` and wide characters retain their column width. The SD test uses the same built-in font. Japanese glyphs, emoji, complex text shaping and Kitty images are unsupported. Demos that use images depend on the application's fallback behavior.
 
 The relay handles display output and terminal replies. It does not forward PC keyboard input. For normal text, the [PTY line settings](https://man7.org/linux/man-pages/man3/termios.3.html) make new lines start in the first column. Programs that write binary data should put the PTY in raw mode.
 

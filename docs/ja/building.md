@@ -158,9 +158,9 @@ Windows上で実行する条件は[対応状況](./compatibility.md)を確認し
 
 ## 配布用パッケージを生成する
 
-[Arduino向けboxrig UI](./platforms/lovyangfx.md)だけを生成する場合は、Git、GNU Make、Cコンパイラー、Node.js 22.12以降、npm、npx、zipを用意して`./build_package.sh --target arduino`を実行します。Arduino IDEとPlatformIOで共通のZIPに、小型セル構成のcore、LovyanGFX向けUI、スケッチ例、日英の利用ガイドを収録します。
+[Arduino向けboxrig UI](./platforms/lovyangfx.md)だけを生成する場合は、Git、GNU Make、Cコンパイラー、Node.js 22.12以降、npm、npx、zipを用意して`./build_package.sh --target arduino`を実行します。Compact版とVT版のZIPを個別に生成します。各ZIPの内容はcore、LovyanGFX向けUI、スケッチ例、日英の利用ガイドです。VT版にはutf8procとライセンスも含めます。
 
-展開したライブラリをホストで試すには`make test-arduino-package`を実行してください。Arduino CLIにEspressifのESP32ボード環境とLovyanGFXを導入し、PlatformIOも用意すると、`make test-arduino-consumers`で配布ZIPから両環境のスケッチをビルドできます。実機への書き込みは行いません。
+展開したライブラリをホストで試すには`make test-arduino-package`を実行してください。Arduino CLIにEspressifのESP32ボード環境とLovyanGFXを導入し、PlatformIOも用意すると、`make test-arduino-consumers`で両構成をそれぞれの環境で配布ZIPからビルドできます。実機への書き込みは行いません。
 
 Linux版は、配布先とCPUごとのPodmanコンテナで生成します。
 対象は次の9種類です。Windows版は、ホストのMinGW-w64で従来どおりamd64とi686向けに生成します。
@@ -198,7 +198,7 @@ Windows版も生成する場合は、前述のクロスビルド環境を用意�
 `--list-targets`を付けると、イメージやパッケージを作らずに対象一覧を確認できます。
 
 `build_package.sh`は必要に応じてサブモジュールを初期化し、`npm ci`で生成ツールの依存を用意します。
-出力先はリポジトリ直下の`artifacts/`です。既定ではLinux版9種類、Windows版2種類、Arduino版1種類を生成します。
+出力先はリポジトリ直下の`artifacts/`です。既定ではLinux版9種類、Windows版2種類、Arduino版2種類を生成します。
 バージョン番号は、[screw-upのformatコマンド](https://github.com/kekyo/screw-up#format-command)を`npx --yes screw-up format -f -e '{version}'`で実行して取得します。
 
 | ファイル名 | 対象 |
@@ -206,10 +206,11 @@ Windows版も生成する場合は、前述のクロスビルド環境を用意�
 | `boxrig-<version>-linux-<distro>-<release>-<arch>.tar.gz` | 指定した配布先とCPU向けのLinux SDK |
 | `boxrig-<version>-win32-amd64.zip` | 64ビットWindows |
 | `boxrig-<version>-win32-i686.zip` | 32ビットWindows |
-| `boxrig-<version>-arduino.zip` | Arduino IDEとPlatformIO向けのソースライブラリ |
+| `boxrig-<version>-arduino.zip` | Arduino IDEとPlatformIO向けのCompact版 |
+| `boxrig-<version>-arduino-vt.zip` | Arduino IDEとPlatformIO向けのVT版 |
 
 例えばUbuntu 24.04のx86_64版は`boxrig-0.1.0-linux-ubuntu-24.04-x86_64.tar.gz`です。
-Linux版とWindows版の展開先ディレクトリ名にも同じバージョン番号が入ります。Arduino版の展開先は`boxrig/`です。
+Linux版とWindows版の展開先ディレクトリ名にも同じバージョン番号が入ります。Arduino用のCompact版は`boxrig/`、VT版は`boxrig-vt/`に展開します。ESP-IDF用のコンポーネントはリポジトリ内の`packaging/espidf/boxrig`です。
 Linux版は、ファイル名に記された配布先とCPUに合わせて選んでください。
 
 Linux版とWindows版の各アーカイブには、対象OSのSDK、端末デモ、emitter、英語のREADME、ライセンス文書が入ります。
