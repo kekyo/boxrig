@@ -19,7 +19,7 @@ static void fail(const char *what)
     exit(EXIT_FAILURE);
 }
 
-static int connect_board(const char *port, struct termios *raw)
+static int connect_board(const char *port, struct termios *raw, int rtscts)
 {
     int fd = open(port, O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
     if (fd < 0) fail(port);
@@ -28,6 +28,7 @@ static int connect_board(const char *port, struct termios *raw)
     raw->c_iflag &= ~(IXON | IXOFF | IXANY);
     raw->c_cflag &= ~(CRTSCTS | HUPCL | CSTOPB);
     raw->c_cflag |= CLOCAL | CREAD;
+    if (rtscts) raw->c_cflag |= CRTSCTS;
     if (cfsetspeed(raw, B2000000) || tcsetattr(fd, TCSAFLUSH, raw))
         fail("serial configuration");
     return fd;
@@ -39,6 +40,7 @@ static pid_t spawn(int *pty, const struct termios *raw, char **argv)
     // Give ordinary text the same line endings as a Linux terminal. Programs
     // can put their slave in raw mode. Relay the master bytes unchanged.
     struct termios slave = *raw;
+    slave.c_cflag &= ~CRTSCTS;
     slave.c_oflag = OPOST | ONLCR;
     pid_t child = forkpty(pty, NULL, &slave, &size);
     if (child < 0) fail("forkpty");
@@ -93,7 +95,7 @@ static int64_t milliseconds(void)
 
 static int usage(const char *name)
 {
-    fprintf(stderr, "Usage: %s PORT [--rate BYTES_PER_SEC] [--record FILE | --replay FILE] [--replies FILE] [-- COMMAND ...]\n", name);
+    fprintf(stderr, "Usage: %s PORT [--rtscts] [--rate BYTES_PER_SEC] [--record FILE | --replay FILE] [--replies FILE] [-- COMMAND ...]\n", name);
     return 2;
 }
 
@@ -101,28 +103,30 @@ int main(int argc, char **argv)
 {
     if (argc < 2) return usage(argv[0]);
     const char *record = NULL, *replay = NULL, *responses = NULL;
-    unsigned rate = 80000;
+    int rtscts = 0;
+    long rate = -1;
     char *demo[] = {"notcurses-demo", "-c", "d", NULL};
     char **command = demo;
     for (int i = 2; i < argc; ++i) {
         if (!strcmp(argv[i], "--record") && i+1 < argc) record = argv[++i];
         else if (!strcmp(argv[i], "--replay") && i+1 < argc) replay = argv[++i];
         else if (!strcmp(argv[i], "--replies") && i+1 < argc) responses = argv[++i];
+        else if (!strcmp(argv[i], "--rtscts")) rtscts = 1;
         else if (!strcmp(argv[i], "--rate") && i+1 < argc) {
             char *end;
-            const long value = strtol(argv[++i], &end, 10);
-            if (end == argv[i] || *end || value < 0 || value > 200000) return usage(argv[0]);
-            rate = (unsigned)value;
+            rate = strtol(argv[++i], &end, 10);
+            if (end == argv[i] || *end || rate < 0 || rate > 200000) return usage(argv[0]);
         } else if (!strcmp(argv[i], "--") && i+1 < argc) {
             command = argv + i+1;
             break;
         } else return usage(argv[0]);
     }
     if (replay && (record || command != demo)) return usage(argv[0]);
+    if (rate < 0) rate = rtscts ? 0 : 80000;
     int source = -1;
     if (replay && (source = open(replay, O_RDONLY)) < 0) fail(replay);
     struct termios raw;
-    int fd = connect_board(argv[1], &raw);
+    int fd = connect_board(argv[1], &raw, rtscts);
     FILE *log = NULL, *incoming = NULL;
     if (record && !(log = fopen(record, "wbxe"))) fail(record);
     if (responses && !(incoming = fopen(responses, "wbxe"))) fail(responses);

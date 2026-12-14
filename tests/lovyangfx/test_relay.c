@@ -39,6 +39,7 @@ int main(int argc, char **argv)
         assert(write(1, "A\n", 2) == 2);
         struct termios mode;
         assert(tcgetattr(0, &mode) == 0);
+        assert(!(mode.c_cflag & CRTSCTS));
         cfmakeraw(&mode);
         assert(tcsetattr(0, TCSANOW, &mode) == 0);
         transfer(1, query, sizeof(query)-1, 1);
@@ -63,7 +64,7 @@ int main(int argc, char **argv)
     if (!child) {
         close(master);
         close(slave);
-        execl(argv[1], argv[1], port, "--replies", replies, "--", argv[0], (char *)NULL);
+        execl(argv[1], argv[1], port, "--rtscts", "--replies", replies, "--", argv[0], (char *)NULL);
         _exit(127);
     }
     transfer(master, received, 3, 0);
@@ -72,6 +73,8 @@ int main(int argc, char **argv)
     assert(!memcmp(query, received, sizeof(query)-1));
     struct termios mode;
     assert(!tcgetattr(slave, &mode) && cfgetospeed(&mode) == B2000000);
+    assert(mode.c_cflag & CRTSCTS);
+    assert(!(mode.c_iflag & (IXON | IXOFF | IXANY)));
     transfer(master, answer, sizeof(answer)-1, 1);
     pid_t writer = fork();
     assert(writer >= 0);
@@ -107,6 +110,7 @@ int main(int argc, char **argv)
     transfer(master, received, sizeof(data), 0);
     assert(!memcmp(data, received, sizeof(data)));
     assert(waitpid(child, &status, 0) == child && status == 0);
+    assert(!tcgetattr(slave, &mode) && !(mode.c_cflag & CRTSCTS));
     assert(clock_gettime(CLOCK_MONOTONIC, &end) == 0);
     // Even if the first 4096 bytes were sent immediately, the rest take
     // at least 937 ms. Slow machines need no upper bound on throughput.
@@ -116,5 +120,5 @@ int main(int argc, char **argv)
     assert(read(master, received, 1) == -1 && errno == EAGAIN);
     close(slave);
     close(master);
-    puts("PASS transparent UART and PTY, binary replies, geometry and backpressure");
+    puts("PASS transparent UART and PTY, RTS/CTS, paced replay, binary replies and geometry");
 }
