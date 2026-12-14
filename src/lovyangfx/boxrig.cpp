@@ -415,16 +415,19 @@ size_t Boxrig::drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, 
                 bool on = supplied ? glyphBits_[y * width + x] != 0 :
                     x < width_ && (mask & (0x80000000u >> bit));
                 if (!hidden && (attr & BOXRIG_CELL_STRIKETHROUGH) && y == (height_ - 1) / 2) on = true;
-                auto color = on ? ink : paper;
                 const auto bottom = height_ - y - 1;
-                if (!hidden && (attr & BOXRIG_CELL_UNDERLINE) && bottom < 3 &&
-                    (lines[cell.underline_style] & (8u << (bottom * 4) >> (x % 4)))) color = underline;
-                if (cursor.visible && cursor.row == dirty.row && cursor.column == col + x / width_) {
-                    if (cursor.shape == BOXRIG_CURSOR_BLOCK)
-                        color = on ? (paper == cursorColor_ ? ink : paper) : cursorColor_;
-                    else if (cursor.shape == BOXRIG_CURSOR_BAR ? x % width_ == 0 : bottom == 0)
-                        color = cursorColor_;
-                }
+                const bool line = !hidden && (attr & BOXRIG_CELL_UNDERLINE) && bottom < 3 &&
+                    (lines[cell.underline_style] & (8u << (bottom * 4) >> (x % 4)));
+                const bool caret = cursor.visible && cursor.row == dirty.row && cursor.column == col + x / width_;
+                // A default underline belongs to the glyph. A colored one overlays
+                // the block cursor, but stays below a bar or underline cursor.
+                auto color = on || line ? ink : paper;
+                if (caret && cursor.shape == BOXRIG_CURSOR_BLOCK)
+                    color = on || line ? (paper == cursorColor_ ? ink : paper) : cursorColor_;
+                if (line && cell.underline_color.kind != BOXRIG_COLOR_DEFAULT) color = underline;
+                if (caret && ((cursor.shape == BOXRIG_CURSOR_BAR && x % width_ == 0) ||
+                              (cursor.shape == BOXRIG_CURSOR_UNDERLINE && bottom == 0)))
+                    color = cursorColor_;
                 dst[x] = color;
             }
         }

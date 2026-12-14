@@ -276,6 +276,30 @@ static void test_font(bool dma)
     assert(vt.draw() == BOXRIG_STATUS_OK);
 }
 
+static void test_fallback()
+{
+    // Registering a provider that declines the cluster must preserve every pixel,
+    // including decorations beneath a cursor and on the other half of a wide cell.
+    lgfx::LGFXBase builtin(40, 16), fallback(40, 16);
+    Boxrig fast, custom;
+    BoxrigConfig cfg;
+    cfg.dma = false;
+    cfg.glyph = [](void *, const boxrig_render_cell &, uint8_t *, size_t, size_t) { return false; };
+    assert(fast.begin(builtin) == BOXRIG_STATUS_OK);
+    assert(custom.begin(fallback, cfg) == BOXRIG_STATUS_OK);
+    for (const auto *input : {
+        "\033[2;1;3;4mA字\033[H\033[2 q",
+        "\033[58;2;50;80;10;4:4mA\033[H",
+        "\033[2;7;21;9;59m字\033[H",
+        "\033[2G\033[4 q", "\033[6 q", "\033[?25l"
+    }) {
+        fast.print(input);
+        custom.print(input);
+        assert(fast.draw() == BOXRIG_STATUS_OK && custom.draw() == BOXRIG_STATUS_OK);
+        assert(builtin.pixels == fallback.pixels);
+    }
+}
+
 static void test_storage()
 {
     lgfx::LGFXBase lcd(64, 24);
@@ -313,6 +337,7 @@ static void test_storage()
 
 int main()
 {
+    test_fallback();
     test_storage();
     test_font(true);
     test_font(false);
