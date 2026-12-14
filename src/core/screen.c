@@ -400,7 +400,8 @@ static void damage_interval(
 
 static void mark_text(boxrig_screen *screen, size_t row)
 {
-    screen->text_sync_pending = true;
+    screen->text_sync_pending |= screen->active == &screen->primary
+        ? BOXRIG_SYNC_PRIMARY : BOXRIG_SYNC_ALTERNATE;
     screen->active->text_fragments[row].needs_sync = true;
 }
 
@@ -413,6 +414,9 @@ static void mark_interval(boxrig_screen *screen, size_t row, size_t start, size_
 
 static void mark_cursor(boxrig_screen *screen)
 {
+    /* Hide/show marks the visible endpoint. Motion while hidden must not
+     * extend a real edit to every column the cursor happens to cross. */
+    if (!screen->cursor_visible) return;
     damage_interval(
         screen,
         screen->cursor_row,
@@ -547,7 +551,7 @@ boxrig_status boxrig_screen_initialize_configured(
 #endif
     }
     boxrig_screen_text_initialize(screen);
-    boxrig_screen_mark_all(screen);
+    boxrig_screen_damage_all(screen);
     return BOXRIG_STATUS_OK;
 }
 
@@ -2113,7 +2117,7 @@ static void clear_history(boxrig_screen *screen)
     boxrig_history_forget_reads(screen->history_cache);
     boxrig_history_refresh_view(screen);
     if (screen->rows != 0) {
-        screen->text_sync_pending = true;
+        screen->text_sync_pending |= BOXRIG_SYNC_PRIMARY;
         screen->primary.text_fragments[0].needs_sync = true;
     }
 }
@@ -2716,6 +2720,8 @@ static void place_cluster(
         screen->active->output_origin_column = screen->cursor_column;
     }
     cell = cell_at(screen, screen->cursor_row, screen->cursor_column);
+    bool text_changed = true;
+    bool repaint = true;
     if (screen->insert_mode) {
         boxrig_screen_insert_cells(
             screen,
@@ -2732,6 +2738,14 @@ static void place_cluster(
             screen->cursor_row,
             screen->cursor_column,
             screen->cursor_column + column_width);
+    } else if (cell->text_length == prepared->text_length && cell->text_length) {
+        /* Repainting an existing glyph can change its style and link without
+         * changing the projected line. Keep all cursor and REP updates. */
+        text_changed = memcmp(boxrig_cell_text(cell), boxrig_cell_text(prepared),
+                              cell->text_length) != 0;
+        repaint = text_changed || screen->cursor_visible ||
+            cell->hyperlink_handle != prepared->hyperlink_handle ||
+            !boxrig_same_style(&cell->style, &prepared->style);
     }
     move_cell(screen->owner, cell, prepared);
     for (column = 1; column < column_width; column++) {
@@ -2754,11 +2768,9 @@ static void place_cluster(
             cell->text_length,
             cell->column_width);
     }
-    mark_interval(
-        screen,
-        screen->cursor_row,
-        screen->cursor_column,
-        screen->cursor_column + column_width);
+    if (text_changed) mark_text(screen, screen->cursor_row);
+    if (repaint) damage_interval(screen, screen->cursor_row, screen->cursor_column,
+                                 screen->cursor_column + column_width);
     /* The cursor can stay at the right edge even when autowrap is disabled.
      * Retain the actual anchor for subsequent combining characters. */
     screen->grapheme_row = screen->cursor_row;
@@ -2832,6 +2844,12 @@ boxrig_status boxrig_screen_put_codepoint(
 {
     uint8_t encoded[4];
     size_t encoded_length = boxrig_unicode_encode(codepoint, encoded);
+    return boxrig_screen_put_encoded(screen, codepoint, encoded, encoded_length);
+}
+
+boxrig_status boxrig_screen_put_encoded(
+    boxrig_screen *screen, int32_t codepoint, const uint8_t *encoded, size_t encoded_length)
+{
     bool ambiguous_is_wide =
         screen->ambiguous_width == BOXRIG_AMBIGUOUS_WIDTH_WIDE;
 
@@ -2996,8 +3014,8 @@ size_t boxrig_screen_put_ascii_run(
                 : screen->columns - start;
     end = start + count;
     row_cells = screen->active->row_cells[row];
-    dirty_start = start;
-    dirty_end = end;
+    dirty_start = end;
+    dirty_end = start;
 
     /* Only the two cells crossing the run boundary need separate erasure.
      * Replacing every cell through erase_cell_range would also clear the
@@ -3012,9 +3030,19 @@ size_t boxrig_screen_put_ascii_run(
         set_blank(screen->owner, &row_cells[end], screen->style);
         dirty_end = end + 1;
     }
+    bool text_changed = dirty_start < start || dirty_end > end;
     for (size_t index = 0; index < count; index++) {
-        boxrig_cell *cell = &row_cells[start + index];
-
+        size_t column = start + index;
+        boxrig_cell *cell = &row_cells[column];
+        if (cell->text_length != 1 || cell->column_width != 1 ||
+            (uint8_t)boxrig_cell_text(cell)[0] != bytes[index]) {
+            text_changed = true;
+        } else if (!screen->cursor_visible && cell->hyperlink_handle == screen->active_hyperlink &&
+                   boxrig_same_style(&cell->style, &screen->style)) {
+            continue;
+        }
+        if (column < dirty_start) dirty_start = column;
+        if (column >= dirty_end) dirty_end = column + 1;
         set_blank(screen->owner, cell, screen->style);
         cell->text_storage.bytes[0] = (char)bytes[index];
         cell->text_length = 1;
@@ -3022,7 +3050,8 @@ size_t boxrig_screen_put_ascii_run(
         retain_cell_hyperlink(screen->owner, cell->hyperlink_handle);
         cell->style = screen->style;
     }
-    mark_interval(screen, row, dirty_start, dirty_end);
+    if (text_changed) mark_text(screen, row);
+    if (dirty_start < dirty_end) damage_interval(screen, row, dirty_start, dirty_end);
     screen->grapheme_row = row;
     screen->grapheme_column = end - 1;
     screen->grapheme_buffer = screen->active;
@@ -3608,6 +3637,21 @@ static void select_graphic_rendition(
         screen->style = default_style();
         return;
     }
+    /* A single semicolon RGB color is common in full-screen applications.
+     * Leave omitted values, colon groups and mixed attributes to the loop. */
+    if (parameter_count == 5 &&
+        (parameters[0].value == 38 || parameters[0].value == 48) &&
+        parameters[1].value == 2 &&
+        parameters[0].has_value && parameters[1].has_value &&
+        !parameters[0].subparameter && !parameters[1].subparameter) {
+        uint8_t red, green, blue;
+        if (byte_parameter(parameters, 5, 2, &red) &&
+            byte_parameter(parameters, 5, 3, &green) &&
+            byte_parameter(parameters, 5, 4, &blue)) {
+            assign_sgr_color(screen, parameters[0].value, rgb_color(red, green, blue));
+            return;
+        }
+    }
     while (index < parameter_count) {
         size_t group_end = index + 1;
         uint32_t value;
@@ -3864,8 +3908,11 @@ typedef struct utf16_unit_counter {
     size_t count;
 } utf16_unit_counter;
 
-static boxrig_status count_utf16_units(void *context, int32_t codepoint)
+static boxrig_status count_utf16_units(
+    void *context, int32_t codepoint, const uint8_t *bytes, size_t length)
 {
+    (void)bytes;
+    (void)length;
     utf16_unit_counter *counter = context;
 
     counter->count += codepoint > 0xffff ? 2 : 1;
@@ -4126,7 +4173,7 @@ static void switch_screen_buffer(boxrig_screen *screen, bool alternate)
             screen->graphics_sink.buffer_did_switch(screen->owner);
         }
     }
-    boxrig_screen_mark_all(screen);
+    boxrig_screen_damage_all(screen);
 }
 
 static void set_alternate_screen_mode(
@@ -4325,8 +4372,11 @@ void boxrig_screen_dispatch_csi(
     size_t column;
     uint32_t mode;
 
-    boxrig_screen_end_text(screen);
-
+    if (screen->grapheme_active) boxrig_screen_end_text(screen);
+    if (final_byte == 'm' && !private_marker && !intermediate_count) {
+        select_graphic_rendition(screen, parameters, parameter_count);
+        return;
+    }
     if (private_marker == 0 && intermediate_count == 1 &&
         final_byte == (uint8_t)'q' && intermediates[0] == (uint8_t)' ') {
         mode = parameter_value(parameters, parameter_count, 0, 0, false);
@@ -4577,9 +4627,6 @@ void boxrig_screen_dispatch_csi(
     case 'K':
         mode = parameter_value(parameters, parameter_count, 0, 0, false);
         erase_line(screen, mode, false);
-        break;
-    case 'm':
-        select_graphic_rendition(screen, parameters, parameter_count);
         break;
     case 'r':
         row = (size_t)parameter_value(

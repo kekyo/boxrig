@@ -120,6 +120,57 @@ Blinking, IME commits and cancellation, and candidate movement also require temp
 Existing video tests verify frame order and changes.
 A single still image is not evidence of an absence of flicker or duplicate commits.
 
+## Measure input and drawing on the ESP-WROVER-KIT
+
+Follow the [Wi-Fi board setup](../platforms/wrover-notcurses.md), with both JP14 jumpers and the microSD card removed. Fixed replay works offline. These commands send seven inputs over USB. Timing starts after the board receives each input and includes the last LCD transfer.
+
+```sh
+port=/dev/ttyUSB1
+bench=tests/performance/wrover
+make test-wrover-replay
+bash "$bench/cases.sh" build/wrover-cases
+pio run -e esp-wrover-kit-profile -t upload --upload-port "$port"
+# Wait for READY at 2000000 bps and close the serial monitor before measuring.
+bash "$bench/measure.sh" "$port" build/wrover-cases/* > build/wrover-runs.txt
+awk -f "$bench/report.awk" build/wrover-runs.txt
+```
+
+To add demo scenes, record `grid.raw`, `view.raw`, `qrcode.raw`, `box.raw` and `dragon.raw` separately from the start of each part. Pass their directory as the second argument to `cases.sh`. The limit is 512 KiB per replay input.
+
+The `profile` firmware pairs a run with probes disabled (`off`) and a run with probes enabled (`on`), reversing the order on each pair. The report discards the warm-up pair. It shows the median, minimum and maximum of the five remaining runs with probes disabled. The `on` column gives the median with probes enabled. The `paired_delta` column gives the median of the five individual differences, each computed as `on` minus `off`. All times are in microseconds.
+
+Use `esp-wrover-kit-replay` to omit the probes entirely. Rows with `plain` in the `mode` column summarize five runs after warm-up. Elapsed time can differ across builds even with probes disabled. Use stage timings to investigate costs. Check improvements by comparing `plain` runs and replaying the same recording on the regular Wi-Fi firmware.
+
+### Compare fixed inputs
+
+We compared `35da31a` with `3ff8c63` on an ESP-WROVER-KIT at 80 columns by 30 rows with a 40 MHz LCD write clock. Both versions consumed identical bytes in chunks of 4,096. The table shows median `plain` times for the opening of each demo, excluding USB transfer time.
+
+| Input | Bytes | Before (ms) | After (ms) | Time saved |
+| --- | ---: | ---: | ---: | ---: |
+| `grid` | 242,571 | 358.438 | 302.987 | 15.5% |
+| `view` | 231,473 | 581.666 | 409.423 | 29.6% |
+| `qrcode` | 204,042 | 674.084 | 601.843 | 10.7% |
+| `box` | 239,932 | 505.192 | 452.569 | 10.4% |
+| `dragon` | 154,701 | 1,125.119 | 653.434 | 41.9% |
+| Sum of medians | 1,072,719 | 3,244.499 | 2,420.256 | 25.4% |
+
+With probes enabled, the renderer examined 90,507 cells across the five inputs, down from 159,146. Both versions sent 39,052 cells in 1,724 rectangles. The sum of median times for work after parsing, including logical line updates (`sync`), fell from 505.255 ms to 211.534 ms.
+
+Subtracting measurements from different builds can overstate probe overhead. Before optimization, the `rules` case with line drawing and Braille took 242.767 ms in `plain`. With both modes in one firmware image, it took 313.285 ms with probes `off` and 313.438 ms with probes `on`. The median paired difference was 0.159 ms.
+
+### Replay the same recording over Wi-Fi
+
+We replayed a 124,177,974-byte recording of all 25 parts of notcurses-demo 3.0.7 on the [standard Wi-Fi firmware](../platforms/wrover-notcurses.md). Timing began when the PC started the relay and ended when it received the last reply to the status and cursor position queries sent after replay. We rebooted before each run and alternated the order of the three pairs, starting with the older version.
+
+| Version | Run 1 (s) | Run 2 (s) | Run 3 (s) | Median (s) | Throughput at median time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before | 398.970 | 399.790 | 399.211 | 399.211 | 311.058 kB/s |
+| After | 351.510 | 368.014 | 347.839 | 351.510 | 353.270 kB/s |
+
+Median time fell by 47.701 seconds (11.9%), and throughput rose by 13.6%. Throughput is the number of input bytes divided by elapsed time, including TCP, terminal processing and drawing on the LCD. The fastest and slowest runs after optimization differed by 20.175 seconds. Timing over the network still varies.
+
+All six runs matched the PC's 7,186 reply bytes during playback and ended with the cursor at row 30, column 1. A live demo on the updated firmware also completed all 25 parts. Use the same recording for speed comparisons because the demo generates a different amount of data on each run.
+
 ## Prepare a physical Windows machine
 
 Prepare an amd64 Windows 11 PC with the GPU and monitor used for testing.

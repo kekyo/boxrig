@@ -86,6 +86,13 @@ void boxrig_unicode_cluster_analyzer_initialize(
     memset(analyzer, 0, sizeof(*analyzer));
 }
 
+static bool common_graphic(int32_t codepoint)
+{
+    return (codepoint >= 0x20 && codepoint <= 0x7e) ||
+           (codepoint >= 0x2500 && codepoint <= 0x259f) ||
+           (codepoint >= 0x2800 && codepoint <= 0x28ff);
+}
+
 bool boxrig_unicode_cluster_analyzer_accept(
     boxrig_unicode_cluster_analyzer *analyzer,
     int32_t codepoint,
@@ -95,17 +102,18 @@ bool boxrig_unicode_cluster_analyzer_accept(
     int32_t next_grapheme_state = analyzer->grapheme_state;
     int width;
 
-    if (analyzer->active && boxrig_unicode_grapheme_break(
-                                analyzer->previous,
-                                codepoint,
-                                &next_grapheme_state)) {
+    /* Adjacent printable ASCII, box, block and Braille scalars always
+     * separate. For all other pairs, including a following variation
+     * selector or combining mark, keep the stateful Unicode rules. */
+    const bool common = common_graphic(codepoint);
+    if (analyzer->active &&
+        ((common && common_graphic(analyzer->previous)) ||
+         boxrig_unicode_grapheme_break(analyzer->previous, codepoint, &next_grapheme_state))) {
         return false;
     }
     /* Printable ASCII and narrow box, block and Braille characters have
      * a fixed width. Keep the normal break state for marks that follow. */
-    if ((codepoint >= 0x20 && codepoint <= 0x7e) ||
-        (!ambiguous_is_wide && ((codepoint >= 0x2500 && codepoint <= 0x259f) ||
-                                (codepoint >= 0x2800 && codepoint <= 0x28ff)))) {
+    if (common && (codepoint <= 0x7e || !ambiguous_is_wide)) {
         width = 1;
     } else {
         width = boxrig_unicode_column_width(codepoint, ambiguous_is_wide);

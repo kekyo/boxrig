@@ -25,8 +25,8 @@ static boxrig_status feed(
         return BOXRIG_STATUS_OK;
     }
 #ifdef BOXRIG_WROVER_PROFILE
-    sample.feeds++;
-    uint32_t start = sample_time();
+    const bool profile = sample_enabled;
+    uint32_t start = profile ? sample_time() : 0;
 #endif
 #if BOXRIG_FEATURE_ENCODING_HOOKS
     if (terminal->encoding_hooks.convert)
@@ -35,18 +35,21 @@ static boxrig_status feed(
 #endif
         status = boxrig_parser_feed_until(&terminal->parser, bytes, length, consumed_out, boundary);
 #ifdef BOXRIG_WROVER_PROFILE
-    uint32_t parsed = sample_time();
-    sample.parse += parsed - start;
+    uint32_t parsed = profile ? sample_time() : 0;
 #endif
 #if !BOXRIG_FEATURE_COMPACT_CELLS
     boxrig_screen_pack_pending_history(&terminal->screen);
 #if BOXRIG_FEATURE_KITTY_GRAPHICS
     boxrig_kitty_graphics_refresh_placeholders(terminal);
 #endif
-    if (terminal->screen.text_sync_pending) boxrig_screen_text_sync(&terminal->screen);
+    if (terminal->screen.text_sync_pending) boxrig_screen_text_sync_pending(&terminal->screen);
 #endif
 #ifdef BOXRIG_WROVER_PROFILE
-    sample.sync += sample_time() - parsed;
+    if (profile) {
+        sample.feeds++;
+        sample.parse += parsed - start;
+        sample.sync += sample_time() - parsed;
+    }
 #endif
     return status;
 }
@@ -160,7 +163,7 @@ boxrig_status boxrig_terminal_finish_input(boxrig_terminal *terminal)
 #if BOXRIG_FEATURE_KITTY_GRAPHICS
     boxrig_kitty_graphics_refresh_placeholders(terminal);
 #endif
-    if (terminal->screen.text_sync_pending) boxrig_screen_text_sync(&terminal->screen);
+    if (terminal->screen.text_sync_pending) boxrig_screen_text_sync_pending(&terminal->screen);
 #endif
     return status;
 }

@@ -3,6 +3,9 @@
 #include <esp_timer.h>
 #include "tcp.h"
 #include "../BoxrigWrover/WroverKit.h"
+#ifdef WROVER_MEASURE_MEMORY
+#include "wrover_memory.h"
+#endif
 #ifdef WROVER_SD_KHZ
 #include "sd_card.h"
 #endif
@@ -48,10 +51,16 @@ void setup()
     Serial.begin(115200);
     Serial.setTimeout(0x7fffffff);
     if (!begin_wrover_lcd(display)) return;
+#ifdef WROVER_MEASURE_MEMORY
+    lcdMemory.capture();
+#endif
     if (vt.begin(display) != BOXRIG_STATUS_OK || timing.draw(vt) != BOXRIG_STATUS_OK) {
         Serial.println("Terminal initialization failed.");
         return;
     }
+#ifdef WROVER_MEASURE_MEMORY
+    terminalMemory.capture();
+#endif
     WiFi.persistent(false);
     if (!WiFi.mode(WIFI_STA) || !WiFi.setSleep(false)) {
         Serial.println("Wi-Fi initialization failed.");
@@ -72,6 +81,9 @@ void setup()
     Serial.print("wrover-relay --tcp ");
     Serial.print(WiFi.localIP());
     Serial.printf(" %u\n", unsigned(port));
+#ifdef WROVER_MEASURE_MEMORY
+    readyMemory.capture();
+#endif
 }
 
 /** Preserve the display and core across clean client disconnects. */
@@ -97,5 +109,8 @@ void loop()
         if (result == TcpResult::error) Serial.println("TCP terminal error.");
         if (peer >= 0) close(peer);
         peer = -1;
+#ifdef WROVER_MEASURE_MEMORY
+        if (result == TcpResult::closed) report_memory();
+#endif
     }
 }

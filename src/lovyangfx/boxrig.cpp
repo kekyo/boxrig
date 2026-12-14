@@ -111,6 +111,7 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     x_ = config.x;
     y_ = config.y;
     dma_ = config.dma;
+    mergeGap_ = config.mergeGap;
     return BOXRIG_STATUS_OK;
 }
 
@@ -154,9 +155,8 @@ void Boxrig::send(size_t row, size_t start, size_t end, uint16_t *&pixels)
 {
     const auto width = (end - start) * cellWidth;
 #ifdef BOXRIG_WROVER_PROFILE
-    ++sample.spans;
-    sample.sent += end - start;
-    const auto begin = sample_time();
+    const bool profile = sample_enabled;
+    const auto begin = profile ? sample_time() : 0;
 #endif
     for (size_t column = start; column < end; ++column) {
         const auto cell = cache_[row * columns_ + column];
@@ -200,16 +200,14 @@ void Boxrig::send(size_t row, size_t start, size_t end, uint16_t *&pixels)
     const auto left = x_ + start * cellWidth;
     const auto top = y_ + row * cellHeight;
 #ifdef BOXRIG_WROVER_PROFILE
-    auto stamp = sample_time();
-    sample.raster += stamp - begin;
+    const auto rasterized = profile ? sample_time() : 0;
+    auto ready = rasterized;
 #endif
     if (dma_) {
         // Rasterize in the other half while the previous span is in flight.
         display_->waitDMA();
 #ifdef BOXRIG_WROVER_PROFILE
-        const auto ready = sample_time();
-        sample.wait += ready - stamp;
-        stamp = ready;
+        if (profile) ready = sample_time();
 #endif
         display_->pushImageDMA(left, top, width, cellHeight, pixels);
         pixels = pixels == pixels_ ? pixels_ + columns_ * cellWidth * cellHeight : pixels_;
@@ -217,7 +215,13 @@ void Boxrig::send(size_t row, size_t start, size_t end, uint16_t *&pixels)
         display_->pushImage(left, top, width, cellHeight, pixels);
     }
 #ifdef BOXRIG_WROVER_PROFILE
-    sample.push += sample_time() - stamp;
+    if (profile) {
+        sample.push += sample_time() - ready;
+        sample.wait += ready - rasterized;
+        sample.raster += rasterized - begin;
+        ++sample.spans;
+        sample.sent += end - start;
+    }
 #endif
 }
 
@@ -244,7 +248,8 @@ boxrig_status Boxrig::draw(size_t *updated)
 #endif
     boxrig_cursor_view cursor;
 #ifdef BOXRIG_WROVER_PROFILE
-    const auto begin = sample_time();
+    const bool profile = sample_enabled;
+    const auto begin = profile ? sample_time() : 0;
 #endif
     boxrig_terminal_get_cursor(terminal_, &cursor);
     boxrig_dirty dirty;
@@ -256,8 +261,10 @@ boxrig_status Boxrig::draw(size_t *updated)
     const bool swap = display_->getSwapBytes();
     while (boxrig_terminal_take_dirty(terminal_, &dirty)) {
 #ifdef BOXRIG_WROVER_PROFILE
-        ++sample.rows;
-        sample.cells += dirty.column_count;
+        if (profile) {
+            ++sample.rows;
+            sample.cells += dirty.column_count;
+        }
 #endif
         const auto end = dirty.column + dirty.column_count;
         auto start = dirty.column;
@@ -295,8 +302,10 @@ boxrig_status Boxrig::draw(size_t *updated)
             if (cell.attributes & BOXRIG_CELL_STRIKETHROUGH) mask |= 0x000f0000;
             if (cell.attributes & BOXRIG_CELL_CONCEALED) mask = 0;
 #ifdef BOXRIG_WROVER_PROFILE
-            sample.solid += mask == 0 || mask == UINT32_MAX || fg == bg;
-            sample.half += mask == 0xffff0000 || mask == 0xffff;
+            if (profile) {
+                sample.solid += mask == 0 || mask == UINT32_MAX || fg == bg;
+                sample.half += mask == 0xffff0000 || mask == 0xffff;
+            }
 #endif
             // Store the top-left pixel as background. Complementary masks
             // with exchanged colors and all single-color fills then compare equal.
@@ -314,10 +323,9 @@ boxrig_status Boxrig::draw(size_t *updated)
                     display_->setSwapBytes(false);
                     display_->startWrite();
                 }
-                // A single 4x8 cell costs 64 bytes. Never extend a span
-                // until another changed cell actually follows the gap.
-                constexpr size_t gap = BOXRIG_FEATURE_COMPACT_CELLS ? 0 : 1;
-                if (start == spanEnd || column - spanEnd > gap) {
+                // A 4x8 cell costs 64 bytes. Never extend a span until
+                // another changed cell actually follows the gap.
+                if (start == spanEnd || column - spanEnd > mergeGap_) {
                     if (start < spanEnd) send(dirty.row, start, spanEnd, pixels);
                     start = column;
                 } else {
@@ -327,7 +335,7 @@ boxrig_status Boxrig::draw(size_t *updated)
                 last = value;
                 ++count;
 #ifdef BOXRIG_WROVER_PROFILE
-                ++changed;
+                if (profile) ++changed;
 #endif
             }
         }
@@ -335,11 +343,11 @@ boxrig_status Boxrig::draw(size_t *updated)
     }
     if (count) {
 #ifdef BOXRIG_WROVER_PROFILE
-        const auto stamp = sample_time();
+        const auto stamp = profile ? sample_time() : 0;
 #endif
         if (dma_) display_->waitDMA();
 #ifdef BOXRIG_WROVER_PROFILE
-        sample.wait += sample_time() - stamp;
+        if (profile) sample.wait += sample_time() - stamp;
 #endif
         display_->endWrite();
         display_->setSwapBytes(swap);
@@ -349,9 +357,11 @@ boxrig_status Boxrig::draw(size_t *updated)
 #endif
     if (updated) *updated = count;
 #ifdef BOXRIG_WROVER_PROFILE
-    ++sample.draws;
-    sample.changed += changed;
-    sample.draw += sample_time() - begin;
+    if (profile) {
+        ++sample.draws;
+        sample.changed += changed;
+        sample.draw += sample_time() - begin;
+    }
     sample_present();
 #endif
     return BOXRIG_STATUS_OK;

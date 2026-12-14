@@ -1951,26 +1951,28 @@ static bool reuse_unchanged_model_rows(bool with_view)
 {
     static const struct {
         const char *input;
-        bool changes_pixels;
+        enum { ROW_CHANGED, ROW_REUSED, ROW_UNTOUCHED } effect;
     } frames[] = {
         {"\033[?25l\033[H\033[32mASCII office\033[0m"
-         "\033[2;1H\033[3mA \327\220\327\221\327\222 e\314\201 \347\225\214\033[0m", true},
-        {"\033[H\033[31mASCII office\033[0m", true},
+         "\033[2;1H\033[3mA \327\220\327\221\327\222 e\314\201 \347\225\214\033[0m", ROW_CHANGED},
+        {"\033[H\033[31mASCII office\033[0m", ROW_CHANGED},
         {"\033[H\033[32mASCII office\033[0m"
-         "\033[2;1H\033[3mA \327\220\327\221\327\222 e\314\201 \347\225\214\033[0m", true},
+         "\033[2;1H\033[3mA \327\220\327\221\327\222 e\314\201 \347\225\214\033[0m", ROW_CHANGED},
         {"\033[2J\033[H\033[32mASCII office\033[0m"
-         "\033[2;1H\033[3mA \327\220\327\221\327\222 e\314\201 \347\225\214\033[0m", false},
-        {"\033[H\033[31mASCII office\033[0m", true},
-        {"\033[H\033[31mASCII office\033[0m", false},
-        {"\033]4;1;rgb:12/34/56\033\\", true},
-        {"\033]11;rgb:10/20/30\033\\", true},
-        {"\033[2;1H\033[3mB \327\220\327\221\327\222 e\314\201 \347\225\214\033[0m", true},
-        {"\033[2;1H\033[3mB \327\220\327\221\327\222 e\314\201 \347\225\214\033[0m", false},
-        {"\033[?25h\033[H", true},
-        {"\033[1;2H", true},
-        {"\033[?25l", true},
-        {"\033[1S", true},
-        {"\033[1T", true},
+         "\033[2;1H\033[3mA \327\220\327\221\327\222 e\314\201 \347\225\214\033[0m", ROW_REUSED},
+        {"\033[H\033[31mASCII office\033[0m", ROW_CHANGED},
+        /* With the cursor hidden, identical single-cell writes leave no
+         * rectangle to present. Erasure and wide-cell repair still do. */
+        {"\033[H\033[31mASCII office\033[0m", ROW_UNTOUCHED},
+        {"\033]4;1;rgb:12/34/56\033\\", ROW_CHANGED},
+        {"\033]11;rgb:10/20/30\033\\", ROW_CHANGED},
+        {"\033[2;1H\033[3mB \327\220\327\221\327\222 e\314\201 \347\225\214\033[0m", ROW_CHANGED},
+        {"\033[2;1H\033[3mB \327\220\327\221\327\222 e\314\201 \347\225\214\033[0m", ROW_REUSED},
+        {"\033[?25h\033[H", ROW_CHANGED},
+        {"\033[1;2H", ROW_CHANGED},
+        {"\033[?25l", ROW_CHANGED},
+        {"\033[1S", ROW_CHANGED},
+        {"\033[1T", ROW_CHANGED},
     };
     boxrig_terminal_config config = boxrig_terminal_config_default();
     boxrig_ui_view_config view_config = boxrig_ui_view_config_default();
@@ -2030,16 +2032,16 @@ static bool reuse_unchanged_model_rows(bool with_view)
         CHECK(GdiFlush());
         CHECK(renderer_surface_pixels(renderer, &surface, &size, &pixels, &stride));
         memcpy(incremental, pixels, bytes);
-        CHECK((memcmp(previous, incremental, bytes) != 0) == frames[frame].changes_pixels);
-        if (frames[frame].changes_pixels) {
+        CHECK((memcmp(previous, incremental, bytes) != 0) == (frames[frame].effect == ROW_CHANGED));
+        if (frames[frame].effect == ROW_CHANGED) {
             CHECK(statistics.row_raster_count > 0);
-            CHECK(boxrig_win32_renderer_take_present_dirty(renderer, &dirty) == 1);
         } else {
             CHECK(statistics.row_shape_count == 0);
             CHECK(statistics.row_raster_count == 0);
             CHECK(statistics.cell_raster_count == 0);
-            CHECK(boxrig_win32_renderer_take_present_dirty(renderer, &dirty) == 1);
         }
+        CHECK(boxrig_win32_renderer_take_present_dirty(renderer, &dirty) ==
+            (frames[frame].effect == ROW_UNTOUCHED ? 0 : 1));
 
         /* Compare every intermediate frame with a complete redraw of the same
          * state, including Bidi, italic overhang, colors and cursor movement. */

@@ -81,7 +81,7 @@ static void test_visible_damage(bool dma)
     assert(vt.draw(&sent) == BOXRIG_STATUS_OK && sent == 20);
 }
 
-static void test_gaps(bool dma)
+static void test_gaps(bool dma, int gap, size_t cells, unsigned writes)
 {
     lgfx::LGFXBase lcd(61, 11);
     Boxrig vt;
@@ -89,13 +89,14 @@ static void test_gaps(bool dma)
     config.x = 2;
     config.y = 1;
     config.dma = dma;
+    if (gap >= 0) config.mergeGap = uint8_t(gap);
     assert(vt.begin(lcd, config) == BOXRIG_STATUS_OK);
     vt.print("\033[?25l");
     assert(vt.draw() == BOXRIG_STATUS_OK);
     const unsigned before = lcd.writes;
     vt.print("\033[HA B C     D  ");
     size_t sent;
-    assert(vt.draw(&sent) == BOXRIG_STATUS_OK && sent == 6 && lcd.writes == before + 2);
+    assert(vt.draw(&sent) == BOXRIG_STATUS_OK && sent == cells && lcd.writes == before + writes);
     const auto pixels = lcd.pixels;
     vt.invalidate();
     assert(vt.draw(&sent) == BOXRIG_STATUS_OK && sent == 14 && lcd.pixels == pixels);
@@ -104,8 +105,13 @@ static void test_gaps(bool dma)
 
 int main()
 {
-    test_gaps(true);
-    test_gaps(false);
+    for (bool dma : {true, false}) {
+        test_gaps(dma, -1, 6, 2);
+        test_gaps(dma, 0, 4, 4);
+        test_gaps(dma, 4, 6, 2);
+        test_gaps(dma, 5, 11, 1);
+        test_gaps(dma, 255, 11, 1);
+    }
     test_visible_damage(true);
     test_visible_damage(false);
     test_tiles(true);

@@ -13,6 +13,9 @@ struct BoxrigConfig {
     size_t columns = 0;  /**< Number of cells, or zero to fit all remaining full columns. */
     size_t rows = 0;     /**< Number of cells, or zero to fit all remaining full rows. */
     bool dma = true;     /**< Use two row buffers and request DMA. False uses one synchronous buffer. */
+    /** Maximum unchanged cells to send between two changes on the same row.
+     * Zero sends only changed cells. Larger values trade pixels for fewer transfers. */
+    uint8_t mergeGap = BOXRIG_FEATURE_COMPACT_CELLS ? 0 : 1;
 };
 
 /**
@@ -112,5 +115,6 @@ private:
     size_t columns_ = 0, rows_ = 0;
     int32_t x_ = 0, y_ = 0;
     bool dma_ = false;
+    uint8_t mergeGap_ = 0;
 };
 #endif

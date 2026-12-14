@@ -609,16 +609,15 @@ static boxrig_text_line_metrics measure_logical_line(
             (fragment_index - line_start) * screen->columns;
         size_t column;
 
+        /* The history decoder's borrowed row stays valid until the next
+         * lookup. The projection below only reads this one fragment. */
+        const boxrig_cell *cells = document_cell(screen, text_screen, fragment_index, 0);
+        text_workload_visit_cells(screen->columns);
         for (column = 0; column < screen->columns; column++) {
-            const boxrig_cell *cell = document_cell(
-                screen,
-                text_screen,
-                fragment_index,
-                column);
+            const boxrig_cell *cell = &cells[column];
             size_t logical_column;
             size_t width;
 
-            text_workload_visit_cells(1);
             if (cell->continuation || cell->text_length == 0) {
                 continue;
             }
@@ -687,7 +686,8 @@ void boxrig_screen_text_reset_fragment(
     fragment->content_hash_b = UINT64_C(7809847782465536322);
     fragment->needs_sync = true;
     fragment->newly_created = true;
-    screen->text_sync_pending = true;
+    /* A structural change can replace rows in either document. */
+    screen->text_sync_pending = BOXRIG_SYNC_BOTH;
 }
 
 static bool sync_document(
@@ -850,13 +850,22 @@ static bool sync_document(
 
 void boxrig_screen_text_sync(boxrig_screen *screen)
 {
-    bool changed = sync_document(screen, BOXRIG_TEXT_SCREEN_PRIMARY);
+    screen->text_sync_pending = BOXRIG_SYNC_BOTH;
+    boxrig_screen_text_sync_pending(screen);
+}
 
-    screen->text_history_sync_start = screen->history_count;
-    if (sync_document(screen, BOXRIG_TEXT_SCREEN_ALTERNATE)) {
+void boxrig_screen_text_sync_pending(boxrig_screen *screen)
+{
+    bool changed = false;
+    if (screen->text_sync_pending & BOXRIG_SYNC_PRIMARY) {
+        changed = sync_document(screen, BOXRIG_TEXT_SCREEN_PRIMARY);
+        screen->text_history_sync_start = screen->history_count;
+    }
+    if ((screen->text_sync_pending & BOXRIG_SYNC_ALTERNATE) &&
+        sync_document(screen, BOXRIG_TEXT_SCREEN_ALTERNATE)) {
         changed = true;
     }
-    screen->text_sync_pending = false;
+    screen->text_sync_pending = 0;
     if (changed || screen->text_revision == 0) {
         screen->text_revision++;
         if (screen->text_revision == 0) {

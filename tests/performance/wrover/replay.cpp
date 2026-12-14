@@ -3,6 +3,7 @@
 #include "wrover_profile.h"
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #ifdef ESP32
 #include "../../../examples/BoxrigWrover/WroverKit.h"
 #include <esp_timer.h>
@@ -18,6 +19,7 @@ static FILE *replies;
 static Boxrig vt;
 static uint64_t tick;
 wrover_sample sample;
+bool sample_enabled = true;
 
 uint32_t sample_time()
 {
@@ -69,7 +71,7 @@ struct Reply final : Print {
     }
 };
 
-static bool replay(const uint8_t *bytes, size_t length)
+static bool replay(const uint8_t *bytes, size_t length, const char *mode)
 {
     Reply wire;
     DisplayTiming timing{[] { return tick; }, 0};
@@ -87,17 +89,44 @@ static bool replay(const uint8_t *bytes, size_t length)
     const auto elapsed = sample_time() - start;
     if (boxrig_terminal_synchronized_output(vt.terminal())) return false;
 #ifdef ESP32
-    Serial.printf("RUN %u %08x %08x %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u\n",
-        unsigned(length), unsigned(digest(2166136261u, bytes, length)), unsigned(wire.hash),
+    const auto internal = heap_caps_get_free_size(MALLOC_CAP_8BIT | MALLOC_CAP_INTERNAL);
+    const auto external = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+#else
+    if (!mode) {
+        fprintf(stderr, "%zu %08x %08x %u frames %u us\n", length, digest(2166136261u, bytes, length),
+                wire.hash, sample.draws, elapsed);
+        return true;
+    }
+    const unsigned internal = 0, external = 0;
+#endif
+    char result[320];
+    snprintf(result, sizeof(result), "RUN %s %u %08x %08x %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u",
+        mode, unsigned(length), unsigned(digest(2166136261u, bytes, length)), unsigned(wire.hash),
         unsigned(elapsed), unsigned(sample.feeds), unsigned(sample.parse), unsigned(sample.sync),
         unsigned(sample.draws), unsigned(sample.rows), unsigned(sample.cells), unsigned(sample.changed),
         unsigned(sample.sent), unsigned(sample.spans), unsigned(sample.solid), unsigned(sample.half),
         unsigned(sample.raster), unsigned(sample.wait), unsigned(sample.push), unsigned(sample.draw),
-        unsigned(heap_caps_get_free_size(MALLOC_CAP_8BIT | MALLOC_CAP_INTERNAL)),
-        unsigned(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));
+        unsigned(internal), unsigned(external));
+#ifdef ESP32
+    Serial.println(result);
 #else
-    fprintf(stderr, "%zu %08x %08x %u frames %u us\n", length, digest(2166136261u, bytes, length),
-            wire.hash, sample.draws, elapsed);
+    fprintf(stderr, "%s\n", result);
+#endif
+    return true;
+}
+
+static bool series(const uint8_t *data, size_t size)
+{
+#ifdef BOXRIG_WROVER_PROFILE
+    // Warm up both modes. Reverse the order of each successive pair.
+    for (int i = 0; i < 12; ++i) {
+        sample_enabled = i % 4 == 1 || i % 4 == 2;
+        if (!replay(data, size, sample_enabled ? "on" : "off")) return false;
+    }
+#else
+    for (int i = 0; i < 6; ++i) {
+        if (!replay(data, size, "plain")) return false;
+    }
 #endif
     return true;
 }
@@ -127,18 +156,13 @@ void loop()
         Serial.println("INPUT ERROR");
         return;
     }
-    for (int i = 0; i < 6; ++i) {
-        if (!replay(data, size)) {
-            Serial.println("REPLAY ERROR");
-            return;
-        }
-    }
-    Serial.println("DONE");
+    Serial.println(series(data, size) ? "DONE" : "REPLAY ERROR");
 }
 #else
 int main(int argc, char **argv)
 {
-    if (argc != 3) return 2;
+    const bool paired = argc == 4 && !strcmp(argv[3], "--paired");
+    if (argc != 3 && !paired) return 2;
     auto *file = fopen(argv[1], "rb");
     if (!file || fseek(file, 0, SEEK_END)) return 1;
     const auto n = ftell(file);
@@ -147,7 +171,8 @@ int main(int argc, char **argv)
     std::vector<uint8_t> data(n);
     if (fread(data.data(), 1, n, file) != size_t(n) || fclose(file)) return 1;
     replies = fopen(argv[2], "wb");
-    if (!replies || !replay(data.data(), data.size())) return 1;
+    if (!replies || !(paired ? series(data.data(), data.size()) : replay(data.data(), data.size(), nullptr)))
+        return 1;
     return fclose(replies) || fflush(stdout);
 }
 #endif
