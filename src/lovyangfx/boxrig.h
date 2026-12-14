@@ -261,7 +261,7 @@ private:
     bool timed_ = false, off_[2] = {}, cursorBlink_ = false;
     bool repaint_ = true;
     uint64_t revision_ = 0;
-    uint16_t foreground_, background_, cursorColor_ = 0;
+    uint16_t foreground_ = 0, background_ = 0, cursorColor_ = 0;
 #endif
     StoredCell *cache_ = nullptr;
     uint16_t *pixels_ = nullptr;
