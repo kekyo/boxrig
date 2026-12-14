@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 static void transfer(int fd, uint8_t *bytes, size_t n, int sending)
@@ -84,12 +85,33 @@ int main(int argc, char **argv)
     assert(waitpid(writer, &status, 0) == writer && status == 0);
     assert(waitpid(child, &status, 0) == child && status == 0);
     int log = open(replies, O_RDONLY);
-    assert(log >= 0 && unlink(replies) == 0);
+    assert(log >= 0);
     transfer(log, received, sizeof(answer)-1, 0);
     assert(!memcmp(answer, received, sizeof(answer)-1));
     transfer(log, received, sizeof(data), 0);
     assert(!memcmp(data, received, sizeof(data)) && read(log, received, 1) == 0);
     close(log);
+    // Replay binary data at a bounded rate, without a return channel.
+    struct timespec start, end;
+    assert(clock_gettime(CLOCK_MONOTONIC, &start) == 0);
+    child = fork();
+    assert(child >= 0);
+    if (!child) {
+        close(master);
+        close(slave);
+        execl(argv[1], argv[1], port, "--rate", "65536", "--replay", replies, (char *)NULL);
+        _exit(127);
+    }
+    transfer(master, received, sizeof(answer)-1, 0);
+    assert(!memcmp(answer, received, sizeof(answer)-1));
+    transfer(master, received, sizeof(data), 0);
+    assert(!memcmp(data, received, sizeof(data)));
+    assert(waitpid(child, &status, 0) == child && status == 0);
+    assert(clock_gettime(CLOCK_MONOTONIC, &end) == 0);
+    // Even if the first 4096 bytes were sent immediately, the rest take
+    // at least 937 ms. Slow machines need no upper bound on throughput.
+    assert((end.tv_sec - start.tv_sec) * 1000 + (end.tv_nsec - start.tv_nsec) / 1000000 >= 930);
+    assert(unlink(replies) == 0);
     assert(fcntl(master, F_SETFL, O_NONBLOCK) == 0);
     assert(read(master, received, 1) == -1 && errno == EAGAIN);
     close(slave);

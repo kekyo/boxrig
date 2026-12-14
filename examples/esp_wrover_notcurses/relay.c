@@ -10,6 +10,7 @@
 #include <string.h>
 #include <sys/wait.h>
 #include <termios.h>
+#include <time.h>
 #include <unistd.h>
 
 static void fail(const char *what)
@@ -83,9 +84,16 @@ static void send_pending(int fd, struct buffer *b)
     b->length -= (size_t)n;
 }
 
+static int64_t milliseconds(void)
+{
+    struct timespec now;
+    if (clock_gettime(CLOCK_MONOTONIC, &now)) fail("clock_gettime");
+    return (int64_t)now.tv_sec * 1000 + now.tv_nsec / 1000000;
+}
+
 static int usage(const char *name)
 {
-    fprintf(stderr, "Usage: %s PORT [--record FILE | --replay FILE] [--replies FILE] [-- COMMAND ...]\n", name);
+    fprintf(stderr, "Usage: %s PORT [--rate BYTES_PER_SEC] [--record FILE | --replay FILE] [--replies FILE] [-- COMMAND ...]\n", name);
     return 2;
 }
 
@@ -93,13 +101,19 @@ int main(int argc, char **argv)
 {
     if (argc < 2) return usage(argv[0]);
     const char *record = NULL, *replay = NULL, *responses = NULL;
+    unsigned rate = 80000;
     char *demo[] = {"notcurses-demo", "-c", "d", NULL};
     char **command = demo;
     for (int i = 2; i < argc; ++i) {
         if (!strcmp(argv[i], "--record") && i+1 < argc) record = argv[++i];
         else if (!strcmp(argv[i], "--replay") && i+1 < argc) replay = argv[++i];
         else if (!strcmp(argv[i], "--replies") && i+1 < argc) responses = argv[++i];
-        else if (!strcmp(argv[i], "--") && i+1 < argc) {
+        else if (!strcmp(argv[i], "--rate") && i+1 < argc) {
+            char *end;
+            const long value = strtol(argv[++i], &end, 10);
+            if (end == argv[i] || *end || value < 0 || value > 200000) return usage(argv[0]);
+            rate = (unsigned)value;
+        } else if (!strcmp(argv[i], "--") && i+1 < argc) {
             command = argv + i+1;
             break;
         } else return usage(argv[0]);
@@ -115,11 +129,15 @@ int main(int argc, char **argv)
     pid_t child = replay ? -1 : spawn(&source, &raw, command);
     struct buffer to_board = {0}, to_child = {0};
     size_t total = 0, replies = 0;
+    int64_t next_send = 0;
     for (;;) {
+        // With only TX and RX connected, pace writes without blocking replies.
+        // A zero rate leaves the 2 Mbps UART as the only speed limit.
+        const int64_t delay = to_board.length && rate ? next_send - milliseconds() : 0;
         short app = (to_board.length ? 0 : POLLIN) | (to_child.length ? POLLOUT : 0);
-        short uart = (to_child.length ? 0 : POLLIN) | (to_board.length ? POLLOUT : 0);
+        short uart = (to_child.length ? 0 : POLLIN) | (to_board.length && delay <= 0 ? POLLOUT : 0);
         struct pollfd ready[] = {{app ? source : -1, app, 0}, {uart ? fd : -1, uart, 0}};
-        if (poll(ready, 2, -1) < 0) {
+        if (poll(ready, 2, delay > 0 ? (int)delay : -1) < 0) {
             if (errno == EINTR) continue;
             fail("poll");
         }
@@ -129,7 +147,12 @@ int main(int argc, char **argv)
             fprintf(stderr, "Disconnected UART or invalid descriptor\n");
             return 1;
         }
-        if (uart & POLLOUT) send_pending(fd, &to_board);
+        if (uart & POLLOUT) {
+            size_t n = to_board.length;
+            send_pending(fd, &to_board);
+            n -= to_board.length;
+            if (rate && n) next_send = milliseconds() + (1000 * n + rate - 1) / rate;
+        }
         if (app & (POLLHUP | POLLERR)) to_child.length = 0;
         else if (app & POLLOUT) send_pending(source, &to_child);
         if (!to_board.length && (app & (POLLIN | POLLHUP | POLLERR))) {
