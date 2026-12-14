@@ -1,5 +1,6 @@
 /* boxrig - Under MIT. Linux PTY relay. Only the board interprets the byte stream. */
 #define _DEFAULT_SOURCE
+#include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -8,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/socket.h>
 #include <sys/wait.h>
 #include <termios.h>
 #include <time.h>
@@ -19,7 +21,7 @@ static void fail(const char *what)
     exit(EXIT_FAILURE);
 }
 
-static int connect_board(const char *port, struct termios *raw, int rtscts)
+static int connect_serial(const char *port, struct termios *raw, int rtscts)
 {
     int fd = open(port, O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
     if (fd < 0) fail(port);
@@ -31,6 +33,19 @@ static int connect_board(const char *port, struct termios *raw, int rtscts)
     if (rtscts) raw->c_cflag |= CRTSCTS;
     if (cfsetspeed(raw, B2000000) || tcsetattr(fd, TCSAFLUSH, raw))
         fail("serial configuration");
+    return fd;
+}
+
+static int connect_tcp(const struct sockaddr_in *address, struct termios *raw)
+{
+    int fd = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
+    if (fd < 0) fail("socket");
+    if (connect(fd, (const struct sockaddr *)address, sizeof(*address))) fail("connect");
+    if (fcntl(fd, F_SETFL, O_NONBLOCK) < 0) fail("nonblocking TCP");
+    // There is no physical tty to supply the PTY's initial raw settings.
+    raw->c_cflag = CS8 | CREAD | CLOCAL;
+    raw->c_cc[VMIN] = 1;
+    if (cfsetspeed(raw, B2000000)) fail("PTY configuration");
     return fd;
 }
 
@@ -77,9 +92,10 @@ static int receive(int fd, struct buffer *b, int pty)
     return 1;
 }
 
-static void send_pending(int fd, struct buffer *b)
+static void send_pending(int fd, struct buffer *b, int tcp)
 {
-    ssize_t n = write(fd, b->data + b->offset, b->length);
+    const uint8_t *data = b->data + b->offset;
+    ssize_t n = tcp ? send(fd, data, b->length, MSG_NOSIGNAL) : write(fd, data, b->length);
     if (n < 0 && (errno == EINTR || errno == EAGAIN)) return;
     if (n <= 0) fail("write");
     b->offset += (size_t)n;
@@ -95,23 +111,33 @@ static int64_t milliseconds(void)
 
 static int usage(const char *name)
 {
-    fprintf(stderr, "Usage: %s PORT [--rtscts] [--rate BYTES_PER_SEC] [--record FILE | --replay FILE] [--replies FILE] [-- COMMAND ...]\n", name);
+    fprintf(stderr, "Usage: %s (DEVICE [--rtscts] | --tcp IPV4 PORT) [--rate BYTES_PER_SEC] [--record FILE | --replay FILE] [--replies FILE] [-- COMMAND ...]\n", name);
     return 2;
 }
 
 int main(int argc, char **argv)
 {
     if (argc < 2) return usage(argv[0]);
+    const int tcp = !strcmp(argv[1], "--tcp");
+    struct sockaddr_in address = {.sin_family = AF_INET};
+    if (tcp) {
+        if (argc < 4 || inet_pton(AF_INET, argv[2], &address.sin_addr) != 1)
+            return usage(argv[0]);
+        char *end;
+        long port = strtol(argv[3], &end, 10);
+        if (*end || port < 1 || port > 65535) return usage(argv[0]);
+        address.sin_port = htons((uint16_t)port);
+    }
     const char *record = NULL, *replay = NULL, *responses = NULL;
     int rtscts = 0;
     long rate = -1;
     char *demo[] = {"notcurses-demo", "-c", "d", NULL};
     char **command = demo;
-    for (int i = 2; i < argc; ++i) {
+    for (int i = tcp ? 4 : 2; i < argc; ++i) {
         if (!strcmp(argv[i], "--record") && i+1 < argc) record = argv[++i];
         else if (!strcmp(argv[i], "--replay") && i+1 < argc) replay = argv[++i];
         else if (!strcmp(argv[i], "--replies") && i+1 < argc) responses = argv[++i];
-        else if (!strcmp(argv[i], "--rtscts")) rtscts = 1;
+        else if (!tcp && !strcmp(argv[i], "--rtscts")) rtscts = 1;
         else if (!strcmp(argv[i], "--rate") && i+1 < argc) {
             char *end;
             rate = strtol(argv[++i], &end, 10);
@@ -122,11 +148,11 @@ int main(int argc, char **argv)
         } else return usage(argv[0]);
     }
     if (replay && (record || command != demo)) return usage(argv[0]);
-    if (rate < 0) rate = rtscts ? 0 : 80000;
+    if (rate < 0) rate = tcp || rtscts ? 0 : 80000;
     int source = -1;
     if (replay && (source = open(replay, O_RDONLY)) < 0) fail(replay);
-    struct termios raw;
-    int fd = connect_board(argv[1], &raw, rtscts);
+    struct termios raw = {0};
+    int fd = tcp ? connect_tcp(&address, &raw) : connect_serial(argv[1], &raw, rtscts);
     FILE *log = NULL, *incoming = NULL;
     if (record && !(log = fopen(record, "wbxe"))) fail(record);
     if (responses && !(incoming = fopen(responses, "wbxe"))) fail(responses);
@@ -134,49 +160,57 @@ int main(int argc, char **argv)
     struct buffer to_board = {0}, to_child = {0};
     size_t total = 0, replies = 0;
     int64_t next_send = 0;
+    int finished = 0;
     for (;;) {
         // With only TX and RX connected, pace writes without blocking replies.
-        // A zero rate leaves the 2 Mbps UART as the only speed limit.
         const int64_t delay = to_board.length && rate ? next_send - milliseconds() : 0;
-        short app = (to_board.length ? 0 : POLLIN) | (to_child.length ? POLLOUT : 0);
-        short uart = (to_child.length ? 0 : POLLIN) | (to_board.length && delay <= 0 ? POLLOUT : 0);
-        struct pollfd ready[] = {{app ? source : -1, app, 0}, {uart ? fd : -1, uart, 0}};
+        short app = (finished || to_board.length ? 0 : POLLIN) | (to_child.length ? POLLOUT : 0);
+        short board = (to_child.length ? 0 : POLLIN) | (to_board.length && delay <= 0 ? POLLOUT : 0);
+        struct pollfd ready[] = {{app ? source : -1, app, 0}, {board ? fd : -1, board, 0}};
         if (poll(ready, 2, delay > 0 ? (int)delay : -1) < 0) {
             if (errno == EINTR) continue;
             fail("poll");
         }
         app = ready[0].revents;
-        uart = ready[1].revents;
-        if ((uart & (POLLERR | POLLHUP | POLLNVAL)) || (app & POLLNVAL)) {
-            fprintf(stderr, "Disconnected UART or invalid descriptor\n");
+        board = ready[1].revents;
+        if ((board & (POLLERR | POLLNVAL)) || (!tcp && (board & POLLHUP)) || (app & POLLNVAL)) {
+            fprintf(stderr, "Disconnected board or invalid descriptor\n");
             return 1;
         }
-        if (uart & POLLOUT) {
+        if (board & POLLOUT) {
             size_t n = to_board.length;
-            send_pending(fd, &to_board);
+            send_pending(fd, &to_board, tcp);
             n -= to_board.length;
             if (rate && n) next_send = milliseconds() + (1000 * n + rate - 1) / rate;
         }
         if (app & (POLLHUP | POLLERR)) to_child.length = 0;
-        else if (app & POLLOUT) send_pending(source, &to_child);
+        else if (app & POLLOUT) send_pending(source, &to_child, 0);
         if (!to_board.length && (app & (POLLIN | POLLHUP | POLLERR))) {
-            if (!receive(source, &to_board, !replay)) break;
+            if (!receive(source, &to_board, !replay)) {
+                if (!tcp) break;
+                // Let the board finish consuming the stream and return its
+                // last replies. Never append a query or an end marker.
+                if (shutdown(fd, SHUT_WR)) fail("TCP shutdown");
+                finished = 1;
+                to_child.length = 0;
+            }
             if (log && fwrite(to_board.data, 1, to_board.length, log) != to_board.length)
                 fail(record);
             total += to_board.length;
         }
-        if (uart & POLLIN) {
+        if (board & (POLLIN | POLLHUP)) {
             if (!receive(fd, &to_child, 0)) {
-                fprintf(stderr, "Serial input closed\n");
+                if (finished) break;
+                fprintf(stderr, "Board input closed early\n");
                 return 1;
             }
             if (incoming && fwrite(to_child.data, 1, to_child.length, incoming) != to_child.length)
                 fail(responses);
             replies += to_child.length;
-            if (replay) to_child.length = 0;
+            if (replay || finished) to_child.length = 0;
         }
     }
-    if (tcdrain(fd)) fail("serial drain");
+    if (!tcp && tcdrain(fd)) fail("serial drain");
     close(fd);
     close(source);
     if (log && fclose(log)) fail(record);
