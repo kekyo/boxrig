@@ -87,5 +87,28 @@ int main()
     wire.bytes.clear();
     input(queries);
     assert(wire.bytes == expected);
+    // Only a transition out of synchronized output ends a feed. Literal
+    // text, other mode changes and a redundant reset are not boundaries.
+    const auto feed = [&](const std::string &s, size_t n, bool ended) {
+        size_t used;
+        bool stopped = !ended;
+        assert(boxrig_terminal_feed_until_update(vt.terminal(),
+            reinterpret_cast<const uint8_t *>(s.data()), s.size(), &used, &stopped)
+            == BOXRIG_STATUS_OK);
+        assert(used == n && stopped == ended);
+    };
+    const std::string text = "hello hello\033[?2026l\033[?2026h\033[?25l\033]2;hello\a";
+    feed(text, text.size(), false);
+    const std::string batch = "\033[?2026hhello\033[?2026l";
+    feed("l\033[?2026l" + batch, 9, true);
+    feed(batch + batch, batch.size(), true);
+    feed("\033[?2026h\033cX", 10, true);
+    feed("", 0, false);
+    size_t used;
+    assert(boxrig_terminal_feed_until_update(vt.terminal(), nullptr, 0, &used, nullptr)
+        == BOXRIG_STATUS_INVALID_ARGUMENT);
+    const auto both = batch + batch;
+    assert(boxrig_terminal_feed(vt.terminal(), reinterpret_cast<const uint8_t *>(both.data()),
+        both.size(), &used) == BOXRIG_STATUS_OK && used == both.size());
     puts("PASS raw VT input, partial reply writes, synchronized updates and idle recovery");
 }

@@ -1616,6 +1616,27 @@ boxrig_status boxrig_terminal_feed(
     size_t length,
     size_t *consumed_out);
 
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+/**
+ * Interprets client input up to and including the first instruction that
+ * releases synchronized output, even when the same call started the update.
+ * @param terminal Terminal to mutate.
+ * @param bytes Input bytes, or NULL for an empty input.
+ * @param length Number of input bytes.
+ * @param consumed_out Receives the committed input length.
+ * @param ended_out Receives true if an update ended, including at end of input.
+ * @return BOXRIG_STATUS_OK at a boundary or end of input, otherwise the same
+ * errors as boxrig_terminal_feed().
+ * @remarks Present the released frame before resuming with the unconsumed
+ * suffix. If a decoder expands a byte across a boundary, the byte remains
+ * unconsumed until its last decoded character is accepted. In this case an
+ * update may end with zero input bytes consumed.
+ */
+boxrig_status boxrig_terminal_feed_until_update(
+    boxrig_terminal *terminal, const uint8_t *bytes, size_t length,
+    size_t *consumed_out, bool *ended_out);
+#endif
+
 /**
  * Changes the terminal grid size and reflows primary-screen logical lines.
  *

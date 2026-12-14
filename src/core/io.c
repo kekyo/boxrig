@@ -7,11 +7,12 @@
 #include "wrover_profile.h"
 #endif
 
-boxrig_status boxrig_terminal_feed(
+static boxrig_status feed(
     boxrig_terminal *terminal,
     const uint8_t *bytes,
     size_t length,
-    size_t *consumed_out)
+    size_t *consumed_out,
+    boxrig_parser_boundary *boundary)
 {
     boxrig_status status;
 
@@ -29,10 +30,10 @@ boxrig_status boxrig_terminal_feed(
 #endif
 #if BOXRIG_FEATURE_ENCODING_HOOKS
     if (terminal->encoding_hooks.convert)
-        status = boxrig_encoding_feed(terminal, bytes, length, consumed_out);
+        status = boxrig_encoding_feed(terminal, bytes, length, consumed_out, boundary);
     else
 #endif
-        status = boxrig_parser_feed(&terminal->parser, bytes, length, consumed_out);
+        status = boxrig_parser_feed_until(&terminal->parser, bytes, length, consumed_out, boundary);
 #ifdef BOXRIG_WROVER_PROFILE
     uint32_t parsed = sample_time();
     sample.parse += parsed - start;
@@ -49,6 +50,25 @@ boxrig_status boxrig_terminal_feed(
 #endif
     return status;
 }
+
+boxrig_status boxrig_terminal_feed(
+    boxrig_terminal *terminal, const uint8_t *bytes, size_t length, size_t *consumed_out)
+{
+    return feed(terminal, bytes, length, consumed_out, NULL);
+}
+
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+boxrig_status boxrig_terminal_feed_until_update(
+    boxrig_terminal *terminal, const uint8_t *bytes, size_t length,
+    size_t *consumed_out, bool *ended_out)
+{
+    if (!terminal || !ended_out) return BOXRIG_STATUS_INVALID_ARGUMENT;
+    boxrig_parser_boundary boundary = {&terminal->screen.synchronized_output, false};
+    boxrig_status status = feed(terminal, bytes, length, consumed_out, &boundary);
+    *ended_out = boundary.ended;
+    return status;
+}
+#endif
 
 boxrig_status boxrig_terminal_append_output(boxrig_terminal *terminal, const uint8_t *bytes, size_t length)
 {

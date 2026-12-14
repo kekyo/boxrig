@@ -149,20 +149,20 @@ boxrig_status boxrig_terminal_finish_encoding_output(boxrig_terminal *t)
 }
 
 static boxrig_status parse_observed(boxrig_terminal *t, const uint8_t *bytes,
-    size_t length, size_t *consumed)
+    size_t length, size_t *consumed, boxrig_parser_boundary *boundary)
 {
-    boxrig_status status = boxrig_parser_feed(&t->parser, bytes, length, consumed);
+    boxrig_status status = boxrig_parser_feed_until(&t->parser, bytes, length, consumed, boundary);
     if (*consumed && t->encoding_hooks.received)
         t->encoding_hooks.received(t->encoding_hooks.context, bytes, *consumed);
     return status;
 }
 
-static boxrig_status drain_decoded(boxrig_terminal *t)
+static boxrig_status drain_decoded(boxrig_terminal *t, boxrig_parser_boundary *boundary)
 {
     if (t->decoded_offset == t->decoded_length) return BOXRIG_STATUS_OK;
     size_t consumed;
     boxrig_status status = parse_observed(t, t->decoded_bytes + t->decoded_offset,
-        t->decoded_length - t->decoded_offset, &consumed);
+        t->decoded_length - t->decoded_offset, &consumed, boundary);
     t->decoded_offset += consumed;
     return status;
 }
@@ -201,19 +201,21 @@ static bool input_channel(const boxrig_terminal *t, uint8_t byte, boxrig_encodin
 }
 
 boxrig_status boxrig_encoding_feed(boxrig_terminal *t, const uint8_t *bytes,
-    size_t length, size_t *consumed)
+    size_t length, size_t *consumed, boxrig_parser_boundary *boundary)
 {
     *consumed = 0;
     while (*consumed < length) {
-        boxrig_status status = drain_decoded(t);
-        if (status != BOXRIG_STATUS_OK) return status;
+        boxrig_status status = drain_decoded(t, boundary);
+        if (status != BOXRIG_STATUS_OK || t->decoded_offset < t->decoded_length) return status;
         /* A retry still points at the wire byte whose decoded suffix blocked.
          * Commit that one byte only after all its parser effects succeeded. */
         if (t->decoded_for_input) {
             t->decoded_for_input = false;
             (*consumed)++;
+            if (boundary && boundary->ended) break;
             continue;
         }
+        if (boundary && boundary->ended) break;
         const uint8_t *byte = bytes + *consumed;
         boxrig_encoding_channel channel;
         bool text = input_channel(t, *byte, &channel);
@@ -223,8 +225,9 @@ boxrig_status boxrig_encoding_feed(boxrig_terminal *t, const uint8_t *bytes,
             status = decode(t, channel, byte, false);
         } else {
             size_t count;
-            status = parse_observed(t, byte, 1, &count);
+            status = parse_observed(t, byte, 1, &count, boundary);
             *consumed += count;
+            if (boundary && boundary->ended) return status;
         }
         if (status != BOXRIG_STATUS_OK) return status;
     }
@@ -238,7 +241,7 @@ boxrig_status boxrig_encoding_finish_input(boxrig_terminal *t)
         boxrig_status status = decode(t, t->receive_channel, NULL, true);
         if (status != BOXRIG_STATUS_OK) return status;
     }
-    return drain_decoded(t);
+    return drain_decoded(t, NULL);
 }
 
 boxrig_status boxrig_terminal_set_encoding_hooks(boxrig_terminal *t, const boxrig_encoding_hooks *hooks)
