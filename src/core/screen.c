@@ -2844,6 +2844,12 @@ boxrig_status boxrig_screen_put_codepoint(
 {
     uint8_t encoded[4];
     size_t encoded_length = boxrig_unicode_encode(codepoint, encoded);
+    return boxrig_screen_put_encoded(screen, codepoint, encoded, encoded_length);
+}
+
+boxrig_status boxrig_screen_put_encoded(
+    boxrig_screen *screen, int32_t codepoint, const uint8_t *encoded, size_t encoded_length)
+{
     bool ambiguous_is_wide =
         screen->ambiguous_width == BOXRIG_AMBIGUOUS_WIDTH_WIDE;
 
@@ -3896,8 +3902,11 @@ typedef struct utf16_unit_counter {
     size_t count;
 } utf16_unit_counter;
 
-static boxrig_status count_utf16_units(void *context, int32_t codepoint)
+static boxrig_status count_utf16_units(
+    void *context, int32_t codepoint, const uint8_t *bytes, size_t length)
 {
+    (void)bytes;
+    (void)length;
     utf16_unit_counter *counter = context;
 
     counter->count += codepoint > 0xffff ? 2 : 1;

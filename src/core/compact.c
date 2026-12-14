@@ -45,8 +45,10 @@ static void linefeed(boxrig_terminal *terminal)
     }
 }
 
-static boxrig_status put_scalar(void *context, int32_t scalar)
+static boxrig_status put_scalar(void *context, int32_t scalar, const uint8_t *bytes, size_t length)
 {
+    (void)bytes;
+    (void)length;
     boxrig_terminal *terminal = context;
     if (terminal->pending_wrap) {
         terminal->column = 0;

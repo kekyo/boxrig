@@ -41,16 +41,18 @@ static uint32_t parameter_at(
     return parameters[index].value;
 }
 #endif
-static boxrig_status emit_codepoint(void *context, int32_t codepoint)
+static boxrig_status emit_codepoint(
+    void *context, int32_t codepoint, const uint8_t *bytes, size_t length)
 {
     boxrig_terminal *terminal = context;
 
     if (codepoint >= 0 && codepoint <= 0x7f) {
         int32_t translated;
         if (boxrig_screen_translate_byte(&terminal->screen, (uint8_t)codepoint, &translated))
-            codepoint = translated;
+            return boxrig_screen_put_codepoint(&terminal->screen, translated);
     }
-    return boxrig_screen_put_codepoint(&terminal->screen, codepoint);
+    return bytes ? boxrig_screen_put_encoded(&terminal->screen, codepoint, bytes, length)
+                 : boxrig_screen_put_codepoint(&terminal->screen, codepoint);
 }
 
 static boxrig_status interpreter_print(void *context, uint8_t byte)

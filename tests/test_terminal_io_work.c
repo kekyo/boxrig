@@ -34,6 +34,24 @@ int main(void)
     assert(boxrig_terminal_output_consume(terminal, length) == BOXRIG_STATUS_OK);
     assert(boxrig_terminal_send_text(terminal, "valid-prefix\xf0\x80\x80\x80", 16) == BOXRIG_STATUS_INVALID_ARGUMENT);
     assert(boxrig_terminal_output_peek(terminal, &output) == 0);
+
+    /* Retain valid input bytes across packet boundaries and re-encode
+     * only when translation or error recovery changes the scalar. */
+    const uint8_t input[] = "Aé▀⣿界🙂e\xcc\x81";
+    encoding_calls = 0;
+    size_t used;
+    for (size_t i = 0; i < sizeof(input) - 1; ++i) {
+        assert(boxrig_terminal_feed(terminal, input + i, 1, &used) == BOXRIG_STATUS_OK && used == 1);
+    }
+    assert(encoding_calls == 0);
+    const uint8_t fallback[] = "\r\033(0q\033(B\xed\xa0\x80";
+    assert(boxrig_terminal_feed(terminal, fallback, sizeof(fallback) - 1, &used) == BOXRIG_STATUS_OK);
+    assert(used == sizeof(fallback) - 1);
+    boxrig_cell_view cell;
+    assert(boxrig_terminal_get_cell(terminal, 0, 0, &cell) == BOXRIG_STATUS_OK);
+    assert(cell.text_length == 3 && !memcmp(cell.text, "─", 3));
+    assert(boxrig_terminal_get_cell(terminal, 0, 1, &cell) == BOXRIG_STATUS_OK);
+    assert(cell.text_length == 3 && !memcmp(cell.text, "\xef\xbf\xbd", 3));
     boxrig_terminal_destroy(terminal);
     puts("PASS default UTF-8 validates atomically without reconstructing its scalars");
     return 0;

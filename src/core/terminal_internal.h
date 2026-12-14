@@ -568,6 +568,9 @@ bool boxrig_screen_translate_byte(
 boxrig_status boxrig_screen_put_codepoint(
     boxrig_screen *screen,
     int32_t codepoint);
+/* Encoded bytes must be the validated UTF-8 for this scalar. */
+boxrig_status boxrig_screen_put_encoded(
+    boxrig_screen *screen, int32_t codepoint, const uint8_t *encoded, size_t encoded_length);
 /* Consumes a printable-ASCII span within the current row when its state is
  * equivalent to separate scalar writes. Returns zero to use that path. */
 size_t boxrig_screen_put_ascii_run(

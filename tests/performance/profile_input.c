@@ -91,6 +91,16 @@ boxrig_status __wrap_boxrig_screen_put_codepoint(boxrig_screen *screen, int32_t 
     return __real_boxrig_screen_put_codepoint(screen, codepoint);
 }
 
+/* The interpreter supplies valid UTF-8 directly. The wrapper above counts
+ * only scalars that need encoding, such as translated line drawing. */
+boxrig_status __real_boxrig_screen_put_encoded(boxrig_screen *, int32_t, const uint8_t *, size_t);
+boxrig_status __wrap_boxrig_screen_put_encoded(
+    boxrig_screen *screen, int32_t codepoint, const uint8_t *bytes, size_t length)
+{
+    if (allocation_tracking) scalars++;
+    return __real_boxrig_screen_put_encoded(screen, codepoint, bytes, length);
+}
+
 utf8proc_bool __real_utf8proc_grapheme_break_stateful(utf8proc_int32_t, utf8proc_int32_t, utf8proc_int32_t *);
 utf8proc_bool __wrap_utf8proc_grapheme_break_stateful(
     utf8proc_int32_t previous, utf8proc_int32_t current, utf8proc_int32_t *state)

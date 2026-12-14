@@ -158,7 +158,8 @@ test-input-profile: $(BUILD_DIR)/tests/performance/profile_input
 
 $(BUILD_DIR)/tests/performance/profile_input: INPUT_PROFILE_FLAGS = \
 	-Wl,--wrap=boxrig_screen_put_ascii_run -Wl,--wrap=boxrig_unicode_decoder_put \
-	-Wl,--wrap=boxrig_screen_put_codepoint -Wl,--wrap=utf8proc_grapheme_break_stateful \
+	-Wl,--wrap=boxrig_screen_put_codepoint -Wl,--wrap=boxrig_screen_put_encoded \
+	-Wl,--wrap=utf8proc_grapheme_break_stateful \
 	-Wl,--wrap=utf8proc_get_property -Wl,--wrap=utf8proc_charwidth
 $(BUILD_DIR)/tests/performance/profile_input_unwrapped: INPUT_PROFILE_FLAGS = -DBOXRIG_INPUT_UNWRAPPED
 

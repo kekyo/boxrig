@@ -26,7 +26,10 @@ typedef struct boxrig_unicode_cluster_analyzer {
     bool active;
 } boxrig_unicode_cluster_analyzer;
 
-typedef boxrig_status (*boxrig_unicode_emit)(void *context, int32_t codepoint);
+/* The validated UTF-8 is borrowed for this call. A replacement generated
+ * for malformed input has no corresponding source bytes. */
+typedef boxrig_status (*boxrig_unicode_emit)(
+    void *context, int32_t codepoint, const uint8_t *bytes, size_t length);
 
 size_t boxrig_utf8_scalar(const uint8_t *bytes, size_t length, int32_t *scalar);
 void boxrig_unicode_decoder_initialize(boxrig_unicode_decoder *decoder);
