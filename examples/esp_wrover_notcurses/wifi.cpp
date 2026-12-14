@@ -54,7 +54,15 @@ void setup()
 #ifdef WROVER_MEASURE_MEMORY
     lcdMemory.capture();
 #endif
-    if (vt.begin(display) != BOXRIG_STATUS_OK || timing.draw(vt) != BOXRIG_STATUS_OK) {
+    BoxrigConfig config;
+#ifdef WROVER_SMALL_QUEUES
+    config.limits.controlStringBytes = 1024;
+    config.limits.outputBytes = 4096;
+    config.limits.hyperlinkBytes = 1024;
+    config.limits.hostItems = 4;
+    config.limits.hostPayloadBytes = 1024;
+#endif
+    if (vt.begin(display, config) != BOXRIG_STATUS_OK || timing.draw(vt) != BOXRIG_STATUS_OK) {
         Serial.println("Terminal initialization failed.");
         return;
     }

@@ -21,6 +21,20 @@
  */
 using BoxrigGlyph = bool (*)(void *context, const boxrig_render_cell &cell,
     uint8_t *bits, size_t width, size_t height);
+
+/** VT capacities. Queue, control string and hyperlink limits must be positive.
+ * Capacities bound usage, they do not preallocate all storage or enable images. */
+struct BoxrigLimits {
+    size_t scrollbackRows = 0;      /**< Physical primary rows to keep above the screen. */
+    size_t controlStringBytes = 4096; /**< Maximum bytes in one control string. */
+    size_t outputBytes = 16384;     /**< Joint budget for input events and terminal replies. */
+    size_t hyperlinkBytes = 4096;   /**< Combined URI and identifier bytes for OSC 8. */
+    size_t hostItems = 16;          /**< Maximum pending host events and requests. */
+    size_t hostPayloadBytes = 4096; /**< Total bytes retained by queued host items. */
+    size_t clipboardBytes = 0;      /**< Decoded bytes per OSC 52 operation, zero disables it. */
+    size_t notificationBytes = 0;   /**< Decoded bytes per OSC 99 notification, zero disables it. */
+    size_t pendingNotifications = 0; /**< Incomplete transactions. Zero iff notificationBytes is zero. */
+};
 #endif
 
 /** Location, grid and buffer policy for one terminal on an initialized display. */
@@ -38,6 +52,7 @@ struct BoxrigConfig {
     uint16_t cellHeight = 8; /**< Positive height of one VT row in pixels. */
     BoxrigGlyph glyph = nullptr; /**< Optional provider. Unmapped glyphs use the scaled built-in font. */
     void *glyphContext = nullptr; /**< Borrowed state passed to glyph. */
+    BoxrigLimits limits; /**< History, control string and queue capacities. */
 #endif
 };
 

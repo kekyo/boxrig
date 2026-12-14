@@ -85,14 +85,16 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     settings.rows = lines;
 #if !BOXRIG_FEATURE_COMPACT_CELLS
     // Keep both screens and terminal replies, without desktop-sized queues.
-    settings.scrollback_capacity = 0;
-    settings.control_string_capacity = 4096;
-    settings.output_capacity = 16384;
-    settings.hyperlink_capacity = 4096;
-    settings.host_item_capacity = 16;
-    settings.host_payload_capacity = 4096;
-    settings.notification_capacity = settings.notification_pending_capacity = 0;
-    settings.clipboard_capacity = 0;
+    const auto &limits = config.limits;
+    settings.scrollback_capacity = limits.scrollbackRows;
+    settings.control_string_capacity = limits.controlStringBytes;
+    settings.output_capacity = limits.outputBytes;
+    settings.hyperlink_capacity = limits.hyperlinkBytes;
+    settings.host_item_capacity = limits.hostItems;
+    settings.host_payload_capacity = limits.hostPayloadBytes;
+    settings.notification_capacity = limits.notificationBytes;
+    settings.notification_pending_capacity = limits.pendingNotifications;
+    settings.clipboard_capacity = limits.clipboardBytes;
     // A desktop build of this cell renderer must not advertise image support.
     settings.graphics_storage_capacity = settings.graphics_decode_capacity = 0;
     settings.graphics_image_capacity = settings.graphics_placement_capacity = 0;

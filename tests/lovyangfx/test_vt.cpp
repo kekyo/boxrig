@@ -1,5 +1,6 @@
 /* boxrig - Under MIT. Exercise the full VT renderer against a memory LCD. */
 #include <boxrig.h>
+#include <esp_heap_caps.h>
 #include <cassert>
 #include <cstdio>
 #include <cstring>
@@ -275,8 +276,44 @@ static void test_font(bool dma)
     assert(vt.draw() == BOXRIG_STATUS_OK);
 }
 
+static void test_storage()
+{
+    lgfx::LGFXBase lcd(64, 24);
+    Boxrig vt;
+    assert(vt.begin(lcd) == BOXRIG_STATUS_OK);
+    assert(!boxrig_terminal_scrollback_capacity(vt.terminal()));
+    vt.end();
+    BoxrigConfig cfg;
+    cfg.limits.scrollbackRows = 2;
+    cfg.limits.outputBytes = 6;
+    cfg.limits.hostItems = 1;
+    cfg.limits.hostPayloadBytes = 64;
+    cfg.limits.hyperlinkBytes = 64;
+    cfg.limits.controlStringBytes = 128;
+    cfg.cellWidth = 5;
+    dmaAvailable = false;
+    assert(vt.begin(lcd, cfg) == BOXRIG_STATUS_OUT_OF_MEMORY);
+    assert(!vt.terminal() && !vt.columns() && !vt.rows());
+    dmaAvailable = true;
+    assert(vt.begin(lcd, cfg) == BOXRIG_STATUS_OK);
+    vt.print("a\r\nb\r\nc\r\nd\r\ne\r\nf");
+    assert(boxrig_terminal_scrollback_rows(vt.terminal()) == 2);
+    const uint8_t queries[] = "\033[6n\033[6n";
+    const auto used = vt.write(queries, sizeof(queries) - 1);
+    assert(used > 0 && used < sizeof(queries) - 1);
+    const uint8_t *reply;
+    assert(boxrig_terminal_output_peek(vt.terminal(), &reply) == 6);
+    assert(!memcmp(reply, "\033[3;2R", 6));
+    boxrig_terminal_output_consume(vt.terminal(), 6);
+    assert(vt.write(queries + used, sizeof(queries) - 1 - used) == sizeof(queries) - 1 - used);
+    assert(boxrig_terminal_output_peek(vt.terminal(), &reply) == 6);
+    assert(!memcmp(reply, "\033[3;2R", 6));
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+}
+
 int main()
 {
+    test_storage();
     test_font(true);
     test_font(false);
     test_rules();
