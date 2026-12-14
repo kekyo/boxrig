@@ -1,72 +1,80 @@
-/* boxrig - Under MIT. Emulate the FTDI peer, including a reply and a bad ACK. */
+/* boxrig - Under MIT. A PTY pair stands in for the two UART wires. */
 #define _DEFAULT_SOURCE
-#include "../../examples/esp_wrover_notcurses/link.h"
 #include <assert.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <pty.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
-static void receive(int fd, uint8_t *p, size_t n)
+static void transfer(int fd, uint8_t *bytes, size_t n, int sending)
 {
     while (n) {
-        ssize_t size = read(fd, p, n);
-        assert(size > 0);
-        p += size;
-        n -= (size_t)size;
+        ssize_t count = sending ? write(fd, bytes, n) : read(fd, bytes, n);
+        if (count < 0 && errno == EINTR) continue;
+        assert(count > 0);
+        bytes += count;
+        n -= (size_t)count;
     }
-}
-
-static void exercise(const char *relay, int corrupt)
-{
-    int fd, slave;
-    char port[128];
-    assert(openpty(&fd, &slave, port, NULL, NULL) == 0);
-    pid_t child = fork();
-    assert(child >= 0);
-    if (!child) {
-        close(fd);
-        close(slave);
-        execl(relay, relay, port, "--", "sh", "-ec",
-            "test \"$(stty size)\" = '30 80'; stty raw -echo; "
-            "printf '\\033[6n'; test \"$(dd bs=1 count=2 2>/dev/null)\" = OK; "
-            "printf 'a\\000b\\r\\n'", (char *)NULL);
-        _exit(127);
-    }
-    uint8_t output[32], header[BR_HEADER], sequence = 0;
-    size_t count = 0;
-    for (;;) {
-        receive(fd, header, BR_HEADER);
-        const size_t n = br_length(header);
-        assert(n <= sizeof(output) - count);
-        receive(fd, output + count, n);
-        assert(br_valid(header, output + count));
-        assert(header[3] == sequence);
-        const uint8_t kind = header[2];
-        assert(kind == (sequence ? (n ? 'D' : 'F') : 'S'));
-        count += n;
-        const size_t reply = n && count == 4 ? 2 : 0;
-        br_header(header, 'A', sequence++, (const uint8_t *)"OK", reply);
-        if (corrupt && n) header[7] ^= 1;
-        assert(write(fd, header, BR_HEADER) == BR_HEADER);
-        if (reply) assert(write(fd, "OK", 2) == 2);
-        if (kind == 'F' || (corrupt && n)) break;
-    }
-    if (!corrupt) assert(count == 9 && memcmp(output, "\033[6na\0b\r\n", count) == 0);
-    int status;
-    assert(waitpid(child, &status, 0) == child && WIFEXITED(status));
-    assert((WEXITSTATUS(status) == 0) == !corrupt);
-    close(slave);
-    close(fd);
 }
 
 int main(int argc, char **argv)
 {
+    alarm(20);
+    uint8_t data[65536], received[sizeof(data)];
+    for (size_t i = 0; i < sizeof(data); ++i) data[i] = (uint8_t)i;
+    uint8_t query[] = "\033[6n";
+    uint8_t answer[] = "\033[19;4R\x11\x13\0\r\n";
+    if (argc == 1) {
+        struct winsize size;
+        assert(ioctl(0, TIOCGWINSZ, &size) == 0);
+        assert(size.ws_col == 80 && size.ws_row == 30);
+        assert(size.ws_xpixel == 320 && size.ws_ypixel == 240);
+        transfer(1, query, sizeof(query)-1, 1);
+        transfer(0, received, sizeof(answer)-1, 0);
+        assert(!memcmp(answer, received, sizeof(answer)-1));
+        // Both ends write more than the PTY can hold. Neither direction
+        // may wait for a reply before draining the other one.
+        transfer(1, data, sizeof(data), 1);
+        transfer(0, received, sizeof(data), 0);
+        assert(!memcmp(data, received, sizeof(data)));
+        return 0;
+    }
     assert(argc == 2);
-    alarm(30);
-    exercise(argv[1], 0);
-    exercise(argv[1], 1);
-    puts("PASS relay geometry, PTY replies, binary data and rejection of a corrupt ACK");
+    int master, slave;
+    char port[128];
+    assert(openpty(&master, &slave, port, NULL, NULL) == 0);
+    pid_t child = fork();
+    assert(child >= 0);
+    if (!child) {
+        close(master);
+        close(slave);
+        execl(argv[1], argv[1], port, "--", argv[0], (char *)NULL);
+        _exit(127);
+    }
+    transfer(master, received, sizeof(query)-1, 0);
+    assert(!memcmp(query, received, sizeof(query)-1));
+    struct termios mode;
+    assert(!tcgetattr(slave, &mode) && cfgetospeed(&mode) == B2000000);
+    transfer(master, answer, sizeof(answer)-1, 1);
+    pid_t writer = fork();
+    assert(writer >= 0);
+    if (!writer) {
+        transfer(master, data, sizeof(data), 1);
+        _exit(0);
+    }
+    transfer(master, received, sizeof(data), 0);
+    assert(!memcmp(data, received, sizeof(data)));
+    int status;
+    assert(waitpid(writer, &status, 0) == writer && status == 0);
+    assert(waitpid(child, &status, 0) == child && status == 0);
+    assert(fcntl(master, F_SETFL, O_NONBLOCK) == 0);
+    assert(read(master, received, 1) == -1 && errno == EAGAIN);
+    close(slave);
+    close(master);
+    puts("PASS transparent UART and PTY, binary replies, geometry and backpressure");
 }

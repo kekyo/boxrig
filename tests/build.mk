@@ -99,6 +99,7 @@ test-lovyangfx-vt: wrover-reference $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/test
 test: test-wrover-relay
 test-wrover-relay: example-wrover-relay | $(BUILD_DIR)/tests
 	$(CC) -std=c99 -Wall -Wextra -Werror $(SANITIZERS) tests/lovyangfx/test_relay.c -lutil -o $(BUILD_DIR)/tests/wrover-relay
+	@$(BUILD_DIR)/examples/wrover-relay /nonexistent --verify 2>/dev/null; test $$? -eq 2
 	$(BUILD_DIR)/tests/wrover-relay $(BUILD_DIR)/examples/wrover-relay
 
 .PHONY: wrover-reference
