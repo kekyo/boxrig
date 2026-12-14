@@ -10,7 +10,7 @@ example=examples/esp_wrover_kit
 "${CC:-cc}" -std=c99 -Wall -Wextra -Werror -O2 tests/test_wrover_video.c -o "$root/video-check"
 
 "${CC:-cc}" -std=c99 -Wall -Wextra -Werror -c "$example/demo.c" -o "$root/demo.o"
-"${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -O2 -Iinclude -I"$example" \
+"${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -O2 -DESP_PLATFORM -Iinclude -I"$example" \
     -Itests/lovyangfx -Isrc/lovyangfx $flags tests/lovyangfx/test_demo.cpp \
     src/lovyangfx/boxrig.cpp "$root/demo.o" "$root/libboxrig.a" -o "$root/boxrig-ui"
 "$root/boxrig-ui" tests/lovyangfx/demo.rgb565 > "$root/boxrig.rgb"

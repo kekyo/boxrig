@@ -5,6 +5,9 @@
 #include <cassert>
 #include <cstdio>
 #include <cstring>
+#if defined(ESP_PLATFORM)
+#include <esp_heap_caps.h>
+#endif
 
 static lgfx::LGFXBase display(320, 240);
 static unsigned frames;
@@ -61,6 +64,14 @@ int main(int argc, char **argv)
         Boxrig terminal;
         BoxrigConfig config;
         config.dma = dma;
+#if defined(ESP_PLATFORM)
+        if (dma) {
+            dmaAvailable = false;
+            assert(terminal.begin(display, config) == BOXRIG_STATUS_OUT_OF_MEMORY);
+            assert(!terminal.terminal());
+            dmaAvailable = true;
+        }
+#endif
         std::fill(display.pixels.begin(), display.pixels.end(), 0);
         assert(terminal.begin(display, config) == BOXRIG_STATUS_OK);
         frames = 0;
