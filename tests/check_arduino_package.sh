@@ -24,6 +24,7 @@ mapfile -t sources < <(find boxrig/src -name '*.cpp')
 # Only the extracted VT package is visible while building this consumer.
 cat > vt.cpp <<'CPP'
 #include <boxrig_vt.h>
+#include "boxrig-vt/examples/BoxrigVT/SampleGlyphs.h"
 #include <cassert>
 #include <cstring>
 
@@ -39,6 +40,14 @@ int main()
     const char expected[] = "\033[1;4R\033[6;8;4t";
     assert(boxrig_terminal_output_peek(terminal.terminal(), &bytes) == sizeof(expected) - 1);
     assert(!memcmp(bytes, expected, sizeof(expected) - 1));
+    terminal.end();
+    BoxrigConfig config;
+    config.glyph = sample_glyph;
+    assert(terminal.begin(lcd, config) == BOXRIG_STATUS_OK);
+    terminal.print("\033[?25l\033[38;2;255;255;255;48;2;0;0;0me\xcc\x81字");
+    assert(terminal.draw() == BOXRIG_STATUS_OK);
+    assert(lcd.pixels[2] == 0xffff && lcd.pixels[1] == 0);
+    for (int x = 4; x < 12; ++x) assert(lcd.pixels[320 + x] == 0xffff);
 }
 CPP
 mkdir objects

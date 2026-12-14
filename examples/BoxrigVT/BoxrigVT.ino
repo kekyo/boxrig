@@ -1,5 +1,7 @@
 /* boxrig - Under MIT. VT terminal over a 115200 baud USB serial connection. */
 #include <boxrig_vt.h>
+#include <esp_timer.h>
+#include "SampleGlyphs.h"
 #include "WroverKit.h"
 
 static lgfx::LGFX_Device display;
@@ -9,9 +11,11 @@ static Boxrig terminal;
 void setup()
 {
     Serial.begin(115200);
-    if (!begin_wrover_lcd(display) || terminal.begin(display) != BOXRIG_STATUS_OK) return;
-    terminal.print("\033[38;2;30;208;160mboxrig VT\033[0m\r\n");
-    terminal.advanceTime(millis());
+    BoxrigConfig config;
+    config.glyph = sample_glyph;
+    if (!begin_wrover_lcd(display) || terminal.begin(display, config) != BOXRIG_STATUS_OK) return;
+    terminal.print("\033[38;2;30;208;160mboxrig VT\033[0m   e\xcc\x81 é 字\r\n");
+    terminal.advanceTime(esp_timer_get_time() / 1000);
     terminal.draw();
 }
 
@@ -22,11 +26,14 @@ void loop()
         delay(1000);
         return;
     }
-    while (Serial.available()) terminal.write(uint8_t(Serial.read()));
-    auto *core = terminal.terminal();
-    const uint8_t *reply;
-    const size_t count = boxrig_terminal_output_peek(core, &reply);
-    if (count) boxrig_terminal_output_consume(core, Serial.write(reply, count));
-    terminal.advanceTime(millis());
+    terminal.advanceTime(esp_timer_get_time() / 1000);
+    // Retain a byte that could not be consumed until the queues are drained.
+    static int pending = -1;
+    for (unsigned i = 0; i < 256; ++i) {
+        if (pending < 0) pending = Serial.read();
+        if (pending < 0 || !terminal.write(uint8_t(pending))) break;
+        pending = -1;
+    }
+    terminal.drainOutput(Serial);
     terminal.draw();
 }
