@@ -65,10 +65,7 @@ test: test-embedded-log
 test-wrover-lcd:
 	+sh tests/check_wrover_lcd.sh "$(MAKE)" "$(BUILD_DIR)/wrover-lcd"
 
-# Keep the desktop suite usable without the embedded toolchain.
-ifneq ($(shell command -v pio),)
 test: test-wrover-lcd
-endif
 
 .PHONY: test-encoding-sdk
 test-encoding-sdk: $(CODEGEN_DIR)/generate-config.mjs
