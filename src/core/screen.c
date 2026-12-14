@@ -414,6 +414,9 @@ static void mark_interval(boxrig_screen *screen, size_t row, size_t start, size_
 
 static void mark_cursor(boxrig_screen *screen)
 {
+    /* Hide/show marks the visible endpoint. Motion while hidden must not
+     * extend a real edit to every column the cursor happens to cross. */
+    if (!screen->cursor_visible) return;
     damage_interval(
         screen,
         screen->cursor_row,
