@@ -121,6 +121,33 @@ UIガイドは、既存の抽出器がMarkdown内のコードを取り出し、�
 既存の動画試験ではframeの順序と変化を確認します。
 静止画1枚を、ちらつきや重複確定がない証拠にはしません。
 
+## ESP-WROVER-KITで入力と描画の時間を測る
+
+[Wi-Fi版と同じ基板の準備](../platforms/wrover-notcurses.md)を済ませ、JP14とmicroSDカードを外した状態で使います。固定入力の再生には無線LANへの接続は不要です。次の例では7種類の入力をUSBで基板に送り、受信が終わってから最後のLCD転送が完了するまでの処理時間を測ります。
+
+```sh
+port=/dev/ttyUSB1
+bench=tests/performance/wrover
+make test-wrover-replay
+bash "$bench/cases.sh" build/wrover-cases
+pio run -e esp-wrover-kit-profile -t upload --upload-port "$port"
+# 2000000 bpsでREADYを確認したら、測定前にシリアルモニターを閉じる。
+bash "$bench/measure.sh" "$port" build/wrover-cases/* > build/wrover-runs.txt
+awk -f "$bench/report.awk" build/wrover-runs.txt
+```
+
+デモを加えるには、`grid.raw`、`view.raw`、`qrcode.raw`、`box.raw`、`dragon.raw`を各パートの先頭から個別に記録し、保存先のディレクトリを`cases.sh`の第2引数に指定してください。1件の上限は512 KiBです。
+
+`profile`では同じファームウェアで詳細計測を切った場合（`off`）と入れた場合（`on`）を1組として、順序を交互に入れ替えます。最初の1組を除く5組が集計対象です。表の時間はすべてマイクロ秒で表します。
+
+| 列 | 内容 |
+| --- | --- |
+| `median`、`min`、`max` | 詳細計測を切ったときの中央値、最小値、最大値 |
+| `on` | 詳細計測を入れたときの中央値 |
+| `paired_delta` | 組ごとに`on`から`off`を引いた差の中央値 |
+
+詳細計測を組み込まない場合は環境名を`esp-wrover-kit-replay`に替えてください。`mode`列が`plain`の行は初回を除く5回の集計結果です。ビルドを替えると計測を切っても所要時間が変わる場合があります。処理別の時間は原因の調査に使い、高速化の効果は`plain`同士と、通常のWi-Fi版で同じ記録を再生した結果で確かめてください。
+
 ## Windows実機を準備する
 
 Windows 11のamd64 PCと、試験で使うGPU・モニターを用意します。

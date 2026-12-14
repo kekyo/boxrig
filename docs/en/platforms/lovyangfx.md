@@ -54,6 +54,9 @@ Call `startLog(display)` in `setup()` after initializing the screen. To append a
 | `x`, `y` | 0, 0 | Pixel offset from the top left after rotation. |
 | `columns`, `rows` | 0, 0 | A zero dimension fits as many whole cells as possible in the remaining space. Partial cells are left untouched. |
 | `dma` | `true` | Use two row buffers to prepare the next rectangle during transfer. Set to `false` for synchronous transfers with one buffer. |
+| `mergeGap` | `0` | Allow 0 to 255 unchanged cells between two changes sent in one rectangle on the same row. |
+
+If columns 1 and 3 change, `mergeGap = 0` sends two rectangles. With `mergeGap = 1`, a single transfer includes column 2 as well. This can help when starting each transfer is expensive. Use `0` to minimize pixel traffic. The compact 8×13 log terminal sends 208 bytes per cell. The [4×8 VT terminal](./wrover-notcurses.md) sends 64 bytes per cell and defaults to `1`.
 
 Use a device that implements `lgfx::LGFXBase` or an allocated in-memory surface (`LGFX_Sprite`). The sketch owns the display and keeps it alive until `end()`. To change the rotation or grid size, call `end()` and create the terminal again. This resets its contents.
 

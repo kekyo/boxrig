@@ -120,6 +120,27 @@ Blinking, IME commits and cancellation, and candidate movement also require temp
 Existing video tests verify frame order and changes.
 A single still image is not evidence of an absence of flicker or duplicate commits.
 
+## Measure input and drawing on the ESP-WROVER-KIT
+
+Follow the [Wi-Fi board setup](../platforms/wrover-notcurses.md), with both JP14 jumpers and the microSD card removed. Fixed replay works offline. These commands send seven inputs over USB. Timing starts after the board receives each input and includes the last LCD transfer.
+
+```sh
+port=/dev/ttyUSB1
+bench=tests/performance/wrover
+make test-wrover-replay
+bash "$bench/cases.sh" build/wrover-cases
+pio run -e esp-wrover-kit-profile -t upload --upload-port "$port"
+# Wait for READY at 2000000 bps and close the serial monitor before measuring.
+bash "$bench/measure.sh" "$port" build/wrover-cases/* > build/wrover-runs.txt
+awk -f "$bench/report.awk" build/wrover-runs.txt
+```
+
+To add demo scenes, record `grid.raw`, `view.raw`, `qrcode.raw`, `box.raw` and `dragon.raw` separately from the start of each part. Pass their directory as the second argument to `cases.sh`. The limit is 512 KiB per replay input.
+
+The `profile` firmware pairs a run with probes disabled (`off`) and a run with probes enabled (`on`), reversing the order on each pair. The report discards the warm-up pair. It shows the median, minimum and maximum of the five remaining runs with probes disabled. The `on` column gives the median with probes enabled. The `paired_delta` column gives the median of the five individual differences, each computed as `on` minus `off`. All times are in microseconds.
+
+Use `esp-wrover-kit-replay` to omit the probes entirely. Rows with `plain` in the `mode` column summarize five runs after warm-up. Elapsed time can differ across builds even with probes disabled. Use stage timings to investigate costs. Check improvements by comparing `plain` runs and replaying the same recording on the regular Wi-Fi firmware.
+
 ## Prepare a physical Windows machine
 
 Prepare an amd64 Windows 11 PC with the GPU and monitor used for testing.
