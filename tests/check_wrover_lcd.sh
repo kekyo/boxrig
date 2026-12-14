@@ -34,4 +34,7 @@ echo "PASS ESP-WROVER-KIT colors, ASCII fallback, damage, block cursor, erase, w
 "${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -O2 -Iinclude -I"$example" \
     -Itests/lovyangfx -Isrc/lovyangfx $flags tests/lovyangfx/test_demo.cpp \
     src/lovyangfx/boxrig.cpp "$root/demo.o" "$root/libboxrig.a" -o "$root/boxrig-ui"
-"$root/boxrig-ui" < "$root/demo.rgb"
+"$root/boxrig-ui" tests/lovyangfx/demo.rgb565 > "$root/boxrig.rgb"
+"$root/video-check" < "$root/boxrig.rgb"
+cmp tests/lovyangfx/demo.rgb565 "$root/readback.log"
+echo "PASS synchronous and DMA transfers match all 54 reference screens"

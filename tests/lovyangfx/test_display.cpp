@@ -61,8 +61,42 @@ static void test_region(bool dma)
     assert(terminal.draw(&cells) == BOXRIG_STATUS_OK && cells == 2);
 }
 
+static void test_console()
+{
+    lgfx::LGFXBase display(320, 240);
+    Boxrig terminal;
+    assert(terminal.begin(display) == BOXRIG_STATUS_OK);
+    terminal.print("\033[?25l\033[91;44mW\033[0m\r\nA日B\r\nA?B");
+    assert(terminal.draw() == BOXRIG_STATUS_OK);
+    size_t ink = 0;
+    const auto *pixels = display.pixels.data();
+    for (int y = 0; y < 13; ++y) {
+        for (int x = 0; x < 8; ++x) {
+            if (pixels[y * 320 + x] == 0xf269) ++ink;
+            else assert(pixels[y * 320 + x] == 0x2399);
+        }
+    }
+    assert(ink && ink < 104);
+    assert(!memcmp(pixels + 13 * 320, pixels + 26 * 320, 13 * 320 * sizeof(*pixels)));
+    terminal.print("\033[H\033[44m\033[2K");
+    assert(terminal.draw() == BOXRIG_STATUS_OK);
+    for (unsigned i = 0; i < 13 * 320; ++i) assert(pixels[i] == 0x2399);
+    terminal.print("\033[0m\033[2J\033[3;5H\033[?25h");
+    assert(terminal.draw() == BOXRIG_STATUS_OK);
+    terminal.print("X");
+    size_t cells;
+    assert(terminal.draw(&cells) == BOXRIG_STATUS_OK && cells == 2);
+    assert(pixels[26 * 320 + 40] == 0xe73c);
+    terminal.print("\033[D");
+    assert(terminal.draw() == BOXRIG_STATUS_OK);
+    assert(!pixels[26 * 320 + 40] && pixels[26 * 320 + 32] == 0xe73c);
+    terminal.print("\033[?25l");
+    assert(terminal.draw() == BOXRIG_STATUS_OK && !pixels[26 * 320 + 32]);
+}
+
 int main()
 {
+    test_console();
     test_region(false);
     test_region(true);
     lgfx::LGFXBase small(7, 12);
