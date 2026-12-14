@@ -111,6 +111,11 @@ wrover-reference: $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CXX) -std=c++20 -O2 -Wall -Wextra -Werror -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
 		tests/lovyangfx/compare_vt.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/wrover-reference
 
+# Optional board check. Pass PORT=/dev/ttyUSB1 for the board's UART.
+.PHONY: check-wrover-uart
+check-wrover-uart: example-wrover-relay
+	sh tests/lovyangfx/check_uart.sh $(BUILD_DIR)/examples/wrover-relay "$(PORT)"
+
 # Optional camera check. Supply 320x240 RGB24 frames cropped to the LCD.
 .PHONY: check-wrover-dragon-video
 check-wrover-dragon-video: | $(BUILD_DIR)/tests
