@@ -7,16 +7,31 @@
 static lgfx::LGFX_Device display;
 static Boxrig vt;
 static std::atomic<bool> failed{false};
+#ifdef WROVER_RTSCTS
+static constexpr bool hardwareFlow = true;
+#else
+static constexpr bool hardwareFlow = false;
+#endif
 
 /** Initialize the same ILI9341 wiring as the compact serial console. */
 void setup()
 {
     // Leave headroom for bytes arriving while the display is using SPI DMA.
-    Serial.setRxBufferSize(256 * 1024);
+    Serial.setRxBufferSize(hardwareFlow ? 16 * 1024 : 256 * 1024);
     Serial.setTxBufferSize(8192);
     Serial.begin(2000000);
     Serial.setRxFIFOFull(64);
-    Serial.onReceiveError([](hardwareSerial_error_t) { failed = true; });
+    // JP14 connects ESP32 CTS (GPIO13) and RTS (GPIO15) to the FT2232HL.
+    // Interrupt at 64 bytes, then stop the sender at 96 of 128 FIFO bytes.
+    if (hardwareFlow && (!Serial.setPins(-1, -1, 13, 15) ||
+                         !Serial.setHwFlowCtrlMode(UART_HW_FLOWCTRL_CTS_RTS, 96)))
+        failed = true;
+    Serial.onReceiveError([](hardwareSerial_error_t error) {
+        // ESP-IDF holds the last burst while a full ring buffer drains.
+        // With RTS enabled this is normal. A FIFO overflow still loses data.
+        if (hardwareFlow && error == UART_BUFFER_FULL_ERROR) return;
+        failed = true;
+    });
     if (!begin_wrover_lcd(display)) return;
     if (vt.begin(display) != BOXRIG_STATUS_OK) return;
     if (vt.draw() != BOXRIG_STATUS_OK) failed = true;
