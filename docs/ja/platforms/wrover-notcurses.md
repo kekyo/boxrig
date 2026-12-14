@@ -1,6 +1,6 @@
 # ESP-WROVER-KITにnotcurses-demoを表示する
 
-Linuxで[notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/doc/man/man1/notcurses-demo.1.md)を実行し、USB経由でESP-WROVER-KITのLCDに表示できます。PCの中継プログラムは疑似端末（PTY）でデモを起動し、PTYから読んだバイト列をそのままシリアルポートに送ります。文字や制御命令を解釈してLCDに描画するのはESP32上のboxrigです。端末の機能やカーソル位置をデモが問い合わせると、ESP32の応答がそのままPTYに戻ります。
+Linuxで[notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/doc/man/man1/notcurses-demo.1.md)を実行し、USBシリアルまたはWi-Fi経由でESP-WROVER-KITのLCDに表示できます。PCの中継プログラムは疑似端末（PTY）でデモを起動し、PTYから読んだバイト列をそのままESP32に送ります。文字や制御命令を解釈してLCDに描画するのはESP32上のboxrigです。端末の機能やカーソル位置をデモが問い合わせると、ESP32の応答がそのままPTYに戻ります。
 
 文字の保持と端末の制御には、PC版と共通のUnicodeセルとVT制御を使います。表示は1文字4×8画素、80桁×30行です。通常画面と代替画面の切り替え、同期更新、256色、RGB指定に対応します。LCDの色は赤5ビット、緑6ビット、青5ビットです。
 
@@ -19,11 +19,36 @@ git submodule update --init deps/utf8proc
 make example-wrover-relay
 ```
 
-シリアルの通信速度は2 Mbpsです。データは8ビット、パリティなし、ストップビットは1ビットに設定します。中継プログラムはヘッダーや受信確認を追加しません。送信の再開と停止を指示する制御文字（XONとXOFF）も、そのまま転送します。
+中継プログラムはヘッダーや受信確認を追加しません。送信の再開と停止を指示する制御文字（XONとXOFF）も、そのまま転送します。
 
-基板のジャンパー端子JP14の接続に合わせて、次のどちらかの手順で書き込んでください。
+## Wi-Fiで接続する
 
-## JP14にジャンパーを取り付ける場合
+ESP32が使える2.4 GHzの無線LANを用意してください。PCからESP32に接続できれば、PC側は有線でも構いません。デモは認証や暗号化を行わずにTCP接続を受け付けるため、信頼できるLAN内で使ってください。標準のWi-Fi版は基板加工もSDカードも不要です。
+
+基板の電源を切ってUSBケーブルを抜き、JP14のジャンパーを2個とも外します。USBを接続し直して電源を入れ、次のコマンドで書き込みます。
+
+```sh
+pio run -e esp-wrover-kit-notcurses-wifi -t upload --upload-port "$port"
+pio device monitor --port "$port" --baud 115200
+```
+
+ENを押して離し、`Send SSID and password on two lines.` と表示されたら、ネットワーク名（SSID）とパスワードを1行ずつ送信してください。末尾はLFまたはCRLFです。ESP32は入力内容を送り返さず、[接続設定をRAMに保持](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/network/esp_wifi.html)します。再起動したときは再入力してください。
+
+接続するとUSBに中継の起動引数が表示されます。別のシェルで、次の例のアドレスを表示されたIPv4アドレスに置き換えてください。最初のコマンドで応答を確認し、次のコマンドでデモを既定の順序で実行します。
+
+```sh
+board=192.0.2.1
+make check-wrover-tcp HOST="$board"
+build/examples/wrover-relay --tcp "$board" 8023 -- notcurses-demo
+```
+
+同時に接続できるのは1台です。デモの出力と端末応答はTCPを通り、USBは設定と診断に使います。PCは既定で送信間隔を制限しません。以降のシリアル用の例で `"$port"` を `--tcp "$board" 8023` に置き換えると、Wi-Fiでも記録と再生ができます。`--rtscts` はシリアル専用です。
+
+## シリアルで接続する
+
+通信速度は2 Mbpsです。データは8ビット、パリティなし、ストップビットは1ビットに設定します。基板のジャンパー端子JP14の接続に合わせて、次のどちらかの手順で書き込んでください。
+
+### JP14にジャンパーを取り付ける場合
 
 ESP-WROVER-KIT v4.1では、送受信のほかにRTSとCTSの信号線を使えます。ESP32の受信が追いつかない間はPCからの送信が止まり、空きができると再開します。これがハードウェアフロー制御です。
 
@@ -43,7 +68,7 @@ pio run -e esp-wrover-kit-notcurses-rtscts -t upload --upload-port "$port"
 
 `--rtscts`を指定すると、PC側で送信間隔を固定せずに転送します。以降のデモ、記録、再生の例でも`"$port"`の直後に`--rtscts`を付けてください。
 
-## JP14を接続しない場合
+### JP14を接続しない場合
 
 標準配線のまま使う場合は、次のコマンドで書き込みます。
 
@@ -69,7 +94,7 @@ pio run -e esp-wrover-kit-notcurses -t upload --upload-port "$port"
 
 中継を終了しても、ESP32には画面やカーソル位置が残ります。最初からやり直すときは、中継を終了してからENを押してください。
 
-どちらの構成でも`--rate`で1秒あたりの送信量を1から200,000バイトの範囲で指定できます。`--rate 0`は送信間隔の調整を解除する指定です。受信あふれなどでLCDに`Terminal error`と表示されたら、中継を止めて基板をリセットしてください。次の例では送信量を毎秒40,000バイトに減らしています。
+各構成で`--rate`を使うと、1秒あたりの送信量を1から200,000バイトの範囲で指定できます。`--rate 0`は送信間隔の調整を解除する指定です。受信あふれなどでLCDに`Terminal error`と表示されたら、中継を止めて基板をリセットしてください。次の例では送信量を毎秒40,000バイトに減らしています。
 
 ```sh
 "$relay" "$port" --rate 40000 -- notcurses-demo -c d
@@ -86,7 +111,7 @@ pio run -e esp-wrover-kit-notcurses -t upload --upload-port "$port"
 
 中継を起動する前に、シリアルポートから7行14桁目に`ABCDE`を書き込みます。ESP32が返すカーソル位置は7行19桁、文字の大きさは4×8画素、画面は320×240画素です。次に中継を起動してカーソル位置だけを問い合わせます。新しく起動したプログラムにも7行19桁と返れば、この確認は成功です。
 
-JP14を接続した場合は、続けて書き込み位置を変えながらカーソル位置を8,192回問い合わせます。応答の内容と順序がすべて一致すると`PASS`と表示します。
+JP14を接続した場合とWi-Fi版の試験では、続けて書き込み位置を変えながらカーソル位置を8,192回問い合わせます。各構成で、未収録の文字や結合文字を含む3種類の文字列も送ります。応答の内容と順序がすべて一致すれば成功です。
 
 ## PC版と端末の応答を比較する
 
@@ -110,9 +135,36 @@ build/tests/wrover-reference dragon.bin dragon.replies
 "$relay" "$port" --replay dragon.bin
 ```
 
+## Wi-Fiで内蔵microSDの読み出しを測る場合
+
+この試験はオプションです。[ESP-WROVER-KIT v4.1の配線](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html#allocation-of-esp32-pins)で、抵抗R167を外してカード検出線をGPIO21から切り離した基板を対象にしています。未加工の基板ではスロットを空にし、標準のWi-Fi版を使ってください。
+
+JP14のジャンパーは2個とも外し、JTAGを使わず、搭載モジュールに応じて[GPIO12とGPIO13のプルアップ条件](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/peripherals/sd_pullup_requirements.html)を確認してください。この例ではeFuseを変更しません。
+
+次のコマンドで4 MiBの測定ファイルを作ります。`build/tests/BOXRIG.BIN` をFAT形式のカードのルートにコピーしてください。基板の電源を切った状態でカードを挿入します。
+
+```sh
+make wrover-sd-sample
+```
+
+まず[SDMMCの4ビット転送](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/peripherals/sdmmc_host.html)の上限を20 MHzに設定した構成から始めてください。電源を入れて書き込み、標準のWi-Fi版と同じ手順で接続します。USBのモニターを開いたまま、別のシェルで `grid` を実行してください。
+
+```sh
+pio run -e esp-wrover-kit-notcurses-wifi-sd20 -t upload --upload-port "$port"
+pio device monitor --port "$port" --baud 115200
+```
+
+```sh
+build/examples/wrover-relay --tcp "$board" 8023 -- notcurses-demo -c g
+```
+
+USBにカードの識別名、転送幅、設定上限、ドライバーが選んだクロック（`selected_khz`）が表示されます。TCP受信と交互に行う測定は2種類です。最初は4 KiBずつ1,024回の連続読み出し、次は異なる位置から8バイトずつ4,096回の読み出しです。読み出した内容がすべて一致すると、各方式の実効速度、平均と最長の待ち時間、`SD PASS errors=0` が表示されます。入力が短ければ続けてデモを実行してください。再測定には再起動が必要です。
+
+20 MHzで成功した後、対応カードでは環境名を `esp-wrover-kit-notcurses-wifi-sd40` に替えて同じ測定を行えます。上限を40 MHzにしても、選択されるクロックはカードに依存します。デモは測定ファイルを読み取り専用で開き、カードをフォーマットしません。
+
 ## 表示範囲
 
-用意した字形はASCII、罫線、ブロック文字、点字パターンです。収録していない文字は`?`に置き換え、全角文字の列幅は維持します。日本語の字形、絵文字、複雑な文字の組版、Kitty画像には対応していません。画像を使うデモの表示はプログラム側の代替表現に依存します。
+用意した字形はASCII、罫線、ブロック文字、点字パターンです。ASCIIでは太字と斜体を併用できます。収録していない文字は`?`に置き換え、全角文字の列幅は維持します。SD測定版も内蔵フォントは同じです。日本語の字形、絵文字、複雑な文字の組版、Kitty画像には対応していません。画像を使うデモの表示はプログラム側の代替表現に依存します。
 
 このサンプルは表示と端末応答を扱います。PCのキーボード入力は転送しません。通常のテキストでは、[PTYの設定](https://man7.org/linux/man-pages/man3/termios.3.html)に従って改行時に行頭に戻ります。バイナリーデータを送る場合は、起動したプログラムでPTYをrawモードに切り替えてください。
 
