@@ -135,6 +135,7 @@ boxrig_status boxrig_encoding_send(boxrig_terminal *t, const uint8_t *bytes,
     segment->bytes = output.bytes;
     segment->offset = 0;
     segment->length = output.prefix + written;
+    segment->spare = output.allocated - segment->length;
     segment->kind = BOXRIG_OUTPUT_SEGMENT_DATA;
     t->output_tail = segment;
     t->output_usage += prefix + written;

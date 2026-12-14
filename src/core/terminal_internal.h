@@ -149,6 +149,7 @@ typedef struct boxrig_output_segment {
     uint8_t *bytes;
     size_t length;
     size_t offset;
+    size_t spare; /* Unused bytes after length, never counted as pending output. */
     size_t reservation;
     uint64_t request_id;
     uint8_t clipboard_selectors[12];
