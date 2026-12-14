@@ -35,31 +35,6 @@ static boxrig_status advance_time(Boxrig &vt, DisplayTiming &timing)
 }
 
 template<typename Output>
-static boxrig_status drain_output(boxrig_terminal *terminal, Output &wire, boxrig_status status)
-{
-    // Retry a blocked feed only if we freed space in a core queue.
-    boxrig_host_item item;
-    while (boxrig_terminal_host_item_peek(terminal, &item)) {
-        const auto id = item.request_id;
-        boxrig_terminal_host_item_consume(terminal);
-        status = BOXRIG_STATUS_OK;
-        if (id) {
-            status = boxrig_terminal_complete_host_request(terminal, id,
-                BOXRIG_HOST_REQUEST_UNAVAILABLE, nullptr, 0);
-            if (status != BOXRIG_STATUS_OK) return status;
-        }
-    }
-    const uint8_t *reply;
-    while (const auto n = boxrig_terminal_output_peek(terminal, &reply)) {
-        const auto written = wire.write(reply, n);
-        if (!written) return BOXRIG_STATUS_WOULD_BLOCK;
-        boxrig_terminal_output_consume(terminal, written);
-        status = BOXRIG_STATUS_OK;
-    }
-    return status;
-}
-
-template<typename Output>
 static boxrig_status feed_terminal(Boxrig &vt, Output &wire, DisplayTiming &timing,
                                    const uint8_t *bytes, size_t length, size_t waiting)
 {
@@ -72,7 +47,11 @@ static boxrig_status feed_terminal(Boxrig &vt, Output &wire, DisplayTiming &timi
         bytes += used;
         length -= used;
         if (status != BOXRIG_STATUS_OK && status != BOXRIG_STATUS_WOULD_BLOCK) return status;
-        status = drain_output(terminal, wire, status);
+        // Retry a blocked feed only if we freed space in a core queue.
+        bool progress;
+        const auto drained = vt.drainOutput(wire, &progress);
+        if (drained != BOXRIG_STATUS_OK) return drained;
+        if (progress) status = BOXRIG_STATUS_OK;
         if (status != BOXRIG_STATUS_OK) return status;
         if (ended) {
             // A completed batch is the only opportunity to present this

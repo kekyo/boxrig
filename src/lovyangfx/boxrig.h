@@ -22,6 +22,15 @@
 using BoxrigGlyph = bool (*)(void *context, const boxrig_render_cell &cell,
     uint8_t *bits, size_t width, size_t height);
 
+/**
+ * Observe events and requests during drainOutput().
+ * @param context Borrowed application state, kept alive until end().
+ * @param item View valid only until this callback returns.
+ * @remarks Copy needed data. Do not modify the terminal or complete requests.
+ * The UI resolves every nonzero request_id as unavailable after observation.
+ */
+using BoxrigHostObserver = void (*)(void *context, const boxrig_host_item &item);
+
 /** VT capacities. Queue, control string and hyperlink limits must be positive.
  * Capacities bound usage, they do not preallocate all storage or enable images. */
 struct BoxrigLimits {
@@ -53,6 +62,8 @@ struct BoxrigConfig {
     BoxrigGlyph glyph = nullptr; /**< Optional provider. Unmapped glyphs use the scaled built-in font. */
     void *glyphContext = nullptr; /**< Borrowed state passed to glyph. */
     BoxrigLimits limits; /**< History, control string and queue capacities. */
+    BoxrigHostObserver hostObserver = nullptr; /**< Optional observer for queued host items. */
+    void *hostContext = nullptr; /**< Borrowed state passed to hostObserver. */
 #endif
 };
 
@@ -183,7 +194,7 @@ public:
     boxrig_status sendPointer(int32_t x, int32_t y, boxrig_mouse_event event);
 
     /**
-     * Deliver queued terminal replies and input events in order.
+     * Dispatch host items, then deliver queued terminal replies and input events in order.
      * @tparam Output Stream with write(const uint8_t *, size_t) returning the accepted count.
      * @param wire Destination borrowed for this call.
      * @param progress Optional indication that queue space was released.
@@ -194,6 +205,8 @@ public:
     boxrig_status drainOutput(Output &wire, bool *progress = nullptr) {
         if (progress) *progress = false;
         if (!terminal_) return BOXRIG_STATUS_INVALID_ARGUMENT;
+        const auto hostStatus = dispatchHost(progress);
+        if (hostStatus != BOXRIG_STATUS_OK) return hostStatus;
         const uint8_t *data;
         while (const auto length = boxrig_terminal_output_peek(terminal_, &data)) {
             const size_t count = wire.write(data, length);
@@ -237,6 +250,9 @@ private:
         uint8_t blink : 2;
     };
     size_t drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, uint16_t *&pixels);
+    boxrig_status dispatchHost(bool *progress);
+    BoxrigHostObserver hostObserver_ = nullptr;
+    void *hostContext_ = nullptr;
     BoxrigGlyph glyph_ = nullptr;
     void *glyphContext_ = nullptr;
     uint8_t *glyphBits_ = nullptr, *glyphBlink_ = nullptr;

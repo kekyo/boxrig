@@ -116,6 +116,8 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     revision_ = 0;
     glyph_ = config.glyph;
     glyphContext_ = config.glyphContext;
+    hostObserver_ = config.hostObserver;
+    hostContext_ = config.hostContext;
     if (glyph_ || width_ != cellWidth || height_ != cellHeight) {
         glyphBits_ = static_cast<uint8_t *>(malloc(2 * width_ * height_));
         glyphBlink_ = static_cast<uint8_t *>(calloc(lines * cols, 1));
@@ -163,6 +165,8 @@ void Boxrig::end()
     glyphBits_ = glyphBlink_ = nullptr;
     glyph_ = nullptr;
     glyphContext_ = nullptr;
+    hostObserver_ = nullptr;
+    hostContext_ = nullptr;
 #endif
     free(cache_);
     free(pixels_);
@@ -187,6 +191,24 @@ size_t Boxrig::write(const uint8_t *data, size_t length)
 }
 
 #if !BOXRIG_FEATURE_COMPACT_CELLS
+boxrig_status Boxrig::dispatchHost(bool *progress)
+{
+    boxrig_host_item item;
+    while (boxrig_terminal_host_item_peek(terminal_, &item)) {
+        if (hostObserver_) hostObserver_(hostContext_, item);
+        const auto id = item.request_id;
+        auto status = boxrig_terminal_host_item_consume(terminal_);
+        if (status != BOXRIG_STATUS_OK) return status;
+        if (progress) *progress = true;
+        if (id) {
+            status = boxrig_terminal_complete_host_request(terminal_, id,
+                BOXRIG_HOST_REQUEST_UNAVAILABLE, nullptr, 0);
+            if (status != BOXRIG_STATUS_OK) return status;
+        }
+    }
+    return BOXRIG_STATUS_OK;
+}
+
 boxrig_status Boxrig::sendPointer(int32_t x, int32_t y, boxrig_mouse_event event)
 {
     if (!terminal_ || x < x_ || y < y_) return BOXRIG_STATUS_INVALID_ARGUMENT;

@@ -58,8 +58,56 @@ static void test_inputs()
     assert(wire.bytes == "\033[A\033[1;1R\033[27u\033[200~ab\033[201~\033[I\033[<0;8;3M\033[<0;7;13M");
 }
 
+static void observe(void *context, const boxrig_host_item &item)
+{
+    auto &record = *static_cast<std::string *>(context);
+    if (item.type == BOXRIG_HOST_ITEM_BELL) record += '!';
+    if (item.type == BOXRIG_HOST_ITEM_TITLE || item.type == BOXRIG_HOST_ITEM_WORKING_DIRECTORY)
+        record.append(reinterpret_cast<const char *>(item.payload), item.payload_length);
+    if (item.type == BOXRIG_HOST_ITEM_GRID_RESIZE) {
+        assert(!item.request_id && item.grid_resize.rows.cells == 12 && item.grid_resize.columns.cells == 32);
+        record += '#';
+    }
+    if (item.request_id) {
+        assert(item.type == BOXRIG_HOST_ITEM_CLIPBOARD_READ);
+        record += '?';
+    }
+}
+
+static void test_host(bool listen)
+{
+    lgfx::LGFXBase screen(64, 24);
+    Boxrig vt;
+    Wire wire;
+    BoxrigConfig cfg;
+    std::string record;
+    cfg.limits.hostItems = 1;
+    cfg.hostObserver = listen ? observe : nullptr;
+    cfg.hostContext = &record;
+    DisplayTiming timing{[] { return uint64_t(50); }, 0};
+    const uint8_t events[] = "\a\033]0;A\a\033]1;B\a\033]2;C\a\033]7;file:///tmp\a\033[8;12;32t"
+        "\033]8;;https://example.org\aX\033]8;;\a\033]52;c;?\a\033[6n";
+    for (bool clipboard : {false, true}) {
+        cfg.limits.clipboardBytes = clipboard ? 64 : 0;
+        assert(vt.begin(screen, cfg) == BOXRIG_STATUS_OK);
+        record.clear();
+        wire.bytes.clear();
+        assert(feed_terminal(vt, wire, timing, events, sizeof(events) - 1, 0) == BOXRIG_STATUS_OK);
+        assert(vt.rows() == 3 && vt.columns() == 16);
+        assert(record == (listen ? (clipboard ? "!ABCfile:///tmp#?" : "!ABCfile:///tmp#") : ""));
+        // Disabled reads and unavailable requests both return an empty OSC 52 response.
+        assert(wire.bytes == "\033]52;c;\a\033[1;2R");
+        boxrig_cell_view cell;
+        assert(boxrig_terminal_get_cell(vt.terminal(), 0, 0, &cell) == BOXRIG_STATUS_OK);
+        assert(std::string(cell.hyperlink_uri, cell.hyperlink_uri_length) == "https://example.org");
+        vt.end();
+    }
+}
+
 int main()
 {
+    test_host(true);
+    test_host(false);
     test_inputs();
     lgfx::LGFXBase screen(320, 240);
     Boxrig vt;
