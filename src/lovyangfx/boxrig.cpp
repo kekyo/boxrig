@@ -166,16 +166,38 @@ void Boxrig::send(size_t row, size_t start, size_t end, uint16_t *&pixels)
         const auto fg = palette[(cell >> 8) & 15];
         const auto bg = palette[cell >> 12];
         const auto *glyph = glyphs[(cell & 255) - ' '];
-#endif
         for (int y = 0; y < cellHeight; ++y) {
             auto *dst = pixels + y * width + (column - start) * cellWidth;
             for (int x = 0; x < cellWidth; ++x)
-#if BOXRIG_FEATURE_COMPACT_CELLS
                 dst[x] = (glyph[y] & (1u << x)) ? fg : bg;
-#else
-                dst[x] = (cell.mask & (0x80000000u >> (y * cellWidth + x))) ? cell.foreground : cell.background;
-#endif
         }
+#else
+        auto *dst = pixels + (column - start) * cellWidth;
+        const auto fg = cell.foreground;
+        const auto bg = cell.background;
+        const uint32_t ink = fg * 0x10001u, paper = bg * 0x10001u;
+        if ((cell.mask == 0 || cell.mask == UINT32_MAX ||
+             cell.mask == 0xffff0000 || cell.mask == 0xffff) || fg == bg) {
+            // Each half of a block glyph is a solid rectangle.
+            for (int half = 0; half < 2; ++half) {
+                const auto pair = (cell.mask & (0x80000000u >> (16 * half))) ? ink : paper;
+                for (int y = 0; y < 4; ++y) {
+                    auto *line = dst + (4 * half + y) * width;
+                    memcpy(line, &pair, sizeof(pair));
+                    memcpy(line + 2, &pair, sizeof(pair));
+                }
+            }
+        } else {
+            // Two adjacent RGB565 pixels per lookup, preserving wire byte order.
+            const uint16_t pairs[4][2] = {{bg, bg}, {bg, fg}, {fg, bg}, {fg, fg}};
+            auto mask = cell.mask;
+            for (int y = 0; y < cellHeight; ++y, mask <<= 4) {
+                auto *line = dst + y * width;
+                memcpy(line, pairs[mask >> 30], 4);
+                memcpy(line + 2, pairs[(mask >> 28) & 3], 4);
+            }
+        }
+#endif
     }
 
     const auto left = x_ + start * cellWidth;

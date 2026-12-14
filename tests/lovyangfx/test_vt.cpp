@@ -3,9 +3,60 @@
 #include <cassert>
 #include <cstdio>
 #include <cstring>
+extern "C" {
+#include "../../src/ui/glyph_fit.h"
+}
+
+// Check every block against the UI's shared rounding rules and every dot
+// against the documented left/right Braille ordering, including offset grids.
+static void test_tiles(bool dma)
+{
+    lgfx::LGFXBase lcd(75, 149);
+    Boxrig vt;
+    BoxrigConfig config;
+    config.x = 3;
+    config.y = 2;
+    config.columns = 16;
+    config.rows = 18;
+    config.dma = dma;
+    assert(vt.begin(lcd, config) == BOXRIG_STATUS_OK);
+    vt.print("\033[?25l\033[38;2;255;255;255;48;2;0;0;0m");
+    for (unsigned i = 0; i < 288; ++i) {
+        const unsigned c = i < 32 ? 0x2580 + i : 0x2800 + i - 32;
+        const uint8_t text[] = {0xe2, uint8_t(0x80 | ((c >> 6) & 63)), uint8_t(0x80 | (c & 63))};
+        assert(vt.write(text, 3) == 3);
+    }
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    for (unsigned i = 0; i < 288; ++i) {
+        boxrig_ui_block_rectangle rects[3];
+        const auto n = boxrig_ui_block_glyph_rectangles(0x2580 + i, 4, 8, rects);
+        for (unsigned y = 0; y < 8; ++y) {
+            for (unsigned x = 0; x < 4; ++x) {
+                bool ink = false;
+                if (i >= 32) {
+                    const unsigned dots[] = {1, 8, 2, 16, 4, 32, 64, 128};
+                    ink = ((i - 32) & dots[y / 2 * 2 + x / 2]) != 0;
+                } else if (i >= 17 && i <= 19) {
+                    const unsigned shades[] = {0x82, 0xa5, 0x7d};
+                    ink = (shades[i - 17] & (0x80u >> (4 * (y % 2) + x))) != 0;
+                } else {
+                    for (size_t j = 0; j < n; ++j) {
+                        const auto &r = rects[j];
+                        if (x - r.x < r.width && y - r.y < r.height) ink = true;
+                    }
+                }
+                const auto offset = (2 + 8 * (i / 16) + y) * 75 + 3 + 4 * (i % 16) + x;
+                assert(lcd.pixels[offset] == (ink ? 0xffff : 0));
+            }
+        }
+    }
+    assert(lcd.pixels.front() == 0x1234 && lcd.pixels.back() == 0x1234);
+}
 
 int main()
 {
+    test_tiles(true);
+    test_tiles(false);
     lgfx::LGFXBase lcd(320, 240);
     Boxrig vt;
     assert(vt.begin(lcd) == BOXRIG_STATUS_OK);
