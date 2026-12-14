@@ -1,11 +1,11 @@
-name=boxrig
+name={{name}}
 version={{version}}
 author=Kouji Matsui
 maintainer=Kouji Matsui
-sentence=Display a compact ANSI log terminal on a LovyanGFX screen.
-paragraph=Write UTF-8 logs through Arduino Print and draw a 16-color ASCII grid with incremental RGB565 updates and optional DMA. The sketch configures the display.
+sentence={{description}}
+paragraph={{details}}
 category=Display
 url=https://github.com/kekyo/boxrig
 architectures=*
 depends=LovyanGFX (>=1.3.1)
-includes=boxrig.h
+includes={{header}}

@@ -1,7 +1,7 @@
 {
-  "name": "boxrig",
+  "name": "{{name}}",
   "version": "{{version}}",
-  "description": "Compact 16-color ANSI log terminal UI for Arduino Print and LovyanGFX displays.",
+  "description": "{{description}}",
   "keywords": ["terminal", "ansi", "display", "lovyangfx"],
   "repository": {
     "type": "git",
@@ -12,7 +12,7 @@
   "homepage": "https://github.com/kekyo/boxrig",
   "frameworks": "arduino",
   "platforms": "*",
-  "headers": ["boxrig.h"],
+  "headers": ["{{header}}"],
   "dependencies": {
     "lovyan03/LovyanGFX": ">=1.3.1"
   }
