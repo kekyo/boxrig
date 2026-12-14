@@ -2716,6 +2716,7 @@ static void place_cluster(
         screen->active->output_origin_column = screen->cursor_column;
     }
     cell = cell_at(screen, screen->cursor_row, screen->cursor_column);
+    bool text_changed = true;
     if (screen->insert_mode) {
         boxrig_screen_insert_cells(
             screen,
@@ -2732,6 +2733,12 @@ static void place_cluster(
             screen->cursor_row,
             screen->cursor_column,
             screen->cursor_column + column_width);
+    } else if (!screen->active->text_fragments[screen->cursor_row].needs_sync &&
+               cell->text_length == prepared->text_length && cell->text_length) {
+        /* Repainting an existing glyph can change its style and link without
+         * changing the projected line. Compare only until the first edit. */
+        text_changed = memcmp(boxrig_cell_text(cell), boxrig_cell_text(prepared),
+                              cell->text_length) != 0;
     }
     move_cell(screen->owner, cell, prepared);
     for (column = 1; column < column_width; column++) {
@@ -2754,7 +2761,8 @@ static void place_cluster(
             cell->text_length,
             cell->column_width);
     }
-    mark_interval(
+    if (text_changed) mark_text(screen, screen->cursor_row);
+    damage_interval(
         screen,
         screen->cursor_row,
         screen->cursor_column,
@@ -3012,9 +3020,13 @@ size_t boxrig_screen_put_ascii_run(
         set_blank(screen->owner, &row_cells[end], screen->style);
         dirty_end = end + 1;
     }
+    bool text_changed = dirty_start != start || dirty_end != end ||
+        screen->active->text_fragments[row].needs_sync;
     for (size_t index = 0; index < count; index++) {
         boxrig_cell *cell = &row_cells[start + index];
 
+        if (!text_changed && (cell->text_length != 1 || cell->column_width != 1 ||
+            (uint8_t)boxrig_cell_text(cell)[0] != bytes[index])) text_changed = true;
         set_blank(screen->owner, cell, screen->style);
         cell->text_storage.bytes[0] = (char)bytes[index];
         cell->text_length = 1;
@@ -3022,7 +3034,8 @@ size_t boxrig_screen_put_ascii_run(
         retain_cell_hyperlink(screen->owner, cell->hyperlink_handle);
         cell->style = screen->style;
     }
-    mark_interval(screen, row, dirty_start, dirty_end);
+    if (text_changed) mark_text(screen, row);
+    damage_interval(screen, row, dirty_start, dirty_end);
     screen->grapheme_row = row;
     screen->grapheme_column = end - 1;
     screen->grapheme_buffer = screen->active;

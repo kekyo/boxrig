@@ -415,7 +415,8 @@ static bool test_visual_updates_preserve_text(void)
     CHECK(feed_and_check(terminal, "abcdef"));
     const uint64_t revision = boxrig_terminal_text_revision(terminal);
     const char *commands[] = {"\033[3;2H", "\033[?25l", "\033]4;1;#123456\007",
-        "\033]10;#abcdef\007", "\033[?5h", "\033[?25h"};
+        "\033]10;#abcdef\007", "\033[?5h", "\033[?25h",
+        "\033[H\033[31mabcdef", "\033[H\033[38;2;4;5;6ma"};
     for (size_t i = 0; i < sizeof(commands) / sizeof(*commands); ++i) {
         boxrig_dirty dirty;
         while (boxrig_terminal_take_dirty(terminal, &dirty)) {}
@@ -430,6 +431,10 @@ static bool test_visual_updates_preserve_text(void)
         boxrig_text_workload_counters_read(&work);
         CHECK(work.synced_fragments == 0 && work.visited_cells == 0);
     }
+    boxrig_cell_view cell;
+    CHECK(boxrig_terminal_get_cell(terminal, 0, 0, &cell) == BOXRIG_STATUS_OK);
+    CHECK(cell.foreground.kind == BOXRIG_COLOR_RGB && cell.foreground.red == 4);
+    CHECK(check_against_full_sync(terminal));
     /* A hard break must still split an earlier soft wrap. */
     CHECK(feed_and_check(terminal, "\033[H\n"));
     CHECK(boxrig_terminal_text_revision(terminal) != revision);

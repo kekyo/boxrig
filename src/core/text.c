@@ -609,16 +609,15 @@ static boxrig_text_line_metrics measure_logical_line(
             (fragment_index - line_start) * screen->columns;
         size_t column;
 
+        /* The history decoder's borrowed row stays valid until the next
+         * lookup. The projection below only reads this one fragment. */
+        const boxrig_cell *cells = document_cell(screen, text_screen, fragment_index, 0);
+        text_workload_visit_cells(screen->columns);
         for (column = 0; column < screen->columns; column++) {
-            const boxrig_cell *cell = document_cell(
-                screen,
-                text_screen,
-                fragment_index,
-                column);
+            const boxrig_cell *cell = &cells[column];
             size_t logical_column;
             size_t width;
 
-            text_workload_visit_cells(1);
             if (cell->continuation || cell->text_length == 0) {
                 continue;
             }
