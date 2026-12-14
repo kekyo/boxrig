@@ -9,6 +9,10 @@
 #include <freertos/event_groups.h>
 #include <cstdio>
 
+#ifndef CONFIG_LWIP_SO_RCVBUF
+#error "Enable CONFIG_LWIP_SO_RCVBUF for FIONREAD in the TCP example"
+#endif
+
 static lgfx::LGFX_Device display;
 static Boxrig vt;
 static EventGroupHandle_t network;
