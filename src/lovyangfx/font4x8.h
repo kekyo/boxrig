@@ -75,7 +75,16 @@ static uint32_t tinyGlyph(const boxrig_cell_view &cell)
     const auto *bytes = reinterpret_cast<const uint8_t *>(cell.text);
     int32_t c = bytes[0];
     if (c >= 128 && utf8proc_iterate(bytes, cell.text_length, &c) < 0) c = '?';
-    if (c >= ' ' && c <= '~') return tinyAscii[c - ' '];
+    if (c >= ' ' && c <= '~') {
+        auto mask = tinyAscii[c - ' '];
+        // The fourth column is spare in the 3-pixel ASCII strokes. Shift
+        // the top half for italic, then widen within each 4-bit scan line.
+        if (cell.attributes & BOXRIG_CELL_ITALIC)
+            mask = ((mask >> 1) & 0x77770000u) | (mask & 0xffffu);
+        if (cell.attributes & BOXRIG_CELL_BOLD)
+            mask |= (mask >> 1) & 0x77777777u;
+        return mask;
+    }
     if (c == 0xa0) return 0;
     if (c >= 0x2500 && c <= 0x257f) return tinyRule(c - 0x2500);
     if (c >= 0x2800 && c <= 0x28ff) {

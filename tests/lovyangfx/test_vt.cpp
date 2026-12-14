@@ -33,6 +33,30 @@ int main()
         }
     assert(pixel(16,3) == 0xf800 && pixel(19,3) == 0xf800);
     assert(lcd.getSwapBytes() && !lcd.active);
+    // Only the attributes of the same ASCII letter change. The top of
+    // italic A leans right, the base stays put, and bold thickens strokes.
+    vt.print("\033[H\033[0;38;2;255;255;255;48;2;0;0;0mA ─▀");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    const auto normal = lcd.pixels;
+    const auto stroke = [&](int y) {
+        unsigned bits = 0;
+        for (int x = 0; x < 4; ++x) bits = 2 * bits + (pixel(x, y) == 0xffff);
+        return bits;
+    };
+    assert(stroke(2) == 10 && stroke(5) == 10);
+    vt.print("\033[H\033[1mA");
+    assert(vt.draw(&changed) == BOXRIG_STATUS_OK && changed == 1);
+    assert(stroke(2) == 15 && stroke(5) == 15);
+    vt.print("\033[H\033[22;3mA");
+    assert(vt.draw(&changed) == BOXRIG_STATUS_OK && changed == 1);
+    assert(stroke(2) == 5 && stroke(5) == 10);
+    vt.print("\033[H\033[1mA ─▀");
+    assert(vt.draw(&changed) == BOXRIG_STATUS_OK && changed == 1);
+    assert(stroke(2) == 7 && stroke(5) == 15);
+    vt.print("\033[H\033[4;7mA");
+    assert(vt.draw() == BOXRIG_STATUS_OK && stroke(2) == 8 && stroke(7) == 0);
+    vt.print("\033[H\033[22;23;24;27mA");
+    assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels == normal);
     vt.print("\033[?1049h\033[H\033[0mHello\033[6n\033[16t\033[14t");
     const uint8_t *reply;
     const char expected[] = "\033[1;6R\033[6;8;4t\033[4;240;320t";
