@@ -1,4 +1,4 @@
-/* boxrig - Under MIT. A serial display has no clipboard or desktop host. */
+/* boxrig - Under MIT. The UART and TCP displays have no clipboard or desktop host. */
 #pragma once
 #include <boxrig.h>
 #include <cstring>

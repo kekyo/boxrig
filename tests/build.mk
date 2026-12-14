@@ -94,6 +94,9 @@ test-lovyangfx-vt: wrover-reference $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/test
 	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
 		tests/lovyangfx/test_link.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-link
 	$(BUILD_DIR)/tests/lovyangfx-link
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
+		tests/lovyangfx/test_tcp.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-tcp
+	$(BUILD_DIR)/tests/lovyangfx-tcp
 	printf '\033c\033[7;14HABCDE\033[6n\033[16t\033[14t' > $(BUILD_DIR)/tests/wrover-input
 	printf '\033[7;19R\033[6;8;4t\033[4;240;320t' > $(BUILD_DIR)/tests/wrover-replies
 	$(BUILD_DIR)/tests/wrover-reference $(BUILD_DIR)/tests/wrover-input $(BUILD_DIR)/tests/wrover-replies
@@ -117,6 +120,9 @@ check-wrover-uart: example-wrover-relay
 	sh tests/lovyangfx/check_uart.sh $(BUILD_DIR)/examples/wrover-relay "$(PORT)"
 check-wrover-uart-rtscts: example-wrover-relay
 	sh tests/lovyangfx/check_uart.sh $(BUILD_DIR)/examples/wrover-relay "$(PORT)" --rtscts
+.PHONY: check-wrover-tcp
+check-wrover-tcp: example-wrover-relay
+	bash tests/lovyangfx/check_uart.sh $(BUILD_DIR)/examples/wrover-relay --tcp "$(HOST)" 8023
 
 # Optional camera check. Supply 320x240 RGB24 frames cropped to the LCD.
 .PHONY: check-wrover-dragon-video
