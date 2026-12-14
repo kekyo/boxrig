@@ -141,6 +141,23 @@ The `profile` firmware pairs a run with probes disabled (`off`) and a run with p
 
 Use `esp-wrover-kit-replay` to omit the probes entirely. Rows with `plain` in the `mode` column summarize five runs after warm-up. Elapsed time can differ across builds even with probes disabled. Use stage timings to investigate costs. Check improvements by comparing `plain` runs and replaying the same recording on the regular Wi-Fi firmware.
 
+### Compare fixed inputs
+
+We compared `35da31a` with `3ff8c63` on an ESP-WROVER-KIT at 80 columns by 30 rows with a 40 MHz LCD write clock. Both versions consumed identical bytes in chunks of 4,096. The table shows median `plain` times for the opening of each demo, excluding USB transfer time.
+
+| Input | Bytes | Before (ms) | After (ms) | Time saved |
+| --- | ---: | ---: | ---: | ---: |
+| `grid` | 242,571 | 358.438 | 302.987 | 15.5% |
+| `view` | 231,473 | 581.666 | 409.423 | 29.6% |
+| `qrcode` | 204,042 | 674.084 | 601.843 | 10.7% |
+| `box` | 239,932 | 505.192 | 452.569 | 10.4% |
+| `dragon` | 154,701 | 1,125.119 | 653.434 | 41.9% |
+| Sum of medians | 1,072,719 | 3,244.499 | 2,420.256 | 25.4% |
+
+With probes enabled, the renderer examined 90,507 cells across the five inputs, down from 159,146. Both versions sent 39,052 cells in 1,724 rectangles. The sum of median times for work after parsing, including logical line updates (`sync`), fell from 505.255 ms to 211.534 ms.
+
+Subtracting measurements from different builds can overstate probe overhead. Before optimization, the `rules` case with line drawing and Braille took 242.767 ms in `plain`. With both modes in one firmware image, it took 313.285 ms with probes `off` and 313.438 ms with probes `on`. The median paired difference was 0.159 ms.
+
 ## Prepare a physical Windows machine
 
 Prepare an amd64 Windows 11 PC with the GPU and monitor used for testing.
