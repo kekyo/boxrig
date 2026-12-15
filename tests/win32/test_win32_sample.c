@@ -2514,8 +2514,6 @@ static bool run_ime_movement_case(
             NULL,
             &startup,
             &process)) {
-        free(command_line);
-        (void)SetEnvironmentVariableW(L"BOXRIG_BACKGROUND_OPACITY", NULL);
         goto cleanup;
     }
     free(command_line);
