@@ -7,7 +7,7 @@ version=$(npx --yes screw-up format -f -e '{version}')
 ./build_package.sh --target arduino
 unzip -q "artifacts/boxrig-$version-arduino.zip" -d "$root"
 unzip -q "artifacts/boxrig-$version-arduino-vt.zip" -d "$root"
-cp tests/lovyangfx/{test_display.cpp,Arduino.h,LovyanGFX.hpp} "$root/"
+cp tests/lovyangfx/{test_display.cpp,test_selection.cpp,test_scrollback.cpp,Arduino.h,LovyanGFX.hpp} "$root/"
 cd "$root"
 grep -Fxq "version=$version" boxrig/library.properties
 test -s boxrig/examples/BoxrigWrover/BoxrigWrover.ino
@@ -59,3 +59,11 @@ mapfile -t sources < <(find boxrig-vt/src -name '*.cpp')
     "${sources[@]}" objects/*.o -o vt
 ./vt
 echo "PASS installed VT archive, UTF-8 width and geometry"
+
+# The optional controls must work from the installed VT package alone.
+for feature in scrollback selection; do
+    "${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -DARDUINO -I. -Iboxrig-vt/src -Iboxrig-vt/src/lovyangfx \
+        -DBOXRIG_LGFX_SCROLLBACK=1 -DBOXRIG_LGFX_SELECTION=1 "test_$feature.cpp" \
+        "${sources[@]}" objects/*.o -o "$feature"
+    "./$feature"
+done
