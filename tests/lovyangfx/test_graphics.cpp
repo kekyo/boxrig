@@ -69,7 +69,37 @@ static void budgets()
     assert(replies(vt) == "\033_Gi=3;OK\033\\");
 }
 
+static void repaint(bool custom)
+{
+    lgfx::LGFXBase lcd(20, 20);
+    Boxrig vt;
+    auto c = config();
+    c.x = 2;
+    c.y = 1;
+    c.dma = !custom;
+    if (custom) c.cellWidth = 6;
+    assert(!vt.begin(lcd, c));
+    vt.print("\033[?25l\033[44m \033[H");
+    assert(!vt.draw());
+    const auto text = lcd.pixels;
+    vt.print("\033_Ga=T,f=24,i=1,C=1,s=2,v=1;/wAAAP8A\033\\");
+    size_t changed;
+    assert(!vt.draw(&changed) && changed == 1);
+    assert(lcd.pixels[22] == 0xf800 && lcd.pixels[23] == 0x07e0);
+    assert(lcd.pixels[21] == text[21] && lcd.pixels[24] == text[24]);
+    assert(!vt.draw(&changed) && !changed);
+    vt.print("\033_Ga=T,f=32,i=1,C=1,s=1,v=1;AAD//w==\033\\");
+    assert(!vt.draw(&changed) && changed == 1);
+    assert(lcd.pixels[22] == 31 && lcd.pixels[23] == text[23]);
+    vt.print("\033_Ga=d,d=I,i=1\033\\");
+    assert(!vt.draw(&changed) && changed == 1 && lcd.pixels == text);
+    assert(lcd.getSwapBytes() && !lcd.active);
+    assert(custom || lcd.dmaWrites);
+}
+
 int main()
 {
     budgets();
+    repaint(false);
+    repaint(true);
 }

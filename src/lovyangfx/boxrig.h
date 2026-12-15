@@ -343,6 +343,10 @@ private:
 #if BOXRIG_FEATURE_COMPACT_CELLS
     using StoredCell = uint16_t;
 #else
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+    struct Images;
+    Images *images_ = nullptr;
+#endif
 #if BOXRIG_LGFX_SCROLLBACK
     bool drawScrollbar(uint16_t *&pixels, bool writing);
     size_t barWidth_ = 0, barStart_ = 0, barEnd_ = 0;
@@ -364,6 +368,9 @@ private:
         uint8_t underline;
         uint8_t caret : 2;
         uint8_t blink : 2;
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+        uint8_t layered : 1;
+#endif
 #if BOXRIG_LGFX_SELECTION
         uint8_t selected : 1;
 #endif
