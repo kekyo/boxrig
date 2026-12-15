@@ -187,10 +187,14 @@ test-lovyangfx-graphics: $(LIBRARY) $(UI_LIBRARY) | $(BUILD_DIR)/tests
 	# A single decoder frame must leave room for the application and parser.
 	$(CC) $(PROJECT_CPPFLAGS) -DBOXRIG_FEATURE_CHECKPOINT=0 -Os -std=c99 -Werror -Wframe-larger-than=2048 \
 		-c src/core/graphics_protocol.c -o $(BUILD_DIR)/tests/lovyangfx-decoder.o
-	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
-		-DARDUINO -DESP32 -DBOXRIG_LGFX_KITTY_GRAPHICS=1 tests/lovyangfx/test_graphics.cpp \
-		src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-graphics
-	$(BUILD_DIR)/tests/lovyangfx-graphics
+	@set -e; for history in 0 1; do for selection in 0 1; do \
+		echo "Kitty graphics with scrollback=$$history selection=$$selection"; \
+		$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
+			-DARDUINO -DESP32 -DBOXRIG_LGFX_KITTY_GRAPHICS=1 -DBOXRIG_LGFX_SCROLLBACK=$$history \
+			-DBOXRIG_LGFX_SELECTION=$$selection tests/lovyangfx/test_graphics.cpp \
+			src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-graphics; \
+		$(BUILD_DIR)/tests/lovyangfx-graphics; \
+	done; done
 	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
 		-DBOXRIG_LGFX_KITTY_GRAPHICS=1 tests/lovyangfx/test_tcp.cpp src/lovyangfx/boxrig.cpp \
 		$(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-graphics-tcp

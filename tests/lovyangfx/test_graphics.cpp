@@ -178,6 +178,52 @@ static void compressed()
     assert(lcd.pixels[0] == 0xf800 && lcd.pixels[1] != old[1] && lcd.pixels[8] == lcd.pixels[10]);
 }
 
+static void viewport()
+{
+    lgfx::LGFXBase lcd(14, 16);
+    auto c = config();
+#if BOXRIG_LGFX_SCROLLBACK
+    c.limits.scrollbackRows = 4;
+    c.scrollbarWidth = 2;
+#endif
+    Boxrig vt;
+    assert(!vt.begin(lcd, c));
+    vt.print("\033[?25lAB\033[H\033_Ga=T,i=7,f=24,C=1,c=2,r=1,s=1,v=1;/wAA\033\\");
+    assert(!vt.draw() && lcd.pixels[0] == 0xf800);
+    const auto live = lcd.pixels;
+#if BOXRIG_LGFX_SCROLLBACK
+    vt.print("\r\nCD\r\nEF");
+    assert(!vt.draw() && lcd.pixels[0] != 0xf800 && vt.historyRows() == 1);
+    const auto bottom = lcd.pixels;
+    assert(!vt.scrollTo(1) && !vt.draw());
+    assert(lcd.pixels[12] != bottom[12]);
+    for (size_t y = 0; y < 8; ++y)
+        for (size_t x = 0; x < 12; ++x) assert(lcd.pixels[y*14+x] == live[y*14+x]);
+#endif
+    const auto base = lcd.pixels;
+#if BOXRIG_LGFX_SELECTION
+    assert(!vt.beginSelection(0, 0) && !vt.draw());
+    for (size_t i = 0; i < base.size(); ++i)
+        assert(lcd.pixels[i] == (i/14 < 8 && i%14 < 4 ? (base[i] ^ 65535) : base[i]));
+    boxrig_text_snapshot *copy = nullptr;
+    assert(!vt.copySelection(&copy));
+    size_t length;
+    const auto *bytes = boxrig_text_snapshot_data(copy, &length);
+    assert(length == 1 && bytes[0] == 'A');
+    boxrig_text_snapshot_destroy(copy);
+    vt.clearSelection();
+    assert(!vt.draw() && lcd.pixels == base);
+#endif
+#if BOXRIG_LGFX_SCROLLBACK
+    assert(!vt.scrollTo(0) && !vt.draw() && lcd.pixels == bottom);
+#else
+    vt.print("\033[?25h\033[6 q");
+    assert(!vt.draw() && lcd.pixels[0] != base[0] && lcd.pixels[1] == base[1]);
+    vt.print("\033[?25l");
+    assert(!vt.draw() && lcd.pixels == live);
+#endif
+}
+
 int main()
 {
     budgets();
@@ -186,4 +232,5 @@ int main()
     scaling();
     stacking();
     compressed();
+    viewport();
 }
