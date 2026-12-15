@@ -107,11 +107,23 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     settings.notification_capacity = limits.notificationBytes;
     settings.notification_pending_capacity = limits.pendingNotifications;
     settings.clipboard_capacity = limits.clipboardBytes;
-    // A desktop build of this cell renderer must not advertise image support.
+    // Only direct transfers make sense across the UART or network.
+    settings.graphics_transport_name_capacity = 0;
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+    if (limits.graphicsStorageBytes && limits.controlStringBytes < 5122)
+        return BOXRIG_STATUS_INVALID_ARGUMENT;
+    settings.graphics_storage_capacity = limits.graphicsStorageBytes;
+    settings.graphics_decode_capacity = limits.graphicsDecodeBytes;
+    settings.graphics_image_capacity = limits.graphicsImages;
+    settings.graphics_placement_capacity = limits.graphicsPlacements;
+    settings.graphics_animation_storage_capacity = limits.graphicsAnimationBytes;
+    settings.graphics_frame_capacity = limits.graphicsFrames;
+#else
+    // A desktop build of the text-only renderer must not advertise image support.
     settings.graphics_storage_capacity = settings.graphics_decode_capacity = 0;
     settings.graphics_image_capacity = settings.graphics_placement_capacity = 0;
-    settings.graphics_transport_name_capacity = 0;
     settings.graphics_animation_storage_capacity = settings.graphics_frame_capacity = 0;
+#endif
 #endif
     const auto status = boxrig_terminal_create(&settings, &terminal_);
     if (status != BOXRIG_STATUS_OK) return status;

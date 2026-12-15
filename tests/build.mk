@@ -180,3 +180,11 @@ check-wrover-blink-video: | $(BUILD_DIR)/tests
 check-wrover-sync-video: | $(BUILD_DIR)/tests
 	$(CC) -std=c99 -Wall -Wextra -Werror -O2 tests/lovyangfx/test_sync_video.c -o $(BUILD_DIR)/tests/wrover-sync-video
 	$(BUILD_DIR)/tests/wrover-sync-video
+
+.PHONY: test-lovyangfx-graphics
+test: test-lovyangfx-graphics
+test-lovyangfx-graphics: $(LIBRARY) | $(BUILD_DIR)/tests
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
+		-DARDUINO -DESP32 -DBOXRIG_LGFX_KITTY_GRAPHICS=1 tests/lovyangfx/test_graphics.cpp \
+		src/lovyangfx/boxrig.cpp $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-graphics
+	$(BUILD_DIR)/tests/lovyangfx-graphics

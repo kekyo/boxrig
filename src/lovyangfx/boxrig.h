@@ -10,9 +10,17 @@
 
 #if !BOXRIG_FEATURE_COMPACT_CELLS
 #include "boxrig_options.h"
+#endif
+#if BOXRIG_LGFX_KITTY_GRAPHICS && !BOXRIG_FEATURE_KITTY_GRAPHICS
+#error "Kitty graphics requires a VT core built with BOXRIG_FEATURE_KITTY_GRAPHICS=1."
+#endif
 
+#if !BOXRIG_FEATURE_COMPACT_CELLS
 // The options change class and configuration layouts. Give each optional
 // build distinct symbols so sketch-only defines fail at link time.
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+inline namespace boxrig_lgfx_graphics {
+#endif
 #if BOXRIG_LGFX_SCROLLBACK && BOXRIG_LGFX_SELECTION
 inline namespace boxrig_lgfx_scrollback_selection {
 #elif BOXRIG_LGFX_SCROLLBACK
@@ -44,14 +52,26 @@ using BoxrigGlyph = bool (*)(void *context, const boxrig_render_cell &cell,
 using BoxrigHostObserver = void (*)(void *context, const boxrig_host_item &item);
 
 /** VT capacities. Queue, control string and hyperlink limits must be positive.
- * Capacities bound usage, they do not preallocate all storage or enable images. */
+ * Capacities bound usage without preallocating all storage. To enable direct
+ * images set all four image and placement limits. Leave all six zero to disable. */
 struct BoxrigLimits {
     size_t scrollbackRows = 0;      /**< Physical primary rows to keep above the screen. */
 #if BOXRIG_LGFX_SELECTION
     size_t selectionRows = 0; /**< Maximum selected physical rows, zero uses the viewport height. */
     size_t copyBytes = 4096; /**< Maximum copied UTF-8 bytes including line breaks, zero disables copy. */
 #endif
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+    size_t graphicsStorageBytes = 0; /**< Combined committed RGBA pixel bytes. */
+    size_t graphicsDecodeBytes = 0; /**< Working bytes per image upload, including decoding. */
+    size_t graphicsImages = 0; /**< Maximum number of registered images. */
+    size_t graphicsPlacements = 0; /**< Maximum placements, excluding placeholder instances. */
+    size_t graphicsAnimationBytes = 0; /**< Extra animation storage, positive iff graphicsFrames is positive. */
+    size_t graphicsFrames = 0; /**< Maximum extra animation frames, zero disables animation. */
+    /** Maximum control string length. Images need G, 1024 header bytes, ';' and 4096 payload bytes. */
+    size_t controlStringBytes = 5122;
+#else
     size_t controlStringBytes = 4096; /**< Maximum bytes in one control string. */
+#endif
     size_t outputBytes = 16384;     /**< Joint budget for input events and terminal replies. */
     size_t hyperlinkBytes = 4096;   /**< Combined URI and identifier bytes for OSC 8. */
     size_t hostItems = 16;          /**< Maximum pending host events and requests. */
@@ -371,6 +391,9 @@ private:
     uint8_t mergeGap_ = 0;
 };
 #if !BOXRIG_FEATURE_COMPACT_CELLS && (BOXRIG_LGFX_SCROLLBACK || BOXRIG_LGFX_SELECTION)
+}
+#endif
+#if BOXRIG_LGFX_KITTY_GRAPHICS
 }
 #endif
 #endif

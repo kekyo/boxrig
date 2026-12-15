@@ -11,3 +11,7 @@
 /** Include local linear and rectangular selection, highlighting and UTF-8 copy. */
 #define BOXRIG_LGFX_SELECTION 0
 #endif
+#ifndef BOXRIG_LGFX_KITTY_GRAPHICS
+/** Include the image compositor. The core must also support Kitty graphics. */
+#define BOXRIG_LGFX_KITTY_GRAPHICS 0
+#endif
