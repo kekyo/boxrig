@@ -224,6 +224,58 @@ static void viewport()
 #endif
 }
 
+static void animation()
+{
+    lgfx::LGFXBase lcd(12, 16);
+    auto c = config();
+    c.limits.graphicsAnimationBytes = 4096;
+    c.limits.graphicsFrames = 2;
+    Boxrig vt;
+    assert(!vt.begin(lcd, c));
+    assert(!vt.advanceTime(100));
+    vt.print("\033[?25l\033_Ga=T,i=1,f=32,s=1,v=1,c=1,r=1,C=1,q=2;/wAA/w==\033\\"
+             "\033_Ga=f,i=1,f=32,s=1,v=1,X=1,z=20,q=2;AP8A/w==\033\\"
+             "\033_Ga=f,i=1,f=32,s=1,v=1,X=1,z=30,q=2;AAD//w==\033\\"
+             "\033_Ga=a,i=1,r=1,z=10,c=2,s=3,v=1,q=2\033\\");
+    assert(!vt.draw() && lcd.pixels[0] == 0x07e0);
+    uint64_t next;
+    assert(vt.nextDeadline(next) && next == 120);
+    bool redraw = false;
+    assert(!vt.advanceTime(119, &redraw) && !redraw);
+    assert(!vt.advanceTime(next, &redraw) && redraw);
+    size_t cells;
+    assert(!vt.draw(&cells) && cells == 1 && lcd.pixels[0] == 31);
+    assert(vt.nextDeadline(next) && next == 150);
+    vt.print("\033[?2026h");
+    assert(!vt.advanceTime(next, &redraw) && !redraw);
+    assert(!vt.draw(&cells) && !cells && lcd.pixels[0] == 31);
+    vt.print("\033[?2026l");
+    assert(!vt.draw() && lcd.pixels[0] == 0xf800);
+}
+
+static void placeholder(bool custom)
+{
+    lgfx::LGFXBase lcd(16, 16);
+    Boxrig vt;
+    auto c = config();
+    if (custom) c.cellWidth = 6;
+    assert(!vt.begin(lcd, c));
+    vt.print("\033[?25l\033[48;2;0;0;0m\033[2J"
+             "\033_Ga=t,i=42,f=24,s=1,v=1;/wAA\033\\"
+             "\033_Ga=p,i=42,p=0,c=1,r=1,U=1,C=1\033\\"
+             "\033[38;5;42m\U0010eeee\u0305\u0305");
+    assert(!vt.draw() && boxrig_terminal_image_placement_count(vt.terminal()) == 1);
+    assert(lcd.pixels[4*16+2] == 0xf800);
+    vt.print("\033_Ga=d,d=I,i=42\033\\");
+    assert(!vt.draw());
+    for (size_t y = 0; y < 8; ++y)
+        for (size_t x = 0; x < c.cellWidth; ++x) assert(!lcd.pixels[y*16+x]);
+    vt.invalidate();
+    assert(!vt.draw());
+    for (size_t y = 0; y < 8; ++y)
+        for (size_t x = 0; x < c.cellWidth; ++x) assert(!lcd.pixels[y*16+x]);
+}
+
 int main()
 {
     budgets();
@@ -233,4 +285,7 @@ int main()
     stacking();
     compressed();
     viewport();
+    animation();
+    placeholder(false);
+    placeholder(true);
 }

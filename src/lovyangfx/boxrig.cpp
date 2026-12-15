@@ -517,6 +517,9 @@ boxrig_status Boxrig::advanceTime(uint64_t milliseconds, bool *redraw)
     if (redraw) *redraw = false;
     if (!terminal_) return BOXRIG_STATUS_INVALID_ARGUMENT;
     const bool wasHeld = boxrig_terminal_synchronized_output(terminal_);
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+    const auto before = images_ ? boxrig_terminal_image_revision(terminal_) : 0;
+#endif
     const auto status = boxrig_terminal_update_monotonic_time(terminal_, milliseconds);
     if (status != BOXRIG_STATUS_OK) return status;
     if (!timed_) {
@@ -532,6 +535,10 @@ boxrig_status Boxrig::advanceTime(uint64_t milliseconds, bool *redraw)
     }
     // Preserve the pixel cache. Only cells whose appearance changes are sent.
     if (changed) boxrig_terminal_invalidate(terminal_);
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+    // Animation changes already carry damage for the affected placements.
+    if (images_ && before != boxrig_terminal_image_revision(terminal_)) changed = true;
+#endif
     if (redraw) *redraw = (wasHeld || changed) && !boxrig_terminal_synchronized_output(terminal_);
     return BOXRIG_STATUS_OK;
 }

@@ -199,3 +199,9 @@ test-lovyangfx-graphics: $(LIBRARY) $(UI_LIBRARY) | $(BUILD_DIR)/tests
 		-DBOXRIG_LGFX_KITTY_GRAPHICS=1 tests/lovyangfx/test_tcp.cpp src/lovyangfx/boxrig.cpp \
 		$(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-graphics-tcp
 	$(BUILD_DIR)/tests/lovyangfx-graphics-tcp
+
+# Feed at least four seconds of the aligned BoxrigGraphics LCD, RGB24 at 30 fps.
+.PHONY: check-wrover-kitty-video
+check-wrover-kitty-video: | $(BUILD_DIR)/tests
+	$(CC) -std=c99 -O2 -Wall -Wextra -Werror tests/lovyangfx/test_kitty_video.c -o $(BUILD_DIR)/tests/wrover-kitty-video
+	$(BUILD_DIR)/tests/wrover-kitty-video
