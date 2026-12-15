@@ -10,7 +10,7 @@ boxrig UIは、アプリケーションが初期化した[LovyanGFX](https://git
 | 入出力 | ログの書き込み、カーソル制御、消去 | 端末応答、キー、貼り付け、フォーカス、マウス |
 | Arduino用のZIP | `boxrig-<version>-arduino.zip` | `boxrig-<version>-arduino-vt.zip` |
 | Arduino用のヘッダー | `<boxrig.h>` | `<boxrig_vt.h>` |
-| スケッチ例 | `boxrig/examples/BoxrigWrover` | `boxrig-vt/examples/BoxrigVT` |
+| スケッチ例 | `boxrig/examples/BoxrigWrover` | `boxrig-vt/examples/BoxrigVT`、[`BoxrigScroll`](#シリアルモニターから操作を試す) |
 
 Compact版はASCII以外の符号位置を1つずつ`?`で表示します。VT版は結合文字や全角文字の幅を解釈します。内蔵フォントにあるのはASCII、罫線、ブロック、点字パターンです。必要な字形はアプリケーションから追加できます。
 
@@ -120,6 +120,89 @@ VT版では`BoxrigConfig::limits`で次の上限を調整できます。実際�
 | `notificationBytes`、`pendingNotifications` | 0バイト、0件 | 通知1件のデータと未完了の通知数 |
 
 履歴、クリップボード、通知は0で無効です。通知の2項目は同時に設定してください。ほかの項目には正の値を指定します。出力上限は、1件の応答や入力を収められる大きさにしてください。Kitty画像、履歴圧縮、チェックポイントなど、組み込み用のビルドで省いた機能は容量を増やしても使えません。
+
+## VT版で履歴をたどり、文字を選択する
+
+画面から上に流れた行を保存し、後から表示する機能をスクロールバックと呼びます。履歴の表示と文字の選択は独立した機能です。例えば、履歴を保存せずに現在の画面だけから文字をコピーできます。
+
+### ビルド時に機能を選ぶ
+
+| マクロ | 既定値 | 1にすると使える機能 |
+| --- | ---: | --- |
+| `BOXRIG_LGFX_SCROLLBACK` | 0 | 履歴の表示位置の変更とスクロールバー |
+| `BOXRIG_LGFX_SELECTION` | 0 | 通常選択、矩形選択、検索結果の強調表示、UTF-8でのコピー |
+
+PlatformIOでは対象の環境に次の[ビルドフラグ](https://docs.platformio.org/en/latest/projectconf/sections/env/options/build/build_flags.html)を追加します。使う機能の行だけを残してください。
+
+```ini
+build_flags =
+    -DBOXRIG_LGFX_SCROLLBACK=1
+    -DBOXRIG_LGFX_SELECTION=1
+```
+
+Arduino IDEでは、インストールした`boxrig-vt/src/lovyangfx/boxrig_options.h`で使う機能の定義を`0`から`1`に変更し、ライブラリとスケッチを再ビルドします。スケッチだけに`#define`を書くと、ライブラリと設定が合わずリンクに失敗します。ライブラリを更新したら設定を確認してください。
+
+ESP-IDFでは`project.cmake`を読み込む前に`set(BOXRIG_VT ON)`を指定し、必要に応じて`set(BOXRIG_LGFX_SCROLLBACK ON)`と`set(BOXRIG_LGFX_SELECTION ON)`を追加します。
+
+### 端末ごとに容量を決める
+
+`begin()`に渡す`BoxrigConfig`で、利用できるメモリーに合わせて上限を決めます。次の数値は`BoxrigScroll`の設定例です。
+
+```cpp
+BoxrigConfig config;
+config.limits.scrollbackRows = 12;
+#if BOXRIG_LGFX_SCROLLBACK
+config.scrollbarWidth = 4;
+#endif
+#if BOXRIG_LGFX_SELECTION
+config.limits.selectionRows = 8;
+config.limits.copyBytes = 256;
+#endif
+```
+
+| 項目 | 既定値 | 上限と動作 |
+| --- | ---: | --- |
+| `limits.scrollbackRows` | 0 | 通常画面で保持する行数。0なら保存しません。表示機能を組み込まなくてもcoreの履歴は設定できます |
+| `scrollbarWidth` | 0 | 文字領域の右に確保する幅。0なら非表示で、最大で1セル分です。桁数を自動で決めるときは、この幅を先に引きます |
+| `limits.selectionRows` | 0 | 同時に選択できる行数。0なら画面の行数が上限です。折り返した行は別々に数えます |
+| `limits.copyBytes` | 4,096 | 改行を含むコピー結果のバイト数。0ならコピーを無効にします |
+
+選択範囲を広げたときに必要な管理領域は、最大選択行数×`sizeof(boxrig_text_snapshot_row_range)`です。選択を解除するとこの領域を解放します。コピーには別途、文字列と位置情報を保持するメモリーが必要です。行数やバイト数が上限を超えると`BOXRIG_STATUS_LIMIT_EXCEEDED`を返します。元の選択は残り、途中までのコピーは返しません。
+
+### 表示位置と選択範囲を変える
+
+次の表の`vt`は初期化済みの端末です。
+
+| 操作 | 呼び出し |
+| --- | --- |
+| 1行前、1行後に移動 | `vt.scrollBy(1)`、`vt.scrollBy(-1)` |
+| 保持している最も古い行まで移動 | `vt.scrollTo(vt.historyRows())` |
+| 最新の出力に戻る | `vt.scrollTo(0)` |
+| 最新の表示からさかのぼった行数を取得 | `vt.scrollOffset()` |
+
+代替画面では履歴に移動できません。履歴を見ている間も端末は入力を処理し、最新のカーソル位置を応答します。
+
+`vt.beginSelection(row, column)`で選択を始め、`vt.extendSelection(row, column)`で終点を動かします。行と桁の原点は現在の画面の左上（0行0桁）です。始点と終点の文字も選択範囲に含まれます。全角文字はどちらの桁に触れても文字全体を選択します。矩形選択では`beginSelection`の第3引数を`true`にしてください。履歴に移動してから終点を指定することもできます。
+
+coreの文字列検索で得た`boxrig_text_search_result`を`vt.selectMatch(result)`に渡すと、その一致範囲を選択します。表示位置は変わりません。`vt.clearSelection()`で解除できます。表示位置や選択を変更したら`vt.draw()`を呼んでください。選択した行の内容が変わったとき、履歴から消えたとき、通常画面と代替画面が切り替わったときは選択が解除されます。
+
+`vt.copySelection(&copy)`で取得した文字列は、選択を解除した後も有効です。通常選択では自動折り返しをつなぎ、矩形選択では空白を保って各行をLFで区切ります。コピー先はアプリケーションが選べます。次の例はシリアルに出力する場合のコードです。
+
+```cpp
+boxrig_text_snapshot *copy = nullptr;
+if (vt.copySelection(&copy) == BOXRIG_STATUS_OK) {
+    size_t length;
+    const auto *bytes = boxrig_text_snapshot_data(copy, &length);
+    if (length) Serial.write(bytes, length);
+    boxrig_text_snapshot_destroy(copy);
+}
+```
+
+### シリアルモニターから操作を試す
+
+両機能を有効にしてVT版の`BoxrigScroll`を開きます。リポジトリの検証機用設定では`pio run -e esp-wrover-kit-scroll -t upload`で書き込めます。シリアルモニターを115,200 bpsにして、`h`、`r`、`c`の順に送ってください。検証機では先頭に戻り、行番号の`02`、`03`、`04`を四角く選択して、3行に分けて出力します。
+
+`u`と`d`で1行ずつ移動し、`l`で最新の出力に戻ります。`s`は通常選択、`r`は矩形選択、`e`は現在の表示の4行目まで選択を延長、`c`はコピー、`x`は解除です。
 
 ## VT版の画面を更新する
 
