@@ -388,6 +388,48 @@ boxrig_status Boxrig::updateSelection(size_t anchor, size_t left, size_t focus, 
     return BOXRIG_STATUS_OK;
 }
 
+boxrig_status Boxrig::selectMatch(const boxrig_text_search_result &match)
+{
+    if (!terminal_ || match.screen != boxrig_terminal_active_text_screen(terminal_) ||
+        match.range.start.screen != match.screen) return BOXRIG_STATUS_INVALID_ARGUMENT;
+    if (match.text_revision != boxrig_terminal_text_revision(terminal_)) return BOXRIG_STATUS_STALE;
+    boxrig_text_range range;
+    auto status = boxrig_terminal_rebase_text_range(terminal_, &match.range, &range);
+    if (status != BOXRIG_STATUS_OK) return status;
+
+    // At a soft wrap the same logical boundary ends one row and starts
+    // the next. Prefer the next row for the inclusive start only.
+    const auto count = boxrig_terminal_text_fragment_count(terminal_, match.screen);
+    size_t first = count, left = 0;
+    for (size_t i = 0; i < count; ++i) {
+        boxrig_text_fragment_view fragment;
+        status = boxrig_terminal_get_text_fragment(terminal_, match.screen, i, &fragment);
+        if (status != BOXRIG_STATUS_OK) return status;
+        const auto offset = fragment.logical_column_offset;
+        const auto contains = [&](const boxrig_text_position &position) {
+            return position.line_id.epoch == fragment.line_id.epoch &&
+                position.line_id.serial == fragment.line_id.serial &&
+                position.column >= offset && position.column - offset <= columns_;
+        };
+        if (first == count && contains(range.start) &&
+            (!fragment.soft_wrapped || range.start.column - offset < columns_)) {
+            first = i;
+            left = range.start.column - offset;
+        }
+        if (first == count || !contains(range.end)) continue;
+        const auto end = range.end.column - offset;
+        if (first == i && left >= end) return BOXRIG_STATUS_INVALID_ARGUMENT;
+        // A leading or trailing LF alone has no selectable storage cell.
+        // Bound the anchor to the grid, then preserve the exact boundaries.
+        status = updateSelection(first, left < columns_ ? left : columns_ - 1, i, end ? end - 1 : 0, false);
+        if (status != BOXRIG_STATUS_OK) return status;
+        selection_[0].range.start = range.start;
+        selection_[selectionCount_ - 1].range.end = range.end;
+        return BOXRIG_STATUS_OK;
+    }
+    return BOXRIG_STATUS_INVALID_ARGUMENT;
+}
+
 boxrig_status Boxrig::copySelection(boxrig_text_snapshot **snapshot)
 {
     if (!snapshot) return BOXRIG_STATUS_INVALID_ARGUMENT;

@@ -96,6 +96,46 @@ static void test_selection(bool dma, bool custom)
     assert(vt.draw() == BOXRIG_STATUS_OK && !vt.hasSelection());
 }
 
+static void test_match()
+{
+    lgfx::LGFXBase lcd(16, 24);
+    Boxrig vt;
+    assert(vt.begin(lcd) == BOXRIG_STATUS_OK);
+    feed(vt, "\033[?25lABCD字1\r\nEF");
+    assert(vt.draw() == BOXRIG_STATUS_OK);
+    const auto before = lcd.pixels;
+    for (const char *pattern : {"CD字", "字1\nE", "CD", "字", "\n", "1\n"}) {
+        boxrig_text_search_cursor *cursor = nullptr;
+        const boxrig_text_search_options options{BOXRIG_TEXT_SCREEN_PRIMARY,
+            reinterpret_cast<const uint8_t *>(pattern), strlen(pattern),
+            BOXRIG_TEXT_SEARCH_FORWARD, nullptr, false};
+        assert(boxrig_terminal_create_text_search(vt.terminal(), &options, &cursor) == BOXRIG_STATUS_OK);
+        boxrig_text_search_result hit;
+        boxrig_text_search_progress state;
+        size_t used;
+        do {
+            assert(boxrig_text_search_resume(cursor, 64, &used, &state, &hit) == BOXRIG_STATUS_OK);
+        } while (state == BOXRIG_TEXT_SEARCH_IN_PROGRESS);
+        boxrig_text_search_destroy(cursor);
+        assert(state == BOXRIG_TEXT_SEARCH_MATCH);
+        assert(vt.selectMatch(hit) == BOXRIG_STATUS_OK);
+        expectCopy(vt, pattern);
+        assert(vt.draw() == BOXRIG_STATUS_OK);
+        if (!strcmp(pattern, "CD字")) {
+            for (size_t i = 0; i < before.size(); ++i) {
+                const bool marked = (i < 128 && i % 16 >= 8) || (i >= 128 && i < 256 && i % 16 < 8);
+                assert((before[i] != lcd.pixels[i]) == marked);
+            }
+        }
+        vt.clearSelection();
+        assert(vt.draw() == BOXRIG_STATUS_OK && lcd.pixels == before);
+        if (!strcmp(pattern, "1\n")) {
+            feed(vt, "!");
+            assert(vt.selectMatch(hit) == BOXRIG_STATUS_STALE);
+        }
+    }
+}
+
 #if BOXRIG_LGFX_SCROLLBACK
 static void test_history()
 {
@@ -127,6 +167,7 @@ static void test_history()
 
 int main()
 {
+    test_match();
     for (bool dma : {false, true})
         for (bool custom : {false, true}) test_selection(dma, custom);
 #if BOXRIG_LGFX_SCROLLBACK

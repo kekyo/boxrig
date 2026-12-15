@@ -185,6 +185,14 @@ public:
      * @remarks A rejected extension leaves a still-valid selection intact.
      */
     boxrig_status extendSelection(size_t row, size_t column);
+    /**
+     * Highlight a literal core search result as the current linear selection.
+     * @param match Current result from this terminal, in the active document.
+     * @return OK, STALE, INVALID_ARGUMENT, LIMIT_EXCEEDED or OUT_OF_MEMORY.
+     * @remarks The viewport stays in place. Newline bytes can be copied even
+     * when no glyph belongs to that part of the selection.
+     */
+    boxrig_status selectMatch(const boxrig_text_search_result &match);
     /** @return True while the selection still refers to retained, unchanged text. */
     bool hasSelection();
     /** Release the selection and request removal of its highlight on the next draw(). */
