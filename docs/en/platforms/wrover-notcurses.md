@@ -6,6 +6,14 @@ The example uses the same Unicode cells and VT interpreter as the desktop editio
 
 This example uses [boxrig UI for LovyanGFX](./lovyangfx.md) in VT mode. The ESP-WROVER-KIT used in testing is [discontinued](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/eol/eol-boards.html). Adjust panel initialization and wiring for your board and check the available memory. Compact uses 8×13 cells for logging.
 
+## Compare the LCD demos on YouTube
+
+Both videos show the ESP-WROVER-KIT connected over Wi-Fi to a PC running `notcurses-demo` from the standard Ubuntu package with no arguments. With Kitty graphics enabled, the demo can send images to the terminal. With it disabled, the demo draws the same scenes using only text cells.
+
+| With Kitty graphics | Without Kitty graphics |
+| --- | --- |
+| [![Watch the demo with images and text on YouTube](https://i.ytimg.com/vi/sW5of4ly_M8/mqdefault.jpg)](https://youtu.be/sW5of4ly_M8) | [![Watch the demo using only text cells on YouTube](https://i.ytimg.com/vi/QqDR9FsX1C8/mqdefault.jpg)](https://youtu.be/QqDR9FsX1C8) |
+
 ## Prepare the board and relay
 
 Use an ESP-WROVER-KIT with PSRAM and the ILI9341 panel. Remove the microSD card because [GPIO21 serves both the LCD and card detection](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html).

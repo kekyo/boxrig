@@ -6,6 +6,14 @@ Linuxで[notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/d
 
 この例では[LovyanGFX向けboxrig UI](./lovyangfx.md)のVT版を使います。実機試験に使ったESP-WROVER-KITは[生産終了品](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/eol/eol-boards.html)です。ほかの機種で使う際は画面の初期化処理と配線を変更し、メモリー容量を確認してください。小型ログ端末には8×13画素のCompact版もあります。
 
+## 実機の映像をYouTubeで見比べる
+
+Ubuntuの標準パッケージに含まれる`notcurses-demo`を引数なしで実行し、Wi-Fiで接続したESP-WROVER-KITの画面を撮影しました。画像を端末に送る機能（Kitty graphics）の有無で、同じ場面の表示がどう変わるかを見比べられます。
+
+| Kitty graphicsあり | Kitty graphicsなし |
+| --- | --- |
+| [![画像と文字で描くデモをYouTubeで再生](https://i.ytimg.com/vi/sW5of4ly_M8/mqdefault.jpg)](https://youtu.be/sW5of4ly_M8) | [![文字セルだけで描くデモをYouTubeで再生](https://i.ytimg.com/vi/QqDR9FsX1C8/mqdefault.jpg)](https://youtu.be/QqDR9FsX1C8) |
+
 ## 準備する
 
 PSRAMとILI9341を搭載したESP-WROVER-KITを使います。LCDとmicroSDの検出端子が[GPIO21を共用](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html)するため、カードを抜いてください。
