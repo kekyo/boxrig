@@ -10,6 +10,17 @@
 
 #if !BOXRIG_FEATURE_COMPACT_CELLS
 #include "boxrig_options.h"
+
+// The options change class and configuration layouts. Give each optional
+// build distinct symbols so sketch-only defines fail at link time.
+#if BOXRIG_LGFX_SCROLLBACK && BOXRIG_LGFX_SELECTION
+inline namespace boxrig_lgfx_scrollback_selection {
+#elif BOXRIG_LGFX_SCROLLBACK
+inline namespace boxrig_lgfx_scrollback {
+#elif BOXRIG_LGFX_SELECTION
+inline namespace boxrig_lgfx_selection {
+#endif
+
 /**
  * Supply a monochrome glyph for one complete VT cluster.
  * @param context Borrowed application state, kept alive until end().
@@ -113,7 +124,7 @@ public:
      * @return OK, BUSY if already attached, INVALID_ARGUMENT for an empty or
      * out-of-bounds grid, LIMIT_EXCEEDED for overflow, or OUT_OF_MEMORY.
      * @remarks Leave rotation and clipping unchanged while attached. Pixels
-     * outside the complete cells are never written. A failed first begin()
+     * outside the grid and any reserved scrollbar are untouched. A failed first begin()
      * leaves the object detached and can be retried with a smaller grid.
      */
     boxrig_status begin(lgfx::LGFXBase &display, const BoxrigConfig &config = BoxrigConfig());
@@ -359,4 +370,7 @@ private:
     bool dma_ = false;
     uint8_t mergeGap_ = 0;
 };
+#if !BOXRIG_FEATURE_COMPACT_CELLS && (BOXRIG_LGFX_SCROLLBACK || BOXRIG_LGFX_SELECTION)
+}
+#endif
 #endif

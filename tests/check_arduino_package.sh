@@ -60,6 +60,16 @@ mapfile -t sources < <(find boxrig-vt/src -name '*.cpp')
 ./vt
 echo "PASS installed VT archive, UTF-8 width and geometry"
 
+# Reject a sketch compiled with a different Boxrig layout from its library.
+"${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -DARDUINO -I. -Iboxrig-vt/src \
+    -DBOXRIG_LGFX_SELECTION=1 -c vt.cpp -o mismatched.o
+if "${CXX:-c++}" -std=c++20 -DARDUINO -I. -Iboxrig-vt/src mismatched.o \
+    "${sources[@]}" objects/*.o -o unsafe 2>mismatch.log; then
+    echo "FAIL a selection-enabled sketch linked against a disabled VT library" >&2
+    exit 1
+fi
+grep -q 'Boxrig' mismatch.log
+
 # The optional controls must work from the installed VT package alone.
 for feature in scrollback selection; do
     "${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -DARDUINO -I. -Iboxrig-vt/src -Iboxrig-vt/src/lovyangfx \
