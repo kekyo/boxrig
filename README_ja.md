@@ -4,7 +4,7 @@
 
 ![boxrig](./images/boxrig-128.png)
 
-[![Project Status: WIP – Initial development is in progress, but there has not yet been a stable, usable release suitable for the public.](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip)
+[![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ---
@@ -32,8 +32,7 @@
 - IBus、fcitx 5／4、Win32 IMEによる文字入力と未確定文字表示
 - フォント、表示色、背景、透過、スクロールバーの設定
 - X11、Wayland、GTK3/4、Windows (Win32)環境に対応
-- ArduinoとESP-IDFでは[LovyanGFXの画面に小型ログ端末やVT端末を表示](./docs/ja/platforms/lovyangfx.md)。VT版はKitty graphicsの有無を選べます。
-- [PCのnotcurses-demoをESP32のLCDに表示する例](./docs/ja/platforms/wrover-notcurses.md)
+- ArduinoとESP-IDFに対応。バックエンドは [LovyanGFX](https://github.com/lovyan03/LovyanGFX) を使用
 - OpenGL (GL3, EGL)、Direct 2D/3Dアクセラレーションに対応
 
 以下の画像は、ターミナル実装コード例 `boxrig_term` で表示したものです。

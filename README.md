@@ -4,7 +4,7 @@ A C99 library for embedding terminal functionality in your applications.
 
 ![boxrig](./images/boxrig-128.png)
 
-[![Project Status: WIP – Initial development is in progress, but there has not yet been a stable, usable release suitable for the public.](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip)
+[![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ---
@@ -35,8 +35,7 @@ The public API is C99 and can be called from C++ or through an FFI.
 - Text input and preedit display with IBus, fcitx 5/4, and Win32 IME
 - Configurable fonts, display colors, backgrounds, transparency, and scrollbars
 - Support for X11, Wayland, GTK 3/4, and Windows (Win32)
-- [Compact log and VT terminals on LovyanGFX displays](./docs/en/platforms/lovyangfx.md) for Arduino and ESP-IDF, with optional Kitty graphics in VT
-- [Example showing a PC's notcurses-demo on an ESP32 LCD](./docs/en/platforms/wrover-notcurses.md)
+- Support for Arduino and ESP-IDF. The backend uses [LovyanGFX](https://github.com/lovyan03/LovyanGFX)
 - OpenGL (GL3, EGL) and Direct2D/Direct3D acceleration
 
 The following screenshots show the `boxrig_term` terminal implementation example.
@@ -236,6 +235,13 @@ See the [third-party license guide](./packaging/licenses/README.md).
 
 ## History
 
+- 1.0.0
+  - Added [LovyanGFX terminals](./docs/en/platforms/lovyangfx.md) for microcontroller displays, with ZIP packages for Arduino IDE and PlatformIO and a native ESP-IDF component. Choose Compact for 16-color ASCII logs or VT for interactive UTF-8 sessions.
+  - The LovyanGFX VT terminal supports custom glyphs, keyboard and mouse input, and pasting. With scrollback and selection enabled, users can browse history, highlight search matches, and copy linear or rectangular selections as UTF-8.
+  - The optional [Kitty graphics renderer for LovyanGFX VT](./docs/en/platforms/lovyangfx.md#display-images-in-vt) supports direct uploads of RGB, RGBA, and PNG images, including animation frames. Applications can limit image memory per terminal.
+  - Added an [ESP-WROVER-KIT example](./docs/en/platforms/wrover-notcurses.md) that connects to a Linux PC over USB serial or Wi-Fi. The PC runs `notcurses-demo` and the ESP32 renders its output on the LCD.
+  - Added `boxrig_terminal_get_render_cells()` to read consecutive cells from a visible row. With `boxrig_terminal_feed_until_update()`, applications can present each synchronized update separately, even when several arrive in one buffer.
+  - Sped up processing of UTF-8 text and RGB color changes in boxrig core. When the cursor is hidden, cursor movements and repeated writes to unchanged cells now cause fewer redraws.
 - 0.20.0
   - Added `boxrig_terminal_next_image_placement()` so custom renderers can enumerate visible Kitty image placements in a single pass.
   - Sped up direct uploads of uncompressed Kitty images. RGB24 and RGBA32 uploads can use SIMD decoding on supported x86, Arm, and RISC-V CPUs. The software compositor also blends and scales images faster.
