@@ -1,11 +1,11 @@
-/* boxrig - Under MIT. Offline oracle for the two unmodified UART streams. */
-#include <boxrig.h>
+/* boxrig - Under MIT. Compare a PTY recording and the board's unmodified replies. */
+#include "../../examples/esp_wrover_notcurses/session.h"
 #include <cstdio>
 
 int main(int argc, char **argv)
 {
     if (argc != 3) {
-        fprintf(stderr, "Usage: %s PTY-RECORDING UART-REPLIES\n", argv[0]);
+        fprintf(stderr, "Usage: %s PTY-RECORDING BOARD-REPLIES\n", argv[0]);
         return 2;
     }
     auto *raw = fopen(argv[1], "rb");
@@ -14,7 +14,7 @@ int main(int argc, char **argv)
     if (!actual) { perror(argv[2]); fclose(raw); return 1; }
     lgfx::LGFXBase screen(320, 240);
     Boxrig vt;
-    if (vt.begin(screen) != BOXRIG_STATUS_OK) return 1;
+    if (vt.begin(screen, terminal_config()) != BOXRIG_STATUS_OK) return 1;
     auto *terminal = vt.terminal();
     size_t total = 0, replies = 0;
     uint8_t data[256];
@@ -33,7 +33,7 @@ int main(int argc, char **argv)
         while (const auto length = boxrig_terminal_output_peek(terminal, &expected)) {
             for (size_t i = 0; i < length; ++i) {
                 if (fgetc(actual) != expected[i]) {
-                    fprintf(stderr, "UART reply mismatch at byte %zu\n", replies + i);
+                    fprintf(stderr, "Terminal reply mismatch at byte %zu\n", replies + i);
                     return 1;
                 }
             }

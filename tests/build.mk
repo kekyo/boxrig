@@ -124,10 +124,11 @@ test-wrover-relay: example-wrover-relay | $(BUILD_DIR)/tests
 	$(CC) -std=c99 -Wall -Wextra -Werror $(SANITIZERS) tests/lovyangfx/test_relay.c -lutil -o $(BUILD_DIR)/tests/wrover-relay
 	$(BUILD_DIR)/tests/wrover-relay $(BUILD_DIR)/examples/wrover-relay
 
-.PHONY: wrover-reference
-wrover-reference: $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
+.PHONY: wrover-reference wrover-graphics-reference
+wrover-graphics-reference: WROVER_REFERENCE_FLAGS = -DBOXRIG_LGFX_KITTY_GRAPHICS=1
+wrover-reference wrover-graphics-reference: $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CXX) -std=c++20 -O2 -Wall -Wextra -Werror -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
-		tests/lovyangfx/compare_vt.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/wrover-reference
+		$(WROVER_REFERENCE_FLAGS) tests/lovyangfx/compare_vt.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/$@
 
 # Optional board check. Pass PORT=/dev/ttyUSB1 for the board's UART.
 .PHONY: check-wrover-uart check-wrover-uart-rtscts
@@ -183,7 +184,10 @@ check-wrover-sync-video: | $(BUILD_DIR)/tests
 
 .PHONY: test-lovyangfx-graphics
 test: test-lovyangfx-graphics
-test-lovyangfx-graphics: $(LIBRARY) $(UI_LIBRARY) | $(BUILD_DIR)/tests
+test-lovyangfx-graphics: wrover-graphics-reference $(LIBRARY) $(UI_LIBRARY) | $(BUILD_DIR)/tests
+	printf '\033_Ga=q,i=1,f=24,s=1,v=1;AAAA\033\\\033[6n' > $(BUILD_DIR)/tests/wrover-graphics-input
+	printf '\033_Gi=1;OK\033\\\033[1;1R' > $(BUILD_DIR)/tests/wrover-graphics-replies
+	$(BUILD_DIR)/tests/wrover-graphics-reference $(BUILD_DIR)/tests/wrover-graphics-input $(BUILD_DIR)/tests/wrover-graphics-replies
 	# A single decoder frame must leave room for the application and parser.
 	$(CC) $(PROJECT_CPPFLAGS) -DBOXRIG_FEATURE_CHECKPOINT=0 -Os -std=c99 -Werror -Wframe-larger-than=2048 \
 		-c src/core/graphics_protocol.c -o $(BUILD_DIR)/tests/lovyangfx-decoder.o

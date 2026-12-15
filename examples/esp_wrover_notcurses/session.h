@@ -39,7 +39,7 @@ struct DisplayTiming {
     }
 };
 
-static boxrig_status advance_time(Boxrig &vt, DisplayTiming &timing)
+static inline boxrig_status advance_time(Boxrig &vt, DisplayTiming &timing)
 {
     bool redraw;
     const auto status = vt.advanceTime(timing.now(), &redraw);
