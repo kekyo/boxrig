@@ -28,4 +28,14 @@ lib_deps = file://$archive
 EOF_CONFIG
     pio run -d "$root/$variant"
 done
+# Set the same C++ macros for the user sketch and all sources in the library.
+flags="-DBOXRIG_LGFX_SCROLLBACK=1 -DBOXRIG_LGFX_SELECTION=1"
+example="$root/boxrig-vt/examples/BoxrigScroll"
+arduino-cli compile --fqbn esp32:esp32:esp32wroverkit --library "$root/boxrig-vt" \
+    --build-property "compiler.cpp.extra_flags=$flags" "$example"
+mkdir -p "$root/scroll/src"
+cp "$example"/* "$root/scroll/src/"
+cp "$root/vt/platformio.ini" "$root/scroll/"
+echo "build_flags = $flags" >> "$root/scroll/platformio.ini"
+pio run -d "$root/scroll"
 arduino-cli compile --fqbn esp32:esp32:esp32s3 --library "$root/boxrig" tests/lovyangfx/Sprite

@@ -100,6 +100,24 @@ test-lovyangfx-vt: wrover-reference $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/test
 	printf '!' >> $(BUILD_DIR)/tests/wrover-replies
 	! $(BUILD_DIR)/tests/wrover-reference $(BUILD_DIR)/tests/wrover-input $(BUILD_DIR)/tests/wrover-replies 2>/dev/null
 
+.PHONY: test-lovyangfx-scrollback
+test: test-lovyangfx-scrollback
+test-lovyangfx-scrollback: $(LIBRARY) | $(BUILD_DIR)/tests
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
+		-DARDUINO -DBOXRIG_LGFX_SCROLLBACK=1 tests/lovyangfx/test_scrollback.cpp src/lovyangfx/boxrig.cpp \
+		$(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-scrollback
+	$(BUILD_DIR)/tests/lovyangfx-scrollback
+
+.PHONY: test-lovyangfx-selection
+test: test-lovyangfx-selection
+test-lovyangfx-selection: $(LIBRARY) | $(BUILD_DIR)/tests
+	for history in 0 1; do \
+		$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
+			-DBOXRIG_LGFX_SCROLLBACK=$$history -DBOXRIG_LGFX_SELECTION=1 tests/lovyangfx/test_selection.cpp \
+			src/lovyangfx/boxrig.cpp $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-selection || exit $$?; \
+		$(BUILD_DIR)/tests/lovyangfx-selection || exit $$?; \
+	done
+
 .PHONY: test-wrover-relay
 test: test-wrover-relay
 test-wrover-relay: example-wrover-relay | $(BUILD_DIR)/tests
@@ -147,6 +165,11 @@ test-wrover-replay: $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 		-DBOXRIG_WROVER_PROFILE -Itests/performance/wrover tests/performance/wrover/replay.cpp \
 		src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/wrover-replay
 	sh tests/performance/wrover/test.sh $(BUILD_DIR)/tests/wrover-replay
+
+.PHONY: check-wrover-scroll-video
+check-wrover-scroll-video: | $(BUILD_DIR)/tests
+	$(CXX) -std=c++20 -Wall -Wextra -Werror -O2 -Iinclude -Isrc/lovyangfx tests/lovyangfx/test_scroll_video.cpp -o $(BUILD_DIR)/tests/wrover-scroll-video
+	$(BUILD_DIR)/tests/wrover-scroll-video
 
 .PHONY: check-wrover-blink-video
 check-wrover-blink-video: | $(BUILD_DIR)/tests

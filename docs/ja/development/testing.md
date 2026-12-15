@@ -148,6 +148,17 @@ bash tests/lovyangfx/sync.sh "$HOST" exercise
 ffmpeg -v error -i sync.mp4 -pix_fmt rgb24 -f rawvideo - | make -s check-wrover-sync-video
 ```
 
+### 履歴の移動と選択を検査する
+
+`pio run -e esp-wrover-kit-scroll -t upload`で[BoxrigScroll](../platforms/lovyangfx.md#シリアルモニターから操作を試す)を書き込みます。起動後、11行目から25行目が見えている状態で録画を開始してください。次のスクリプトは履歴移動、通常選択、矩形選択、コピー、選択行数の上限を試します。最初のコマンドで実機の応答を検査したら録画を止め、LCDの四隅を合わせた動画を使って2番目のコマンドを実行してください。
+
+```sh
+bash tests/lovyangfx/scroll.sh /dev/ttyUSB1
+ffmpeg -v error -i history.mp4 -vf scale=320:240:flags=area -pix_fmt rgb24 -f rawvideo - | make -s check-wrover-scroll-video
+```
+
+動画検査では毎秒30フレームの映像を使い、14段階の表示ごとに、全15行の行番号、選択範囲とスクロールバーを照合します。各段階で連続10フレーム以上の一致が必要です。次の段階に移るときだけ、最大3フレームの切り替え途中の表示を認めます。
+
 ## ESP-WROVER-KITで入力と描画の時間を測る
 
 [Wi-Fi版と同じ基板の準備](../platforms/wrover-notcurses.md)を済ませ、JP14とmicroSDカードを外した状態で使います。固定入力の再生には無線LANへの接続は不要です。次の例では7種類の入力をUSBで基板に送り、受信が終わってから最後のLCD転送が完了するまでの処理時間を測ります。

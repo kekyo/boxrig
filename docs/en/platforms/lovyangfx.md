@@ -10,7 +10,7 @@ boxrig UI draws a terminal on a [LovyanGFX](https://github.com/lovyan03/LovyanGF
 | I/O | Log output, cursor controls, erase | Terminal replies, keys, paste, focus, mouse |
 | Arduino ZIP | `boxrig-<version>-arduino.zip` | `boxrig-<version>-arduino-vt.zip` |
 | Arduino header | `<boxrig.h>` | `<boxrig_vt.h>` |
-| Sketch | `boxrig/examples/BoxrigWrover` | `boxrig-vt/examples/BoxrigVT` |
+| Sketch | `boxrig/examples/BoxrigWrover` | `boxrig-vt/examples/BoxrigVT`, [`BoxrigScroll`](#try-the-serial-controls) |
 
 Compact displays one `?` for each non-ASCII code point. VT accounts for combining marks and wide characters. Its built-in font covers ASCII, box drawing, block elements and Braille patterns. Your application can supply additional glyphs.
 
@@ -120,6 +120,80 @@ VT exposes the following limits through `BoxrigConfig::limits`. Actual allocatio
 | `notificationBytes`, `pendingNotifications` | 0 bytes, 0 items | Data per notification and incomplete transactions |
 
 Zero disables history, clipboard operations and notifications. Set both notification limits together. The other limits must be positive. Allow enough output space for a single reply or input event. Increasing capacities cannot enable features omitted from the embedded build, including Kitty graphics, compressed history and checkpoints.
+
+## Browse history and select VT text
+
+Scrollback stores lines that have moved off the top of the primary screen so you can read them later. You can enable browsing and selection independently. For example, you can copy from the visible grid without saving any history.
+
+### Choose features at build time
+
+| Macro | Default | Features enabled by 1 |
+| --- | ---: | --- |
+| `BOXRIG_LGFX_SCROLLBACK` | 0 | Local viewport navigation and an optional scrollbar |
+| `BOXRIG_LGFX_SELECTION` | 0 | Linear and rectangular selection, search match highlighting and UTF-8 copy |
+
+In PlatformIO add these [build flags](https://docs.platformio.org/en/latest/projectconf/sections/env/options/build/build_flags.html) to your environment. Keep only the flags you need.
+
+```ini
+build_flags =
+    -DBOXRIG_LGFX_SCROLLBACK=1
+    -DBOXRIG_LGFX_SELECTION=1
+```
+
+In Arduino IDE change the definitions you need from `0` to `1` in the installed `boxrig-vt/src/lovyangfx/boxrig_options.h`. Rebuild both the library and the sketch. Defining an option only in the sketch causes a link error because the library and sketch disagree on the layout. Check the settings after library upgrades.
+
+In ESP-IDF set `set(BOXRIG_VT ON)` before including `project.cmake`. Add `set(BOXRIG_LGFX_SCROLLBACK ON)` or `set(BOXRIG_LGFX_SELECTION ON)` there to enable each feature.
+
+### Set per-terminal budgets
+
+Choose limits for the available memory in the `BoxrigConfig` you pass to `begin()`. These values come from the `BoxrigScroll` example.
+
+```cpp
+BoxrigConfig config;
+config.limits.scrollbackRows = 12;
+#if BOXRIG_LGFX_SCROLLBACK
+config.scrollbarWidth = 4;
+#endif
+#if BOXRIG_LGFX_SELECTION
+config.limits.selectionRows = 8;
+config.limits.copyBytes = 256;
+#endif
+```
+
+| Setting | Default | Meaning |
+| --- | ---: | --- |
+| `limits.scrollbackRows` | 0 | Physical primary rows to retain. Zero disables storage. The core can retain history even if local navigation is omitted |
+| `scrollbarWidth` | 0 | Pixels reserved to the right of the grid, up to one cell width. Zero hides the bar. Automatic column fitting deducts this width first |
+| `limits.selectionRows` | 0 | Maximum selected physical rows. Zero uses the viewport height. Each wrapped row counts separately |
+| `limits.copyBytes` | 4,096 | Maximum bytes of copied UTF-8 including line breaks. Zero disables copying |
+
+Selection storage grows on demand up to the row limit times `sizeof(boxrig_text_snapshot_row_range)`. Clearing the selection releases that storage. Copies need additional memory for text and position data. Exceeding the row or byte limit returns `BOXRIG_STATUS_LIMIT_EXCEEDED`, preserves the selection and produces no partial copy.
+
+### Move the viewport and select text
+
+For an initialized terminal `vt`, use `vt.scrollBy(1)` for one older row or `vt.scrollBy(-1)` for one newer row. Use `vt.scrollTo(vt.historyRows())` for the oldest retained row and `vt.scrollTo(0)` for live output. `vt.scrollOffset()` counts rows above live output. Scrolling is unavailable on the alternate screen. While you read history, the terminal keeps processing input and reports the live cursor position.
+
+Start with `vt.beginSelection(row, column)` and move the endpoint with `vt.extendSelection(row, column)`. Both endpoints are inclusive. Coordinates start at zero at the top left of the current viewport. Either half selects the entire wide character. For a rectangle pass `true` as the third argument to `beginSelection`. You can scroll between setting the two endpoints.
+
+Pass a `boxrig_text_search_result` from the core to `vt.selectMatch(result)` to select that match without moving the viewport. Use `vt.clearSelection()` to clear it. Call `vt.draw()` after changing the viewport or selection. Changes to selected lines, eviction from history or a switch between primary and alternate screens clear the selection.
+
+`vt.copySelection(&copy)` returns an independent text snapshot that remains valid after you clear the selection. Linear copies join soft wraps. Rectangles preserve spaces and separate physical rows with LF. The application chooses the destination. This example sends the bytes over the serial port.
+
+```cpp
+boxrig_text_snapshot *copy = nullptr;
+if (vt.copySelection(&copy) == BOXRIG_STATUS_OK) {
+    size_t length;
+    const auto *bytes = boxrig_text_snapshot_data(copy, &length);
+    if (length) Serial.write(bytes, length);
+    boxrig_text_snapshot_destroy(copy);
+}
+```
+
+### Try the serial controls
+
+Enable both features and open the VT example `BoxrigScroll`. For the test board in the repository, upload with `pio run -e esp-wrover-kit-scroll -t upload`. Set the serial monitor to 115,200 bps. Send `h`, `r` and `c` in order. On the test board this moves to the oldest row, selects the row numbers `02`, `03` and `04` in a rectangle, and prints them on separate lines.
+
+Use `u` and `d` to move one row up or down, and `l` to return to live output. Use `s` for a linear selection, `r` for a rectangle, `e` to extend to the fourth visible row, `c` to copy and `x` to clear.
 
 ## Update a VT display
 

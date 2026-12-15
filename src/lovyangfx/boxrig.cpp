@@ -67,7 +67,15 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     height_ = config.cellHeight;
     if (!width_ || !height_) return BOXRIG_STATUS_INVALID_ARGUMENT;
 #endif
-    const size_t maxColumns = (display.width() - config.x) / width_;
+    size_t available = display.width() - config.x;
+#if !BOXRIG_FEATURE_COMPACT_CELLS && BOXRIG_LGFX_SCROLLBACK
+    if (config.scrollbarWidth > width_ || config.scrollbarWidth >= available)
+        return BOXRIG_STATUS_INVALID_ARGUMENT;
+    barWidth_ = config.scrollbarWidth;
+    barEnd_ = SIZE_MAX;
+    available -= barWidth_;
+#endif
+    const size_t maxColumns = available / width_;
     const size_t maxRows = (display.height() - config.y) / height_;
     const auto cols = config.columns ? config.columns : maxColumns;
     const auto lines = config.rows ? config.rows : maxRows;
@@ -87,6 +95,10 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     // Keep both screens and terminal replies, without desktop-sized queues.
     const auto &limits = config.limits;
     settings.scrollback_capacity = limits.scrollbackRows;
+#if BOXRIG_LGFX_SELECTION
+    selectionLimit_ = limits.selectionRows ? limits.selectionRows : lines;
+    copyLimit_ = limits.copyBytes;
+#endif
     settings.control_string_capacity = limits.controlStringBytes;
     settings.output_capacity = limits.outputBytes;
     settings.hyperlink_capacity = limits.hyperlinkBytes;
@@ -160,6 +172,11 @@ void Boxrig::end()
 {
     boxrig_terminal_destroy(terminal_);
 #if !BOXRIG_FEATURE_COMPACT_CELLS
+#if BOXRIG_LGFX_SELECTION
+    free(selection_);
+    selection_ = nullptr;
+    selectionCount_ = 0;
+#endif
     free(glyphBits_);
     free(glyphBlink_);
     glyphBits_ = glyphBlink_ = nullptr;
@@ -191,6 +208,247 @@ size_t Boxrig::write(const uint8_t *data, size_t length)
 }
 
 #if !BOXRIG_FEATURE_COMPACT_CELLS
+#if BOXRIG_LGFX_SCROLLBACK
+boxrig_status Boxrig::scrollBy(int32_t delta)
+{
+    const auto current = scrollOffset();
+    const auto position = int64_t(current) + delta;
+    const auto limit = historyRows();
+    return scrollTo(position <= 0 ? 0 : (uint64_t(position) > limit ? limit : size_t(position)));
+}
+
+// Reuse the two text row buffers (one with synchronous writes). Invalidate
+// the gutter separately: new history can move the thumb without changing text.
+bool Boxrig::drawScrollbar(uint16_t *&pixels, bool writing)
+{
+    if (!barWidth_) return writing;
+    const auto count = boxrig_terminal_active_text_screen(terminal_) == BOXRIG_TEXT_SCREEN_PRIMARY
+        ? historyRows() : 0;
+    size_t start = 0, end = 0;
+    if (count) {
+        const size_t height = rows_ * height_;
+        const auto span = size_t(uint64_t(height) * rows_ / (rows_ + count));
+        const auto thumb = span ? span : 1;
+        start = size_t((uint64_t(height - thumb) * (count - scrollOffset()) + count / 2) / count);
+        end = start + thumb;
+    }
+    if (barStart_ == start && barEnd_ == end) return writing;
+    barStart_ = start;
+    barEnd_ = end;
+    if (!writing) {
+        display_->setSwapBytes(false);
+        display_->startWrite();
+    }
+    for (size_t row = 0; row < rows_; ++row) {
+        for (size_t y = 0; y < height_; ++y) {
+            const auto line = row * height_ + y;
+            const auto color = line >= start && line < end ? wire(192, 192, 192) : wire(32, 32, 32);
+            for (size_t x = 0; x < barWidth_; ++x) pixels[y * barWidth_ + x] = color;
+        }
+        transfer(row, columns_, barWidth_, pixels);
+    }
+    return true;
+}
+#endif
+
+#if BOXRIG_LGFX_SELECTION
+static size_t viewportStart(const boxrig_terminal *terminal)
+{
+    return boxrig_terminal_active_text_screen(terminal) == BOXRIG_TEXT_SCREEN_PRIMARY
+        ? boxrig_terminal_scrollback_rows(terminal) - boxrig_terminal_viewport_offset(terminal) : 0;
+}
+
+void Boxrig::clearSelection()
+{
+    if (!selection_) return;
+    free(selection_);
+    selection_ = nullptr;
+    selectionCount_ = 0;
+    boxrig_terminal_invalidate(terminal_);
+}
+
+// The history ring can evict rows above a selection without changing the
+// selected text. Validate every row, including the interior of a rectangle,
+// against its original line identity, revision and soft-wrap fragment.
+bool Boxrig::refreshSelection()
+{
+    if (!selection_) return false;
+    if (selectionBuffer_ != boxrig_terminal_active_buffer_revision(terminal_)) {
+        clearSelection();
+        return false;
+    }
+    const auto revision = boxrig_terminal_text_revision(terminal_);
+    if (selection_[0].range.start.text_revision == revision) return true;
+
+    const auto screen = boxrig_terminal_active_text_screen(terminal_);
+    const auto count = boxrig_terminal_text_fragment_count(terminal_, screen);
+    const auto matches = [&](size_t index, size_t i) {
+        const auto &p = selection_[i].range.start;
+        boxrig_text_fragment_view fragment;
+        return boxrig_terminal_get_text_fragment(terminal_, screen, index, &fragment) == BOXRIG_STATUS_OK &&
+            fragment.line_id.serial == p.line_id.serial && fragment.line_id.epoch == p.line_id.epoch &&
+            fragment.line_revision == p.line_revision &&
+            fragment.logical_column_offset == p.column - p.column % columns_;
+    };
+    auto first = selectionFirst_;
+    if (!matches(first, 0)) {
+        first = 0;
+        while (first < count && !matches(first, 0)) ++first;
+    }
+    if (first > count || selectionCount_ > count - first) {
+        clearSelection();
+        return false;
+    }
+    for (size_t i = 0; i < selectionCount_; ++i) {
+        if (!matches(first + i, i)) {
+            clearSelection();
+            return false;
+        }
+        auto &range = selection_[i].range;
+        range.start.text_revision = range.end.text_revision = revision;
+    }
+    selectionFirst_ = first;
+    return true;
+}
+
+bool Boxrig::hasSelection()
+{
+    return refreshSelection();
+}
+
+void Boxrig::selectionColumns(size_t row, size_t &first, size_t &end) const
+{
+    first = end = 0;
+    if (!selection_) return;
+    const auto index = viewportStart(terminal_) + row;
+    if (index < selectionFirst_ || index - selectionFirst_ >= selectionCount_) return;
+    const auto &range = selection_[index - selectionFirst_].range;
+    first = range.start.column % columns_;
+    end = first + (range.end.column - range.start.column);
+}
+
+boxrig_status Boxrig::beginSelection(size_t row, size_t column, bool rectangular)
+{
+    if (row >= rows_ || column >= columns_) return BOXRIG_STATUS_INVALID_ARGUMENT;
+    const auto index = viewportStart(terminal_) + row;
+    return updateSelection(index, column, index, column, rectangular);
+}
+
+boxrig_status Boxrig::extendSelection(size_t row, size_t column)
+{
+    if (!selection_ || row >= rows_ || column >= columns_) return BOXRIG_STATUS_INVALID_ARGUMENT;
+    if (!refreshSelection()) return BOXRIG_STATUS_STALE;
+    return updateSelection(selectionFirst_ + anchorRow_, anchorColumn_,
+        viewportStart(terminal_) + row, column, rectangle_);
+}
+
+boxrig_status Boxrig::updateSelection(size_t anchor, size_t left, size_t focus, size_t right, bool rectangle)
+{
+    const auto first = anchor < focus ? anchor : focus;
+    const auto last = anchor < focus ? focus : anchor;
+    const auto count = last - first + 1;
+    if (count > selectionLimit_ || count > SIZE_MAX / sizeof(*selection_))
+        return BOXRIG_STATUS_LIMIT_EXCEEDED;
+    if (count > selectionCount_) {
+        auto *grown = static_cast<boxrig_text_snapshot_row_range *>(
+            realloc(selection_, count * sizeof(*selection_)));
+        if (!grown) return BOXRIG_STATUS_OUT_OF_MEMORY;
+        selection_ = grown;
+    }
+    const auto screen = boxrig_terminal_active_text_screen(terminal_);
+    const bool reverse = rectangle || anchor == focus ? left > right : anchor > focus;
+    const auto from = reverse ? right : left;
+    const auto through = reverse ? left : right;
+    // Expand both edges outward independently on each row. In particular,
+    // a rectangle can intersect different halves of wide characters.
+    for (size_t i = 0; i < count; ++i) {
+        const auto x0 = rectangle || i == 0 ? from : 0;
+        const auto x1 = rectangle || i + 1 == count ? through : columns_ - 1;
+        auto &part = selection_[i];
+        part.row_sequence = i;
+        boxrig_viewport_cell_resolution cell;
+        auto status = boxrig_terminal_resolve_text_fragment_cell(terminal_, screen, first + i, x0, &cell);
+        if (status == BOXRIG_STATUS_OK) {
+            part.range.start = cell.range.start;
+            status = boxrig_terminal_resolve_text_fragment_cell(terminal_, screen, first + i, x1, &cell);
+        }
+        if (status != BOXRIG_STATUS_OK) {
+            clearSelection();
+            return status;
+        }
+        part.range.end = cell.range.end;
+    }
+    selectionFirst_ = first;
+    selectionCount_ = count;
+    selectionBuffer_ = boxrig_terminal_active_buffer_revision(terminal_);
+    anchorRow_ = anchor - first;
+    anchorColumn_ = left;
+    rectangle_ = rectangle;
+    boxrig_terminal_invalidate(terminal_);
+    return BOXRIG_STATUS_OK;
+}
+
+boxrig_status Boxrig::selectMatch(const boxrig_text_search_result &match)
+{
+    if (!terminal_ || match.screen != boxrig_terminal_active_text_screen(terminal_) ||
+        match.range.start.screen != match.screen) return BOXRIG_STATUS_INVALID_ARGUMENT;
+    if (match.text_revision != boxrig_terminal_text_revision(terminal_)) return BOXRIG_STATUS_STALE;
+    boxrig_text_range range;
+    auto status = boxrig_terminal_rebase_text_range(terminal_, &match.range, &range);
+    if (status != BOXRIG_STATUS_OK) return status;
+
+    // At a soft wrap the same logical boundary ends one row and starts
+    // the next. Prefer the next row for the inclusive start only.
+    const auto count = boxrig_terminal_text_fragment_count(terminal_, match.screen);
+    size_t first = count, left = 0;
+    for (size_t i = 0; i < count; ++i) {
+        boxrig_text_fragment_view fragment;
+        status = boxrig_terminal_get_text_fragment(terminal_, match.screen, i, &fragment);
+        if (status != BOXRIG_STATUS_OK) return status;
+        const auto offset = fragment.logical_column_offset;
+        const auto contains = [&](const boxrig_text_position &position) {
+            return position.line_id.epoch == fragment.line_id.epoch &&
+                position.line_id.serial == fragment.line_id.serial &&
+                position.column >= offset && position.column - offset <= columns_;
+        };
+        if (first == count && contains(range.start) &&
+            (!fragment.soft_wrapped || range.start.column - offset < columns_)) {
+            first = i;
+            left = range.start.column - offset;
+        }
+        if (first == count || !contains(range.end)) continue;
+        const auto end = range.end.column - offset;
+        if (first == i && left >= end) return BOXRIG_STATUS_INVALID_ARGUMENT;
+        // A leading or trailing LF alone has no selectable storage cell.
+        // Bound the anchor to the grid, then preserve the exact boundaries.
+        status = updateSelection(first, left < columns_ ? left : columns_ - 1, i, end ? end - 1 : 0, false);
+        if (status != BOXRIG_STATUS_OK) return status;
+        selection_[0].range.start = range.start;
+        selection_[selectionCount_ - 1].range.end = range.end;
+        return BOXRIG_STATUS_OK;
+    }
+    return BOXRIG_STATUS_INVALID_ARGUMENT;
+}
+
+boxrig_status Boxrig::copySelection(boxrig_text_snapshot **snapshot)
+{
+    if (!snapshot) return BOXRIG_STATUS_INVALID_ARGUMENT;
+    *snapshot = nullptr;
+    if (!selection_) return BOXRIG_STATUS_INVALID_ARGUMENT;
+    if (!refreshSelection()) return BOXRIG_STATUS_STALE;
+    if (!copyLimit_) return BOXRIG_STATUS_LIMIT_EXCEEDED;
+    const auto screen = boxrig_terminal_active_text_screen(terminal_);
+    if (rectangle_) {
+        const boxrig_text_snapshot_rows_options options{
+            screen, selection_, selectionCount_, selectionCount_, copyLimit_};
+        return boxrig_terminal_create_text_snapshot_rows(terminal_, &options, snapshot);
+    }
+    const boxrig_text_range range{selection_[0].range.start, selection_[selectionCount_ - 1].range.end};
+    const boxrig_text_snapshot_options options{screen, &range, copyLimit_, selectionCount_};
+    return boxrig_terminal_create_text_snapshot(terminal_, &options, snapshot);
+}
+#endif
+
 boxrig_status Boxrig::dispatchHost(bool *progress)
 {
     boxrig_host_item item;
@@ -271,6 +529,9 @@ void Boxrig::invalidate()
     memset(cache_, 0, rows_ * columns_ * sizeof(*cache_));
 #else
     repaint_ = true;
+#if BOXRIG_LGFX_SCROLLBACK
+    barEnd_ = SIZE_MAX;
+#endif
 #endif
     boxrig_terminal_invalidate(terminal_);
 }
@@ -329,6 +590,12 @@ void Boxrig::send(size_t row, size_t start, size_t end, uint16_t *&pixels)
         } else if (cell.caret == BOXRIG_CURSOR_UNDERLINE) {
             for (int x = 0; x < cellWidth; ++x) dst[(cellHeight - 1) * width + x] = cursorColor_;
         }
+#if BOXRIG_LGFX_SELECTION
+        if (cell.selected) {
+            for (int y = 0; y < cellHeight; ++y)
+                for (int x = 0; x < cellWidth; ++x) dst[y * width + x] ^= 0xffff;
+        }
+#endif
 #endif
     }
 
@@ -383,6 +650,10 @@ size_t Boxrig::drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, 
         if (cell.continuation) ++end;
     }
     const auto stride = (end - first) * width_;
+#if BOXRIG_LGFX_SELECTION
+    size_t selectedFirst, selectedEnd;
+    selectionColumns(dirty.row, selectedFirst, selectedEnd);
+#endif
     for (size_t col = first; col < end;) {
         boxrig_terminal_get_render_cells(terminal_, dirty.row, col, 1, &cell);
         const size_t span = cell.column_width == 2 && col + 1 < end ? 2 : 1;
@@ -428,6 +699,9 @@ size_t Boxrig::drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, 
                 if (caret && ((cursor.shape == BOXRIG_CURSOR_BAR && x % width_ == 0) ||
                               (cursor.shape == BOXRIG_CURSOR_UNDERLINE && bottom == 0)))
                     color = cursorColor_;
+#if BOXRIG_LGFX_SELECTION
+                if (col >= selectedFirst && col < selectedEnd) color ^= 0xffff;
+#endif
                 dst[x] = color;
             }
         }
@@ -448,6 +722,9 @@ boxrig_status Boxrig::draw(size_t *updated)
 
 #if !BOXRIG_FEATURE_COMPACT_CELLS
     if (boxrig_terminal_synchronized_output(terminal_)) return BOXRIG_STATUS_OK;
+#if BOXRIG_LGFX_SELECTION
+    refreshSelection();
+#endif
     const auto previousCursor = cursorColor_;
     const auto revision = boxrig_terminal_color_revision(terminal_);
     if (revision_ != revision) {
@@ -501,6 +778,10 @@ boxrig_status Boxrig::draw(size_t *updated)
         auto spanEnd = start;
 #if !BOXRIG_FEATURE_COMPACT_CELLS
         // Bound stack usage independently of the display's row length.
+#if BOXRIG_LGFX_SELECTION
+        size_t selectedFirst, selectedEnd;
+        selectionColumns(dirty.row, selectedFirst, selectedEnd);
+#endif
         constexpr size_t batch = 16;
         boxrig_render_cell cells[batch];
 #endif
@@ -573,8 +854,16 @@ boxrig_status Boxrig::draw(size_t *updated)
             if (complement) mask = ~mask;
             if (fg == bg) mask = 0;
             const auto paper = swapColors ? fg : bg;
-            const StoredCell value{mask, mask ? (swapColors ? bg : fg) : paper, paper, lineColor, underline, caret, blink};
-            const bool unchanged = !repaint_ && last.mask == value.mask &&
+            const StoredCell value{mask, mask ? (swapColors ? bg : fg) : paper, paper, lineColor, underline, caret, blink
+#if BOXRIG_LGFX_SELECTION
+                , column >= selectedFirst && column < selectedEnd
+#endif
+            };
+            const bool unchanged =
+#if BOXRIG_LGFX_SELECTION
+                last.selected == value.selected &&
+#endif
+                !repaint_ && last.mask == value.mask &&
                 last.foreground == value.foreground && last.background == value.background &&
                 last.underline == underline && last.lineColor == lineColor &&
                 last.caret == caret && (!caret || previousCursor == cursorColor_);
@@ -602,7 +891,11 @@ boxrig_status Boxrig::draw(size_t *updated)
         }
         if (start < spanEnd) send(dirty.row, start, spanEnd, pixels);
     }
+#if !BOXRIG_FEATURE_COMPACT_CELLS && BOXRIG_LGFX_SCROLLBACK
+    if (drawScrollbar(pixels, count != 0)) {
+#else
     if (count) {
+#endif
 #ifdef BOXRIG_WROVER_PROFILE
         const auto stamp = profile ? sample_time() : 0;
 #endif
