@@ -375,7 +375,7 @@ private:
         uint8_t selected : 1;
 #endif
     };
-    size_t drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, uint16_t *&pixels);
+    size_t drawGlyphs(const boxrig_dirty &dirty, const boxrig_cursor_view &cursor, uint16_t *&pixels);
     boxrig_status dispatchHost(bool *progress);
     BoxrigHostObserver hostObserver_ = nullptr;
     void *hostContext_ = nullptr;

@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.16)
 get_filename_component(environment "${CMAKE_BINARY_DIR}" NAME)
-if(environment STREQUAL "uart" OR environment STREQUAL "wifi")
+set(terminal_example "${environment}")
+if(environment STREQUAL "graphics-wifi")
+    set(terminal_example "wifi")
+    set(BOXRIG_LGFX_KITTY_GRAPHICS ON)
+endif()
+if(terminal_example STREQUAL "uart" OR terminal_example STREQUAL "wifi")
     set(BOXRIG_VT ON)
 endif()
 list(APPEND EXTRA_COMPONENT_DIRS

@@ -676,7 +676,7 @@ void Boxrig::transfer(size_t row, size_t start, size_t width, uint16_t *&pixels)
 #if !BOXRIG_FEATURE_COMPACT_CELLS
 // A custom glyph is temporary. Rasterize the affected interval directly into
 // the current row buffer and expand damage to cover both halves of a wide cell.
-size_t Boxrig::drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, uint16_t *&pixels)
+size_t Boxrig::drawGlyphs(const boxrig_dirty &dirty, const boxrig_cursor_view &cursor, uint16_t *&pixels)
 {
     auto first = dirty.column;
     auto end = first + dirty.column_count;
