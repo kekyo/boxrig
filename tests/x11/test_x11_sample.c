@@ -1012,11 +1012,11 @@ static bool wait_for_graphics_fixture(
                         (uint64_t)expected[index].columns * cell_width;
                     uint64_t destination_height =
                         (uint64_t)expected[index].rows * cell_height;
-                    int x = (int)(expected[index].column * cell_width +
+                    int x = (int)((uint64_t)expected[index].column * cell_width +
                         ((uint64_t)expected[index].source_x * 2 + 1) *
                             destination_width /
                             ((uint64_t)expected[index].source_width * 2));
-                    int y = (int)(expected[index].row * cell_height +
+                    int y = (int)((uint64_t)expected[index].row * cell_height +
                         ((uint64_t)expected[index].source_y * 2 + 1) *
                             destination_height /
                             ((uint64_t)expected[index].source_height * 2));

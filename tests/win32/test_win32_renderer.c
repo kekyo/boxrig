@@ -3640,8 +3640,8 @@ static bool render_background_layer(void)
     CHECK(feed_text(terminal, "\033c\033[?25l\033]10;#e0e0e0\007\033]11;#202020\007"
         " \033[48;2;0;255;0m \033[48;2;32;32;32m \033[0;7m \033[0m "));
     CHECK(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
-    unsigned width = boxrig_win32_renderer_cell_width(renderer);
-    unsigned height = boxrig_win32_renderer_cell_height(renderer);
+    const size_t width = boxrig_win32_renderer_cell_width(renderer);
+    const size_t height = boxrig_win32_renderer_cell_height(renderer);
     const uint8_t alphas[] = {0, 128, 255};
     for (unsigned alpha = 0; alpha < 3; alpha++) {
         state.effective_background_opacity = alphas[alpha];

@@ -10,6 +10,7 @@
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -173,24 +174,19 @@ static bool write_all(int descriptor, const uint8_t *bytes, size_t length)
 }
 
 static bool create_file(
-    char *path_template,
+    const char *directory,
+    const char *pattern,
+    char path[PATH_MAX],
     const uint8_t *bytes,
     size_t length)
 {
-    int descriptor = mkstemp(path_template);
-    bool success;
+    int written = snprintf(path, PATH_MAX, "%s/%s", directory, pattern);
+    CHECK(written > 0 && written < PATH_MAX);
 
-    if (descriptor == -1) {
-        return false;
-    }
-    success = write_all(descriptor, bytes, length);
-    if (close(descriptor) == -1) {
-        success = false;
-    }
-    if (!success) {
-        (void)unlink(path_template);
-    }
-    return success;
+    int descriptor = mkstemp(path);
+    CHECK(descriptor != -1);
+    bool success = write_all(descriptor, bytes, length);
+    return close(descriptor) == 0 && success;
 }
 
 static bool create_graphics_adapter(
@@ -527,21 +523,21 @@ static bool test_graphics_external_policy(void)
     return true;
 }
 
-static bool test_graphics_regular_file_transport(Display *display)
+static bool test_graphics_regular_file_transport(Display *display, const char *directory)
 {
     static const uint8_t file_bytes[] = {9, 8, 1, 2, 3, 4};
     static const uint8_t rgba[] = {1, 2, 3, 4};
     static const uint8_t invalid_utf8_name[] = {
         '/', 't', 'm', 'p', '/', 0xff
     };
-    char path[] = "/tmp/boxrig-graphics-file-XXXXXX";
+    char path[PATH_MAX];
     boxrig_terminal *terminal = NULL;
     boxrig_ui_model *model = NULL;
     boxrig_ui_host_item_consumer *consumer = NULL;
     boxrig_x11_host_adapter *adapter = NULL;
     Window window = None;
 
-    CHECK(create_file(path, file_bytes, sizeof(file_bytes)));
+    CHECK(create_file(directory, "file-XXXXXX", path, file_bytes, sizeof(file_bytes)));
     CHECK(create_graphics_adapter(
         display, false, 16, &terminal, &model, &consumer, &window, &adapter));
     CHECK(feed_external_graphics(
@@ -614,19 +610,17 @@ static bool test_graphics_regular_file_transport(Display *display)
     CHECK(boxrig_terminal_image_count(terminal) == 0);
     destroy_graphics_adapter(
         display, terminal, model, consumer, window, adapter);
-    CHECK(unlink(path) == 0);
+    CHECK(access(path, F_OK) == 0);
     return true;
 }
 
-static bool test_graphics_temporary_file_transport(Display *display)
+static bool test_graphics_temporary_file_transport(Display *display, const char *directory)
 {
     static const uint8_t rgba[] = {11, 22, 33, 44};
-    char safe_path[] =
-        "/tmp/boxrig-tty-graphics-protocol-safe-XXXXXX";
-    char short_path[] =
-        "/tmp/boxrig-tty-graphics-protocol-short-XXXXXX";
-    char unsafe_path[] = "/tmp/boxrig-graphics-unsafe-XXXXXX";
-    char target_path[] = "/tmp/boxrig-graphics-target-XXXXXX";
+    char safe_path[PATH_MAX];
+    char short_path[PATH_MAX];
+    char unsafe_path[PATH_MAX];
+    char target_path[PATH_MAX];
     char link_path[PATH_MAX];
     boxrig_terminal *terminal = NULL;
     boxrig_ui_model *model = NULL;
@@ -635,17 +629,18 @@ static bool test_graphics_temporary_file_transport(Display *display)
     Window window = None;
     int link_length;
 
-    CHECK(create_file(safe_path, rgba, sizeof(rgba)));
-    CHECK(create_file(short_path, rgba, sizeof(rgba)));
-    CHECK(create_file(unsafe_path, rgba, sizeof(rgba)));
-    CHECK(create_file(target_path, rgba, sizeof(rgba)));
+    CHECK(create_file(directory, "tty-graphics-protocol-safe-XXXXXX",
+        safe_path, rgba, sizeof(rgba)));
+    CHECK(create_file(directory, "tty-graphics-protocol-short-XXXXXX",
+        short_path, rgba, sizeof(rgba)));
+    CHECK(create_file(directory, "unsafe-XXXXXX", unsafe_path, rgba, sizeof(rgba)));
+    CHECK(create_file(directory, "target-XXXXXX", target_path, rgba, sizeof(rgba)));
     link_length = snprintf(
         link_path,
         sizeof(link_path),
-        "/tmp/boxrig-tty-graphics-protocol-link-%ld",
-        (long)getpid());
+        "%s/tty-graphics-protocol-link",
+        directory);
     CHECK(link_length > 0 && (size_t)link_length < sizeof(link_path));
-    (void)unlink(link_path);
     CHECK(symlink(target_path, link_path) == 0);
     CHECK(create_graphics_adapter(
         display, true, 16, &terminal, &model, &consumer, &window, &adapter));
@@ -708,22 +703,20 @@ static bool test_graphics_temporary_file_transport(Display *display)
 
     destroy_graphics_adapter(
         display, terminal, model, consumer, window, adapter);
-    CHECK(unlink(link_path) == 0);
-    CHECK(unlink(target_path) == 0);
-    CHECK(unlink(unsafe_path) == 0);
     return true;
 }
 
-static bool test_graphics_cancel_before_host_read(Display *display)
+static bool test_graphics_cancel_before_host_read(Display *display, const char *directory)
 {
     const uint8_t rgba[] = {11, 22, 33, 255};
-    char path[] = "/tmp/boxrig-tty-graphics-protocol-cancel-XXXXXX";
+    char path[PATH_MAX];
     boxrig_terminal *terminal = NULL;
     boxrig_ui_model *model = NULL;
     boxrig_ui_host_item_consumer *consumer = NULL;
     boxrig_x11_host_adapter *adapter = NULL;
     Window window = None;
-    CHECK(create_file(path, rgba, sizeof(rgba)));
+    CHECK(create_file(directory, "tty-graphics-protocol-cancel-XXXXXX",
+        path, rgba, sizeof(rgba)));
     CHECK(create_graphics_adapter(display, true, 16,
         &terminal, &model, &consumer, &window, &adapter));
     CHECK(feed_external_graphics(terminal, 515, 't', 0, sizeof(rgba),
@@ -736,8 +729,49 @@ static bool test_graphics_cancel_before_host_read(Display *display)
     CHECK(boxrig_terminal_image_count(terminal) == 0);
     CHECK(output_equals(terminal, "\033_Gi=515;EIO:external graphics data unavailable\033\\"));
     destroy_graphics_adapter(display, terminal, model, consumer, window, adapter);
-    CHECK(unlink(path) == 0);
     return true;
+}
+
+static bool test_graphics_files(Display *display)
+{
+    /* Keep the protocol marker out of the directory name. The host checks
+     * the entire canonical path, including the target of a symbolic link. */
+    char directory[] = "/tmp/boxrig-graphics-XXXXXX";
+    CHECK(mkdtemp(directory) != NULL);
+    DIR *files = opendir(directory);
+    if (files == NULL) {
+        (void)rmdir(directory);
+        return false;
+    }
+
+    bool passed = test_graphics_cancel_before_host_read(display, directory) &&
+                  test_graphics_regular_file_transport(display, directory) &&
+                  test_graphics_temporary_file_transport(display, directory);
+
+    /* Refresh the directory after the tests created and removed files.
+     * Clean up remaining entries even when a check returned early. */
+    rewinddir(files);
+    for (;;) {
+        errno = 0;
+        struct dirent *entry = readdir(files);
+        if (entry == NULL) {
+            if (errno != 0) {
+                passed = false;
+            }
+            break;
+        }
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+            continue;
+        }
+        if (unlinkat(dirfd(files), entry->d_name, 0) == -1) {
+            passed = false;
+        }
+    }
+    if (closedir(files) == -1) {
+        passed = false;
+    }
+    CHECK(rmdir(directory) == 0);
+    return passed;
 }
 
 static bool create_shared_memory(
@@ -875,9 +909,7 @@ int main(void)
         return 1;
     }
     passed = test_host_adapter(display) && test_graphics_external_policy() &&
-             test_graphics_cancel_before_host_read(display) &&
-             test_graphics_regular_file_transport(display) &&
-             test_graphics_temporary_file_transport(display) &&
+             test_graphics_files(display) &&
              test_graphics_shared_memory_transport(display);
     XCloseDisplay(display);
     if (!passed) {
