@@ -32,7 +32,7 @@
 - IBus、fcitx 5／4、Win32 IMEによる文字入力と未確定文字表示
 - フォント、表示色、背景、透過、スクロールバーの設定
 - X11、Wayland、GTK3/4、Windows (Win32)環境に対応
-- ArduinoとESP-IDFでは[LovyanGFXの画面に小型ログ端末やVT端末を表示](./docs/ja/platforms/lovyangfx.md)
+- ArduinoとESP-IDFでは[LovyanGFXの画面に小型ログ端末やVT端末を表示](./docs/ja/platforms/lovyangfx.md)。VT版はKitty graphicsの有無を選べます。
 - [PCのnotcurses-demoをESP32のLCDに表示する例](./docs/ja/platforms/wrover-notcurses.md)
 - OpenGL (GL3, EGL)、Direct 2D/3Dアクセラレーションに対応
 

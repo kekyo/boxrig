@@ -12,6 +12,8 @@ boxrig UIは、アプリケーションが初期化した[LovyanGFX](https://git
 | Arduino用のヘッダー | `<boxrig.h>` | `<boxrig_vt.h>` |
 | スケッチ例 | `boxrig/examples/BoxrigWrover` | `boxrig-vt/examples/BoxrigVT`、[`BoxrigScroll`](#シリアルモニターから操作を試す) |
 
+VT端末に画像も表示する場合は、[Kitty graphics対応版](#vt版で画像を表示する)を選びます。Arduino IDEとPlatformIOでは`boxrig-<version>-arduino-graphics.zip`を使い、`<boxrig_graphics.h>`をインクルードしてください。表の2構成には画像処理とその依存ライブラリを含めていません。
+
 Compact版はASCII以外の符号位置を1つずつ`?`で表示します。VT版は結合文字や全角文字の幅を解釈します。内蔵フォントにあるのはASCII、罫線、ブロック、点字パターンです。必要な字形はアプリケーションから追加できます。
 
 ## 画面を用意する
@@ -25,9 +27,9 @@ Compact版はASCII以外の符号位置を1つずつ`?`で表示します。VT�
 ## Arduino IDEでサンプルを動かす
 
 1. ボードマネージャーで対象ボードの開発環境を用意し、ライブラリマネージャーでLovyanGFX 1.3.1以降をインストールします。
-2. [boxrigのリリース](https://github.com/kekyo/boxrig/releases)から選んだ構成のZIPを取得し、「スケッチ」→「ライブラリをインクルード」→「.ZIP形式のライブラリをインストール」で選びます。1つのスケッチではどちらか一方を使います。
-3. 「ファイル」→「スケッチ例」から`boxrig`の`BoxrigWrover`か、`boxrig-vt`の`BoxrigVT`を開き、画面の設定を確認して書き込みます。
-4. シリアルモニターを115,200 bps、行末をCRとLFに設定し、`Hello boxrig`を送ります。LCDのカーソル位置に文字が現れます。VT版の起動画面には字形を追加した`é`と`字`も表示されます。
+2. [boxrigのリリース](https://github.com/kekyo/boxrig/releases)から選んだ構成のZIPを取得し、「スケッチ」→「ライブラリをインクルード」→「.ZIP形式のライブラリをインストール」で選びます。1つのスケッチでは1構成を使います。
+3. 「ファイル」→「スケッチ例」から`BoxrigWrover`、`BoxrigVT`、`BoxrigGraphics`のいずれかを開き、画面の設定を確認して書き込みます。
+4. `BoxrigGraphics`は起動すると風景とアニメーションを表示します。ほかの2例ではシリアルモニターを115,200 bps、行末をCRとLFに設定し、`Hello boxrig`を送ります。LCDのカーソル位置に文字が現れます。`BoxrigVT`の起動画面には字形を追加した`é`と`字`も表示されます。
 
 ## PlatformIOで使う
 
@@ -42,7 +44,7 @@ monitor_speed = 115200
 lib_deps = file://boxrig.zip
 ```
 
-表にあるスケッチ例のフォルダーから`.ino`とヘッダーをすべて`src/`にコピーし、`pio run -e console -t upload`を実行してください。
+選んだスケッチ例のフォルダーから`.ino`とヘッダーをすべて`src/`にコピーし、`pio run -e console -t upload`を実行してください。
 
 ## ESP-IDFから使う
 
@@ -112,14 +114,56 @@ VT版では`BoxrigConfig::limits`で次の上限を調整できます。実際�
 | 項目 | 既定値 | 用途 |
 | --- | ---: | --- |
 | `scrollbackRows` | 0行 | 通常画面のスクロール履歴 |
-| `controlStringBytes` | 4,096バイト | 制御文字列1件 |
+| `controlStringBytes` | 4,096バイト、画像対応版は5,122バイト | 制御文字列1件 |
 | `outputBytes` | 16,384バイト | 端末応答と入力イベントの合計 |
 | `hyperlinkBytes` | 4,096バイト | リンク先と識別子の合計 |
 | `hostItems`、`hostPayloadBytes` | 16件、4,096バイト | アプリケーションに渡すイベントと要求 |
 | `clipboardBytes` | 0バイト | クリップボード操作1件 |
 | `notificationBytes`、`pendingNotifications` | 0バイト、0件 | 通知1件のデータと未完了の通知数 |
 
-履歴、クリップボード、通知は0で無効です。通知の2項目は同時に設定してください。ほかの項目には正の値を指定します。出力上限は、1件の応答や入力を収められる大きさにしてください。Kitty画像、履歴圧縮、チェックポイントなど、組み込み用のビルドで省いた機能は容量を増やしても使えません。
+履歴、クリップボード、通知は0で無効です。通知の2項目は同時に設定してください。表のほかの項目には正の値を指定します。出力上限は、1件の応答や入力を収められる大きさにしてください。履歴圧縮、チェックポイントなど、組み込み用のビルドで省いた機能は容量を増やしても使えません。
+
+## VT版で画像を表示する
+
+[Kitty graphics](https://sw.kovidgoyal.net/kitty/graphics-protocol/)を使うと、端末にRGB、RGBA、PNG画像を送れます。画像の登録と表示、削除、重なり順、透明度、拡大縮小、切り出し、相対配置、Unicodeの代用文字を使った配置、アニメーションに対応しています。データを端末へ直接送る方式を使ってください。zlib圧縮にも対応しています。ホストのファイルや共有メモリーを参照する転送は無効です。
+
+Arduino用の画像対応版は`boxrig-graphics/examples/BoxrigGraphics`に単体デモを収録しています。外部フォント、SDカード、ネットワークは不要です。右上に水色のマーカー、中央に2倍に拡大した風景、右下に赤、緑、青と切り替わる長方形が現れます。ESP-WROVER-KITでの表示は技術デモです。動画の再生速度は転送量や機器の性能に左右されます。
+
+リポジトリから試す場合は、次のコマンドで必要なライブラリを取得し、使う環境をビルドしてください。
+
+```sh
+git submodule update --init deps/utf8proc deps/libpng deps/zlib
+pio run -e esp-wrover-kit-graphics
+pio run -e esp-wrover-kit-graphics-wifi
+pio run -d examples/esp_wrover_idf -e graphics-wifi
+```
+
+ESP-IDFでは`project.cmake`を読み込む前に`set(BOXRIG_VT ON)`と`set(BOXRIG_LGFX_KITTY_GRAPHICS ON)`を指定します。ソースから独自にビルドする場合は、[PlatformIOの画像構成](https://github.com/kekyo/boxrig/blob/main/platformio.ini)を参考に、coreの`BOXRIG_FEATURE_KITTY_GRAPHICS`とUIの`BOXRIG_LGFX_KITTY_GRAPHICS`をともに1にします。標準のVT版ZIPには画像用のソースが入っていないため、画像対応版ZIPを選んでください。
+
+画像対応版でも、画像に関する6項目の既定値はすべて0です。この状態では画像の照会に応答しません。静止画を有効にするには、最初の4項目にすべて正の値を指定します。次の例では初期化済みの画面`display`に、Wi-Fiデモと同じ上限で端末を作成します。
+
+```cpp
+static Boxrig vt;
+BoxrigConfig config;
+config.limits.graphicsStorageBytes = 1024 * 1024;
+config.limits.graphicsDecodeBytes = 1024 * 1024;
+config.limits.graphicsImages = 8;
+config.limits.graphicsPlacements = 16;
+const auto status = vt.begin(display, config);
+```
+
+| 設定 | 制限する量 |
+| --- | --- |
+| `graphicsStorageBytes` | 保持する全画像のRGBA画素の合計バイト数 |
+| `graphicsDecodeBytes` | 転送1件の復号に使えるバイト数 |
+| `graphicsImages` | 登録できる画像の枚数 |
+| `graphicsPlacements` | 画像の配置数。代用文字から生じる表示箇所は別に数えます |
+| `graphicsAnimationBytes` | 追加フレームを保持するバイト数 |
+| `graphicsFrames` | 追加フレーム数 |
+
+アニメーションを使う場合は、最後の2項目にも正の値を指定し、[入力がない間も表示を更新](#vt版の画面を更新する)してください。画像の転送にはヘッダーとデータを合わせて最大5,122バイトの制御文字列を使います。画像が有効なときに`controlStringBytes`がこれより小さいと、`begin()`は`BOXRIG_STATUS_INVALID_ARGUMENT`を返します。
+
+320×240画素の画像を1枚保持するには、PNGのファイルサイズにかかわらず300 KiB必要です。上限分を起動時に一括確保することはありません。登録済み画像のほかに、復号中のデータ、配置の管理領域、描画用バッファーが必要です。Unicodeの代用文字を使う仮想配置を登録すると、検証機の80桁30行では管理用にさらに約338 KiBを使います。容量を超えた場合の応答や画像の入れ替えは[端末内の画像表示](https://github.com/kekyo/boxrig/blob/main/docs/ja/reference/graphics.md)を参照してください。
 
 ## VT版で履歴をたどり、文字を選択する
 
@@ -140,7 +184,7 @@ build_flags =
     -DBOXRIG_LGFX_SELECTION=1
 ```
 
-Arduino IDEでは、インストールした`boxrig-vt/src/lovyangfx/boxrig_options.h`で使う機能の定義を`0`から`1`に変更し、ライブラリとスケッチを再ビルドします。スケッチだけに`#define`を書くと、ライブラリと設定が合わずリンクに失敗します。ライブラリを更新したら設定を確認してください。
+Arduino IDEでは、インストールした`boxrig-vt/src/lovyangfx/boxrig_options.h`か、画像対応版の`boxrig-graphics/src/lovyangfx/vt_options.h`で使う機能の定義を`0`から`1`に変更し、ライブラリとスケッチを再ビルドします。スケッチだけに`#define`を書くと、ライブラリと設定が合わずリンクに失敗します。ライブラリを更新したら設定を確認してください。
 
 ESP-IDFでは`project.cmake`を読み込む前に`set(BOXRIG_VT ON)`を指定し、必要に応じて`set(BOXRIG_LGFX_SCROLLBACK ON)`と`set(BOXRIG_LGFX_SELECTION ON)`を追加します。
 
@@ -282,4 +326,4 @@ config.hostObserver = [](void *context, const boxrig_host_item &item) {
 
 検証機では55×91画素の`LGFX_Sprite`でも、指定範囲の外にある画素が変わらないことを確認しました。ESP32-S3とESP8266では、Compact版でメモリー画面を使うスケッチのビルドまでを確認しています。ほかの機種での表示とDMAの利用可否は、各機種の構成で確認してください。
 
-boxrigはMITライセンスです。8×13画素の字形は[パブリックドメインのX11 Misc Fixed](https://github.com/olikraus/Ucglib_Arduino/blob/1.5.2/src/clib/ucg_pixel_font_data.c#L9237-L9243)を使用しています。VT版は[utf8proc](https://github.com/JuliaStrings/utf8proc)とライセンスを同梱します。
+boxrigはMITライセンスです。8×13画素の字形は[パブリックドメインのX11 Misc Fixed](https://github.com/olikraus/Ucglib_Arduino/blob/1.5.2/src/clib/ucg_pixel_font_data.c#L9237-L9243)に由来します。VT版のZIPには[utf8proc](https://github.com/JuliaStrings/utf8proc)を、画像対応版にはさらに[libpng](https://github.com/pnggroup/libpng)と[zlib](https://github.com/madler/zlib)を、それぞれのライセンスとともに収録しています。

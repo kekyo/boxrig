@@ -166,9 +166,9 @@ The following nine targets are provided. Windows packages continue to use the ho
 | Ubuntu | 24.04 | x86_64, arm64 |
 | Ubuntu | 26.04 | x86_64, arm64 |
 
-For [boxrig UI for Arduino](./platforms/lovyangfx.md) alone, install Git, GNU Make, a C compiler, Node.js 22.12 or later, npm, npx, and zip. Run `./build_package.sh --target arduino`. This generates separate Compact and VT ZIPs. Each includes the core, the LovyanGFX UI, an example sketch and the English and Japanese guides. VT also includes utf8proc and its license.
+For [boxrig UI for Arduino](./platforms/lovyangfx.md) alone, install Git, GNU Make, a C compiler, Node.js 22.12 or later, npm, npx, and zip. Run `./build_package.sh --target arduino`. This generates separate ZIPs for Compact, VT and VT with Kitty graphics. Each includes the core, the LovyanGFX UI, example sketches and the English and Japanese guides. Both VT packages include utf8proc and its license. The graphics package also includes libpng and zlib with their licenses.
 
-Run `make test-arduino-package` to test the extracted library on the host. With Arduino CLI, Espressif's ESP32 board package, LovyanGFX, and PlatformIO installed, `make test-arduino-consumers` builds both ZIPs' example sketches with both toolchains without uploading to a board.
+Run `make test-arduino-package` to test the extracted library on the host. With Arduino CLI, Espressif's ESP32 board package, LovyanGFX, and PlatformIO installed, `make test-arduino-consumers` builds the example sketches from all three ZIPs with both toolchains without uploading to a board.
 
 The Linux build host needs Podman, GNU Make, Git, tar, Node.js 22.12 or later, npm, and npx.
 Use a Node.js version that satisfies the [code generation dependencies](../../tools/codegen/package-lock.json).
@@ -197,7 +197,7 @@ Release aliases `13`, `noble`, and `resolute` select `trixie`, `24.04`, and `26.
 Use `--list-targets` to list the selection without building images or packages.
 
 `build_package.sh` initializes submodules and installs code generation dependencies with `npm ci` as needed.
-Output goes to `artifacts/` at the repository root. The default selection creates nine Linux archives, two Windows archives, and two Arduino archives.
+Output goes to `artifacts/` at the repository root. The default selection creates nine Linux archives, two Windows archives, and three Arduino archives.
 The version is obtained by running [screw-up's format command](https://github.com/kekyo/screw-up#format-command) as `npx --yes screw-up format -f -e '{version}'`.
 
 | File name | Target |
@@ -207,9 +207,10 @@ The version is obtained by running [screw-up's format command](https://github.co
 | `boxrig-<version>-win32-i686.zip` | 32-bit Windows |
 | `boxrig-<version>-arduino.zip` | Compact for Arduino IDE and PlatformIO |
 | `boxrig-<version>-arduino-vt.zip` | VT for Arduino IDE and PlatformIO |
+| `boxrig-<version>-arduino-graphics.zip` | VT with Kitty graphics for Arduino IDE and PlatformIO |
 
 For example, the Ubuntu 24.04 x86_64 archive is named `boxrig-0.1.0-linux-ubuntu-24.04-x86_64.tar.gz`.
-The Linux and Windows directory names include the same version number. The Compact and VT Arduino libraries extract to `boxrig/` and `boxrig-vt/` respectively. The ESP-IDF component is in `packaging/espidf/boxrig` in the repository.
+The Linux and Windows directory names include the same version number. The Arduino libraries extract to `boxrig/` for Compact, `boxrig-vt/` for VT and `boxrig-graphics/` for VT with graphics. The ESP-IDF component is in `packaging/espidf/boxrig` in the repository.
 Choose the Linux archive that matches the distribution and CPU where it will be used.
 
 Each Linux and Windows archive contains the target OS's SDK, terminal demos, emitter, English README, and license documents.

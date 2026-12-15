@@ -12,6 +12,8 @@ boxrig UI draws a terminal on a [LovyanGFX](https://github.com/lovyan03/LovyanGF
 | Arduino header | `<boxrig.h>` | `<boxrig_vt.h>` |
 | Sketch | `boxrig/examples/BoxrigWrover` | `boxrig-vt/examples/BoxrigVT`, [`BoxrigScroll`](#try-the-serial-controls) |
 
+To display images in VT, choose [VT with Kitty graphics](#display-images-in-vt). For Arduino IDE and PlatformIO, use `boxrig-<version>-arduino-graphics.zip` and include `<boxrig_graphics.h>`. The two configurations in the table omit image support and its dependencies.
+
 Compact displays one `?` for each non-ASCII code point. VT accounts for combining marks and wide characters. Its built-in font covers ASCII, box drawing, block elements and Braille patterns. Your application can supply additional glyphs.
 
 ## Prepare the display
@@ -26,8 +28,8 @@ On the test board, the LCD data/command signal [shares GPIO21 with microSD card 
 
 1. Install the board support package in Boards Manager and LovyanGFX 1.3.1 or later in Library Manager.
 2. Download the ZIP for your chosen configuration from [boxrig releases](https://github.com/kekyo/boxrig/releases). Select Sketch → Include Library → Add .ZIP Library. Use one configuration per sketch.
-3. Under File → Examples, open `BoxrigWrover` under `boxrig` or `BoxrigVT` under `boxrig-vt`. Check the display configuration and upload.
-4. In Serial Monitor, select 115,200 bps and both CR and LF, then send `Hello boxrig`. The text appears at the cursor. The VT example also shows custom glyphs for `é` and `字` at startup.
+3. Under File → Examples, open `BoxrigWrover`, `BoxrigVT` or `BoxrigGraphics`. Check the display configuration and upload.
+4. `BoxrigGraphics` displays a landscape and an animation on startup. For the other two examples, select 115,200 bps and both CR and LF in Serial Monitor, then send `Hello boxrig`. The text appears at the cursor. `BoxrigVT` also shows custom glyphs for `é` and `字` at startup.
 
 ## Use PlatformIO
 
@@ -42,7 +44,7 @@ monitor_speed = 115200
 lib_deps = file://boxrig.zip
 ```
 
-Copy the `.ino` file and all headers from the example directory in the table to `src/`. Run `pio run -e console -t upload`.
+Copy the `.ino` file and all headers from your chosen example directory to `src/`. Run `pio run -e console -t upload`.
 
 ## Use ESP-IDF
 
@@ -112,14 +114,56 @@ VT exposes the following limits through `BoxrigConfig::limits`. Actual allocatio
 | Option | Default | Limit |
 | --- | ---: | --- |
 | `scrollbackRows` | 0 rows | Primary screen history |
-| `controlStringBytes` | 4,096 bytes | One control string |
+| `controlStringBytes` | 4,096 bytes, or 5,122 with graphics compiled in | One control string |
 | `outputBytes` | 16,384 bytes | Replies and input events combined |
 | `hyperlinkBytes` | 4,096 bytes | Link targets and identifiers combined |
 | `hostItems`, `hostPayloadBytes` | 16 items, 4,096 bytes | Events and requests for the application |
 | `clipboardBytes` | 0 bytes | One clipboard operation |
 | `notificationBytes`, `pendingNotifications` | 0 bytes, 0 items | Data per notification and incomplete transactions |
 
-Zero disables history, clipboard operations and notifications. Set both notification limits together. The other limits must be positive. Allow enough output space for a single reply or input event. Increasing capacities cannot enable features omitted from the embedded build, including Kitty graphics, compressed history and checkpoints.
+Zero disables history, clipboard operations and notifications. Set both notification limits together. The other limits in the table must be positive. Allow enough output space for a single reply or input event. Increasing capacities cannot enable features omitted from the embedded build, including compressed history and checkpoints.
+
+## Display images in VT
+
+Use [Kitty graphics](https://sw.kovidgoyal.net/kitty/graphics-protocol/) to send RGB, RGBA or PNG images directly to the terminal. VT supports uploads, display, deletion, stacking, transparency, scaling, cropping, relative placement, Unicode placeholders and animation. Direct transfers can use zlib compression. Transfers that require access to host files or shared memory are disabled.
+
+The graphics ZIP includes a standalone demo in `boxrig-graphics/examples/BoxrigGraphics`. It runs without an external font, SD card or network. Look for a cyan marker at the top right, a landscape scaled up by a factor of two in the center, and a rectangle cycling through red, green and blue at the bottom right. The ESP-WROVER-KIT serves as a technology demo. Video playback speed depends on transfer volume and hardware.
+
+To try the examples from the repository, fetch the dependencies and build the desired environment.
+
+```sh
+git submodule update --init deps/utf8proc deps/libpng deps/zlib
+pio run -e esp-wrover-kit-graphics
+pio run -e esp-wrover-kit-graphics-wifi
+pio run -d examples/esp_wrover_idf -e graphics-wifi
+```
+
+For ESP-IDF, specify `set(BOXRIG_VT ON)` and `set(BOXRIG_LGFX_KITTY_GRAPHICS ON)` before including `project.cmake`. For a custom source build, follow the [PlatformIO configuration](https://github.com/kekyo/boxrig/blob/main/platformio.ini) and set both `BOXRIG_FEATURE_KITTY_GRAPHICS` in the core and `BOXRIG_LGFX_KITTY_GRAPHICS` in the UI to 1. The standard VT ZIP omits the image sources, so choose the graphics ZIP when installing a package.
+
+All six image limits default to zero even in the graphics build. In that state, the terminal ignores graphics queries. To enable still images, set all four limits below to positive values. This example starts a terminal on an initialized `display` with the same limits as the Wi-Fi demo.
+
+```cpp
+static Boxrig vt;
+BoxrigConfig config;
+config.limits.graphicsStorageBytes = 1024 * 1024;
+config.limits.graphicsDecodeBytes = 1024 * 1024;
+config.limits.graphicsImages = 8;
+config.limits.graphicsPlacements = 16;
+const auto status = vt.begin(display, config);
+```
+
+| Setting | Limit |
+| --- | --- |
+| `graphicsStorageBytes` | Total bytes of stored RGBA pixels |
+| `graphicsDecodeBytes` | Working bytes for decoding one upload |
+| `graphicsImages` | Number of registered images |
+| `graphicsPlacements` | Number of placements, excluding placeholder instances |
+| `graphicsAnimationBytes` | Storage in bytes for additional frames |
+| `graphicsFrames` | Number of additional frames |
+
+For animation, also set the last two limits to positive values and [update the display during idle periods](#update-a-vt-display). The header and payload of a graphics control string can occupy up to 5,122 bytes. When images are enabled, `begin()` returns `BOXRIG_STATUS_INVALID_ARGUMENT` if `controlStringBytes` is smaller.
+
+A 320×240 image occupies 300 KiB in memory regardless of the PNG file size. The terminal allocates pixel storage as needed. Allow additional space for decoding, placement records and drawing buffers. Registering a virtual placement for Unicode placeholders adds about 338 KiB on the 80×30 test board. See [terminal graphics](https://github.com/kekyo/boxrig/blob/main/docs/en/reference/graphics.md) for replies and eviction when a limit is reached.
 
 ## Browse history and select VT text
 
@@ -140,7 +184,7 @@ build_flags =
     -DBOXRIG_LGFX_SELECTION=1
 ```
 
-In Arduino IDE change the definitions you need from `0` to `1` in the installed `boxrig-vt/src/lovyangfx/boxrig_options.h`. Rebuild both the library and the sketch. Defining an option only in the sketch causes a link error because the library and sketch disagree on the layout. Check the settings after library upgrades.
+In Arduino IDE change the definitions you need from `0` to `1` in the installed `boxrig-vt/src/lovyangfx/boxrig_options.h` or `boxrig-graphics/src/lovyangfx/vt_options.h`. Rebuild both the library and the sketch. Defining an option only in the sketch causes a link error because the library and sketch disagree on the layout. Check the settings after library upgrades.
 
 In ESP-IDF set `set(BOXRIG_VT ON)` before including `project.cmake`. Add `set(BOXRIG_LGFX_SCROLLBACK ON)` or `set(BOXRIG_LGFX_SELECTION ON)` there to enable each feature.
 
@@ -273,4 +317,4 @@ The physical test board was an ESP-WROVER-KIT with an ILI9341, running LovyanGFX
 
 On that board a 55×91 `LGFX_Sprite` test also preserved pixels outside the viewport. ESP32-S3 and ESP8266 coverage is limited to compiling a Compact memory-display sketch. Verify display operation and DMA availability on your hardware.
 
-boxrig uses the MIT license. The 8×13 glyphs come from [public-domain X11 Misc Fixed](https://github.com/olikraus/Ucglib_Arduino/blob/1.5.2/src/clib/ucg_pixel_font_data.c#L9237-L9243). The VT archive includes [utf8proc](https://github.com/JuliaStrings/utf8proc) and its license.
+boxrig uses the MIT license. The 8×13 glyphs come from [public-domain X11 Misc Fixed](https://github.com/olikraus/Ucglib_Arduino/blob/1.5.2/src/clib/ucg_pixel_font_data.c#L9237-L9243). Both VT archives include [utf8proc](https://github.com/JuliaStrings/utf8proc) and its license. The graphics archive also includes [libpng](https://github.com/pnggroup/libpng) and [zlib](https://github.com/madler/zlib) with their licenses.
