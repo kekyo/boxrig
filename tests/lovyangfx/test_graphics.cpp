@@ -1,5 +1,6 @@
 /* boxrig - Under MIT. Exercise the wire protocol through the public UI. */
 #include <boxrig.h>
+#include <boxrig/ui/image.h>
 #include <cassert>
 #include <string>
 
@@ -97,9 +98,70 @@ static void repaint(bool custom)
     assert(custom || lcd.dmaWrites);
 }
 
+static void scaling()
+{
+    lgfx::LGFXBase lcd(16, 16);
+    Boxrig vt;
+    assert(!vt.begin(lcd, config()));
+    vt.print("\033[?25l\033[48;2;0;0;0m\033[2J"
+             "\033_Ga=T,f=32,i=1,C=1,s=3,v=2,x=1,w=2,c=2,r=1,X=1,Y=2;"
+             "AAAAAP8AAIAA/wD/AAAAAAD//0D///8A\033\\");
+    assert(!vt.draw());
+    boxrig_image_placement_view p;
+    boxrig_image_view view;
+    assert(!boxrig_terminal_get_image_placement(vt.terminal(), 0, &p));
+    assert(!boxrig_terminal_get_image(vt.terminal(), p.image_handle, &view));
+    boxrig_premultiplied_image image;
+    assert(boxrig_premultiplied_image_create(&view, &image));
+    boxrig_image_composite_operation op{p.source_x, p.source_y, p.source_width, p.source_height,
+        p.destination_pixel_width, p.destination_pixel_height, p.clip_x, p.clip_y, p.clip_width,
+        p.clip_height, 1, 2, {0, 0, 16, 16}};
+    uint32_t reference[256];
+    for (auto &pixel : reference) pixel = 0xff000000;
+    size_t count;
+    assert(boxrig_composite_premultiplied_image(reference, 16, 16, 16, &image, &op, &count));
+    assert(count > 4);
+    boxrig_premultiplied_image_destroy(&image);
+    for (size_t i = 0; i < 256; ++i) {
+        const auto rgb = reference[i];
+        const auto expected = ((rgb >> 8) & 0xf800) | ((rgb >> 5) & 0x7e0) | ((rgb >> 3) & 31);
+        assert(lcd.pixels[i] == expected);
+    }
+}
+
+static void stacking()
+{
+    lgfx::LGFXBase lcd(12, 16);
+    Boxrig vt;
+    assert(!vt.begin(lcd, config()));
+    vt.print("\033[?25l\033[48;2;0;0;0m \033[H"
+             "\033_Ga=T,i=4,p=1,f=24,s=1,v=1,C=1,c=2,r=1,z=-1073741825;/wAA\033\\");
+    assert(!vt.draw());
+    assert(lcd.pixels[0] == 0 && lcd.pixels[4] == 0xf800);
+    vt.print("\033_Ga=T,i=3,f=24,s=1,v=1,C=1,c=1,r=1,z=-1;AP8A\033\\");
+    assert(!vt.draw() && lcd.pixels[0] == 0x07e0);
+    vt.print("\033[38;2;255;255;255m█\033[H");
+    assert(!vt.draw() && lcd.pixels[0] == 0xffff);
+    vt.print("\033_Ga=T,i=8,f=24,s=1,v=1,C=1;AAD/\033\\"
+             "\033_Ga=T,i=2,f=24,s=1,v=1,C=1;/wAA\033\\");
+    assert(!vt.draw() && lcd.pixels[0] == 31);
+    const auto before = lcd.pixels;
+    vt.print("\033[?2026h\033_Ga=T,i=5,p=2,P=4,Q=1,H=1,V=1,f=24,s=1,v=1;AP8A\033\\");
+    assert(!vt.draw() && lcd.pixels == before);
+    vt.print("\033[?2026l");
+    assert(!vt.draw() && lcd.pixels[8*12+4] == 0x07e0);
+    const auto primary = lcd.pixels;
+    vt.print("\033[?1049h\033[2J");
+    assert(!vt.draw() && lcd.pixels != primary);
+    vt.print("\033[?1049l");
+    assert(!vt.draw() && lcd.pixels == primary);
+}
+
 int main()
 {
     budgets();
     repaint(false);
     repaint(true);
+    scaling();
+    stacking();
 }

@@ -731,13 +731,16 @@ size_t Boxrig::drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, 
                 const bool caret = cursor.visible && cursor.row == dirty.row && cursor.column == col + x / width_;
                 // A default underline belongs to the glyph. A colored one overlays
                 // the block cursor, but stays below a bar or underline cursor.
-                auto color = on || line ? ink : paper;
+                const bool coloredLine = line && cell.underline_color.kind != BOXRIG_COLOR_DEFAULT;
+                auto color = coloredLine ? underline : on || line ? ink : paper;
 #if BOXRIG_LGFX_KITTY_GRAPHICS
-                if (images_) color = images_->pixel(col * width_ + x, dirty.row * height_ + y, color);
+                if (images_ && images_->count) {
+                    const bool filled = cell.background.kind != BOXRIG_COLOR_DEFAULT || (attr & BOXRIG_CELL_INVERSE);
+                    color = images_->pixel(col * width_ + x, dirty.row * height_ + y, color, on || line, filled);
+                }
 #endif
-                if (caret && cursor.shape == BOXRIG_CURSOR_BLOCK)
+                if (caret && cursor.shape == BOXRIG_CURSOR_BLOCK && !coloredLine)
                     color = on || line ? (paper == cursorColor_ ? ink : paper) : cursorColor_;
-                if (line && cell.underline_color.kind != BOXRIG_COLOR_DEFAULT) color = underline;
                 if (caret && ((cursor.shape == BOXRIG_CURSOR_BAR && x % width_ == 0) ||
                               (cursor.shape == BOXRIG_CURSOR_UNDERLINE && bottom == 0)))
                     color = cursorColor_;
