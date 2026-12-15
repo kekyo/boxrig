@@ -60,6 +60,10 @@ Kitty graphicsによるターミナル内の画像表示:
 boxrigのファーストパーティプロジェクトとして、 [elder-terms](https://github.com/kekyo/elder-terms/) があります。
 様々な機能を網羅しているので、現実的にboxrigで何が出来るのかを確認したい場合は、elder-termsを試して下さい。
 
+組み込み機器に適用できる事を試す場合は、 [ESP-WROVER-KIT](https://documentation.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html) を使用したデモもあります:
+
+![ESP-WROVER-KIT](./images/boxrig-wifi-with-kitty-graphics-compact.webp)
+
 ## 実装例
 
 boxrigには、boxrig coreとboxrig UIという、2種類のライブラリがあります:

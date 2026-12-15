@@ -61,6 +61,10 @@ Kitty graphics images by [scheme-cd-ripper cover-art](https://github.com/kekyo/s
 One of boxrig's first-party projects is [elder-terms](https://github.com/kekyo/elder-terms/).
 Since it covers a wide range of features, if you want to see what boxrig can actually do, give elder-terms a try.
 
+If you want to test whether this can be applied to embedded devices, there is also a demo using the  [ESP-WROVER-KIT](https://documentation.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html) :
+
+![ESP-WROVER-KIT](./images/boxrig-wifi-with-kitty-graphics-compact.webp)
+
 ## Implementation examples
 
 boxrig provides two kinds of libraries: boxrig core and boxrig UI.
