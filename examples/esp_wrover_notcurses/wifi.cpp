@@ -54,7 +54,7 @@ void setup()
 #ifdef WROVER_MEASURE_MEMORY
     lcdMemory.capture();
 #endif
-    BoxrigConfig config;
+    auto config = terminal_config();
 #ifdef WROVER_SMALL_QUEUES
     config.limits.controlStringBytes = 1024;
     config.limits.outputBytes = 4096;

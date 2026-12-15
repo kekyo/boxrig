@@ -11,7 +11,7 @@ int main()
     Boxrig vt;
     static uint64_t now = 100;
     DisplayTiming timing{[] { return now; }, 0};
-    assert(vt.begin(lcd) == BOXRIG_STATUS_OK && timing.draw(vt) == BOXRIG_STATUS_OK);
+    assert(vt.begin(lcd, terminal_config()) == BOXRIG_STATUS_OK && timing.draw(vt) == BOXRIG_STATUS_OK);
     const auto blank = lcd.pixels;
     int listener = listen_tcp(htonl(INADDR_LOOPBACK), 0);
     sockaddr_in address{};
@@ -55,6 +55,14 @@ int main()
     connect_client();
     input("\033[6n");
     expect("\033[7;19R");
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+    input("\033[?25l\033[H\033_Ga=T,C=1,i=7,f=24,s=1,v=1;/w");
+    input("AA\033\\");
+    assert(lcd.pixels[0] == 0xf800);
+    expect("\033_Gi=7;OK\033\\");
+    input("\033_Ga=d,d=I,i=7\033\\");
+    assert(lcd.pixels[0] != 0xf800);
+#endif
     finish();
     close(listener);
     puts("PASS TCP fragments, geometry, completed updates, idle timeout and reconnect");

@@ -191,3 +191,7 @@ test-lovyangfx-graphics: $(LIBRARY) $(UI_LIBRARY) | $(BUILD_DIR)/tests
 		-DARDUINO -DESP32 -DBOXRIG_LGFX_KITTY_GRAPHICS=1 tests/lovyangfx/test_graphics.cpp \
 		src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-graphics
 	$(BUILD_DIR)/tests/lovyangfx-graphics
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
+		-DBOXRIG_LGFX_KITTY_GRAPHICS=1 tests/lovyangfx/test_tcp.cpp src/lovyangfx/boxrig.cpp \
+		$(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-graphics-tcp
+	$(BUILD_DIR)/tests/lovyangfx-graphics-tcp
