@@ -147,6 +147,17 @@ bash tests/lovyangfx/sync.sh "$HOST" exercise
 ffmpeg -v error -i sync.mp4 -pix_fmt rgb24 -f rawvideo - | make -s check-wrover-sync-video
 ```
 
+### Check history navigation and selection
+
+Upload [BoxrigScroll](../platforms/lovyangfx.md#try-the-serial-controls) with `pio run -e esp-wrover-kit-scroll -t upload`. Start recording once rows 11 through 25 are visible. The script exercises navigation, linear and rectangular selection, copying and the selection row limit. Stop recording when the first command completes its serial checks. Align the four corners of the LCD in the video before running the second command.
+
+```sh
+bash tests/lovyangfx/scroll.sh /dev/ttyUSB1
+ffmpeg -v error -i history.mp4 -vf scale=320:240:flags=area -pix_fmt rgb24 -f rawvideo - | make -s check-wrover-scroll-video
+```
+
+At 30 frames per second the video check compares all 15 line numbers, the highlight and the scrollbar at each of 14 stages. Each stage must match for at least 10 consecutive frames. The check allows up to three partial frames only at a transition to the next stage.
+
 ## Measure input and drawing on the ESP-WROVER-KIT
 
 Follow the [Wi-Fi board setup](../platforms/wrover-notcurses.md), with both JP14 jumpers and the microSD card removed. Fixed replay works offline. These commands send seven inputs over USB. Timing starts after the board receives each input and includes the last LCD transfer.

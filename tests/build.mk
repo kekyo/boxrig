@@ -166,6 +166,11 @@ test-wrover-replay: $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 		src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/wrover-replay
 	sh tests/performance/wrover/test.sh $(BUILD_DIR)/tests/wrover-replay
 
+.PHONY: check-wrover-scroll-video
+check-wrover-scroll-video: | $(BUILD_DIR)/tests
+	$(CXX) -std=c++20 -Wall -Wextra -Werror -O2 -Iinclude -Isrc/lovyangfx tests/lovyangfx/test_scroll_video.cpp -o $(BUILD_DIR)/tests/wrover-scroll-video
+	$(BUILD_DIR)/tests/wrover-scroll-video
+
 .PHONY: check-wrover-blink-video
 check-wrover-blink-video: | $(BUILD_DIR)/tests
 	$(CC) -std=c99 -Wall -Wextra -Werror -O2 tests/lovyangfx/test_blink_video.c -o $(BUILD_DIR)/tests/wrover-blink-video
