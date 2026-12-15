@@ -276,7 +276,7 @@ bool boxrig_test_renderer_cursor_style_at_scale(
             colored++;
         }
     }
-    CHECK(colored == expected_stroke_x * height);
+    CHECK(colored == (size_t)expected_stroke_x * height);
     CHECK(seen.source == BOXRIG_UI_COLOR_UI && seen.shape == BOXRIG_CURSOR_BAR);
     const char *override = "\033]12;#010203\007\033[4 q";
     CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)override, strlen(override),
@@ -325,7 +325,7 @@ bool boxrig_test_renderer_cursor_style_at_scale(
     colored = 0;
     for (unsigned y = 0; y < height; y++) for (unsigned x = 2 * width; x < 3 * width; x++)
         if (underline[y * BOXRIG_TEST_COLOR_WIDTH + x] == 0xf12313u) colored++;
-    CHECK(colored == width * expected_stroke_y);
+    CHECK(colored == (size_t)width * expected_stroke_y);
     free(underline);
     /* Box thickness and perimeter width scale independently. DECSCUSR still
      * requests a block, so the bar/underline must remain explicit overrides. */
@@ -538,6 +538,7 @@ bool boxrig_test_renderer_filled_cursor(
     CHECK(boxrig_ui_view_create(model, &vc, &view) == BOXRIG_UI_OK);
     const size_t count = BOXRIG_TEST_COLOR_WIDTH * BOXRIG_TEST_COLOR_HEIGHT;
     const unsigned width = renderer.cell_width, height = renderer.cell_height;
+    const size_t cell_area = (size_t)width * height;
     boxrig_ui_cursor_style style = boxrig_ui_cursor_style_default();
     style.block_presentation = BOXRIG_UI_CURSOR_BLOCK_FILL;
     style.color_policy = BOXRIG_UI_CURSOR_COLOR_RGB;
@@ -611,9 +612,9 @@ bool boxrig_test_renderer_filled_cursor(
                 fill_count, ink_count, darkest);
         }
         /* Color emoji can cover nearly all of the cursor background. */
-        unsigned minimum_fill = sample == 7 ? 0 : width*height/4;
+        size_t minimum_fill = sample == 7 ? 0 : cell_area / 4;
         if (fill_count <= minimum_fill) fprintf(stderr,
-            "cursor fill sample=%u fill=%zu ink=%zu area=%u\n", sample, fill_count, ink_count, width*height);
+            "cursor fill sample=%u fill=%zu ink=%zu area=%zu\n", sample, fill_count, ink_count, cell_area);
         CHECK(fill_count > minimum_fill);
         for (unsigned column = 0; column < spans[sample]; column++)
             CHECK(column_fill[column] > minimum_fill);
@@ -624,9 +625,9 @@ bool boxrig_test_renderer_filled_cursor(
             CHECK(ink_count != 0 && darkest < 400);
         }
         else {
-            if (fill_count != width*height) fprintf(stderr, "filled blank sample=%u fill=%zu area=%u\n",
-                sample, fill_count, width*height);
-            CHECK(fill_count == width*height);
+            if (fill_count != cell_area) fprintf(stderr, "filled blank sample=%u fill=%zu area=%zu\n",
+                sample, fill_count, cell_area);
+            CHECK(fill_count == cell_area);
         }
         if (spans[sample] == 2) {
             CHECK(boxrig_ui_view_set_focused(view, false) == BOXRIG_UI_OK);
@@ -685,7 +686,8 @@ bool boxrig_test_renderer_filled_cursor(
         for (unsigned y = height; y < 2*height; y++)
             for (unsigned x = 4*width; x < 5*width; x++)
                 if (pixels[y*BOXRIG_TEST_COLOR_WIDTH+x] == 0xf0d080u) colored++;
-        CHECK(colored == (ps <= 2 || ps == 7 ? width*height : ps <= 4 ? width*stroke : height*stroke));
+        CHECK(colored == (ps <= 2 || ps == 7 ? cell_area :
+            (size_t)(ps <= 4 ? width : height) * stroke));
         free(pixels);
         boxrig_cursor_view cursor;
         boxrig_terminal_get_cursor(terminal, &cursor);
@@ -763,7 +765,7 @@ bool boxrig_test_renderer_filled_cursor(
         CHECK(at%BOXRIG_TEST_COLOR_WIDTH >= 4*width && at%BOXRIG_TEST_COLOR_WIDTH < 5*width);
         differences++;
     }
-    CHECK(differences == width*height);
+    CHECK(differences == cell_area);
     CHECK(boxrig_ui_view_update_monotonic_time(view, 1000) == BOXRIG_UI_OK);
     CHECK(renderer.draw(renderer.context, view, NULL) == 0);
     uint32_t *again = renderer.capture(renderer.context);
@@ -840,7 +842,7 @@ bool boxrig_test_renderer_filled_cursor(
             else ink_pixels++;
         } else CHECK(layer_cursor[at] == layer_underlay[at]);
     }
-    CHECK(fill_pixels > width*height/4 && ink_pixels > 0);
+    CHECK(fill_pixels > cell_area / 4 && ink_pixels > 0);
     boxrig_composition *composition = NULL;
     CHECK(boxrig_composition_create(terminal, boxrig_composition_limits_default(),
         &composition) == BOXRIG_COMPOSITION_OK);
