@@ -1,21 +1,31 @@
 #!/bin/bash
-# Compile from the archive alone. Leave the user's sketchbook and board untouched.
+# Compile from the archives alone. Leave the user's sketchbook and board untouched.
 set -euo pipefail
-archive=$(realpath "$1")
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
-unzip -q "$archive" -d "$root"
-example="$root/boxrig/examples/BoxrigWrover"
-arduino-cli compile --fqbn esp32:esp32:esp32wroverkit --library "$root/boxrig" "$example"
-arduino-cli compile --fqbn esp32:esp32:esp32s3 --library "$root/boxrig" tests/lovyangfx/Sprite
-pio pkg pack -o "$root" "$archive"
-mkdir -p "$root/consumer/src"
-cp "$example"/* "$root/consumer/src/"
-cat >"$root/consumer/platformio.ini" <<EOF_CONFIG
+for variant in compact vt; do
+    if [[ $variant == compact ]]; then
+        archive=$(realpath "$1")
+        library=boxrig
+        sketch=BoxrigWrover
+    else
+        archive=$(realpath "${1%-arduino.zip}-arduino-vt.zip")
+        library=boxrig-vt
+        sketch=BoxrigVT
+    fi
+    unzip -q "$archive" -d "$root"
+    example="$root/$library/examples/$sketch"
+    arduino-cli compile --fqbn esp32:esp32:esp32wroverkit --library "$root/$library" "$example"
+    pio pkg pack -o "$root" "$archive"
+    mkdir -p "$root/$variant/src"
+    cp "$example"/* "$root/$variant/src/"
+    cat >"$root/$variant/platformio.ini" <<EOF_CONFIG
 [env:display]
 platform = espressif32
 board = esp-wrover-kit
 framework = arduino
 lib_deps = file://$archive
 EOF_CONFIG
-pio run -d "$root/consumer"
+    pio run -d "$root/$variant"
+done
+arduino-cli compile --fqbn esp32:esp32:esp32s3 --library "$root/boxrig" tests/lovyangfx/Sprite

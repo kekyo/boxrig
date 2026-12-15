@@ -1,0 +1,6 @@
+if(BOXRIG_VT)
+    idf_component_register(SRCS "${environment}.cpp"
+        REQUIRES boxrig esp_driver_gpio esp_timer esp_driver_uart esp_wifi esp_event esp_netif lwip)
+else()
+    idf_component_register(SRCS "main.cpp" REQUIRES boxrig demo esp_driver_gpio esp_timer)
+endif()

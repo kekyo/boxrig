@@ -34,7 +34,7 @@ static int tag(int row)
 
 int main(void)
 {
-    unsigned frames = 0, scrolling = 0, transitions = 0, split = 0;
+    unsigned frames = 0, scrolling = 0, transitions = 0, split = 0, complete = 0;
     int previous = 0;
     size_t bytes;
     while ((bytes = fread(frame, 1, sizeof(frame), stdin)) == sizeof(frame)) {
@@ -49,6 +49,10 @@ int main(void)
         }
         if (tags[17] && tags[17] != previous) {
             if (!previous && tags[17] != 1) continue;
+            if (complete != transitions) {
+                fprintf(stderr, "Missing complete scroll state %u before frame %u\n", transitions, frames);
+                return EXIT_FAILURE;
+            }
             previous = tags[17];
             transitions++;
         }
@@ -60,10 +64,17 @@ int main(void)
         }
         /* A repeated color exposes the boundary between the old and new rows. */
         if (visible == 18 && repeated) split++;
+        /* A camera exposure may straddle a transfer. Require every numbered
+         * state to appear in full before the bottom number advances again. */
+        if (complete < transitions) {
+            int row = transitions < 18 ? 18 - (int)transitions : 0;
+            while (row < 18 && tags[row] == 1 + ((int)transitions + row) % 2) ++row;
+            if (row == 18) complete = transitions;
+        }
     }
-    printf("frames=%u scroll_frames=%u lines=%u split_frames=%u\n",
-        frames, scrolling, transitions, split);
-    if (ferror(stdin) || bytes || transitions != 24) return EXIT_FAILURE;
+    printf("frames=%u scroll_frames=%u lines=%u split_frames=%u complete=%u\n",
+        frames, scrolling, transitions, split, complete);
+    if (ferror(stdin) || bytes || transitions != 24 || complete != 24) return EXIT_FAILURE;
     for (int row = 0; row < 18; row++) {
         if (tag(row) != 1 + row % 2) {
             fprintf(stderr, "Incorrect final scroll pattern at row %d\n", row + 1);

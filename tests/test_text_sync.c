@@ -600,7 +600,7 @@ static bool test_render_spans(void)
     config.rows = 3;
     boxrig_terminal *terminal = NULL;
     CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
-    const char *changes[] = {"\033[31;44;1mA界a\xcc\x81\033[?5h", "\033[?1049h\033[7mB", "\033[?1049l"};
+    const char *changes[] = {"\033[31;44;1;4:3;58;5;42mA界a\xcc\x81\033[?5h", "\033[?1049h\033[7mB", "\033[?1049l"};
     for (size_t step = 0; step < sizeof(changes) / sizeof(*changes); ++step) {
         CHECK(feed_and_check(terminal, changes[step]));
         boxrig_render_cell cells[6];
@@ -611,6 +611,9 @@ static bool test_render_spans(void)
             CHECK(cells[i].text_length == ref.text_length);
             CHECK(!memcmp(cells[i].text, ref.text, ref.text_length));
             CHECK(cells[i].attributes == ref.attributes);
+            CHECK(cells[i].underline_style == ref.underline_style);
+            CHECK(cells[i].underline_color.kind == ref.underline_color.kind);
+            CHECK(cells[i].underline_color.index == ref.underline_color.index);
             CHECK(cells[i].continuation == ref.continuation && cells[i].column_width == ref.column_width);
             CHECK(cells[i].foreground.kind == ref.foreground.kind && cells[i].foreground.index == ref.foreground.index);
             CHECK(cells[i].background.kind == ref.background.kind && cells[i].background.index == ref.background.index);

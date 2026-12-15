@@ -32,8 +32,8 @@
 - IBus、fcitx 5／4、Win32 IMEによる文字入力と未確定文字表示
 - フォント、表示色、背景、透過、スクロールバーの設定
 - X11、Wayland、GTK3/4、Windows (Win32)環境に対応
-- Arduinoでは[LovyanGFXの画面に16色のログ端末を表示](./docs/ja/platforms/lovyangfx.md)
-- [ESP-WROVER-KITでPCのnotcurses-demoを表示](./docs/ja/platforms/wrover-notcurses.md)
+- ArduinoとESP-IDFでは[LovyanGFXの画面に小型ログ端末やVT端末を表示](./docs/ja/platforms/lovyangfx.md)
+- [PCのnotcurses-demoをESP32のLCDに表示する例](./docs/ja/platforms/wrover-notcurses.md)
 - OpenGL (GL3, EGL)、Direct 2D/3Dアクセラレーションに対応
 
 以下の画像は、ターミナル実装コード例 `boxrig_term` で表示したものです。
@@ -185,7 +185,7 @@ boxrig coreでは、ターミナルの「描画」は実装者が行う必要が
 | 目的 | 使用するもの |
 | --- | --- |
 | 既存の画面へ端末を埋め込む | boxrig UIとX11、GTK 3／4、native Wayland、Win32のコンポーネント |
-| マイコンの画面にログを表示する | [Arduino向けboxrig UI](./docs/ja/platforms/lovyangfx.md)とLovyanGFX。Arduino IDEとPlatformIOで同じ配布ZIPを使えます。 |
+| マイコンの画面に端末を表示する | [LovyanGFX向けboxrig UI](./docs/ja/platforms/lovyangfx.md)。Arduino IDEとPlatformIOでは用途に合うZIPを選びます。ESP-IDF用のコンポーネントもあります。 |
 | 描画方法を自分で実装する | boxrig core。必要に応じて共通UIや描画APIを追加 |
 | シェルや別プロセスと通信する | セッションとPOSIX PTY、またはWin32 PTY |
 | OpenGLやDirect3D 11を使う | 対応する任意の描画ライブラリ |

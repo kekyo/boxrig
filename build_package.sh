@@ -72,7 +72,11 @@ make_command=${MAKE:-make}
 unset MAKEFLAGS MFLAGS MAKEOVERRIDES
 version=$(npx --yes screw-up format -f -e '{version}')
 package_validate_version "$version"
-if [ "$target" != arduino ]; then git submodule update --init; fi
+if [ "$target" = arduino ]; then
+    git submodule update --init deps/utf8proc
+else
+    git submodule update --init
+fi
 if [ "$target" != win32 ]; then
     package_require "$make_command" npm node
     npm ci --prefix tools/codegen
@@ -92,6 +96,10 @@ if [[ "$target" = all || "$target" = arduino ]]; then
         ARDUINO_DIR="$stage/boxrig" BOXRIG_VERSION="$version"
     (cd "$stage" && zip -qr "boxrig-$version-arduino.zip" boxrig)
     archives+=("$stage/boxrig-$version-arduino.zip")
+    "$make_command" -f packaging/arduino/rules.mk arduino-library PROFILE=vt \
+        ARDUINO_DIR="$stage/boxrig-vt" BOXRIG_VERSION="$version"
+    (cd "$stage" && zip -qr "boxrig-$version-arduino-vt.zip" boxrig-vt)
+    archives+=("$stage/boxrig-$version-arduino-vt.zip")
 fi
 if [ "$target" = native ]; then
     bash packaging/build_sdk.sh linux "$version" "$stage" "$jobs"

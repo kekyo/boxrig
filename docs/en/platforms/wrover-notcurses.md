@@ -4,7 +4,7 @@ Run [notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/doc/m
 
 The example uses the same Unicode cells and VT interpreter as the desktop edition. It fits 80 columns and 30 rows on the LCD with 4×8 pixel cells. It supports primary and alternate screens, synchronized updates, 256 colors and RGB colors. The panel uses five bits of red, six of green and five of blue.
 
-The [compact Arduino log terminal](./lovyangfx.md) still uses 8×13 pixel cells. Build the following example with PlatformIO from a repository checkout.
+This example uses [boxrig UI for LovyanGFX](./lovyangfx.md) in VT mode. The ESP-WROVER-KIT used in testing is [discontinued](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/eol/eol-boards.html). Adjust panel initialization and wiring for your board and check the available memory. Compact uses 8×13 cells for logging.
 
 ## Prepare the board and relay
 
@@ -20,6 +20,17 @@ make example-wrover-relay
 ```
 
 The relay adds no headers or acknowledgments. Even the start and stop characters for software flow control (XON and XOFF) pass through unchanged.
+
+## Use ESP-IDF
+
+The upload commands below use Arduino. To run directly on ESP-IDF, remove both JP14 jumpers and replace the upload command with one of these.
+
+```sh
+pio run -d examples/esp_wrover_idf -e wifi -t upload --upload-port "$port"
+pio run -d examples/esp_wrover_idf -e uart -t upload --upload-port "$port"
+```
+
+Send `wifi` connection settings at 115,200 bps. The example enables [ESP-IDF's `CONFIG_LWIP_SO_RCVBUF`](https://github.com/espressif/esp-idf/blob/v6.0/components/lwip/Kconfig#L185-L189) to query the amount of buffered data. The `uart` example switches to 2 Mbps after startup. Follow the instructions for operation without flow control. The RTS/CTS and microSD measurement examples use Arduino.
 
 ## Connect over Wi-Fi
 
@@ -165,25 +176,36 @@ For repeatable input, reboot before each measurement and use `--replay` with the
 
 ### Sample measurements on the ESP-WROVER-KIT
 
-We replayed a 124,177,974-byte recording of all 25 parts of notcurses-demo 3.0.7 over Wi-Fi on an 80-column, 30-row terminal. Initializing the terminal and drawing the first frame increased allocated heap memory by 22,824 bytes in internal RAM and 273,408 bytes in PSRAM.
+We replayed a 124,177,974-byte recording of all 25 parts of notcurses-demo 3.0.7 over Wi-Fi on an 80-column, 30-row terminal. Initializing the terminal and drawing the first frame increased allocated heap memory by 22,824 bytes in internal RAM and 283,008 bytes in PSRAM.
 
-The task used an estimated peak of 5,764 bytes of its 8,192-byte stack, leaving 2,428 bytes free. All figures in the tables are in bytes.
+The task used an estimated peak of 5,732 bytes of its 8,192-byte stack, leaving 2,460 bytes free. All figures in the tables are in bytes.
 
 | Stage | Minimum free stack | Internal allocated | Internal free | Internal minimum free | Internal largest block |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `lcd` after LCD initialization | 6,624 | 28,004 | 247,164 | 241,868 | 110,580 |
-| `terminal` after first draw | 6,444 | 50,828 | 224,116 | 218,820 | 110,580 |
-| `ready` listening for TCP connections | 6,444 | 99,512 | 172,800 | 168,356 | 110,580 |
-| `closed` after first disconnect | 2,428 | 100,344 | 171,808 | 153,008 | 110,580 |
+| `lcd` after LCD initialization | 6,576 | 28,004 | 247,100 | 241,804 | 110,580 |
+| `terminal` after first draw | 6,092 | 50,828 | 224,052 | 218,756 | 110,580 |
+| `ready` listening for TCP connections | 6,092 | 99,532 | 172,716 | 168,292 | 110,580 |
+| `closed` after first disconnect | 2,460 | 100,168 | 171,936 | 154,552 | 110,580 |
 
 | Stage | PSRAM allocated | PSRAM free | PSRAM minimum free | PSRAM largest block |
 | --- | ---: | ---: | ---: | ---: |
 | `lcd` | 0 | 4,192,123 | 4,192,123 | 4,128,756 |
-| `terminal` | 273,408 | 3,918,651 | 3,918,651 | 3,866,612 |
-| `ready` | 273,408 | 3,918,651 | 3,918,651 | 3,866,612 |
-| `closed` | 273,408 | 3,918,651 | 3,900,355 | 3,866,612 |
+| `terminal` | 283,008 | 3,909,051 | 3,909,051 | 3,866,612 |
+| `ready` | 283,008 | 3,909,051 | 3,909,051 | 3,866,612 |
+| `closed` | 283,008 | 3,909,051 | 3,890,755 | 3,866,612 |
 
-Heap figures cover the whole firmware, including Wi-Fi. PlatformIO reported 49,580 bytes of static RAM for the standard build and 49,820 bytes for the measurement build. Memory requirements vary with the input and application configuration. Check your own workload as well.
+Heap figures cover the whole firmware, including Wi-Fi. PlatformIO reported 49,644 bytes of static RAM for the standard build and 49,884 bytes for the measurement build. Memory requirements vary with the input and application configuration. Check your own workload as well.
+
+### Reducing queue limits
+
+We also replayed the same recording with `esp-wrover-kit-notcurses-wifi-memory-small`. This configuration sets the control string, hyperlink and host payload limits in `BoxrigConfig::limits` to 1,024 bytes each. Output is capped at 4,096 bytes and the host queue holds four items. Both configurations disable scrollback.
+
+| Configuration | Internal RAM increase through first draw | PSRAM increase | Minimum free stack | Minimum free internal RAM | Minimum free PSRAM |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default | 22,824 | 283,008 | 2,460 | 154,552 | 3,890,755 |
+| Smaller | 20,720 | 278,400 | 2,604 | 154,832 | 3,913,675 |
+
+The increase through first draw is the allocated heap at `terminal` minus that at `lcd`. The smaller configuration saved 6,712 bytes across the two heaps. All 7,186 reply bytes matched the desktop build in both cases. Lower limits can reject long control strings or require more frequent output draining. Check the replies with your own workload.
 
 ## Optional microSD read test over Wi-Fi
 
@@ -214,7 +236,7 @@ After a successful run at 20 MHz, repeat with `esp-wrover-kit-notcurses-wifi-sd4
 
 ## Display coverage
 
-The renderer includes ASCII, box drawing, block elements and Braille patterns. ASCII supports bold, italic and both together. Missing glyphs display as `?` and wide characters retain their column width. The SD test uses the same built-in font. Japanese glyphs, emoji, complex text shaping and Kitty images are unsupported. Demos that use images depend on the application's fallback behavior.
+This example uses the standard 4×8 font without a [custom glyph provider](./lovyangfx.md#add-glyphs). The renderer includes ASCII, box drawing, block elements and Braille patterns. ASCII supports bold, italic and both together. Missing glyphs display as `?` and wide characters retain their column width. The SD test uses the same built-in font. Japanese glyphs, emoji, complex text shaping and Kitty images are unsupported. Demos that use images depend on the application's fallback behavior.
 
 The relay handles display output and terminal replies. It does not forward PC keyboard input. For normal text, the [PTY line settings](https://man7.org/linux/man-pages/man3/termios.3.html) make new lines start in the first column. Programs that write binary data should put the PTY in raw mode.
 

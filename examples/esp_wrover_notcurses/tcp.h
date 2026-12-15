@@ -3,7 +3,7 @@
 #include "session.h"
 #include <cerrno>
 #include <unistd.h>
-#ifdef ARDUINO_ARCH_ESP32
+#if defined(ARDUINO_ARCH_ESP32) || defined(ESP_PLATFORM)
 #include <lwip/sockets.h>
 #else
 #include <netinet/in.h>
@@ -28,11 +28,10 @@ static int listen_tcp(uint32_t address, uint16_t port)
 }
 
 // The shared output drain retains the unsent suffix after a short write.
-class TcpOutput final : public Print {
+class TcpOutput final {
 public:
     explicit TcpOutput(int fd) : fd_(fd) {}
-    size_t write(uint8_t byte) override { return write(&byte, 1); }
-    size_t write(const uint8_t *data, size_t size) override {
+    size_t write(const uint8_t *data, size_t size) {
         ssize_t n;
         do {
             n = send(fd_, data, size, 0);
@@ -50,7 +49,7 @@ enum class TcpResult { ready, incoming, closed, error };
 static TcpResult service_tcp(int fd, Boxrig &vt, DisplayTiming &timing, bool listening = false)
 {
     uint64_t deadline;
-    if (boxrig_terminal_next_animation_deadline(vt.terminal(), &deadline)) {
+    if (vt.nextDeadline(deadline)) {
         const uint64_t now = timing.now();
         const uint64_t ms = deadline > now ? deadline - now : 0;
         timeval timeout{long(ms / 1000), long(ms % 1000 * 1000)};

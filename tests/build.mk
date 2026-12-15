@@ -65,10 +65,7 @@ test: test-embedded-log
 test-wrover-lcd:
 	+sh tests/check_wrover_lcd.sh "$(MAKE)" "$(BUILD_DIR)/wrover-lcd"
 
-# Keep the desktop suite usable without the embedded toolchain.
-ifneq ($(shell command -v pio),)
 test: test-wrover-lcd
-endif
 
 .PHONY: test-encoding-sdk
 test-encoding-sdk: $(CODEGEN_DIR)/generate-config.mjs
@@ -79,7 +76,7 @@ test: test-encoding-sdk
 test: test-lovyangfx
 test-lovyangfx:
 	+$(MAKE) BUILD_DIR="$(BUILD_DIR)/lovyangfx" CPPFLAGS="-DBOXRIG_FEATURE_COMPACT_CELLS=1 -DBOXRIG_FEATURE_LOG_CURSOR=1 -DBOXRIG_FEATURE_ENCODING_HOOKS=0" core
-	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -DARDUINO -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
 		-DBOXRIG_FEATURE_COMPACT_CELLS=1 -DBOXRIG_FEATURE_LOG_CURSOR=1 -DBOXRIG_FEATURE_ENCODING_HOOKS=0 \
 		tests/lovyangfx/test_display.cpp src/lovyangfx/boxrig.cpp $(BUILD_DIR)/lovyangfx/libboxrig.a \
 		-o $(BUILD_DIR)/lovyangfx/display
@@ -89,7 +86,7 @@ test-lovyangfx:
 test: test-lovyangfx-vt
 test-lovyangfx-vt: wrover-reference $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
-		tests/lovyangfx/test_vt.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-vt
+		-DARDUINO -DESP32 tests/lovyangfx/test_vt.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-vt
 	$(BUILD_DIR)/tests/lovyangfx-vt
 	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx -Ideps/utf8proc \
 		tests/lovyangfx/test_link.cpp src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-link
@@ -150,3 +147,13 @@ test-wrover-replay: $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 		-DBOXRIG_WROVER_PROFILE -Itests/performance/wrover tests/performance/wrover/replay.cpp \
 		src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/wrover-replay
 	sh tests/performance/wrover/test.sh $(BUILD_DIR)/tests/wrover-replay
+
+.PHONY: check-wrover-blink-video
+check-wrover-blink-video: | $(BUILD_DIR)/tests
+	$(CC) -std=c99 -Wall -Wextra -Werror -O2 tests/lovyangfx/test_blink_video.c -o $(BUILD_DIR)/tests/wrover-blink-video
+	$(BUILD_DIR)/tests/wrover-blink-video
+
+.PHONY: check-wrover-sync-video
+check-wrover-sync-video: | $(BUILD_DIR)/tests
+	$(CC) -std=c99 -Wall -Wextra -Werror -O2 tests/lovyangfx/test_sync_video.c -o $(BUILD_DIR)/tests/wrover-sync-video
+	$(BUILD_DIR)/tests/wrover-sync-video

@@ -4,19 +4,111 @@
 #include <string>
 #include "../../examples/esp_wrover_notcurses/session.h"
 
-class Wire final : public Print {
+class Wire final {
 public:
     std::string bytes;
-    size_t write(uint8_t byte) override { bytes.push_back(byte); return 1; }
-    size_t write(const uint8_t *data, size_t n) override {
+    bool pause = false;
+    size_t write(const uint8_t *data, size_t n) {
+        if (pause && !bytes.empty()) return 0;
         if (n > 3) n = 3;
         bytes.append(reinterpret_cast<const char *>(data), n);
         return n;
     }
 };
 
+static void test_inputs()
+{
+    lgfx::LGFXBase screen(43, 30);
+    Boxrig vt;
+    Wire wire;
+    BoxrigConfig cfg;
+    cfg.x = 3;
+    cfg.y = 2;
+    cfg.cellWidth = 5;
+    cfg.cellHeight = 9;
+    assert(vt.sendFocus(true) == BOXRIG_STATUS_INVALID_ARGUMENT);
+    assert(vt.begin(screen, cfg) == BOXRIG_STATUS_OK);
+    boxrig_key_event key{};
+    key.key = BOXRIG_KEY_UP;
+    assert(vt.sendKey(key) == BOXRIG_STATUS_OK);
+    assert(vt.sendFocus(false) == BOXRIG_STATUS_OK);
+    boxrig_mouse_event left{};
+    left.button = BOXRIG_MOUSE_BUTTON_LEFT;
+    assert(vt.sendMouse(left) == BOXRIG_STATUS_OK);
+    const uint8_t modes[] = "\033[6n\033[>1u\033[?1004h\033[?2004h\033[?1000h\033[?1006h";
+    assert(vt.write(modes, sizeof(modes) - 1) == sizeof(modes) - 1);
+    key.key = BOXRIG_KEY_ESCAPE;
+    assert(vt.sendKey(key) == BOXRIG_STATUS_OK);
+    assert(vt.sendPaste({BOXRIG_PASTE_BEGIN, nullptr, 0}) == BOXRIG_STATUS_OK);
+    assert(vt.sendPaste({BOXRIG_PASTE_CHUNK, "ab", 2}) == BOXRIG_STATUS_OK);
+    assert(vt.sendPaste({BOXRIG_PASTE_END, nullptr, 0}) == BOXRIG_STATUS_OK);
+    assert(vt.sendFocus(true) == BOXRIG_STATUS_OK);
+    assert(vt.sendPointer(2, 2, left) == BOXRIG_STATUS_INVALID_ARGUMENT);
+    assert(vt.sendPointer(3, 29, left) == BOXRIG_STATUS_INVALID_ARGUMENT);
+    assert(vt.sendPointer(43, 28, left) == BOXRIG_STATUS_INVALID_ARGUMENT);
+    assert(vt.sendPointer(42, 28, left) == BOXRIG_STATUS_OK);
+    const uint8_t pixels[] = "\033[?1016h";
+    assert(vt.write(pixels, sizeof(pixels) - 1) == sizeof(pixels) - 1);
+    assert(vt.sendPointer(9, 14, left) == BOXRIG_STATUS_OK);
+    wire.pause = true;
+    assert(vt.drainOutput(wire) == BOXRIG_STATUS_WOULD_BLOCK);
+    assert(wire.bytes == "\033[A");
+    wire.pause = false;
+    assert(vt.drainOutput(wire) == BOXRIG_STATUS_OK);
+    assert(wire.bytes == "\033[A\033[1;1R\033[27u\033[200~ab\033[201~\033[I\033[<0;8;3M\033[<0;7;13M");
+}
+
+static void observe(void *context, const boxrig_host_item &item)
+{
+    auto &record = *static_cast<std::string *>(context);
+    if (item.type == BOXRIG_HOST_ITEM_BELL) record += '!';
+    if (item.type == BOXRIG_HOST_ITEM_TITLE || item.type == BOXRIG_HOST_ITEM_WORKING_DIRECTORY)
+        record.append(reinterpret_cast<const char *>(item.payload), item.payload_length);
+    if (item.type == BOXRIG_HOST_ITEM_GRID_RESIZE) {
+        assert(!item.request_id && item.grid_resize.rows.cells == 12 && item.grid_resize.columns.cells == 32);
+        record += '#';
+    }
+    if (item.request_id) {
+        assert(item.type == BOXRIG_HOST_ITEM_CLIPBOARD_READ);
+        record += '?';
+    }
+}
+
+static void test_host(bool listen)
+{
+    lgfx::LGFXBase screen(64, 24);
+    Boxrig vt;
+    Wire wire;
+    BoxrigConfig cfg;
+    std::string record;
+    cfg.limits.hostItems = 1;
+    cfg.hostObserver = listen ? observe : nullptr;
+    cfg.hostContext = &record;
+    DisplayTiming timing{[] { return uint64_t(50); }, 0};
+    const uint8_t events[] = "\a\033]0;A\a\033]1;B\a\033]2;C\a\033]7;file:///tmp\a\033[8;12;32t"
+        "\033]8;;https://example.org\aX\033]8;;\a\033]52;c;?\a\033[6n";
+    for (bool clipboard : {false, true}) {
+        cfg.limits.clipboardBytes = clipboard ? 64 : 0;
+        assert(vt.begin(screen, cfg) == BOXRIG_STATUS_OK);
+        record.clear();
+        wire.bytes.clear();
+        assert(feed_terminal(vt, wire, timing, events, sizeof(events) - 1, 0) == BOXRIG_STATUS_OK);
+        assert(vt.rows() == 3 && vt.columns() == 16);
+        assert(record == (listen ? (clipboard ? "!ABCfile:///tmp#?" : "!ABCfile:///tmp#") : ""));
+        // Disabled reads and unavailable requests both return an empty OSC 52 response.
+        assert(wire.bytes == "\033]52;c;\a\033[1;2R");
+        boxrig_cell_view cell;
+        assert(boxrig_terminal_get_cell(vt.terminal(), 0, 0, &cell) == BOXRIG_STATUS_OK);
+        assert(std::string(cell.hyperlink_uri, cell.hyperlink_uri_length) == "https://example.org");
+        vt.end();
+    }
+}
+
 int main()
 {
+    test_host(true);
+    test_host(false);
+    test_inputs();
     lgfx::LGFXBase screen(320, 240);
     Boxrig vt;
     Wire wire;

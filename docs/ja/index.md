@@ -55,7 +55,7 @@ boxrigは、アプリケーションへターミナル機能を組み込むた�
 | [GTK 3／4](./platforms/gtk.md) | ウィジェットの配置とフレーム処理 |
 | [native Wayland](./platforms/wayland.md) | 子surface、イベント待機、親のcommit |
 | [Win32](./platforms/win32.md) | 子ウィンドウ、メッセージ、DPI |
-| [ArduinoとLovyanGFX](./platforms/lovyangfx.md) | Arduino IDEとPlatformIOでの導入、表示領域と転送方法の設定 |
+| [LovyanGFXの端末](./platforms/lovyangfx.md) | ArduinoとESP-IDFでの導入、Compact版とVT版の選択、字形と入出力の設定 |
 | [ESP-WROVER-KITとnotcurses-demo](./platforms/wrover-notcurses.md) | LinuxとESP32の間でデータを双方向に中継し、端末の応答をPC版と比較 |
 | [描画方式](./renderers.md) | 標準描画、OpenGL、独自の描画先 |
 | [Direct3D 11コンポーネント](./d3d11-component.md) | GPUで描画するWin32の子ウィンドウ |

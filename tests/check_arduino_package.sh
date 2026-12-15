@@ -6,6 +6,7 @@ trap 'rm -rf "$root"' EXIT
 version=$(npx --yes screw-up format -f -e '{version}')
 ./build_package.sh --target arduino
 unzip -q "artifacts/boxrig-$version-arduino.zip" -d "$root"
+unzip -q "artifacts/boxrig-$version-arduino-vt.zip" -d "$root"
 cp tests/lovyangfx/{test_display.cpp,Arduino.h,LovyanGFX.hpp} "$root/"
 cd "$root"
 grep -Fxq "version=$version" boxrig/library.properties
@@ -16,6 +17,45 @@ while read -r file; do
     "${CC:-cc}" -std=c99 -Wall -Wextra -Werror -Iboxrig/src -c "$file" -o "$(basename "$file").o"
 done < <(find boxrig/src -name '*.c')
 mapfile -t sources < <(find boxrig/src -name '*.cpp')
-"${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -I. -Iboxrig/src test_display.cpp \
+"${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -DARDUINO -I. -Iboxrig/src test_display.cpp \
     "${sources[@]}" ./*.o -o display
 ./display
+
+# Only the extracted VT package is visible while building this consumer.
+cat > vt.cpp <<'CPP'
+#include <boxrig_vt.h>
+#include "boxrig-vt/examples/BoxrigVT/SampleGlyphs.h"
+#include <cassert>
+#include <cstring>
+
+int main()
+{
+    lgfx::LGFXBase lcd(320, 240);
+    Boxrig terminal;
+    assert(terminal.begin(lcd) == BOXRIG_STATUS_OK);
+    assert(terminal.columns() == 80 && terminal.rows() == 30);
+    terminal.print("\033[?1049hA字\033[6n\033[16t");
+    assert(terminal.draw() == BOXRIG_STATUS_OK);
+    const uint8_t *bytes;
+    const char expected[] = "\033[1;4R\033[6;8;4t";
+    assert(boxrig_terminal_output_peek(terminal.terminal(), &bytes) == sizeof(expected) - 1);
+    assert(!memcmp(bytes, expected, sizeof(expected) - 1));
+    terminal.end();
+    BoxrigConfig config;
+    config.glyph = sample_glyph;
+    assert(terminal.begin(lcd, config) == BOXRIG_STATUS_OK);
+    terminal.print("\033[?25l\033[38;2;255;255;255;48;2;0;0;0me\xcc\x81字");
+    assert(terminal.draw() == BOXRIG_STATUS_OK);
+    assert(lcd.pixels[2] == 0xffff && lcd.pixels[1] == 0);
+    for (int x = 4; x < 12; ++x) assert(lcd.pixels[320 + x] == 0xffff);
+}
+CPP
+mkdir objects
+while read -r file; do
+    "${CC:-cc}" -std=c99 -Wall -Wextra -Werror -Iboxrig-vt/src -c "$file" -o "objects/$(basename "$file").o"
+done < <(find boxrig-vt/src -name '*.c')
+mapfile -t sources < <(find boxrig-vt/src -name '*.cpp')
+"${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -DARDUINO -I. -Iboxrig-vt/src vt.cpp \
+    "${sources[@]}" objects/*.o -o vt
+./vt
+echo "PASS installed VT archive, UTF-8 width and geometry"

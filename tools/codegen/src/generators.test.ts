@@ -143,6 +143,22 @@ test('one release version drives Arduino and PlatformIO dependency resolution', 
   expect(pio.name).toBe('boxrig');
   expect(pio.version).toBe(version);
   expect(pio.dependencies['lovyan03/LovyanGFX']).toBeTruthy();
+  await execute(process.execPath, [generator, 'vt', version, 'vt'], {
+    cwd: root,
+  });
+  const properties = await readFile(
+    resolve(root, 'vt/library.properties'),
+    'utf8'
+  );
+  const manifest = JSON.parse(
+    await readFile(resolve(root, 'vt/library.json'), 'utf8')
+  );
+  expect(properties).toContain('name=boxrig-vt\n');
+  expect(properties).toContain('includes=boxrig_vt.h');
+  expect(manifest.name).toBe('boxrig-vt');
+  expect(manifest.version).toBe(version);
+  expect(manifest.headers).toEqual(['boxrig_vt.h']);
+  expect(manifest.dependencies).toEqual(pio.dependencies);
   await expect(
     execute(process.execPath, [generator, 'bad', '1.0.0\nname=oops'], {
       cwd: root,

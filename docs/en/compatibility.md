@@ -30,8 +30,8 @@ Your application connects shell communication and OS operations such as titles a
 
 ## Platform differences
 
-[boxrig UI for Arduino](./platforms/lovyangfx.md) displays ASCII logs in 16 colors on LovyanGFX displays.
-The physical test device was an ESP-WROVER-KIT with an ILI9341. The desktop support tables below exclude the Arduino edition.
+[boxrig UI for LovyanGFX](./platforms/lovyangfx.md) runs on Arduino and ESP-IDF. Compact displays ASCII logs in 16 colors. VT supports UTF-8, RGB color, terminal replies and input. Character width handling is independent of built-in font coverage.
+The physical test device was an ESP-WROVER-KIT with an ILI9341. The desktop support tables below exclude the embedded editions.
 
 UI integrates with X11, GTK 3, GTK 4, native Wayland, and Win32.
 In addition to standard rendering, optional OpenGL and Windows Direct3D 11 are available.

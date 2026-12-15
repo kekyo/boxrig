@@ -54,7 +54,7 @@ void loop()
     }
     const uint64_t now = timing.now();
     uint64_t deadline;
-    if (boxrig_terminal_next_animation_deadline(vt.terminal(), &deadline)) {
+    if (vt.nextDeadline(deadline)) {
         if (deadline <= now) {
             if (advance_time(vt, timing) != BOXRIG_STATUS_OK) failed = true;
             return;

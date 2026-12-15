@@ -120,6 +120,33 @@ Blinking, IME commits and cancellation, and candidate movement also require temp
 Existing video tests verify frame order and changes.
 A single still image is not evidence of an absence of flicker or duplicate commits.
 
+## Check LovyanGFX rendering and I/O
+
+Run `make test-wrover-lcd test-lovyangfx test-lovyangfx-vt` on the host. The Compact checks cover 54 RGB565 screen hashes and scrolling order. VT tests check pixels on a memory display and byte streams in both directions. Check panel colors, intermediate frames and blink timing on hardware too.
+
+Run `esp-wrover-kit-boxrig-check` or [ESP-IDF's `lcd` example](../platforms/lovyangfx.md) on the test board. Save the readbacks at 115,200 bps and compare the first 54 against `tests/lovyangfx/demo.rgb565`. Align the four display corners and convert the video to 320×240 at 30 fps. End the recording during the pause after line 24. The Arduino example repeats automatically, so trim the recording before the next cycle clears the screen.
+
+```sh
+ffmpeg -v error -i scroll.mp4 -pix_fmt rgb24 -f rawvideo - | build/wrover-lcd/video-check
+```
+
+The video check reports the number of bottom-row changes in `lines` and the number of states with all expected row colors in order in `complete`. Both must reach 24. The `split_frames` count records adjacent numbers with the same apparent background color. If nonzero, inspect neighboring frames to distinguish a captured transition from an error that persists until the next update.
+
+Start the [Wi-Fi VT example](../platforms/wrover-notcurses.md#connect-over-wi-fi) and set `HOST` to the printed IP address. Record five seconds after running `blink.sh`. The test checks that slow blink and cursor blink switch together while rapid blink switches more frequently.
+
+```sh
+bash tests/lovyangfx/blink.sh "$HOST"
+ffmpeg -v error -i blink.mp4 -pix_fmt rgb24 -f rawvideo - | make -s check-wrover-blink-video
+```
+
+For synchronized output, use `prepare` to show the left square. Start a five-second recording and run `exercise` about one second into it. The intermediate center square must stay hidden. The right square appears when the first batch ends. The next batch omits the closing sequence and disconnects. The left square must reappear when the terminal timeout expires.
+
+```sh
+bash tests/lovyangfx/sync.sh "$HOST" prepare
+bash tests/lovyangfx/sync.sh "$HOST" exercise
+ffmpeg -v error -i sync.mp4 -pix_fmt rgb24 -f rawvideo - | make -s check-wrover-sync-video
+```
+
 ## Measure input and drawing on the ESP-WROVER-KIT
 
 Follow the [Wi-Fi board setup](../platforms/wrover-notcurses.md), with both JP14 jumpers and the microSD card removed. Fixed replay works offline. These commands send seven inputs over USB. Timing starts after the board receives each input and includes the last LCD transfer.

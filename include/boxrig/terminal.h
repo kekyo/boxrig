@@ -2401,6 +2401,10 @@ typedef struct boxrig_render_cell {
     uint8_t column_width;
     /** True for the trailing storage cell of a wide character. */
     bool continuation;
+    /** Underline shape for this cell, or NONE. */
+    boxrig_underline_style underline_style;
+    /** Logical underline color. DEFAULT follows the text. */
+    boxrig_color underline_color;
 } boxrig_render_cell;
 
 /**

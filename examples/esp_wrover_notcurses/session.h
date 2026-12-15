@@ -15,6 +15,10 @@ struct DisplayTiming {
     }
 
     boxrig_status draw(Boxrig &vt) {
+        if (!last) {
+            const auto status = vt.advanceTime(now());
+            if (status != BOXRIG_STATUS_OK) return status;
+        }
         size_t updated;
         const auto status = vt.draw(&updated);
         if (status == BOXRIG_STATUS_OK && updated) last = now();
@@ -24,39 +28,14 @@ struct DisplayTiming {
 
 static boxrig_status advance_time(Boxrig &vt, DisplayTiming &timing)
 {
-    auto *terminal = vt.terminal();
-    const bool held = boxrig_terminal_synchronized_output(terminal);
-    const auto status = boxrig_terminal_update_monotonic_time(terminal, timing.now());
-    if (status != BOXRIG_STATUS_OK || !held || boxrig_terminal_synchronized_output(terminal))
-        return status;
+    bool redraw;
+    const auto status = vt.advanceTime(timing.now(), &redraw);
+    if (status != BOXRIG_STATUS_OK || !redraw) return status;
     return timing.draw(vt);
 }
 
-static boxrig_status drain_output(boxrig_terminal *terminal, Print &wire, boxrig_status status)
-{
-    // Retry a blocked feed only if we freed space in a core queue.
-    boxrig_host_item item;
-    while (boxrig_terminal_host_item_peek(terminal, &item)) {
-        const auto id = item.request_id;
-        boxrig_terminal_host_item_consume(terminal);
-        status = BOXRIG_STATUS_OK;
-        if (id) {
-            status = boxrig_terminal_complete_host_request(terminal, id,
-                BOXRIG_HOST_REQUEST_UNAVAILABLE, nullptr, 0);
-            if (status != BOXRIG_STATUS_OK) return status;
-        }
-    }
-    const uint8_t *reply;
-    while (const auto n = boxrig_terminal_output_peek(terminal, &reply)) {
-        const auto written = wire.write(reply, n);
-        if (!written) return BOXRIG_STATUS_WOULD_BLOCK;
-        boxrig_terminal_output_consume(terminal, written);
-        status = BOXRIG_STATUS_OK;
-    }
-    return status;
-}
-
-static boxrig_status feed_terminal(Boxrig &vt, Print &wire, DisplayTiming &timing,
+template<typename Output>
+static boxrig_status feed_terminal(Boxrig &vt, Output &wire, DisplayTiming &timing,
                                    const uint8_t *bytes, size_t length, size_t waiting)
 {
     auto *terminal = vt.terminal();
@@ -68,7 +47,11 @@ static boxrig_status feed_terminal(Boxrig &vt, Print &wire, DisplayTiming &timin
         bytes += used;
         length -= used;
         if (status != BOXRIG_STATUS_OK && status != BOXRIG_STATUS_WOULD_BLOCK) return status;
-        status = drain_output(terminal, wire, status);
+        // Retry a blocked feed only if we freed space in a core queue.
+        bool progress;
+        const auto drained = vt.drainOutput(wire, &progress);
+        if (drained != BOXRIG_STATUS_OK) return drained;
+        if (progress) status = BOXRIG_STATUS_OK;
         if (status != BOXRIG_STATUS_OK) return status;
         if (ended) {
             // A completed batch is the only opportunity to present this

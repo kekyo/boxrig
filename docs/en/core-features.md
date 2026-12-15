@@ -131,6 +131,6 @@ void draw_log(boxrig_terminal *terminal,
 
 API rows and columns start at zero. In compact cells `cell.text[0]` is the ASCII character, and `foreground.index` and `background.index` are color indices from 0 to 15. Repaint the background of erased spaces too. Cell text is borrowed until the next terminal mutation.
 
-Resizing a grid that uses compact cells preserves the intersecting cells at the top left and marks the entire screen for repainting. Use `boxrig_terminal_invalidate()` to request a full redraw and `boxrig_terminal_get_cursor()` to obtain the position and visibility when overlaying the cursor. On Arduino with LovyanGFX, [boxrig UI's `draw()`](./platforms/lovyangfx.md) handles painting. With a custom display library such as [LVGL](https://github.com/lvgl/lvgl/), implement the equivalent of `paint` above.
+Resizing a grid that uses compact cells preserves the intersecting cells at the top left and marks the entire screen for repainting. Use `boxrig_terminal_invalidate()` to request a full redraw and `boxrig_terminal_get_cursor()` to obtain the position and visibility when overlaying the cursor. On Arduino or ESP-IDF with LovyanGFX, [boxrig UI's `draw()`](./platforms/lovyangfx.md) handles painting. With a custom display library such as [LVGL](https://github.com/lvgl/lvgl/), implement the equivalent of `paint` above.
 
 [Documentation index](./index.md)

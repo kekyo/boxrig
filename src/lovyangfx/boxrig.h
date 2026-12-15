@@ -1,10 +1,50 @@
-/* boxrig - Under MIT. Terminal UI for Arduino and LovyanGFX. */
+/* boxrig - Under MIT. Terminal UI for LovyanGFX. */
 #ifndef BOXRIG_LOVYANGFX_H
 #define BOXRIG_LOVYANGFX_H
 
+#if defined(ARDUINO)
 #include <Arduino.h>
+#endif
 #include <LovyanGFX.hpp>
 #include <boxrig/terminal.h>
+
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+/**
+ * Supply a monochrome glyph for one complete VT cluster.
+ * @param context Borrowed application state, kept alive until end().
+ * @param cell UTF-8 cluster, attributes and column width. Valid only during this call.
+ * @param bits UI-owned zeroed row-major bytes, one per pixel. Set ink pixels to one.
+ * @param width Full glyph width in pixels, including both columns for a wide glyph.
+ * @param height Glyph height in pixels.
+ * @return True to use the supplied glyph, false for the built-in fallback.
+ * @remarks Do not retain the cell or buffer, or modify the terminal during the call.
+ */
+using BoxrigGlyph = bool (*)(void *context, const boxrig_render_cell &cell,
+    uint8_t *bits, size_t width, size_t height);
+
+/**
+ * Observe events and requests during drainOutput().
+ * @param context Borrowed application state, kept alive until end().
+ * @param item View valid only until this callback returns.
+ * @remarks Copy needed data. Do not modify the terminal or complete requests.
+ * The UI resolves every nonzero request_id as unavailable after observation.
+ */
+using BoxrigHostObserver = void (*)(void *context, const boxrig_host_item &item);
+
+/** VT capacities. Queue, control string and hyperlink limits must be positive.
+ * Capacities bound usage, they do not preallocate all storage or enable images. */
+struct BoxrigLimits {
+    size_t scrollbackRows = 0;      /**< Physical primary rows to keep above the screen. */
+    size_t controlStringBytes = 4096; /**< Maximum bytes in one control string. */
+    size_t outputBytes = 16384;     /**< Joint budget for input events and terminal replies. */
+    size_t hyperlinkBytes = 4096;   /**< Combined URI and identifier bytes for OSC 8. */
+    size_t hostItems = 16;          /**< Maximum pending host events and requests. */
+    size_t hostPayloadBytes = 4096; /**< Total bytes retained by queued host items. */
+    size_t clipboardBytes = 0;      /**< Decoded bytes per OSC 52 operation, zero disables it. */
+    size_t notificationBytes = 0;   /**< Decoded bytes per OSC 99 notification, zero disables it. */
+    size_t pendingNotifications = 0; /**< Incomplete transactions. Zero iff notificationBytes is zero. */
+};
+#endif
 
 /** Location, grid and buffer policy for one terminal on an initialized display. */
 struct BoxrigConfig {
@@ -16,16 +56,29 @@ struct BoxrigConfig {
     /** Maximum unchanged cells to send between two changes on the same row.
      * Zero sends only changed cells. Larger values trade pixels for fewer transfers. */
     uint8_t mergeGap = BOXRIG_FEATURE_COMPACT_CELLS ? 0 : 1;
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+    uint16_t cellWidth = 4;  /**< Positive width of one VT column in pixels. */
+    uint16_t cellHeight = 8; /**< Positive height of one VT row in pixels. */
+    BoxrigGlyph glyph = nullptr; /**< Optional provider. Unmapped glyphs use the scaled built-in font. */
+    void *glyphContext = nullptr; /**< Borrowed state passed to glyph. */
+    BoxrigLimits limits; /**< History, control string and queue capacities. */
+    BoxrigHostObserver hostObserver = nullptr; /**< Optional observer for queued host items. */
+    void *hostContext = nullptr; /**< Borrowed state passed to hostObserver. */
+#endif
 };
 
 /**
- * A terminal with an Arduino Print input. The compact core uses the 8x13
+ * A terminal on a borrowed LovyanGFX display. The compact core uses the 8x13
  * ASCII font and 16 colors. The Unicode core uses the 4x8 VT renderer.
  * @remarks Configure and initialize LovyanGFX before begin(). Serialize access to
  * the terminal and display. Writes update the model immediately, draw() presents
  * the current screen. Unsupported glyphs use '?' with core-defined widths.
  */
-class Boxrig final : public Print {
+class Boxrig final
+#if defined(ARDUINO)
+    : public Print
+#endif
+{
 public:
     /** Construct a detached terminal without allocating memory. */
     Boxrig() = default;
@@ -58,20 +111,22 @@ public:
     /** Release the grid and row buffers without clearing or deinitializing the display. */
     void end();
 
+#if defined(ARDUINO)
     using Print::write;
+#endif
     /**
      * Feed one byte, preserving partial UTF-8 and escape sequences across calls.
      * @param byte Next input byte.
      * @return Number of bytes consumed, zero when detached.
      */
-    size_t write(uint8_t byte) override;
+    size_t write(uint8_t byte);
     /**
      * Feed terminal data without issuing display transfers.
      * @param data Borrowed input, not necessarily NUL-terminated.
      * @param length Number of available bytes.
      * @return Number of bytes consumed, zero for invalid input or when detached.
      */
-    size_t write(const uint8_t *data, size_t length) override;
+    size_t write(const uint8_t *data, size_t length);
 
     /**
      * Present pending changes and finish all transfers before returning.
@@ -81,6 +136,89 @@ public:
      * @return OK on success, INVALID_ARGUMENT if detached or the grid changed.
      */
     boxrig_status draw(size_t *updated = nullptr);
+#if !BOXRIG_FEATURE_COMPACT_CELLS
+    /**
+     * Advance the VT and blink clocks without transferring pixels.
+     * @param milliseconds Absolute nondecreasing time since an application-defined epoch.
+     * @param redraw Optional flag to request draw() when a timer changes the visible screen.
+     * @return Core clock status, or INVALID_ARGUMENT before begin().
+     */
+    boxrig_status advanceTime(uint64_t milliseconds, bool *redraw = nullptr);
+    /**
+     * Return the earliest VT timeout or blink transition.
+     * @param milliseconds Receives the absolute time in the advanceTime() clock domain.
+     * @return True if a deadline exists. Call advanceTime() even during idle periods.
+     */
+    bool nextDeadline(uint64_t &milliseconds) const;
+
+    /**
+     * Queue a key using the current legacy or Kitty keyboard mode.
+     * @param event Logical key transition with optional UTF-8 text.
+     * @return Encoder status. Retry the same event on WOULD_BLOCK.
+     */
+    boxrig_status sendKey(const boxrig_key_event &event) {
+        return boxrig_terminal_send_key(terminal_, &event);
+    }
+    /**
+     * Queue a paste transaction, honoring bracketed paste mode.
+     * @param event Begin, complete UTF-8 chunk without ESC, or end.
+     * @return Encoder status. Retry the same phase on WOULD_BLOCK.
+     */
+    boxrig_status sendPaste(const boxrig_paste_event &event) {
+        return boxrig_terminal_send_paste(terminal_, &event);
+    }
+    /**
+     * Report focus when requested by the client.
+     * @param focused True on focus gain, false on loss.
+     * @return Encoder status. Retry on WOULD_BLOCK.
+     */
+    boxrig_status sendFocus(bool focused) {
+        const boxrig_focus_event event{focused};
+        return boxrig_terminal_send_focus(terminal_, &event);
+    }
+    /**
+     * Report a mouse event using the client's tracking mode.
+     * @param event Button state and zero-based content-local pixels and cells.
+     * @return Encoder status. Retry on WOULD_BLOCK.
+     */
+    boxrig_status sendMouse(const boxrig_mouse_event &event) {
+        return boxrig_terminal_send_mouse(terminal_, &event);
+    }
+    /**
+     * Convert a display position to a local mouse event.
+     * @param x Horizontal display pixel after rotation.
+     * @param y Vertical display pixel after rotation.
+     * @param event Button, action and modifiers. Coordinates are replaced.
+     * @return INVALID_ARGUMENT outside the grid, otherwise sendMouse() status.
+     */
+    boxrig_status sendPointer(int32_t x, int32_t y, boxrig_mouse_event event);
+
+    /**
+     * Dispatch host items, then deliver queued terminal replies and input events in order.
+     * @tparam Output Stream with write(const uint8_t *, size_t) returning the accepted count.
+     * @param wire Destination borrowed for this call.
+     * @param progress Optional indication that queue space was released.
+     * @return OK if drained, WOULD_BLOCK on zero progress by the stream, or a core error.
+     * @remarks Retry after the stream becomes writable. Only accepted bytes are removed.
+     */
+    template<typename Output>
+    boxrig_status drainOutput(Output &wire, bool *progress = nullptr) {
+        if (progress) *progress = false;
+        if (!terminal_) return BOXRIG_STATUS_INVALID_ARGUMENT;
+        const auto hostStatus = dispatchHost(progress);
+        if (hostStatus != BOXRIG_STATUS_OK) return hostStatus;
+        const uint8_t *data;
+        while (const auto length = boxrig_terminal_output_peek(terminal_, &data)) {
+            const size_t count = wire.write(data, length);
+            if (!count) return BOXRIG_STATUS_WOULD_BLOCK;
+            if (count > length) return BOXRIG_STATUS_INVALID_ARGUMENT;
+            const auto status = boxrig_terminal_output_consume(terminal_, count);
+            if (status != BOXRIG_STATUS_OK) return status;
+            if (progress) *progress = true;
+        }
+        return BOXRIG_STATUS_OK;
+    }
+#endif
     /** Force a complete repaint on the next draw(), e.g. after external display writes. */
     void invalidate();
     /** @return Width in cells, or zero when detached. */
@@ -95,6 +233,7 @@ public:
     boxrig_terminal *terminal() const { return terminal_; }
 
 private:
+    void transfer(size_t row, size_t start, size_t width, uint16_t *&pixels);
     void send(size_t row, size_t start, size_t end, uint16_t *&pixels);
 
     lgfx::LGFXBase *display_ = nullptr;
@@ -105,14 +244,29 @@ private:
     struct StoredCell {
         uint32_t mask;
         uint16_t foreground, background;
+        uint16_t lineColor;
+        uint8_t underline;
+        uint8_t caret : 2;
+        uint8_t blink : 2;
     };
+    size_t drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, uint16_t *&pixels);
+    boxrig_status dispatchHost(bool *progress);
+    BoxrigHostObserver hostObserver_ = nullptr;
+    void *hostContext_ = nullptr;
+    BoxrigGlyph glyph_ = nullptr;
+    void *glyphContext_ = nullptr;
+    uint8_t *glyphBits_ = nullptr, *glyphBlink_ = nullptr;
+    size_t blinking_[2] = {};
+    uint64_t now_ = 0, origin_ = 0;
+    bool timed_ = false, off_[2] = {}, cursorBlink_ = false;
     bool repaint_ = true;
     uint64_t revision_ = 0;
-    uint16_t foreground_, background_;
+    uint16_t foreground_ = 0, background_ = 0, cursorColor_ = 0;
 #endif
     StoredCell *cache_ = nullptr;
     uint16_t *pixels_ = nullptr;
     size_t columns_ = 0, rows_ = 0;
+    size_t width_ = cellWidth, height_ = cellHeight;
     int32_t x_ = 0, y_ = 0;
     bool dma_ = false;
     uint8_t mergeGap_ = 0;
