@@ -7,3 +7,7 @@
 /** Include local history navigation and the optional scrollbar. */
 #define BOXRIG_LGFX_SCROLLBACK 0
 #endif
+#ifndef BOXRIG_LGFX_SELECTION
+/** Include local linear and rectangular selection, highlighting and UTF-8 copy. */
+#define BOXRIG_LGFX_SELECTION 0
+#endif

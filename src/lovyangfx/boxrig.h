@@ -36,6 +36,10 @@ using BoxrigHostObserver = void (*)(void *context, const boxrig_host_item &item)
  * Capacities bound usage, they do not preallocate all storage or enable images. */
 struct BoxrigLimits {
     size_t scrollbackRows = 0;      /**< Physical primary rows to keep above the screen. */
+#if BOXRIG_LGFX_SELECTION
+    size_t selectionRows = 0; /**< Maximum selected physical rows, zero uses the viewport height. */
+    size_t copyBytes = 4096; /**< Maximum copied UTF-8 bytes including line breaks, zero disables copy. */
+#endif
     size_t controlStringBytes = 4096; /**< Maximum bytes in one control string. */
     size_t outputBytes = 16384;     /**< Joint budget for input events and terminal replies. */
     size_t hyperlinkBytes = 4096;   /**< Combined URI and identifier bytes for OSC 8. */
@@ -163,6 +167,39 @@ public:
      */
     boxrig_status scrollBy(int32_t delta);
 #endif
+#if BOXRIG_LGFX_SELECTION
+    /**
+     * Select one visible cell and remember the anchor for extendSelection().
+     * @param row Zero-based viewport row.
+     * @param column Zero-based storage column, including either half of a wide cell.
+     * @param rectangular Select independent column intervals on each physical row.
+     * @return OK, INVALID_ARGUMENT for an unavailable cell, or OUT_OF_MEMORY.
+     * @remarks Both endpoints are inclusive. Call draw() to update the display.
+     */
+    boxrig_status beginSelection(size_t row, size_t column, bool rectangular = false);
+    /**
+     * Move the end of the selection, including across local viewport changes.
+     * @param row Zero-based row in the current viewport.
+     * @param column Zero-based column in the current viewport.
+     * @return OK, INVALID_ARGUMENT, STALE, LIMIT_EXCEEDED or OUT_OF_MEMORY.
+     * @remarks A rejected extension leaves a still-valid selection intact.
+     */
+    boxrig_status extendSelection(size_t row, size_t column);
+    /** @return True while the selection still refers to retained, unchanged text. */
+    bool hasSelection();
+    /** Release the selection and request removal of its highlight on the next draw(). */
+    void clearSelection();
+    /**
+     * Copy the selection locally without writing into the terminal's I/O stream.
+     * @param snapshot Receives an owned UTF-8 snapshot, null on failure. Release it
+     * with boxrig_text_snapshot_destroy() even after end() or a change of selection.
+     * @return OK, INVALID_ARGUMENT for no selection or null output, STALE for changed
+     * text, LIMIT_EXCEEDED for a disabled or oversized copy, or OUT_OF_MEMORY.
+     * @remarks Linear copy joins soft wraps. Rectangles preserve spaces and use
+     * one LF between physical rows. Never truncates a selection.
+     */
+    boxrig_status copySelection(boxrig_text_snapshot **snapshot);
+#endif
     /**
      * Advance the VT and blink clocks without transferring pixels.
      * @param milliseconds Absolute nondecreasing time since an application-defined epoch.
@@ -271,6 +308,16 @@ private:
     bool drawScrollbar(uint16_t *&pixels, bool writing);
     size_t barWidth_ = 0, barStart_ = 0, barEnd_ = 0;
 #endif
+#if BOXRIG_LGFX_SELECTION
+    boxrig_status updateSelection(size_t anchor, size_t left, size_t focus, size_t right, bool rectangle);
+    bool refreshSelection();
+    void selectionColumns(size_t row, size_t &first, size_t &end) const;
+    boxrig_text_snapshot_row_range *selection_ = nullptr;
+    size_t selectionFirst_ = 0, selectionCount_ = 0, selectionLimit_ = 0, copyLimit_ = 0;
+    size_t anchorRow_ = 0, anchorColumn_ = 0;
+    uint64_t selectionBuffer_ = 0;
+    bool rectangle_ = false;
+#endif
     struct StoredCell {
         uint32_t mask;
         uint16_t foreground, background;
@@ -278,6 +325,9 @@ private:
         uint8_t underline;
         uint8_t caret : 2;
         uint8_t blink : 2;
+#if BOXRIG_LGFX_SELECTION
+        uint8_t selected : 1;
+#endif
     };
     size_t drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, uint16_t *&pixels);
     boxrig_status dispatchHost(bool *progress);

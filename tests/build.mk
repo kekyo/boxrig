@@ -108,6 +108,16 @@ test-lovyangfx-scrollback: $(LIBRARY) | $(BUILD_DIR)/tests
 		$(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-scrollback
 	$(BUILD_DIR)/tests/lovyangfx-scrollback
 
+.PHONY: test-lovyangfx-selection
+test: test-lovyangfx-selection
+test-lovyangfx-selection: $(LIBRARY) | $(BUILD_DIR)/tests
+	for history in 0 1; do \
+		$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
+			-DBOXRIG_LGFX_SCROLLBACK=$$history -DBOXRIG_LGFX_SELECTION=1 tests/lovyangfx/test_selection.cpp \
+			src/lovyangfx/boxrig.cpp $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-selection || exit $$?; \
+		$(BUILD_DIR)/tests/lovyangfx-selection || exit $$?; \
+	done
+
 .PHONY: test-wrover-relay
 test: test-wrover-relay
 test-wrover-relay: example-wrover-relay | $(BUILD_DIR)/tests
