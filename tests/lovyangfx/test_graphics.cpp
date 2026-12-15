@@ -157,6 +157,27 @@ static void stacking()
     assert(!vt.draw() && lcd.pixels == primary);
 }
 
+static void compressed()
+{
+    lgfx::LGFXBase lcd(8, 8);
+    Boxrig vt;
+    assert(!vt.begin(lcd, config()));
+    vt.print("\033[?25l\033_Ga=T,i=1,C=1,f=24,s=2,v=2,o=z;eJz7z8DA8B+E////DwAd7gX7\033\\");
+    assert(!vt.draw() && replies(vt) == "\033_Gi=1;OK\033\\");
+    assert(lcd.pixels[0] == 0xf800 && lcd.pixels[1] == 0x07e0);
+    assert(lcd.pixels[8] == 31 && lcd.pixels[9] == 0xffff);
+    const auto old = lcd.pixels;
+    vt.print("\033_Ga=T,i=1,C=1,f=100;AAAA\033\\");
+    assert(!vt.draw() && replies(vt).find("EBADPNG") != std::string::npos && lcd.pixels == old);
+    vt.print("\033_Ga=T,i=1,C=1,f=24,s=1,v=1,o=z;AAAA\033\\");
+    assert(!vt.draw() && replies(vt).find("EBADZLIB") != std::string::npos && lcd.pixels == old);
+    vt.print("\033_Ga=T,i=1,C=1,f=100;"
+             "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAF0lEQVR4nGP4z8Dw"
+             "n+E/QwMDmP7/vx4AP1cH+TNnSIYAAAAASUVORK5CYII=\033\\");
+    assert(!vt.draw() && replies(vt) == "\033_Gi=1;OK\033\\");
+    assert(lcd.pixels[0] == 0xf800 && lcd.pixels[1] != old[1] && lcd.pixels[8] == lcd.pixels[10]);
+}
+
 int main()
 {
     budgets();
@@ -164,4 +185,5 @@ int main()
     repaint(true);
     scaling();
     stacking();
+    compressed();
 }

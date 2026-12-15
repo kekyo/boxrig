@@ -19,7 +19,9 @@
 enum {
     BOXRIG_GRAPHICS_IMAGE_SIDE_MAX = 1000000,
     BOXRIG_GRAPHICS_PNG_CHUNK_CACHE_MAX = 128,
-    BOXRIG_GRAPHICS_DECOMPRESS_BUFFER_SIZE = 4096,
+    /* Drain larger runs in several passes. Both inflate paths share the
+     * caller's stack with the terminal parser and embedded display driver. */
+    BOXRIG_GRAPHICS_DECOMPRESS_BUFFER_SIZE = 512,
     BOXRIG_GRAPHICS_RELATIVE_DEPTH_MAX = 16
 };
 

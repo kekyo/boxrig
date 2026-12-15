@@ -184,6 +184,9 @@ check-wrover-sync-video: | $(BUILD_DIR)/tests
 .PHONY: test-lovyangfx-graphics
 test: test-lovyangfx-graphics
 test-lovyangfx-graphics: $(LIBRARY) $(UI_LIBRARY) | $(BUILD_DIR)/tests
+	# A single decoder frame must leave room for the application and parser.
+	$(CC) $(PROJECT_CPPFLAGS) -DBOXRIG_FEATURE_CHECKPOINT=0 -Os -std=c99 -Werror -Wframe-larger-than=2048 \
+		-c src/core/graphics_protocol.c -o $(BUILD_DIR)/tests/lovyangfx-decoder.o
 	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
 		-DARDUINO -DESP32 -DBOXRIG_LGFX_KITTY_GRAPHICS=1 tests/lovyangfx/test_graphics.cpp \
 		src/lovyangfx/boxrig.cpp $(UI_LIBRARY) $(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-graphics
