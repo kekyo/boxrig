@@ -60,7 +60,7 @@ extern "C" void app_main()
     static_assert(Boxrig::cellWidth == 4, "Select the VT core");
     DisplayTiming timing{[] { return uint64_t(esp_timer_get_time() / 1000); }, 0};
     ESP_ERROR_CHECK(uart_driver_install(UART_NUM_0, 1024, 0, 0, nullptr, 0));
-    if (!begin_wrover_lcd(display) || vt.begin(display) != BOXRIG_STATUS_OK ||
+    if (!begin_wrover_lcd(display) || vt.begin(display, terminal_config()) != BOXRIG_STATUS_OK ||
         timing.draw(vt) != BOXRIG_STATUS_OK) {
         puts("Terminal initialization failed.");
         return;

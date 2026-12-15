@@ -4,6 +4,19 @@
 
 static constexpr size_t receive_size = 4096;
 
+static inline BoxrigConfig terminal_config()
+{
+    BoxrigConfig config;
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+    // WROVER demo budgets. Leave animation and remote files disabled.
+    config.limits.graphicsStorageBytes = 1024 * 1024;
+    config.limits.graphicsDecodeBytes = 1024 * 1024;
+    config.limits.graphicsImages = 8;
+    config.limits.graphicsPlacements = 16;
+#endif
+    return config;
+}
+
 // Coalesce updates when another full read is ready, but keep the display
 // moving during long transfers. Replies never wait for this interval.
 struct DisplayTiming {
@@ -26,7 +39,7 @@ struct DisplayTiming {
     }
 };
 
-static boxrig_status advance_time(Boxrig &vt, DisplayTiming &timing)
+static inline boxrig_status advance_time(Boxrig &vt, DisplayTiming &timing)
 {
     bool redraw;
     const auto status = vt.advanceTime(timing.now(), &redraw);

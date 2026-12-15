@@ -32,7 +32,7 @@
 - IBus、fcitx 5／4、Win32 IMEによる文字入力と未確定文字表示
 - フォント、表示色、背景、透過、スクロールバーの設定
 - X11、Wayland、GTK3/4、Windows (Win32)環境に対応
-- ArduinoとESP-IDFでは[LovyanGFXの画面に小型ログ端末やVT端末を表示](./docs/ja/platforms/lovyangfx.md)
+- ArduinoとESP-IDFでは[LovyanGFXの画面に小型ログ端末やVT端末を表示](./docs/ja/platforms/lovyangfx.md)。VT版はKitty graphicsの有無を選べます。
 - [PCのnotcurses-demoをESP32のLCDに表示する例](./docs/ja/platforms/wrover-notcurses.md)
 - OpenGL (GL3, EGL)、Direct 2D/3Dアクセラレーションに対応
 
@@ -59,6 +59,10 @@ Kitty graphicsによるターミナル内の画像表示:
 
 boxrigのファーストパーティプロジェクトとして、 [elder-terms](https://github.com/kekyo/elder-terms/) があります。
 様々な機能を網羅しているので、現実的にboxrigで何が出来るのかを確認したい場合は、elder-termsを試して下さい。
+
+組み込み機器に適用できる事を試す場合は、 [ESP-WROVER-KIT](https://documentation.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html) を使用したデモもあります:
+
+![ESP-WROVER-KIT](./images/boxrig-wifi-with-kitty-graphics-compact.webp)
 
 ## 実装例
 

@@ -34,7 +34,7 @@ void setup()
         failed = true;
     });
     if (!begin_wrover_lcd(display)) return;
-    if (vt.begin(display) != BOXRIG_STATUS_OK) return;
+    if (vt.begin(display, terminal_config()) != BOXRIG_STATUS_OK) return;
     if (timing.draw(vt) != BOXRIG_STATUS_OK) failed = true;
 }
 

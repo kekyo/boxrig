@@ -35,7 +35,7 @@ The public API is C99 and can be called from C++ or through an FFI.
 - Text input and preedit display with IBus, fcitx 5/4, and Win32 IME
 - Configurable fonts, display colors, backgrounds, transparency, and scrollbars
 - Support for X11, Wayland, GTK 3/4, and Windows (Win32)
-- [Compact log and VT terminals on LovyanGFX displays](./docs/en/platforms/lovyangfx.md) for Arduino and ESP-IDF
+- [Compact log and VT terminals on LovyanGFX displays](./docs/en/platforms/lovyangfx.md) for Arduino and ESP-IDF, with optional Kitty graphics in VT
 - [Example showing a PC's notcurses-demo on an ESP32 LCD](./docs/en/platforms/wrover-notcurses.md)
 - OpenGL (GL3, EGL) and Direct2D/Direct3D acceleration
 
@@ -60,6 +60,10 @@ Kitty graphics images by [scheme-cd-ripper cover-art](https://github.com/kekyo/s
 
 One of boxrig's first-party projects is [elder-terms](https://github.com/kekyo/elder-terms/).
 Since it covers a wide range of features, if you want to see what boxrig can actually do, give elder-terms a try.
+
+If you want to test whether this can be applied to embedded devices, there is also a demo using the  [ESP-WROVER-KIT](https://documentation.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html) :
+
+![ESP-WROVER-KIT](./images/boxrig-wifi-with-kitty-graphics-compact.webp)
 
 ## Implementation examples
 
@@ -186,7 +190,7 @@ For the complete example, see [Building a terminal from core](./docs/en/step-by-
 | Purpose | What to use |
 | --- | --- |
 | Embed a terminal in an existing display | boxrig UI and an X11, GTK 3/4, native Wayland, or Win32 component |
-| Show a terminal on a microcontroller display | [boxrig UI for LovyanGFX](./docs/en/platforms/lovyangfx.md). Choose the Compact or VT ZIP for Arduino IDE and PlatformIO, or use the ESP-IDF component. |
+| Show a terminal on a microcontroller display | [boxrig UI for LovyanGFX](./docs/en/platforms/lovyangfx.md). Choose the ZIP for your application in Arduino IDE and PlatformIO, or use the ESP-IDF component. |
 | Implement rendering yourself | boxrig core, with common UI or rendering APIs as needed |
 | Communicate with a shell or another process | A session and a POSIX or Win32 PTY |
 | Use OpenGL or Direct3D 11 | The corresponding optional rendering library |

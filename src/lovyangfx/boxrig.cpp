@@ -24,6 +24,11 @@ static constexpr uint16_t wire(uint8_t r, uint8_t g, uint8_t b)
     return static_cast<uint16_t>(((g & 0x1c) << 11) | ((b >> 3) << 8) | (r & 0xf8) | (g >> 5));
 }
 
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+#include <new>
+#include "images.h"
+#endif
+
 #if BOXRIG_FEATURE_COMPACT_CELLS
 static constexpr uint16_t palette[] = {
     wire(  0,   0,   0), wire(205,  49,  49), wire( 13, 188, 121), wire(229, 229,  16),
@@ -107,11 +112,23 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     settings.notification_capacity = limits.notificationBytes;
     settings.notification_pending_capacity = limits.pendingNotifications;
     settings.clipboard_capacity = limits.clipboardBytes;
-    // A desktop build of this cell renderer must not advertise image support.
+    // Only direct transfers make sense across the UART or network.
+    settings.graphics_transport_name_capacity = 0;
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+    if (limits.graphicsStorageBytes && limits.controlStringBytes < 5122)
+        return BOXRIG_STATUS_INVALID_ARGUMENT;
+    settings.graphics_storage_capacity = limits.graphicsStorageBytes;
+    settings.graphics_decode_capacity = limits.graphicsDecodeBytes;
+    settings.graphics_image_capacity = limits.graphicsImages;
+    settings.graphics_placement_capacity = limits.graphicsPlacements;
+    settings.graphics_animation_storage_capacity = limits.graphicsAnimationBytes;
+    settings.graphics_frame_capacity = limits.graphicsFrames;
+#else
+    // A desktop build of the text-only renderer must not advertise image support.
     settings.graphics_storage_capacity = settings.graphics_decode_capacity = 0;
     settings.graphics_image_capacity = settings.graphics_placement_capacity = 0;
-    settings.graphics_transport_name_capacity = 0;
     settings.graphics_animation_storage_capacity = settings.graphics_frame_capacity = 0;
+#endif
 #endif
     const auto status = boxrig_terminal_create(&settings, &terminal_);
     if (status != BOXRIG_STATUS_OK) return status;
@@ -130,6 +147,16 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     glyphContext_ = config.glyphContext;
     hostObserver_ = config.hostObserver;
     hostContext_ = config.hostContext;
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+    if (limits.graphicsStorageBytes) {
+        images_ = new (std::nothrow) Images;
+        if (images_) images_->damage = static_cast<Images::Row *>(calloc(lines, sizeof(Images::Row)));
+        if (!images_ || !images_->damage) {
+            end();
+            return BOXRIG_STATUS_OUT_OF_MEMORY;
+        }
+    }
+#endif
     if (glyph_ || width_ != cellWidth || height_ != cellHeight) {
         glyphBits_ = static_cast<uint8_t *>(malloc(2 * width_ * height_));
         glyphBlink_ = static_cast<uint8_t *>(calloc(lines * cols, 1));
@@ -172,6 +199,10 @@ void Boxrig::end()
 {
     boxrig_terminal_destroy(terminal_);
 #if !BOXRIG_FEATURE_COMPACT_CELLS
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+    delete images_;
+    images_ = nullptr;
+#endif
 #if BOXRIG_LGFX_SELECTION
     free(selection_);
     selection_ = nullptr;
@@ -486,6 +517,9 @@ boxrig_status Boxrig::advanceTime(uint64_t milliseconds, bool *redraw)
     if (redraw) *redraw = false;
     if (!terminal_) return BOXRIG_STATUS_INVALID_ARGUMENT;
     const bool wasHeld = boxrig_terminal_synchronized_output(terminal_);
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+    const auto before = images_ ? boxrig_terminal_image_revision(terminal_) : 0;
+#endif
     const auto status = boxrig_terminal_update_monotonic_time(terminal_, milliseconds);
     if (status != BOXRIG_STATUS_OK) return status;
     if (!timed_) {
@@ -501,6 +535,10 @@ boxrig_status Boxrig::advanceTime(uint64_t milliseconds, bool *redraw)
     }
     // Preserve the pixel cache. Only cells whose appearance changes are sent.
     if (changed) boxrig_terminal_invalidate(terminal_);
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+    // Animation changes already carry damage for the affected placements.
+    if (images_ && before != boxrig_terminal_image_revision(terminal_)) changed = true;
+#endif
     if (redraw) *redraw = (wasHeld || changed) && !boxrig_terminal_synchronized_output(terminal_);
     return BOXRIG_STATUS_OK;
 }
@@ -638,7 +676,7 @@ void Boxrig::transfer(size_t row, size_t start, size_t width, uint16_t *&pixels)
 #if !BOXRIG_FEATURE_COMPACT_CELLS
 // A custom glyph is temporary. Rasterize the affected interval directly into
 // the current row buffer and expand damage to cover both halves of a wide cell.
-size_t Boxrig::drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, uint16_t *&pixels)
+size_t Boxrig::drawGlyphs(const boxrig_dirty &dirty, const boxrig_cursor_view &cursor, uint16_t *&pixels)
 {
     auto first = dirty.column;
     auto end = first + dirty.column_count;
@@ -670,13 +708,21 @@ size_t Boxrig::drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, 
         const auto underline = resolve(terminal_, cell.underline_color, ink);
         const uint8_t blink = attr & BOXRIG_CELL_RAPID_BLINK ? 2 : (attr & BOXRIG_CELL_BLINK ? 1 : 0);
         for (size_t i = 0; i < span; ++i) {
-            auto &previous = glyphBlink_[dirty.row * columns_ + col + i];
+            const auto slot = dirty.row * columns_ + col + i;
+            const auto previous = glyphBlink_ ? glyphBlink_[slot] : cache_[slot].blink;
             if (previous) --blinking_[previous - 1];
             if (blink) ++blinking_[blink - 1];
-            previous = blink;
+            if (glyphBlink_) glyphBlink_[slot] = blink;
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+            else {
+                // The fast path no longer describes these LCD pixels.
+                cache_[slot].blink = blink;
+                cache_[slot].layered = true;
+            }
+#endif
         }
         const bool hidden = (attr & BOXRIG_CELL_CONCEALED) || (blink && off_[blink - 1]);
-        memset(glyphBits_, 0, width * height_);
+        if (glyphBits_) memset(glyphBits_, 0, width * height_);
         const bool supplied = !hidden && glyph_ && glyph_(glyphContext_, cell, glyphBits_, width, height_);
         const auto mask = supplied || hidden ? 0 : tinyGlyph(cell);
         for (size_t y = 0; y < height_; ++y) {
@@ -692,10 +738,16 @@ size_t Boxrig::drawGlyphs(boxrig_dirty dirty, const boxrig_cursor_view &cursor, 
                 const bool caret = cursor.visible && cursor.row == dirty.row && cursor.column == col + x / width_;
                 // A default underline belongs to the glyph. A colored one overlays
                 // the block cursor, but stays below a bar or underline cursor.
-                auto color = on || line ? ink : paper;
-                if (caret && cursor.shape == BOXRIG_CURSOR_BLOCK)
+                const bool coloredLine = line && cell.underline_color.kind != BOXRIG_COLOR_DEFAULT;
+                auto color = coloredLine ? underline : on || line ? ink : paper;
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+                if (images_ && images_->count) {
+                    const bool filled = cell.background.kind != BOXRIG_COLOR_DEFAULT || (attr & BOXRIG_CELL_INVERSE);
+                    color = images_->pixel(col * width_ + x, dirty.row * height_ + y, color, on || line, filled);
+                }
+#endif
+                if (caret && cursor.shape == BOXRIG_CURSOR_BLOCK && !coloredLine)
                     color = on || line ? (paper == cursorColor_ ? ink : paper) : cursorColor_;
-                if (line && cell.underline_color.kind != BOXRIG_COLOR_DEFAULT) color = underline;
                 if (caret && ((cursor.shape == BOXRIG_CURSOR_BAR && x % width_ == 0) ||
                               (cursor.shape == BOXRIG_CURSOR_UNDERLINE && bottom == 0)))
                     color = cursorColor_;
@@ -756,7 +808,15 @@ boxrig_status Boxrig::draw(size_t *updated)
     size_t changed = 0;
 #endif
     const bool swap = display_->getSwapBytes();
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+    if (images_) {
+        const auto status = images_->prepare(terminal_, rows_, width_, height_);
+        if (status != BOXRIG_STATUS_OK) return status;
+    }
+    while (images_ ? images_->take(rows_, dirty) : boxrig_terminal_take_dirty(terminal_, &dirty)) {
+#else
     while (boxrig_terminal_take_dirty(terminal_, &dirty)) {
+#endif
 #ifdef BOXRIG_WROVER_PROFILE
         if (profile) {
             ++sample.rows;
@@ -764,7 +824,11 @@ boxrig_status Boxrig::draw(size_t *updated)
         }
 #endif
 #if !BOXRIG_FEATURE_COMPACT_CELLS
-        if (glyphBits_) {
+        if (glyphBits_
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+            || (images_ && images_->damage[dirty.row].image)
+#endif
+        ) {
             if (!count) {
                 display_->setSwapBytes(false);
                 display_->startWrite();
@@ -855,11 +919,17 @@ boxrig_status Boxrig::draw(size_t *updated)
             if (fg == bg) mask = 0;
             const auto paper = swapColors ? fg : bg;
             const StoredCell value{mask, mask ? (swapColors ? bg : fg) : paper, paper, lineColor, underline, caret, blink
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+                , false
+#endif
 #if BOXRIG_LGFX_SELECTION
                 , column >= selectedFirst && column < selectedEnd
 #endif
             };
             const bool unchanged =
+#if BOXRIG_LGFX_KITTY_GRAPHICS
+                !last.layered &&
+#endif
 #if BOXRIG_LGFX_SELECTION
                 last.selected == value.selected &&
 #endif

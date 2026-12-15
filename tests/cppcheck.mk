@@ -25,9 +25,9 @@ test-cppcheck:
 		'-DIPSTR="%d.%d.%d.%d"' \
 		'-DIP2STR(a)=esp_ip4_addr1_16(a),esp_ip4_addr2_16(a),esp_ip4_addr3_16(a),esp_ip4_addr4_16(a)' \
 		examples/esp_wrover_idf/main
-	# Exercise the two opt-in display features together on a 32-bit target.
+	# Exercise the opt-in display features together on a 32-bit target.
 	$(CPPCHECK) $(CPPCHECK_FLAGS) --platform=unix32 -DBOXRIG_LGFX_SCROLLBACK=1 \
-		-DBOXRIG_LGFX_SELECTION=1 src/lovyangfx
+		-DBOXRIG_LGFX_SELECTION=1 -DBOXRIG_LGFX_KITTY_GRAPHICS=1 src/lovyangfx
 	# The compact implementation uses a different terminal structure.
 	$(CPPCHECK) $(CPPCHECK_FLAGS) --platform=unix64 -DBOXRIG_FEATURE_COMPACT_CELLS=1 \
 		-DBOXRIG_FEATURE_LOG_CURSOR=1 -DBOXRIG_FEATURE_ENCODING_HOOKS=0 \

@@ -6,6 +6,14 @@ The example uses the same Unicode cells and VT interpreter as the desktop editio
 
 This example uses [boxrig UI for LovyanGFX](./lovyangfx.md) in VT mode. The ESP-WROVER-KIT used in testing is [discontinued](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/eol/eol-boards.html). Adjust panel initialization and wiring for your board and check the available memory. Compact uses 8×13 cells for logging.
 
+## Compare the LCD demos on YouTube
+
+Both videos show the ESP-WROVER-KIT connected over Wi-Fi to a PC running `notcurses-demo` from the standard Ubuntu package with no arguments. With Kitty graphics enabled, the demo can send images to the terminal. With it disabled, the demo draws the same scenes using only text cells.
+
+| With Kitty graphics | Without Kitty graphics |
+| --- | --- |
+| [![Watch the demo with images and text on YouTube](https://i.ytimg.com/vi/sW5of4ly_M8/mqdefault.jpg)](https://youtu.be/sW5of4ly_M8) | [![Watch the demo using only text cells on YouTube](https://i.ytimg.com/vi/QqDR9FsX1C8/mqdefault.jpg)](https://youtu.be/QqDR9FsX1C8) |
+
 ## Prepare the board and relay
 
 Use an ESP-WROVER-KIT with PSRAM and the ILI9341 panel. Remove the microSD card because [GPIO21 serves both the LCD and card detection](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html).
@@ -54,6 +62,28 @@ build/examples/wrover-relay --tcp "$board" 8023 -- notcurses-demo
 ```
 
 The board accepts one connection at a time. Demo output and terminal replies travel over TCP. USB carries configuration and diagnostics. The relay sends at full speed by default. To record or replay over Wi-Fi, substitute `--tcp "$board" 8023` for `"$port"` in the serial examples below. The `--rtscts` option applies only to serial connections.
+
+## Display Kitty images over Wi-Fi
+
+Choose [VT with Kitty graphics](./lovyangfx.md#display-images-in-vt) to try scenes with images. Use the same wiring as for the regular Wi-Fi example. For ESP-IDF, replace the upload command below with `pio run -d examples/esp_wrover_idf -e graphics-wifi -t upload --upload-port "$port"`.
+
+```sh
+git submodule update --init deps/utf8proc deps/libpng deps/zlib
+pio run -e esp-wrover-kit-graphics-wifi -t upload --upload-port "$port"
+pio device monitor --port "$port" --baud 115200
+```
+
+Follow the [Wi-Fi instructions](#connect-over-wi-fi) and set `board` to the address shown on USB in another shell. This example runs `box` with moving ships, a fixed random seed and a delay multiplier of 0.1. Omit the last `b` to run the default sequence.
+
+```sh
+build/examples/wrover-relay --tcp "$board" 8023 -- notcurses-demo -c -d 0.1 b
+```
+
+The demo omits scenes marked `SKIPPED` in its summary. For example, the [DFSG build of notcurses 3.0.7](https://github.com/dankamongmen/notcurses/blob/v3.0.7/src/demo/demo.c#L67-L100) disables six scenes including `eagle` for redistribution reasons.
+
+The ESP32 decodes the images and draws them on the LCD. The example allows 1 MiB each for image storage and decoding, eight registered images and 16 placements. The demo sends a sequence of still images to show motion. For an example of Kitty animation commands, see `BoxrigGraphics`.
+
+The ESP-WROVER-KIT serves as a technology demo. A 320×240 RGBA image takes about 400 KiB on the wire. You can also try `esp-wrover-kit-graphics-uart` with the [instructions for serial without flow control](#without-jp14-jumpers). At 2 Mbps a single image takes at least two seconds. With JP14 disconnected, limit the sending rate to prevent receive overflows.
 
 ## Connect over USB serial
 
@@ -140,6 +170,13 @@ make wrover-reference
 build/tests/wrover-reference dragon.bin dragon.replies
 ```
 
+Enabling graphics changes the replies to terminal queries. For recordings made with graphics enabled, run the comparison with the same image limits as the board.
+
+```sh
+make wrover-graphics-reference
+build/tests/wrover-graphics-reference dragon.bin dragon.replies
+```
+
 To display the recording on the LCD again, reset the board and run the following command. The `--replay` option sends the bytes in order without reproducing their original timing.
 
 ```sh
@@ -148,7 +185,7 @@ To display the recording on the LCD again, reset the board and run the following
 
 ## Measure stack and heap use over Wi-Fi
 
-To estimate how much memory is available for your application, upload the measurement build using the standard Wi-Fi wiring.
+To estimate how much memory is available for your application, upload the measurement build using the standard Wi-Fi wiring. To measure with images enabled, change the environment name to `esp-wrover-kit-graphics-wifi-memory`.
 
 ```sh
 pio run -e esp-wrover-kit-notcurses-wifi-memory -t upload --upload-port "$port"
@@ -196,6 +233,22 @@ The task used an estimated peak of 5,732 bytes of its 8,192-byte stack, leaving 
 
 Heap figures cover the whole firmware, including Wi-Fi. PlatformIO reported 49,644 bytes of static RAM for the standard build and 49,884 bytes for the measurement build. Memory requirements vary with the input and application configuration. Check your own workload as well.
 
+### Measurements with images enabled
+
+We tested Wi-Fi on the ESP-WROVER-KIT with Arduino ESP32 2.0.17 and LovyanGFX 1.3.1. The regular Wi-Fi build with graphics uses 1,298,545 of the 1,310,720 bytes available for the application in flash. Images add 107,736 bytes, leaving 12,175 bytes free. Check the partition layout and available space on your device when adding features.
+
+Each run used the first connection after boot with the Wi-Fi measurement build. The free space columns show minimum free bytes since boot. The task stack size was 8,192 bytes.
+
+| Input | Bytes sent | Elapsed time | Free stack | Free internal RAM | Free PSRAM |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `box` only | 4,992,790 | 16.69 s | 2,524 | 162,468 | 3,866,983 |
+| All 25 scenes in the upstream demo | 188,150,277 | 501.81 s | 2,492 | 160,796 | 3,043,703 |
+| 16 full-screen RGBA images | 6,568,476 | 12.91 s | 5,964 | 164,112 | 3,289,479 |
+
+We ran notcurses-demo 3.0.7 with `-c -d 0.1`. Across all 25 scenes, the 7,217 reply bytes matched the PC terminal. Image data and control sequences accounted for 78,212,867 bytes. Some scenes [vary the number of frames sent with playback speed](https://github.com/dankamongmen/notcurses/blob/v3.0.7/src/demo/xray.c#L1-L10), so elapsed time alone cannot measure rendering speed.
+
+The full-screen test sent uncompressed 320×240 images of a moving vertical band without pauses. A 30 fps recording showed all 16 images in order. The median interval was 0.80 seconds, averaging about 1.25 images per second. This includes Wi-Fi transfer, decoding and LCD drawing. Switching between stored images or layering small images requires different amounts of data.
+
 ### Reducing queue limits
 
 We also replayed the same recording with `esp-wrover-kit-notcurses-wifi-memory-small`. This configuration sets the control string, hyperlink and host payload limits in `BoxrigConfig::limits` to 1,024 bytes each. Output is capped at 4,096 bytes and the host queue holds four items. Both configurations disable scrollback.
@@ -236,7 +289,7 @@ After a successful run at 20 MHz, repeat with `esp-wrover-kit-notcurses-wifi-sd4
 
 ## Display coverage
 
-This example uses the standard 4×8 font without a [custom glyph provider](./lovyangfx.md#add-glyphs). The renderer includes ASCII, box drawing, block elements and Braille patterns. ASCII supports bold, italic and both together. Missing glyphs display as `?` and wide characters retain their column width. The SD test uses the same built-in font. Japanese glyphs, emoji, complex text shaping and Kitty images are unsupported. Demos that use images depend on the application's fallback behavior.
+This example uses the standard 4×8 font without a [custom glyph provider](./lovyangfx.md#add-glyphs). The renderer includes ASCII, box drawing, block elements and Braille patterns. ASCII supports bold, italic and both together. Missing glyphs display as `?` and wide characters retain their column width. The graphics and SD examples use the same built-in font. Japanese glyphs, emoji and complex text shaping are unsupported. Configurations without Kitty graphics depend on the application's fallback behavior for images.
 
 The relay handles display output and terminal replies. It does not forward PC keyboard input. For normal text, the [PTY line settings](https://man7.org/linux/man-pages/man3/termios.3.html) make new lines start in the first column. Programs that write binary data should put the PTY in raw mode.
 

@@ -159,6 +159,25 @@ test('one release version drives Arduino and PlatformIO dependency resolution', 
   expect(manifest.version).toBe(version);
   expect(manifest.headers).toEqual(['boxrig_vt.h']);
   expect(manifest.dependencies).toEqual(pio.dependencies);
+  await execute(
+    process.execPath,
+    [generator, 'graphics', version, 'graphics'],
+    {
+      cwd: root,
+    }
+  );
+  const graphics = JSON.parse(
+    await readFile(resolve(root, 'graphics/library.json'), 'utf8')
+  );
+  const includes = await readFile(
+    resolve(root, 'graphics/library.properties'),
+    'utf8'
+  );
+  expect(includes).toContain('includes=boxrig_graphics.h');
+  expect(graphics.name).toBe('boxrig-graphics');
+  expect(graphics.version).toBe(version);
+  expect(graphics.headers).toEqual(['boxrig_graphics.h']);
+  expect(graphics.dependencies).toEqual(pio.dependencies);
   await expect(
     execute(process.execPath, [generator, 'bad', '1.0.0\nname=oops'], {
       cwd: root,

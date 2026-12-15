@@ -7,6 +7,7 @@ version=$(npx --yes screw-up format -f -e '{version}')
 ./build_package.sh --target arduino
 unzip -q "artifacts/boxrig-$version-arduino.zip" -d "$root"
 unzip -q "artifacts/boxrig-$version-arduino-vt.zip" -d "$root"
+unzip -q "artifacts/boxrig-$version-arduino-graphics.zip" -d "$root"
 cp tests/lovyangfx/{test_display.cpp,test_selection.cpp,test_scrollback.cpp,Arduino.h,LovyanGFX.hpp} "$root/"
 cd "$root"
 grep -Fxq "version=$version" boxrig/library.properties
@@ -77,3 +78,32 @@ for feature in scrollback selection; do
         "${sources[@]}" objects/*.o -o "$feature"
     "./$feature"
 done
+
+# The graphics archive enables both core and compositor without sketch flags.
+cat > graphics.cpp <<'CPP'
+#include <boxrig_graphics.h>
+#include <cassert>
+int main()
+{
+    lgfx::LGFXBase lcd(8, 8);
+    Boxrig vt;
+    BoxrigConfig c;
+    c.limits.graphicsStorageBytes = 4096;
+    c.limits.graphicsDecodeBytes = 131072;
+    c.limits.graphicsImages = c.limits.graphicsPlacements = 2;
+    assert(!vt.begin(lcd, c));
+    vt.print("\033[?25l\033_Ga=T,i=1,f=100,C=1;"
+             "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAF0lEQVR4nGP4z8Dw"
+             "n+E/QwMDmP7/vx4AP1cH+TNnSIYAAAAASUVORK5CYII=\033\\");
+    assert(!vt.draw() && lcd.pixels[0] == 0xf800);
+}
+CPP
+mkdir graphic-objects
+while read -r file; do
+    "${CC:-cc}" -std=c99 -Wall -Wextra -Werror -Iboxrig-graphics/src -c "$file" -o "graphic-objects/$(basename "$file").o"
+done < <(find boxrig-graphics/src -name '*.c')
+mapfile -t sources < <(find boxrig-graphics/src -name '*.cpp')
+"${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -DARDUINO -I. -Iboxrig-graphics/src graphics.cpp \
+    "${sources[@]}" graphic-objects/*.o -lm -o graphics
+./graphics
+echo "PASS installed graphics archive, PNG decoded and composited"

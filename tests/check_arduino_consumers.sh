@@ -3,15 +3,19 @@
 set -euo pipefail
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
-for variant in compact vt; do
+for variant in compact vt graphics; do
     if [[ $variant == compact ]]; then
         archive=$(realpath "$1")
         library=boxrig
         sketch=BoxrigWrover
-    else
+    elif [[ $variant == vt ]]; then
         archive=$(realpath "${1%-arduino.zip}-arduino-vt.zip")
         library=boxrig-vt
         sketch=BoxrigVT
+    else
+        archive=$(realpath "${1%-arduino.zip}-arduino-graphics.zip")
+        library=boxrig-graphics
+        sketch=BoxrigGraphics
     fi
     unzip -q "$archive" -d "$root"
     example="$root/$library/examples/$sketch"
