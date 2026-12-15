@@ -29,7 +29,7 @@ arduino-library: $(SDK_CONFIG) $(CODEGEN_DIR)/generate-arduino-metadata.mjs
 ifeq ($(PROFILE),vt)
 	mkdir -p "$(ARDUINO_DIR)/src/lovyangfx" "$(ARDUINO_DIR)/extras/utf8proc"
 	cp src/core/regex.h "$(ARDUINO_DIR)/src/core/"
-	cp src/lovyangfx/boxrig.h src/lovyangfx/boxrig.cpp src/lovyangfx/font4x8.h "$(ARDUINO_DIR)/src/lovyangfx/"
+	cp src/lovyangfx/boxrig.h src/lovyangfx/boxrig.cpp src/lovyangfx/boxrig_options.h src/lovyangfx/font4x8.h "$(ARDUINO_DIR)/src/lovyangfx/"
 	cp packaging/arduino/boxrig_vt.h packaging/arduino/utf8proc.c packaging/arduino/utf8proc.h "$(ARDUINO_DIR)/src/"
 	cp deps/utf8proc/utf8proc.c deps/utf8proc/utf8proc.h deps/utf8proc/utf8proc_data.c deps/utf8proc/LICENSE.md "$(ARDUINO_DIR)/extras/utf8proc/"
 	cp -R examples/BoxrigVT "$(ARDUINO_DIR)/examples/"

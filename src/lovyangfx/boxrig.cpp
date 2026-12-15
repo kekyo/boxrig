@@ -67,7 +67,15 @@ boxrig_status Boxrig::begin(lgfx::LGFXBase &display, const BoxrigConfig &config)
     height_ = config.cellHeight;
     if (!width_ || !height_) return BOXRIG_STATUS_INVALID_ARGUMENT;
 #endif
-    const size_t maxColumns = (display.width() - config.x) / width_;
+    size_t available = display.width() - config.x;
+#if !BOXRIG_FEATURE_COMPACT_CELLS && BOXRIG_LGFX_SCROLLBACK
+    if (config.scrollbarWidth > width_ || config.scrollbarWidth >= available)
+        return BOXRIG_STATUS_INVALID_ARGUMENT;
+    barWidth_ = config.scrollbarWidth;
+    barEnd_ = SIZE_MAX;
+    available -= barWidth_;
+#endif
+    const size_t maxColumns = available / width_;
     const size_t maxRows = (display.height() - config.y) / height_;
     const auto cols = config.columns ? config.columns : maxColumns;
     const auto lines = config.rows ? config.rows : maxRows;
@@ -191,6 +199,49 @@ size_t Boxrig::write(const uint8_t *data, size_t length)
 }
 
 #if !BOXRIG_FEATURE_COMPACT_CELLS
+#if BOXRIG_LGFX_SCROLLBACK
+boxrig_status Boxrig::scrollBy(int32_t delta)
+{
+    const auto current = scrollOffset();
+    const auto position = int64_t(current) + delta;
+    const auto limit = historyRows();
+    return scrollTo(position <= 0 ? 0 : (uint64_t(position) > limit ? limit : size_t(position)));
+}
+
+// Reuse the two text row buffers (one with synchronous writes). Invalidate
+// the gutter separately: new history can move the thumb without changing text.
+bool Boxrig::drawScrollbar(uint16_t *&pixels, bool writing)
+{
+    if (!barWidth_) return writing;
+    const auto count = boxrig_terminal_active_text_screen(terminal_) == BOXRIG_TEXT_SCREEN_PRIMARY
+        ? historyRows() : 0;
+    size_t start = 0, end = 0;
+    if (count) {
+        const size_t height = rows_ * height_;
+        const auto span = size_t(uint64_t(height) * rows_ / (rows_ + count));
+        const auto thumb = span ? span : 1;
+        start = size_t((uint64_t(height - thumb) * (count - scrollOffset()) + count / 2) / count);
+        end = start + thumb;
+    }
+    if (barStart_ == start && barEnd_ == end) return writing;
+    barStart_ = start;
+    barEnd_ = end;
+    if (!writing) {
+        display_->setSwapBytes(false);
+        display_->startWrite();
+    }
+    for (size_t row = 0; row < rows_; ++row) {
+        for (size_t y = 0; y < height_; ++y) {
+            const auto line = row * height_ + y;
+            const auto color = line >= start && line < end ? wire(192, 192, 192) : wire(32, 32, 32);
+            for (size_t x = 0; x < barWidth_; ++x) pixels[y * barWidth_ + x] = color;
+        }
+        transfer(row, columns_, barWidth_, pixels);
+    }
+    return true;
+}
+#endif
+
 boxrig_status Boxrig::dispatchHost(bool *progress)
 {
     boxrig_host_item item;
@@ -271,6 +322,9 @@ void Boxrig::invalidate()
     memset(cache_, 0, rows_ * columns_ * sizeof(*cache_));
 #else
     repaint_ = true;
+#if BOXRIG_LGFX_SCROLLBACK
+    barEnd_ = SIZE_MAX;
+#endif
 #endif
     boxrig_terminal_invalidate(terminal_);
 }
@@ -602,7 +656,11 @@ boxrig_status Boxrig::draw(size_t *updated)
         }
         if (start < spanEnd) send(dirty.row, start, spanEnd, pixels);
     }
+#if !BOXRIG_FEATURE_COMPACT_CELLS && BOXRIG_LGFX_SCROLLBACK
+    if (drawScrollbar(pixels, count != 0)) {
+#else
     if (count) {
+#endif
 #ifdef BOXRIG_WROVER_PROFILE
         const auto stamp = profile ? sample_time() : 0;
 #endif

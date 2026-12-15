@@ -100,6 +100,14 @@ test-lovyangfx-vt: wrover-reference $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/test
 	printf '!' >> $(BUILD_DIR)/tests/wrover-replies
 	! $(BUILD_DIR)/tests/wrover-reference $(BUILD_DIR)/tests/wrover-input $(BUILD_DIR)/tests/wrover-replies 2>/dev/null
 
+.PHONY: test-lovyangfx-scrollback
+test: test-lovyangfx-scrollback
+test-lovyangfx-scrollback: $(LIBRARY) | $(BUILD_DIR)/tests
+	$(CXX) -std=c++20 -Wall -Wextra -Werror $(SANITIZERS) -Iinclude -Itests/lovyangfx -Isrc/lovyangfx \
+		-DARDUINO -DBOXRIG_LGFX_SCROLLBACK=1 tests/lovyangfx/test_scrollback.cpp src/lovyangfx/boxrig.cpp \
+		$(LIBRARY) -lm -o $(BUILD_DIR)/tests/lovyangfx-scrollback
+	$(BUILD_DIR)/tests/lovyangfx-scrollback
+
 .PHONY: test-wrover-relay
 test: test-wrover-relay
 test-wrover-relay: example-wrover-relay | $(BUILD_DIR)/tests

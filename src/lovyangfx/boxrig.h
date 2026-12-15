@@ -9,6 +9,7 @@
 #include <boxrig/terminal.h>
 
 #if !BOXRIG_FEATURE_COMPACT_CELLS
+#include "boxrig_options.h"
 /**
  * Supply a monochrome glyph for one complete VT cluster.
  * @param context Borrowed application state, kept alive until end().
@@ -59,6 +60,10 @@ struct BoxrigConfig {
 #if !BOXRIG_FEATURE_COMPACT_CELLS
     uint16_t cellWidth = 4;  /**< Positive width of one VT column in pixels. */
     uint16_t cellHeight = 8; /**< Positive height of one VT row in pixels. */
+#if BOXRIG_LGFX_SCROLLBACK
+    /** Gutter in pixels immediately after the text grid, from zero (off) to one cell. */
+    uint16_t scrollbarWidth = 0;
+#endif
     BoxrigGlyph glyph = nullptr; /**< Optional provider. Unmapped glyphs use the scaled built-in font. */
     void *glyphContext = nullptr; /**< Borrowed state passed to glyph. */
     BoxrigLimits limits; /**< History, control string and queue capacities. */
@@ -137,6 +142,27 @@ public:
      */
     boxrig_status draw(size_t *updated = nullptr);
 #if !BOXRIG_FEATURE_COMPACT_CELLS
+#if BOXRIG_LGFX_SCROLLBACK
+    /** @return Retained primary rows, including those hidden on the alternate screen. */
+    size_t historyRows() const { return boxrig_terminal_scrollback_rows(terminal_); }
+    /** @return Rows above live output, zero on the alternate screen or while detached. */
+    size_t scrollOffset() const { return boxrig_terminal_viewport_offset(terminal_); }
+    /**
+     * Position the local viewport without moving the application's cursor.
+     * @param offset Rows above live output, zero to return to live output.
+     * @return OK or INVALID_ARGUMENT if detached, on the alternate screen or out of range.
+     * @remarks Call draw() to display the new viewport.
+     */
+    boxrig_status scrollTo(size_t offset) {
+        return boxrig_terminal_set_viewport_offset(terminal_, offset);
+    }
+    /**
+     * Move the local viewport, stopping at either end of the primary document.
+     * @param delta Positive toward older text, negative toward live output.
+     * @return OK or INVALID_ARGUMENT if detached or on the alternate screen.
+     */
+    boxrig_status scrollBy(int32_t delta);
+#endif
     /**
      * Advance the VT and blink clocks without transferring pixels.
      * @param milliseconds Absolute nondecreasing time since an application-defined epoch.
@@ -241,6 +267,10 @@ private:
 #if BOXRIG_FEATURE_COMPACT_CELLS
     using StoredCell = uint16_t;
 #else
+#if BOXRIG_LGFX_SCROLLBACK
+    bool drawScrollbar(uint16_t *&pixels, bool writing);
+    size_t barWidth_ = 0, barStart_ = 0, barEnd_ = 0;
+#endif
     struct StoredCell {
         uint32_t mask;
         uint16_t foreground, background;
