@@ -41,8 +41,10 @@ BOXRIG_0 {
         boxrig_terminal_destroy;
         boxrig_terminal_dispatch_text_monitors;
         boxrig_terminal_feed;
+        boxrig_terminal_feed_until_update;
         boxrig_terminal_finish_input;
         boxrig_terminal_get_cell;
+        boxrig_terminal_get_render_cells;
         boxrig_terminal_get_cursor;
         boxrig_terminal_get_dynamic_color;
         boxrig_terminal_get_image;
