@@ -1,6 +1,7 @@
 #!/bin/bash
 # Simulate tag events and release retries using local Git remotes only.
 set -euo pipefail
+bash tests/check_platformio_release.sh
 scripts=$PWD/packaging/release
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
