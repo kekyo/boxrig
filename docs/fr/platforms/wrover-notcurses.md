@@ -164,7 +164,7 @@ Réinitialisez la carte mère, et une fois le curseur apparu, exécutez la comma
 "$relay" "$port" --record dragon.bin --replies dragon.replies
 ```
 
-Préparez l'[environnement de compilation pour Linux](../building.md), puis faites charger la même sortiePTY dans boxrig pour PC. Si tous les octets de la réponse correspondent, `PASS` s'affiche. Les enregistrements sans réponse ne peuvent pas être comparés. Veuillez vérifier l'affichage sur l'écran LCD sur le matériel réel.
+Préparez l'[environnement de compilation pour Linux](../building.md), puis faites charger la même sortie PTY dans boxrig pour PC. Si tous les octets de la réponse correspondent, `PASS` s'affiche. Les enregistrements sans réponse ne peuvent pas être comparés. Veuillez vérifier l'affichage sur l'écran LCD sur le matériel réel.
 
 ```sh
 git submodule update --init

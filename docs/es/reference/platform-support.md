@@ -78,7 +78,7 @@ Solo establecer el alpha en un color no garantiza que se vea el escritorio situa
 | fcitx 4 directo | panel de cadenas que incluye cursor y ancla, sustitución sincronizada y texto de preedición | Opera las opciones con el teclado. En la visualización SYSTEM se utiliza texto de preedición con decoración |
 | native Wayland text-input-v3 | Trata la eliminación y la confirmación como una sola sustitución | Se requiere el protocolo de destino |
 | XIM | Proporciona edición por contexto y por carácter al servidor correspondiente | No se puede utilizar si el servidor no expone la capacidad de conversión de cadenas |
-| Win32 | DOCUMENTFEED, retransformación de la cadena seleccionada | La confirmación normal del IME se envía aPTY. No se produce el cambio con solo un propietario de sincronización común |
+| Win32 | DOCUMENTFEED, retransformación de la cadena seleccionada | La confirmación normal del IME se envía a PTY. No se produce el cambio con solo un propietario de sincronización común |
 
 Si la aplicación no registra un documento, envía el carácter de confirmación normal al PTY. En GTK/Wayland/XIM compatibles que solo exponen el contexto, rechaza la eliminación del documento y no envía la confirmación siguiente al PTY. Para la edición es necesario registrar un propietario sincronizado. Consulte [Entrada e IME](../input-ime.md).
 

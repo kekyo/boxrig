@@ -35,7 +35,7 @@ Suporta a exibição de texto em composição e o envio de caracteres confirmado
 
 Uma conexão que apenas passa uma string periférica é diferente de uma conexão cujo proprietário pode confirmar solicitações de edição. Em GTK 3/4, Wayland nativo e XIM, quando o proprietário de edição é conectado, a exclusão e a confirmação do documento são executadas apenas uma vez. Em Win32, são tratados documentos periféricos e retransformação, mas a confirmação normal do IME continua enviando para o PTY. O simples fato de existirem funções de configuração comuns não significa que o caminho de edição seja o mesmo em todos os ambientes.
 
-[Entrada eIME](./input-ime.md) descreve o procedimento de conexão, e [Compatibilidade por ambiente](./reference/platform-support.md#ime-notificações-área-de-transferência-acessibilidade) registra as condições para cada método de entrada.
+[Entrada e IME](./input-ime.md) descreve o procedimento de conexão, e [Compatibilidade por ambiente](./reference/platform-support.md#ime-notificações-área-de-transferência-acessibilidade) registra as condições para cada método de entrada.
 
 ## Requisitos mínimos por camada para Windows
 

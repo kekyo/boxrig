@@ -2,7 +2,7 @@
 
 [English](../../en/reference/distribution.md) · [日本語](../../ja/reference/distribution.md)
 
-Le paquet de distribution d'une application intégrant boxrig varie selon que l'on n'utilise que le core, ou que l'on y ajoute l'UI ou lesPTY. Sur cette page, après avoir présenté les SDK actuellement disponibles, nous expliquons les dépendances au moment du lien et au moment de l'exécution, les éléments inclus selon le système d'exploitation, ainsi que la licence. Pour la procédure de création d'un SDK, consultez [Compilation et installation](../building.md). Pour le premier exemple d'utilisation, consultez [README pour le SDK](../../../README_pack.md).
+Le paquet de distribution d'une application intégrant boxrig varie selon que l'on n'utilise que le core, ou que l'on y ajoute l'UI ou les PTY. Sur cette page, après avoir présenté les SDK actuellement disponibles, nous expliquons les dépendances au moment du lien et au moment de l'exécution, les éléments inclus selon le système d'exploitation, ainsi que la licence. Pour la procédure de création d'un SDK, consultez [Compilation et installation](../building.md). Pour le premier exemple d'utilisation, consultez [README pour le SDK](../../../README_pack.md).
 
 ## SDK et modules actuellement fournis
 

@@ -53,7 +53,7 @@ boxrig_ui_status create_terminal_surface(boxrig_wayland_context *context,
 ## 移动到另一个父 surface
 
 通过 `boxrig_wayland_terminal_component_request_reparent(component, parent, &revision)`，可以请求将该组件移动至同一连接的父 surface。适用对象为已完成首次布局的组件。在共享内存渲染和 OpenGL 两种情况下，都会保留子 surface、view、选择、显示设置以及与终端的通信会话。
-请将有效的 surface 传递给父节点，不要指定自身或子孙节点。
+请将有效的 surface 指定为父级。不能将该 surface 自身或它的后代指定为父级。
 
 `OK` 表示接受请求。为在接收时解除与旧父节点的关系，旧父节点可在此时被销毁。新父节点即使在迁移完成后，也请使其继续存在，直至接受下一次迁移请求或销毁该组件。子 surface 在迁移期间会暂时隐藏。父子关系与 commit 条件遵循 [Wayland 的 subsurface 规范](https://wayland.freedesktop.org/docs/html/apa.html#protocol-spec-wl_subsurface)。
 

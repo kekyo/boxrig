@@ -70,7 +70,7 @@ O novo arranjo é recebido do GTK, e a alteração no número de linhas e coluna
 
 Os recursos de renderização do OpenGL podem ser liberados ao serem removidos. Continue o processamento de quadros mesmo após a realização com um novo pai, e verifique o modo de renderização e o estado de prontidão com `get_render_state()`. Manter o mesmo widget e manter o mesmo contexto GL são condições distintas.
 
-O [exemplo de realocação bidirecional](../../../examples/gtk/transfer.c) é movido com F6. Gere com `make build/examples/gtk3_transfer` ou `make build/examples/gtk4_transfer`. Para a versão OpenGL, especifique `--gl` no momento da inicialização. Neste exemplo, é possível verificar a entrada e a resposta no mesmoPTY, a manutenção de seleções e configurações, e a liberação da janela antiga.
+O [exemplo de realocação bidirecional](../../../examples/gtk/transfer.c) é movido com F6. Gere com `make build/examples/gtk3_transfer` ou `make build/examples/gtk4_transfer`. Para a versão OpenGL, especifique `--gl` no momento da inicialização. Neste exemplo, é possível verificar a entrada e a resposta no mesmo PTY, a manutenção de seleções e configurações, e a liberação da janela antiga.
 
 ## Obter o texto a partir da tecnologia de suporte
 

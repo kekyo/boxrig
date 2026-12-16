@@ -341,7 +341,7 @@ config.hostObserver = [](void *context, const boxrig_host_item &item) {
 };
 ```
 
-请在 `hostContext` 中指定可一直引用至 `end()` 的数据。标题（OSC 0、1、2）和工作目录（OSC 7）的内容为从 `item.payload` 开始的 `item.payload_length` 字节。通知内容请仅复制调用期间所需的部分，且请勿更改终端。若 `request_id` 为 0，则无需响应。对于非 0 的请求，无论函数是否已注册，UI 都将以 `BOXRIG_HOST_REQUEST_UNAVAILABLE` 结束。屏幕尺寸更改和剪贴板操作均不会自动执行。
+请将 `hostContext` 设为在调用 `end()` 前始终可访问的数据。标题（OSC 0、1、2）和工作目录（OSC 7）的内容从 `item.payload` 开始，长度为 `item.payload_length` 字节。请在回调期间复制所需的通知内容，不要修改终端。若 `request_id` 为 0，则无需回复。对于非 0 的请求，无论是否注册了回调函数，UI 都会以 `BOXRIG_HOST_REQUEST_UNAVAILABLE` 完成该请求。UI 不会自动调整屏幕大小或操作剪贴板。
 
 链接目标可通过 `boxrig_terminal_get_cell(vt.terminal(), row, column, &cell)` 获取的 `boxrig_cell_view` 的 `hyperlink_uri` 和 `hyperlink_uri_length` 进行确认。UI 不会打开链接。core 的销毁、大小更改以及更改范围的提取，这些操作请交由 UI 处理，即通过 `terminal()` 所引用的 core 来执行。
 

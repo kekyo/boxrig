@@ -1008,7 +1008,7 @@ Ici, nous nous connectons enfin à un processus enfant et vérifions qu'il peut 
 
 > La connexion à un processus enfant n'entre pas dans le cadre de cet guide, mais elle est présentée ici car elle est nécessaire pour l'explication du chapitre suivant.
 
-Dans un environnement POSIX, unPTY (pseudo-terminal) est utilisé pour la connexion avec un processus enfant. UnPTY est un ensemble composé du côté maître, sur lequel l'application lit et écrit, et du côté esclave, qui apparaît comme un terminal au processus enfant. Lorsque l'entrée standard, la sortie standard et l'erreur standard du processus enfant sont connectées au côté esclave, il est possible d'échanger des données bidirectionnellement via le côté maître. Contrairement à un pipe ordinaire, le processus enfant peut également utiliser le traitement des entrées en tant que terminal ainsi que l'obtention de la taille.
+Sous POSIX, un pseudo-terminal (PTY) relie l’application au processus enfant. L’application lit et écrit du côté maître (master). Le processus enfant voit l’autre extrémité (slave) comme un terminal. En reliant l’entrée, la sortie et la sortie d’erreur standard de l’enfant à cette extrémité, vous pouvez échanger des données dans les deux sens depuis le côté maître. Contrairement à un tube classique, le PTY permet au processus enfant de bénéficier du traitement des entrées du terminal et d’en connaître les dimensions.
 Pour plus de détails, veuillez consulter [la description de PTY dans les man-pages Linux](https://man7.org/linux/man-pages/man7/pty.7.html).
 
 ```mermaid
@@ -1083,7 +1083,7 @@ Après avoir créé une fenêtre X11, ajoutez ce qui suit juste avant la boucle 
 
 Ensuite, veuillez supprimer `flush_terminal_output()` qui écrivait dans la sortie standard, ainsi que l'appel situé à la fin de la boucle d'événements. L'envoi sera alors géré par la session.
 
-La fonction `XNextEvent()` précédente attendait l'arrivée d'un événement X11. Afin de traiter également le cas où seul le flux de sortie du processus enfant arrive, nous modifions le comportement pour attendre conjointement la connexion X11 et lePTY à l'aide de `poll()`. Remplacez la portion allant du début de `while (running)` jusqu'à `XNextEvent()` par ce qui suit. Les branches suivantes pour Expose, KeyPress, MappingNotify, ConfigureNotify et ClientMessage, ainsi que les parenthèses fermant la boucle, restent inchangées
+La fonction `XNextEvent()` précédente attendait l'arrivée d'un événement X11. Afin de traiter également le cas où seul le flux de sortie du processus enfant arrive, nous modifions le comportement pour attendre conjointement la connexion X11 et le PTY à l'aide de `poll()`. Remplacez la portion allant du début de `while (running)` jusqu'à `XNextEvent()` par ce qui suit. Les branches suivantes pour Expose, KeyPress, MappingNotify, ConfigureNotify et ClientMessage, ainsi que les parenthèses fermant la boucle, restent inchangées
 
 ```c
 uint32_t ready = BOXRIG_SESSION_READY_NONE;
@@ -1181,7 +1181,7 @@ if (pty != NULL) {
 }
 ```
 
-Cet exemple arrête le processus enfant direct à l'arrêt, récupère son état de terminaison, puis libère lePTY. Pour plus de détails sur la cible de `kill()` et les signaux, veuillez consulter [la description des man-pages Linux](https://man7.org/linux/man-pages/man2/kill.2.html). Ensuite, le traitement de libération des ressources X11 existantes et du core se poursuit.
+Cet exemple arrête le processus enfant direct à l'arrêt, récupère son état de terminaison, puis libère le PTY. Pour plus de détails sur la cible de `kill()` et les signaux, veuillez consulter [la description des man-pages Linux](https://man7.org/linux/man-pages/man2/kill.2.html). Ensuite, le traitement de libération des ressources X11 existantes et du core se poursuit.
 
 Dans le Makefile, veuillez remplacer la définition de `LIBBOXRIG` ainsi que la règle créant son archive par ce qui suit. Ajoutez également `-lutil` pour utiliser PTY sous Linux
 
@@ -1265,7 +1265,7 @@ Avec la vérification via `stty size`, il est possible de consulter le résultat
 Lorsque vous exécutez un programme qui utilise l'intégralité de l'écran, tel que `vim`, veuillez définir la variable d'environnement `TERM` sur un identifiant indiquant la fonction de contrôle d'écran prise en charge par le terminal. Dans cet exemple, nous modifions le deuxième argument de `boxrig_posix_pty_spawn()`, qui lance le processus enfant, de `"dumb"` à `"xterm"`. Cet argument est défini dans `TERM` du processus enfant et est également transmis à Vim lancé depuis le shell.
 `xterm` fait l'objet du [profil de compatibilité du core](../compatibility.md), mais le traitement de rendu de cet exemple reste limité aux caractères ASCII et à l'affichage simple du curseur.
 
-`TERM` est une information permettant à Vim d'obtenir, depuis terminfo ou d'autres sources, les séquences de contrôle utilisées pour le déplacement du curseur, l'effacement de l'écran, etc. L'annonce du changement de taille est effectuée par la mise à jour duPTY mentionnée précédemment et par `SIGWINCH`. Après avoir reçu cette annonce, Vim obtient le nouveau nombre de lignes et de caractères, puis met à jour l'écran en fonction de la zone d'affichage. Pour plus de détails, veuillez consulter [Description des informations de terminal de Vim](https://github.com/vim/vim/blob/master/runtime/doc/term.txt) et [Traitement du changement de taille pour Unix](https://github.com/vim/vim/blob/master/src/os_unix.c).
+`TERM` est une information permettant à Vim d'obtenir, depuis terminfo ou d'autres sources, les séquences de contrôle utilisées pour le déplacement du curseur, l'effacement de l'écran, etc. L'annonce du changement de taille est effectuée par la mise à jour du PTY mentionnée précédemment et par `SIGWINCH`. Après avoir reçu cette annonce, Vim obtient le nouveau nombre de lignes et de caractères, puis met à jour l'écran en fonction de la zone d'affichage. Pour plus de détails, veuillez consulter [Description des informations de terminal de Vim](https://github.com/vim/vim/blob/master/runtime/doc/term.txt) et [Traitement du changement de taille pour Unix](https://github.com/vim/vim/blob/master/src/os_unix.c).
 
 > Veuillez noter qu'une application CLI complète comme `vim` comporte d'autres codes de contrôle et séquences d'échappement qu'il faut également prendre en charge. Pour les implémenter, il est conseillé de commencer par compléter le traitement des éléments hôtes manquants.
 

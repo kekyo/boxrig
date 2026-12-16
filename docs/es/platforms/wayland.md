@@ -53,7 +53,7 @@ La decoración de nivel superior es responsabilidad del lado de la aplicación. 
 ## Mover a otra superficie padre
 
 Con `boxrig_wayland_terminal_component_request_reparent(component, parent, &revision)` se puede solicitar el traslado al surface padre de la misma conexión. Se aplica a componentes que han completado su primera colocación. Tanto en el renderizado de memoria compartida como en OpenGL, mantiene el surface hijo, la vista, la selección, la configuración de visualización, el terminal y la sesión de comunicación.
-Pasa una surface válida al padre y no especifiques a ti mismo ni a tus descendientes.
+Pasa una superficie válida como superficie padre. No uses la propia superficie ni ninguna de sus descendientes.
 
 `OK` indica la aceptación de la solicitud. Para romper la relación con el antiguo padre al aceptarla, este puede desecharse en este momento. Mantenga al nuevo padre activo incluso después de completar el traslado, hasta que acepte la siguiente solicitud de traslado o deseche el componente. La superficie hijo se ocultará temporalmente durante el traslado. Las condiciones de la relación padre-hijo y de commit se ajustan a la [especificación de subsurface de Wayland](https://wayland.freedesktop.org/docs/html/apa.html#protocol-spec-wl_subsurface).
 

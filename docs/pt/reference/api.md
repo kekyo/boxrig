@@ -16,8 +16,8 @@ Consulte o [exemplo de implementação no README](../../../README_pt.md#exemplos
 | String, seleção, busca, monitoramento, reconhecimento, imagem, relógio | [terminal.h](../../../include/boxrig/terminal.h) | [String](../text.md), [Especificações de imagem](./graphics.md) |
 | Expressão regular de string arbitrária, captura, validação de nome antes da comparação | [regex.h](../../../include/boxrig/regex.h) | [Expressão Regular](../regex.md) |
 | Sessão de comunicação não bloqueante | [session.h](../../../include/boxrig/session.h) | [Sessão](../sessions.md) |
-| fd POSIX ePTY | [posix.h](../../../include/boxrig/posix.h) | [Sessão](../sessions.md) |
-| Comunicação Win32 ePTY | [session.h](../../../include/boxrig/win32/session.h), [pty.h](../../../include/boxrig/win32/pty.h) | [Win32](../platforms/win32.md) |
+| fd POSIX e PTY | [posix.h](../../../include/boxrig/posix.h) | [Sessão](../sessions.md) |
+| Comunicação Win32 e PTY | [session.h](../../../include/boxrig/win32/session.h), [pty.h](../../../include/boxrig/win32/pty.h) | [Win32](../platforms/win32.md) |
 
 Ao exibir o corpo do texto do terminal, é possível obter o final do corpo da linha lógica por meio de `boxrig_text_fragment_view.projected_end_column`, retornado por `boxrig_terminal_get_text_fragment()`. O valor é o número da coluna da linha lógica, inclui o espaço em branco final exibido como caractere e não inclui células apagadas. Para cada linha física dividida por quebra automática, é retornado o mesmo final do corpo da linha lógica.
 

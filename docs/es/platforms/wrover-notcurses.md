@@ -164,7 +164,7 @@ Restablece la placa y, una vez que aparezca el cursor, ejecuta el siguiente coma
 "$relay" "$port" --record dragon.bin --replies dragon.replies
 ```
 
-Prepare el [entorno de compilación para Linux](../building.md) y haga que la versión para PC de boxrig lea la misma salida dePTY. Si todos los bytes de la respuesta coinciden, se mostrará `PASS`. No se pueden comparar registros sin respuesta. Verifique la visualización en el LCD en el dispositivo real.
+Prepare el [entorno de compilación para Linux](../building.md) y haga que la versión para PC de boxrig lea la misma salida de PTY. Si todos los bytes de la respuesta coinciden, se mostrará `PASS`. No se pueden comparar registros sin respuesta. Verifique la visualización en el LCD en el dispositivo real.
 
 ```sh
 git submodule update --init

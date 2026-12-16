@@ -70,7 +70,7 @@ La nouvelle disposition est reçue depuis GTK, et la modification du nombre de l
 
 Les ressources de rendu OpenGL peuvent être libérées lors du retrait. Continuez le traitement des frames même après avoir été réalisé dans un nouveau parent, et vérifiez le mode de rendu ainsi que la préparation terminée avec `get_render_state()`. Conserver le même widget et conserver le même contexte GL sont deux conditions distinctes.
 
-L'[exemple de transfert aller-retour](../../../examples/gtk/transfer.c) se déplace avec F6. Générez-le avec `make build/examples/gtk3_transfer` ou `make build/examples/gtk4_transfer`. Pour la version OpenGL, spécifiez `--gl` au démarrage. Dans cet exemple, vous pouvez vérifier l'entrée et la réponse vers le mêmePTY, le maintien des sélections et des paramètres, ainsi que la libération de l'ancienne fenêtre.
+L'[exemple de transfert aller-retour](../../../examples/gtk/transfer.c) se déplace avec F6. Générez-le avec `make build/examples/gtk3_transfer` ou `make build/examples/gtk4_transfer`. Pour la version OpenGL, spécifiez `--gl` au démarrage. Dans cet exemple, vous pouvez vérifier l'entrée et la réponse vers le même PTY, le maintien des sélections et des paramètres, ainsi que la libération de l'ancienne fenêtre.
 
 ## Récupérer le texte à partir des technologies de support
 

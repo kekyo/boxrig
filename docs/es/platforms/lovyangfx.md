@@ -341,7 +341,7 @@ config.hostObserver = [](void *context, const boxrig_host_item &item) {
 };
 ```
 
-Indique en `hostContext` los datos a los que se pueda acceder hasta `end()`. El contenido del título (OSC 0, 1, 2) y del directorio de trabajo (OSC 7) abarca desde `item.payload` hasta `item.payload_length` bytes. Copie solo la cantidad necesaria del contenido de la notificación durante la llamada y no modifique el terminal. Si `request_id` es 0, no se requiere respuesta. Las solicitudes distintas de 0, independientemente del registro de la función, finalizan con `BOXRIG_HOST_REQUEST_UNAVAILABLE` en la UI. No se realizan automáticamente cambios del tamaño de la pantalla ni operaciones con el portapapeles.
+En `hostContext`, proporciona datos que sigan disponibles hasta la llamada a `end()`. El título (OSC 0, 1, 2) y el directorio de trabajo (OSC 7) ocupan `item.payload_length` bytes a partir de `item.payload`. Durante la llamada, copia la parte de la notificación que necesites. No modifiques el terminal. Si `request_id` vale 0, no hace falta responder. Para las solicitudes con un identificador distinto de 0, la UI completa la solicitud con `BOXRIG_HOST_REQUEST_UNAVAILABLE` aunque no se haya registrado ninguna función. No cambia el tamaño de la pantalla ni accede al portapapeles automáticamente.
 
 El destino del enlace se puede verificar mediante `hyperlink_uri` y `hyperlink_uri_length` de `boxrig_cell_view` obtenidos con `boxrig_terminal_get_cell(vt.terminal(), row, column, &cell)`. La UI no abre el enlace. Deje la eliminación, el cambio de tamaño y la extracción del rango modificado del core al que se hizo referencia con `terminal()` a cargo de la UI.
 

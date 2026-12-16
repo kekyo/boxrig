@@ -2,7 +2,7 @@
 
 [English](../en/sessions.md) · [日本語](../ja/sessions.md)
 
-Pour afficher la sortie du shell et interagir en appuyant sur des touches, reliez le shell au terminal par un canal de communication. En utilisant l'API de session, vous pouvez transmettre aux données reçues depuis unPTY ou un canal de communication personnalisé vers boxrig core, et renvoyer les saisies de touches ainsi que les réponses du terminal à l'interlocuteur. Pour l'affichage à l'écran, combinez avec boxrig UI. Si vous n'utilisez que la communication, récupérez les résultats de core depuis l'application.
+Pour afficher la sortie du shell et interagir en appuyant sur des touches, reliez le shell au terminal par un canal de communication. En utilisant l'API de session, vous pouvez transmettre aux données reçues depuis un PTY ou un canal de communication personnalisé vers boxrig core, et renvoyer les saisies de touches ainsi que les réponses du terminal à l'interlocuteur. Pour l'affichage à l'écran, combinez avec boxrig UI. Si vous n'utilisez que la communication, récupérez les résultats de core depuis l'application.
 
 ## Traitement géré par la session
 
@@ -12,7 +12,7 @@ La valeur par défaut est un buffer de rétention des données reçues de 4 KiB,
 
 ## Se connecter à un PTY POSIX
 
-Voici la fonction permettant de connecter `sh` à un terminal déjà créé. Définissez également la taille initiale du terminal sur 24 lignes et 80 colonnes. LePTY et la session retournés en cas de succès doivent être conservés par l'appelant, puis libérés à la fin.
+Voici la fonction permettant de connecter `sh` à un terminal déjà créé. Définissez également la taille initiale du terminal sur 24 lignes et 80 colonnes. Le PTY et la session retournés en cas de succès doivent être conservés par l'appelant, puis libérés à la fin.
 
 ```c
 #include <boxrig/posix.h>
@@ -73,7 +73,7 @@ Le diagnostic de démarrage et le résultat de terminaison sont conservés sépa
 Veuillez également consulter [le contrat relatif aux résultats générés par Microsoft](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw).
 
 Pour surveiller la terminaison, utilisez le HANDLE emprunté obtenu avec `boxrig_win32_pty_process_handle()`. Après avoir vérifié signaled avec `from_win32_handle()` de Cardio, etc., récupérez la valeur de sortie de `GetExitCodeProcess()`. Une sortie normale 127 ne signifie pas une échec de démarrage. Une valeur de sortie 259 est également le résultat réel de la terminaison si signaled est vrai.
-Se contenter de comparer 259 à `STILL_ACTIVE` peut entraîner une attente continue même après la terminaison. Il s'agit d'un point d'attention mentionné dans [la description des valeurs de terminaison de Microsoft](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getexitcodeprocess). Terminez ou annulez l'attente avant de libérer lePTY, et ne fermez pas directement le HANDLE emprunté.
+Se contenter de comparer 259 à `STILL_ACTIVE` peut entraîner une attente continue même après la terminaison. Il s'agit d'un point d'attention mentionné dans [la description des valeurs de terminaison de Microsoft](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getexitcodeprocess). Terminez ou annulez l'attente avant de libérer le PTY, et ne fermez pas directement le HANDLE emprunté.
 
 Les pilotes qui vérifient séparément le démarrage et l'arrêt se trouvent dans [POSIX](../../tests/test_posix_spawn.c) et [Win32](../../tests/win32/test_pty_spawn.cpp). Dans ces API C, le démarrage ainsi que le nettoyage en cas d'échec sont des opérations synchrones.
 
@@ -122,7 +122,7 @@ Le simple retraitement de `INTEREST_DISPATCH` ne garantit pas que la capacité s
 
 Le nombre de lignes et de colonnes déterminé est appliqué à la fois à la destination de communication et au terminal via `boxrig_session_resize()` et, sous Win32, via `boxrig_win32_pty_session_resize()`. Même si l'allocation côté core échoue après modification de la taille d'un PTY externe, la modification externe ne peut pas être annulée. Une erreur de redimensionnement est traitée comme empêchant la poursuite de la session.
 
-`peer_closed` indique non seulement la fermeture du canal de communication, mais aussi la fin de la réception en cours et du traitement de la fin de l'entrée. Sous POSIX, on attend le processus enfant si nécessaire avant de libérer lePTY. La destruction de la session seule ne libère pas lePTY qui est en cours d'emprunt.
+`peer_closed` indique non seulement la fermeture du canal de communication, mais aussi la fin de la réception en cours et du traitement de la fin de l'entrée. Sous POSIX, on attend le processus enfant si nécessaire avant de libérer le PTY. La destruction de la session seule ne libère pas le PTY qui est en cours d'emprunt.
 
 La destruction de la session Win32 arrête le worker et ferme la console virtuelle, mais l'objet PTY lui-même, qui est en cours d'emprunt, est détruit séparément. Dans les deux environnements, veuillez détruire la session avant le terminal et le PTY. La durée de vie du côté de l'UI est résumée dans [Concepts de base](./architecture.md#droits-de-propriété-et-terminaison).
 
@@ -138,7 +138,7 @@ Utilisez `BOXRIG_FEATURE_CHECKPOINT=1` à la source et à la destination, et ass
 4. Une vue du nombre de lignes et de colonnes d'origine est créée à la destination de déplacement. Le callback de mesure de la largeur de la police, le sens horaire monotone, la sélection et les règles de surveillance sont définis par l'application. Pour la sélection, vous pouvez utiliser le `boxrig_text_range` sauvegardé. Si vous souhaitez reprendre la surveillance du texte à partir des éléments récents, spécifiez `BOXRIG_TEXT_MONITOR_FUTURE_ONLY`. Lors du premier balayage du détecteur, le texte existant est également pris en compte. Si les notifications ont des effets secondaires, vérifiez la correspondance avec la sélection déjà traitée par l'application.
 5. Une fois la destination prête, changez de propriétaire. Seul le nouveau propriétaire reprendra la communication et les entrées. En cas d'échec avant confirmation, réinscrivez la règle de surveillance auprès de l'ancien propriétaire afin de pouvoir reprendre le timer et la communication. Si vous perdez la réponse après confirmation, vérifiez l'ID de session et la génération de propriété dans l'application avant de reprendre l'opération. Lorsque le nombre de lignes et de colonnes de la destination change, notifiez-en l'interlocuteur ici.
 
-Avec le localPTY Linux, le FD maître peut être transféré via un socket de domaine Unix. Après le transfert, le nouveau propriétaire lit et écrit directement sur le FD, et le processus ayant lancé le shell le récupère une seule fois à sa terminaison. Pour les connexions de la bibliothèque SSH et le transfert de ConPTY sous Windows, des procédures propres à chaque application sont nécessaires. Dans une configuration où la communication SSH se poursuit avec le processus d'origine, la communication inter-processus s'ajoute également aux entrées/sorties après le transfert. [Transfert de FD sous Linux](https://man7.org/linux/man-pages/man7/unix.7.html), [Récupération du processus enfant](https://man7.org/linux/man-pages/man2/waitpid.2.html)
+Avec le local PTY Linux, le FD maître peut être transféré via un socket de domaine Unix. Après le transfert, le nouveau propriétaire lit et écrit directement sur le FD, et le processus ayant lancé le shell le récupère une seule fois à sa terminaison. Pour les connexions de la bibliothèque SSH et le transfert de ConPTY sous Windows, des procédures propres à chaque application sont nécessaires. Dans une configuration où la communication SSH se poursuit avec le processus d'origine, la communication inter-processus s'ajoute également aux entrées/sorties après le transfert. [Transfert de FD sous Linux](https://man7.org/linux/man-pages/man7/unix.7.html), [Récupération du processus enfant](https://man7.org/linux/man-pages/man2/waitpid.2.html)
 
 Avec `make test-pty-handoff`, vous pouvez tester l'interaction avec le shell transféré vers un autre processus ainsi que sa redimensionnement, son rétransfert vers le processus d'origine, et le retour en arrière en cas d'arrêt de la destination avant le basculement. Le délai d'entrée et la sortie massive sur un PTY local peuvent être mesurés avec `make measure-checkpoint-pty`, et le temps écoulé entre le transfert et le premier rendu avec `make measure-checkpoint-draw`. [Exemple d'exécution du transfert PTY](../../examples/pty_handoff/main.c)
 

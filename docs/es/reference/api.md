@@ -16,8 +16,8 @@ Para el código y los resultados mínimos, consulte [ejemplo de implementación 
 | Cadena, selección, búsqueda, monitoreo, reconocimiento, imagen, reloj | [terminal.h](../../../include/boxrig/terminal.h) | [cadena](../text.md), [especificaciones de imagen](./graphics.md) |
 | Expresión regular de cualquier cadena, captura, validación de nombre antes de la coincidencia | [regex.h](../../../include/boxrig/regex.h) | [expresión regular](../regex.md) |
 | Sesión de comunicación no bloqueante | [session.h](../../../include/boxrig/session.h) | [sesión](../sessions.md) |
-| fd POSIX yPTY | [posix.h](../../../include/boxrig/posix.h) | [sesión](../sessions.md) |
-| Comunicación Win32 yPTY | [session.h](../../../include/boxrig/win32/session.h), [pty.h](../../../include/boxrig/win32/pty.h) | [Win32](../platforms/win32.md) |
+| fd POSIX y PTY | [posix.h](../../../include/boxrig/posix.h) | [sesión](../sessions.md) |
+| Comunicación Win32 y PTY | [session.h](../../../include/boxrig/win32/session.h), [pty.h](../../../include/boxrig/win32/pty.h) | [Win32](../platforms/win32.md) |
 
 Al mostrar el texto principal del terminal, se puede obtener el final del texto de la línea lógica mediante `boxrig_text_fragment_view.projected_end_column`, devuelto por `boxrig_terminal_get_text_fragment()`. El valor es el número de columna de la línea lógica, incluye el espacio en blanco final que se ha emitido como carácter, y no incluye celdas eliminadas. Para cada línea física dividida por salto automático, se devuelve el mismo final del texto de la línea lógica.
 

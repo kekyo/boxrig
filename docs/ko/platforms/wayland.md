@@ -53,7 +53,7 @@ display로의 전송은 애플리케이션이 flush하며, 성공 여부를 `box
 ## 다른 상위 surface로 이동
 
 `boxrig_wayland_terminal_component_request_reparent(component, parent, &revision)`을 통해 동일한 연결의 상위 surface로 이전을 요청할 수 있습니다. 처음 배치를 마친 컴포넌트가 대상입니다. 공유 메모리 렌더링과 OpenGL 모두에서 자식 surface, view, 선택, 표시 설정, 터미널 및 통신 세션을 유지합니다.
-부모에게는 유효한 surface를 전달하고, 자신이나 자손을 지정하지 마십시오.
+유효한 서피스를 부모로 지정하세요. 자기 자신이나 자신의 하위 서피스를 부모로 지정할 수 없습니다.
 
 `OK`는 요청의 수락을 나타냅니다. 수락 시 이전 부모와의 관계를 해제하므로, 이전 부모는 이 시점에서 폐기할 수 있습니다. 새로운 부모는 이동 완료 후에도 다음 이동 요청의 수락 또는 컴포넌트의 폐기까지 살려두십시오. 자식 surface는 이동 중에 일시적으로 비표시됩니다. 부모-자식 관계와 커밋 조건은 [Wayland의 subsurface 사양](https://wayland.freedesktop.org/docs/html/apa.html#protocol-spec-wl_subsurface)을 따릅니다.
 

@@ -2,7 +2,7 @@
 
 [English](../../en/platforms/win32.md) · [日本語](../../ja/platforms/win32.md)
 
-En utilisant le composant Win32 de boxrig UI, il est possible d' placer une fenêtre enfant de terminal à l'intérieur d'un `HWND` existant. Les caractères et images interprétés par boxrig core sont affichés, et l'interface peut être manipulée au moyen de touches, de la souris et d'unIME. Les mêmes opérations d'entrée, d'agencement et de gestion des frames sont disponibles pour le rendu standard, OpenGL et Direct3D 11.
+En utilisant le composant Win32 de boxrig UI, il est possible d' placer une fenêtre enfant de terminal à l'intérieur d'un `HWND` existant. Les caractères et images interprétés par boxrig core sont affichés, et l'interface peut être manipulée au moyen de touches, de la souris et d'un IME. Les mêmes opérations d'entrée, d'agencement et de gestion des frames sont disponibles pour le rendu standard, OpenGL et Direct3D 11.
 
 La fenêtre parente et la boucle de messages sont fournies par l'application. Lorsque l'on exécute un shell, on connecte un PTY, mais il est également possible de s'en servir avec uniquement une chaîne de caractères fixe ou un canal de communication personnalisé.
 
@@ -55,7 +55,7 @@ Avec `boxrig_win32_terminal_component_reparent(component, parent)`, vous pouvez 
 
 Créez le parent dans le même processus et le même thread UI, et configurez-le avec la même prise en compte du DPI que l’enfant. `create_on_target()` utilisé sur soi-même, sur ses descendants ou sur un objet emprunté n’est pas concerné. Pour les contraintes liées au changement de parent et à la prise en compte du DPI imposées par le système d’exploitation, consultez la [spécification de SetParent](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setparent).
 
-Lors de la pression d'une touche ou d'une souris, de la capture d'entrée, de l'entrée non confirmée d'unIME, de la collation, des rappels de rendu et d'entrée, etc., `BUSY` est retourné. Une fois ce traitement terminé, veuillez réessayer dans la boucle d'événements. Les entrées mises en attente par l'application sont abandonnées lorsque la génération de `get_input_state()` change.
+Lors de la pression d'une touche ou d'une souris, de la capture d'entrée, de l'entrée non confirmée d'un IME, de la collation, des rappels de rendu et d'entrée, etc., `BUSY` est retourné. Une fois ce traitement terminé, veuillez réessayer dans la boucle d'événements. Les entrées mises en attente par l'application sont abandonnées lorsque la génération de `get_input_state()` change.
 
 Si la valeur est `OK`, l'échange du parent est terminé et l'ancien parent peut être supprimé. En cas d'échec, l'ancien parent est conservé. Le nouveau parent doit rester actif jusqu'au prochain transfert ou jusqu'à la suppression du composant. Comme l'agencement et le nombre de lignes et de colonnes ne changent pas, transmettez la zone de destination à `allocate()`. Le focus doit être spécifié séparément avec `request_focus()`. Si le DPI de la destination change, il est également nécessaire de mettre à jour la taille de la police dans la section suivante.
 

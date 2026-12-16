@@ -341,7 +341,7 @@ config.hostObserver = [](void *context, const boxrig_host_item &item) {
 };
 ```
 
-`hostContext`에는 `end()`까지 참조할 수 있는 데이터를 지정하십시오. 제목(OSC 0, 1, 2)과 작업 디렉터리(OSC 7)의 내용은 `item.payload`부터 `item.payload_length`바이트입니다. 알림 내용은 호출 중에 필요한 만큼 복사하고, 터미널을 변경하지 마십시오. `request_id`가 0이면 응답이 필요하지 않습니다. 0이 아닌 요청은 함수 등록과 관계없이 UI가 `BOXRIG_HOST_REQUEST_UNAVAILABLE`로 완료됩니다. 화면 크기 변경이나 클립보드 조작은 자동으로 수행하지 않습니다.
+`hostContext`에는 `end()`를 호출할 때까지 참조할 수 있는 데이터를 지정하세요. 제목(OSC 0, 1, 2)과 작업 디렉터리(OSC 7)의 내용은 `item.payload`에서 시작하며 길이는 `item.payload_length`바이트입니다. 콜백을 실행하는 동안 알림에서 필요한 부분만 복사하고 터미널은 수정하지 마세요. `request_id`가 0이면 응답이 필요하지 않습니다. 0이 아닌 요청은 콜백 등록 여부와 관계없이 UI가 `BOXRIG_HOST_REQUEST_UNAVAILABLE`로 완료합니다. 화면 크기 변경이나 클립보드 조작은 자동으로 수행하지 않습니다.
 
 링크 목적지는 `boxrig_terminal_get_cell(vt.terminal(), row, column, &cell)`로 얻은 `boxrig_cell_view`의 `hyperlink_uri`와 `hyperlink_uri_length`로 확인할 수 있습니다. UI는 링크를 열지 않습니다. `terminal()`에서 참조한 core의 소멸, 크기 변경, 변경 범위 추출은 UI에 맡기십시오.
 

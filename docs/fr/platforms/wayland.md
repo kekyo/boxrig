@@ -53,7 +53,7 @@ La décoration de niveau supérieur relève de la responsabilité de l'applicati
 ## Déplacer vers une autre surface parente
 
 Avec `boxrig_wayland_terminal_component_request_reparent(component, parent, &revision)`, il est possible de demander le repositionnement vers la surface parente de la même connexion. Cette fonction s'applique aux composants ayant terminé leur première disposition. Tant pour le rendu en mémoire partagée que pour OpenGL, le composant conserve la surface enfant, la vue, la sélection, les paramètres d'affichage, le terminal ainsi que la session de communication.
-Transmettez une surface valide au parent, et n'indiquez pas vous-même ni vos descendants.
+Indiquez une surface parente valide. La surface elle-même et ses descendantes ne peuvent pas lui servir de parent.
 
 `OK` indique l'acceptation de la requête. Afin de rompre le lien avec l'ancien parent au moment de l'acceptation, celui-ci peut être supprimé à ce stade. Le nouveau parent doit rester actif après l'achèvement du transfert, jusqu'à l'acceptation de la requête de transfert suivante ou à la suppression du composant. La surface enfant devient temporairement invisible pendant le transfert. Les conditions relatives aux relations parent-enfant et aux commits suivent la [spécification Wayland pour les subsurfaces](https://wayland.freedesktop.org/docs/html/apa.html#protocol-spec-wl_subsurface).
 

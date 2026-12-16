@@ -742,7 +742,7 @@ Ao compilar e iniciar, e ao aumentar a janela, a área de exibição do terminal
 
 O código até aqui insere uma string fixa como dados recebidos e escreve os dados de saída gerados a partir da entrada de teclado no fluxo de saída padrão. Isso será substituído pela comunicação com um processo filho usando um PTY. Um PTY é um destino de entrada/saída que pode ser tratado como um terminal por um processo filho.
 
-O componente boxrig UI não gera processo filho nemPTY. No lado da aplicação, a biblioteca POSIX do boxrig e a biblioteca de sessão são conectadas. A sessão envia os dados recebidos para o boxrig core e transmite os dados de saída para oPTY. A sessão também é responsável pelo armazenamento de dados que só puderam ser processados parcialmente.
+O componente boxrig UI não gera processo filho nem PTY. No lado da aplicação, a biblioteca POSIX do boxrig e a biblioteca de sessão são conectadas. A sessão envia os dados recebidos para o boxrig core e transmite os dados de saída para o PTY. A sessão também é responsável pelo armazenamento de dados que só puderam ser processados parcialmente.
 
 ### Gerar PTY e sessão
 

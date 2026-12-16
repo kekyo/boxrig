@@ -6,7 +6,7 @@ Ce document est destiné aux développeurs modifiant boxrig afin qu'ils puissent
 
 ## Modules et direction des dépendances
 
-Le core gère l'état du terminal et la séquence de contrôle, et ne possède pas les fenêtres, lesPTY ni les polices du système d'exploitation. L'UI commune utilise l'API core publique, et les entrées ainsi que les renderers propres à chaque environnement se connectent à l'UI commune. La session relie le core à un transport non bloquant.
+Le core gère l'état du terminal et la séquence de contrôle, et ne possède pas les fenêtres, les PTY ni les polices du système d'exploitation. L'UI commune utilise l'API core publique, et les entrées ainsi que les renderers propres à chaque environnement se connectent à l'UI commune. La session relie le core à un transport non bloquant.
 
 ```text
 application

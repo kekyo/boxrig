@@ -53,7 +53,7 @@ A decoração de nível superior é responsabilidade do aplicativo. O demo inclu
 ## Mover para outra superfície pai
 
 Com `boxrig_wayland_terminal_component_request_reparent(component, parent, &revision)`, é possível solicitar a realocação para a superfície pai da mesma conexão. Isso se aplica a componentes que concluíram sua primeira configuração. Tanto na renderização com memória compartilhada quanto no OpenGL, mantém-se a superfície filho, a view, a seleção, as configurações de exibição, o terminal e a sessão de comunicação.
-Passe uma surface válida para o pai e não especifique a si mesmo nem seus descendentes.
+Indique uma superfície pai válida. A própria superfície e suas descendentes não podem ser usadas como pai.
 
 `OK` indica a aceitação do pedido. Como a relação com o antigo pai é rompida no momento da aceitação, o antigo pai pode ser descartado nesse instante. Mantenha o novo pai ativo após a conclusão da realocação, até que o próximo pedido de realocação seja aceito ou o componente seja descartado. A superfície filho ficará temporariamente oculta durante a realocação. As condições de relação pai-filho e de commit seguem a [especificação Wayland de subsurface](https://wayland.freedesktop.org/docs/html/apa.html#protocol-spec-wl_subsurface).
 

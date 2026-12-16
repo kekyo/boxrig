@@ -1,4 +1,4 @@
-# Conectar entrada eIME
+# Conectar entrada e IME
 
 [English](../en/input-ime.md) · [日本語](../ja/input-ime.md)
 
@@ -48,7 +48,7 @@ No AUTO de conexão direta, são utilizadas, na ordem, o módulo GTK aplicado a 
 
 Quando não há pistas e vários serviços independentes estão em execução, a prioridade inicial é fcitx 5, IBus e fcitx 4. Serviços compatíveis do mesmo provedor não são contabilizados como duplicados, e a conexão direta do sistema 5 é priorizada. Mesmo que outro serviço apareça após a seleção, o método de conexão em uso é mantido. O daemon não é iniciado para detecção.
 
-O aplicativo pode especificar a geração com `BOXRIG_GTK_IME_FCITX5`/`BOXRIG_GTK_IME_FCITX4` do GTK e `BOXRIG_WAYLAND_IME_FCITX5`/`BOXRIG_WAYLAND_IME_FCITX4` do Wayland nativo. O IBus também é alvo de especificação explícita. Caso o destino de conexão direta especificado não esteja disponível, em vez de alternar para outro destino de conexão direta, utiliza-se o caminho de entrada do framework. A especificação explícita para GTK 4/X11 também é delegada ao módulo correspondente do GTK. O modo de renderização e a política deIME são escolhidos separadamente.
+O aplicativo pode especificar a geração com `BOXRIG_GTK_IME_FCITX5`/`BOXRIG_GTK_IME_FCITX4` do GTK e `BOXRIG_WAYLAND_IME_FCITX5`/`BOXRIG_WAYLAND_IME_FCITX4` do Wayland nativo. O IBus também é alvo de especificação explícita. Caso o destino de conexão direta especificado não esteja disponível, em vez de alternar para outro destino de conexão direta, utiliza-se o caminho de entrada do framework. A especificação explícita para GTK 4/X11 também é delegada ao módulo correspondente do GTK. O modo de renderização e a política de IME são escolhidos separadamente.
 
 O fcitx 4 utiliza o destino de conexão correspondente ao número de exibição do `DISPLAY`. Se o `DISPLAY` não existir, o valor é 0. Ao definir `FCITX_DBUS_ADDRESS`, essa адреса é priorizada, e mesmo que seja inválida ou não seja possível estabelecer a conexão, não ocorre a troca para outra адреса. Se não houver especificação, o fcitx 4 verifica as informações de conexão e o bus de sessão salvos. Não carregue as variáveis de ambiente de outra sessão de login. [Informações de conexão do fcitx 4](https://github.com/fcitx/fcitx/blob/4.2.9.9/src/lib/fcitx-gclient/fcitxconnection.c)
 

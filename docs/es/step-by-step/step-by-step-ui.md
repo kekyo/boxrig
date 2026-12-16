@@ -1037,7 +1037,7 @@ Los candidatos y el texto de preedición no se incluyen en el cuerpo del screen 
 
 ## Entregar el documento de edición de la aplicación al IME
 
-En un terminal normal, un proceso hijo como un shell edita la entrada. Los caracteres confirmados desde el IME se envían aPTY, y no se infiere el documento editado a partir de la pantalla ya mostrada. Si la propia aplicación gestiona el texto y el cursor, se puede utilizar la API de documento editado de view.
+En un terminal normal, un proceso hijo como un shell edita la entrada. Los caracteres confirmados desde el IME se envían a PTY, y no se infiere el documento editado a partir de la pantalla ya mostrada. Si la propia aplicación gestiona el texto y el cursor, se puede utilizar la API de documento editado de view.
 
 Guarda el ejemplo siguiente como `editable_document.c`. Permite probar cómo se publica el texto, cómo se sustituye de forma síncrona y cómo puede rechazar el cambio el propietario del documento, sin abrir una ventana. Usa el mismo propietario del documento cuando lo integres en un widget que reciba entradas del IME.
 
@@ -1185,7 +1185,7 @@ La operación para eliminar un documento es `clear()`. Antes de liberar el estad
 
 ### Diferencia entre la provisión de contexto y la edición
 
-Si solo se utiliza `publish_context()`, se proporciona el contexto y, al registrar al propietario sincrónico, se pueden recibir solicitudes de edición de GTK, Wayland y el XIM correspondiente. También son válidos un documento vacío y una selección vacía. Con `capabilities()` se pueden verificar por separado el contexto, la edición sincrónica y la retransformación de una selección no vacía. Este valor es una capacidad del lado del documento y no garantiza la compatibilidad del IME al que se conecta. Si un documento con solo contexto rechaza la eliminación, GTK, Wayland y XIM no transferirán los caracteres confirmados posteriores aPTY.
+Si solo se utiliza `publish_context()`, se proporciona el contexto y, al registrar al propietario sincrónico, se pueden recibir solicitudes de edición de GTK, Wayland y el XIM correspondiente. También son válidos un documento vacío y una selección vacía. Con `capabilities()` se pueden verificar por separado el contexto, la edición sincrónica y la retransformación de una selección no vacía. Este valor es una capacidad del lado del documento y no garantiza la compatibilidad del IME al que se conecta. Si un documento con solo contexto rechaza la eliminación, GTK, Wayland y XIM no transferirán los caracteres confirmados posteriores a PTY.
 
 Win32 proporciona el contexto mediante `IMR_DOCUMENTFEED` y gestiona la retransformación de una selección explícita mediante una solicitud asíncrona existente. Se extrae la solicitud con `take_replacement()` y el resultado de su aplicación al cuerpo del texto se devuelve una sola vez con `complete_replacement()`. Solo registrar un propietario síncrono no hace que la confirmación normal del IME de Win32 cambie a entrada de documento. Los caracteres de confirmación normales se envían a PTY como de costumbre.
 

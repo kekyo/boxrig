@@ -82,7 +82,7 @@ En la retransformación, se fijan el ID del documento objetivo, la revisión y l
 
 El envío al terminal habitual y la sustitución de documentos editados difieren en a cuál de ambos se pasa la confirmación. Es necesario no enviar la misma confirmación a ambos.
 
-En Win32, incluso si se conectan la publicación de documentos periféricos y la retransformación de la selección, la confirmación normal del IME se envía aPTY. Solo registrar un callback común de edición sincrónica no cambia este destino de confirmación. Consulta las diferencias entre cada ruta de entrada en la [tabla de correspondencia del IME](./reference/platform-support.md#ime-notificaciones-portapapeles-y-accesibilidad).
+En Win32, incluso si se conectan la publicación de documentos periféricos y la retransformación de la selección, la confirmación normal del IME se envía a PTY. Solo registrar un callback común de edición sincrónica no cambia este destino de confirmación. Consulta las diferencias entre cada ruta de entrada en la [tabla de correspondencia del IME](./reference/platform-support.md#ime-notificaciones-portapapeles-y-accesibilidad).
 
 ## Consultar las restricciones por entorno
 

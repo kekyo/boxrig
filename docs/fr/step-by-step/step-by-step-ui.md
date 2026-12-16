@@ -1037,7 +1037,7 @@ Les candidats et les textes en cours de composition ne sont pas inclus dans le c
 
 ## Transmettre le document d'édition de l'application à l'IME
 
-Sur un terminal normal, un processus enfant tel qu'un shell modifie l'entrée. Les caractères confirmés par l'IME sont envoyés auPTY, et le document modifié n'est pas déduit à partir de l'écran déjà affiché. Lorsque l'application elle-même gère le texte et le curseur, vous pouvez utiliser l'API de document modifié de view.
+Sur un terminal normal, un processus enfant tel qu'un shell modifie l'entrée. Les caractères confirmés par l'IME sont envoyés au PTY, et le document modifié n'est pas déduit à partir de l'écran déjà affiché. Lorsque l'application elle-même gère le texte et le curseur, vous pouvez utiliser l'API de document modifié de view.
 
 Enregistrez l'exemple suivant sous le nom `editable_document.c`. Il s'agit d'un exemple visant à tester la publication du texte principal, le remplacement synchronisé et le rejet par le propriétaire, sans ouvrir l'écran. Lorsque vous l'intégrez dans un widget recevant des saisies d'IME, vous utilisez également le même propriétaire du document.
 

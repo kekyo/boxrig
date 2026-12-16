@@ -16,8 +16,8 @@ Pour le code et les résultats minimaux, veuillez consulter [l'exemple d'implém
 | Chaîne de caractères, sélection, recherche, surveillance, reconnaissance, image, horloge | [terminal.h](../../../include/boxrig/terminal.h) | [Chaîne de caractères](../text.md), [Spécifications d'image](./graphics.md) |
 | Expression régulière pour une chaîne de caractères arbitraire, capture, validation du nom avant la correspondance | [regex.h](../../../include/boxrig/regex.h) | [expression régulière](../regex.md) |
 | Session de communication non bloquante | [session.h](../../../include/boxrig/session.h) | [session](../sessions.md) |
-| fd POSIX etPTY | [posix.h](../../../include/boxrig/posix.h) | [session](../sessions.md) |
-| Communication Win32 etPTY | [session.h](../../../include/boxrig/win32/session.h), [pty.h](../../../include/boxrig/win32/pty.h) | [Win32](../platforms/win32.md) |
+| fd POSIX et PTY | [posix.h](../../../include/boxrig/posix.h) | [session](../sessions.md) |
+| Communication Win32 et PTY | [session.h](../../../include/boxrig/win32/session.h), [pty.h](../../../include/boxrig/win32/pty.h) | [Win32](../platforms/win32.md) |
 
 Lors de l'affichage du texte principal d'un terminal, il est possible d'obtenir la position de fin du texte principal d'une ligne logique à l'aide de `boxrig_text_fragment_view.projected_end_column`, retournée par `boxrig_terminal_get_text_fragment()`. Cette valeur correspond au numéro de colonne de la ligne logique, inclut l'espace final affiché sous forme de caractère, et n'inclut pas les cellules effacées. Pour chaque ligne physique séparée par la saut de ligne automatique, la même position de fin du texte principal de la ligne logique est retournée.
 

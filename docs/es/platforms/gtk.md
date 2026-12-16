@@ -70,7 +70,7 @@ Se recibe la nueva disposición desde GTK y se refleja el cambio en el número d
 
 Los recursos de renderizado de OpenGL pueden liberarse al desmontarlos. Continúa el procesamiento de fotogramas incluso después de que se realice con un nuevo padre, y verifica el modo de renderizado y el estado de preparación mediante `get_render_state()`. Mantener el mismo widget y mantener el mismo contexto GL son condiciones distintas.
 
-El [ejemplo de traslado bidireccional](../../../examples/gtk/transfer.c) se mueve con F6. Se genera con `make build/examples/gtk3_transfer` o `make build/examples/gtk4_transfer`. Para la versión OpenGL, se especifica `--gl` al iniciar. En este ejemplo se puede comprobar la entrada y la respuesta hacia el mismoPTY, el mantenimiento de selecciones y configuraciones, y la liberación de la ventana anterior.
+El [ejemplo de traslado bidireccional](../../../examples/gtk/transfer.c) se mueve con F6. Se genera con `make build/examples/gtk3_transfer` o `make build/examples/gtk4_transfer`. Para la versión OpenGL, se especifica `--gl` al iniciar. En este ejemplo se puede comprobar la entrada y la respuesta hacia el mismo PTY, el mantenimiento de selecciones y configuraciones, y la liberación de la ventana anterior.
 
 ## Obtener el texto del contenido técnico de soporte
 

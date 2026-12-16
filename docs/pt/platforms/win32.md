@@ -2,7 +2,7 @@
 
 [English](../../en/platforms/win32.md) · [日本語](../../ja/platforms/win32.md)
 
-Ao usar o componente Win32 da boxrig UI, é possível posicionar janelas filhas do terminal dentro de um `HWND` existente. É possível exibir caracteres e imagens interpretados pelo boxrig core, e operá-los por meio de teclado, mouse eIME. É possível utilizar operações comuns de entrada, posicionamento e manipulação de quadros na renderização padrão, OpenGL e Direct3D 11.
+Ao usar o componente Win32 da boxrig UI, é possível posicionar janelas filhas do terminal dentro de um `HWND` existente. É possível exibir caracteres e imagens interpretados pelo boxrig core, e operá-los por meio de teclado, mouse e IME. É possível utilizar operações comuns de entrada, posicionamento e manipulação de quadros na renderização padrão, OpenGL e Direct3D 11.
 
 A janela pai e o loop de mensagens são fornecidos pelo aplicativo. Ao executar um shell, conecta-se um PTY, mas o recurso também pode ser utilizado com apenas uma string fixa ou um canal de comunicação próprio.
 
