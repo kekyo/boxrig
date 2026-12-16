@@ -1,6 +1,6 @@
 # Статус поддержки
 
-[English](../en/compatibility.md) · [日本語](../ja/compatibility.md)
+[English](../en/compatibility.md) · [العربية](../ar/compatibility.md) · [Español](../es/compatibility.md) · [Français](../fr/compatibility.md) · [हिन्दी](../hi/compatibility.md) · [日本語](../ja/compatibility.md) · [한국어](../ko/compatibility.md) · [Português](../pt/compatibility.md) · Русский · [简体中文](../zh-CN/compatibility.md)
 
 Обзор [функций README](../../README_ru.md#возможности), предназначенный для проверки допустимого диапазона применения и требуемой конфигурации. Управляющие последовательности для символов и изображений интерпретируются boxrig core, а отображение и ввод можно интегрировать с помощью boxrig UI. Сначала ознакомьтесь с обзором функций, затем переходите к условиям используемой среды. Подробности об управляющих последовательностях, минимальные требования к ОС и среда для проверки собраны в ссылках в конце.
 

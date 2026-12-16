@@ -1,6 +1,6 @@
 # Implémenter une application terminal simple (UI)
 
-[English](../../en/step-by-step/step-by-step-ui.md) · [日本語](../../ja/step-by-step/step-by-step-ui.md)
+[English](../../en/step-by-step/step-by-step-ui.md) · [العربية](../../ar/step-by-step/step-by-step-ui.md) · [Español](../../es/step-by-step/step-by-step-ui.md) · Français · [हिन्दी](../../hi/step-by-step/step-by-step-ui.md) · [日本語](../../ja/step-by-step/step-by-step-ui.md) · [한국어](../../ko/step-by-step/step-by-step-ui.md) · [Português](../../pt/step-by-step/step-by-step-ui.md) · [Русский](../../ru/step-by-step/step-by-step-ui.md) · [简体中文](../../zh-CN/step-by-step/step-by-step-ui.md)
 
 En utilisant la bibliothèque boxrig UI, il est possible de mettre en œuvre une application terminal en n'ajoutant qu'une petite quantité de code. boxrig dispose de boxrig core, une bibliothèque qui effectue un traitement de données de niveau plus bas. Les différences sont présentées brièvement ci-dessous
 

@@ -1,6 +1,6 @@
 # टर्मिनल से कैरेक्टर एन्कोडिंग रूपांतरक को जोड़ें
 
-[English](../en/encoding-hooks.md) · [日本語](../ja/encoding-hooks.md)
+[English](../en/encoding-hooks.md) · [العربية](../ar/encoding-hooks.md) · [Español](../es/encoding-hooks.md) · [Français](../fr/encoding-hooks.md) · हिन्दी · [日本語](../ja/encoding-hooks.md) · [한국어](../ko/encoding-hooks.md) · [Português](../pt/encoding-hooks.md) · [Русский](../ru/encoding-hooks.md) · [简体中文](../zh-CN/encoding-hooks.md)
 
 boxrig, स्क्रीन और खोज में संसाधित किए जाने वाले मुख्य पाठ तथा `boxrig_terminal_send_text()` को पास की जाने वाली स्ट्रिंग के लिए UTF-8 का उपयोग करता है। UTF-8 का उपयोग करने वाले संचार साथी के साथ, डिफ़ॉल्ट सेटिंग में बहुभाषी पाठ भेजा और प्राप्त किया जा सकता है। जब संचार साथी कोई अन्य कैरेक्टर एन्कोडिंग का उपयोग करता है, तो प्रत्येक टर्मिनल के लिए उस कैरेक्टर एन्कोडिंग के अनुरूप कन्वर्टर पंजीकृत करें।
 

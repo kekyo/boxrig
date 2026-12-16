@@ -1,6 +1,6 @@
 # 调整 boxrig core 的功能和大小
 
-[English](../en/core-features.md) · [日本語](../ja/core-features.md)
+[English](../en/core-features.md) · [العربية](../ar/core-features.md) · [Español](../es/core-features.md) · [Français](../fr/core-features.md) · [हिन्दी](../hi/core-features.md) · [日本語](../ja/core-features.md) · [한국어](../ko/core-features.md) · [Português](../pt/core-features.md) · [Русский](../ru/core-features.md) · 简体中文
 
 boxrig core 允许在编译时选择应用程序中使用的功能。例如，可以在桌面终端中使用 Unicode 显示和替代屏幕，同时仅排除图像处理功能并进行分发。选择配置时，请同时比较可执行文件中包含的代码和常量的大小，以及为每个终端预留的内存。
 

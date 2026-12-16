@@ -1,6 +1,6 @@
 # 终端内的图像显示
 
-[English](../../en/reference/graphics.md) · [日本語](../../ja/reference/graphics.md)
+[English](../../en/reference/graphics.md) · [العربية](../../ar/reference/graphics.md) · [Español](../../es/reference/graphics.md) · [Français](../../fr/reference/graphics.md) · [हिन्दी](../../hi/reference/graphics.md) · [日本語](../../ja/reference/graphics.md) · [한국어](../../ko/reference/graphics.md) · [Português](../../pt/reference/graphics.md) · [Русский](../../ru/reference/graphics.md) · 简体中文
 
 使用 Kitty graphics 可以在同一个终端屏幕上，与文字一同显示静态图像和动画。boxrig core 会解析图像数据与布局，boxrig UI 则将其与文字叠加进行渲染。以下是在 `boxrig_term` 中显示 `boxrig_emitter` 的 `kitty-image-static` 的示例。
 

@@ -1,6 +1,6 @@
 # Manipulação da posição de rolagem e das barras
 
-[English](../en/scrollbars.md) · [日本語](../ja/scrollbars.md)
+[English](../en/scrollbars.md) · [العربية](../ar/scrollbars.md) · [Español](../es/scrollbars.md) · [Français](../fr/scrollbars.md) · [हिन्दी](../hi/scrollbars.md) · [日本語](../ja/scrollbars.md) · [한국어](../ko/scrollbars.md) · Português · [Русский](../ru/scrollbars.md) · [简体中文](../zh-CN/scrollbars.md)
 
 Com o boxrig UI, você pode rolar a tela para ler o histórico e voltar à posição atual da saída. Use a barra de rolagem padrão do componente ou conecte a do aplicativo. O boxrig core gerencia os limites do histórico e a posição atual. Você pode consultar e alterar esses valores pela UI.
 

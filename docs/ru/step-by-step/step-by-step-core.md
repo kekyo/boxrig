@@ -1,6 +1,6 @@
 # Реализация простого приложения терминала (core)
 
-[English](../../en/step-by-step/step-by-step-core.md) · [日本語](../../ja/step-by-step/step-by-step-core.md)
+[English](../../en/step-by-step/step-by-step-core.md) · [العربية](../../ar/step-by-step/step-by-step-core.md) · [Español](../../es/step-by-step/step-by-step-core.md) · [Français](../../fr/step-by-step/step-by-step-core.md) · [हिन्दी](../../hi/step-by-step/step-by-step-core.md) · [日本語](../../ja/step-by-step/step-by-step-core.md) · [한국어](../../ko/step-by-step/step-by-step-core.md) · [Português](../../pt/step-by-step/step-by-step-core.md) · Русский · [简体中文](../../zh-CN/step-by-step/step-by-step-core.md)
 
 Библиотека boxrig core выполняет парсинг и интерпретацию последовательностей байтов, необходимых при реализации приложений терминала. В составе boxrig имеется более высокоуровневая библиотека boxrig UI. Ниже кратко показаны различия
 

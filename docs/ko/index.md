@@ -1,6 +1,6 @@
 # boxrig 문서
 
-[English](../en/index.md) · [日本語](../ja/index.md)
+[English](../en/index.md) · [العربية](../ar/index.md) · [Español](../es/index.md) · [Français](../fr/index.md) · [हिन्दी](../hi/index.md) · [日本語](../ja/index.md) · 한국어 · [Português](../pt/index.md) · [Русский](../ru/index.md) · [简体中文](../zh-CN/index.md)
 
 boxrig은 애플리케이션에 터미널 기능을 추가하는 C99 라이브러리입니다. [README](../../README_ko.md)에서 주요 기능과 실행 화면, UI와 core를 사용하는 짧은 코드 예제를 볼 수 있습니다. 이 목차에서 기능별 가이드와 환경별 통합 방법, 세부 지원 사양을 찾아보세요.
 

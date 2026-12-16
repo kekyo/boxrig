@@ -1,6 +1,6 @@
 # Поддержка по окружениям и область проверки
 
-[English](../../en/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md)
+[English](../../en/reference/platform-support.md) · [العربية](../../ar/reference/platform-support.md) · [Español](../../es/reference/platform-support.md) · [Français](../../fr/reference/platform-support.md) · [हिन्दी](../../hi/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md) · [한국어](../../ko/reference/platform-support.md) · [Português](../../pt/reference/platform-support.md) · Русский · [简体中文](../../zh-CN/reference/platform-support.md)
 
 Конфигурация, при которой интерпретация вывода терминала осуществляется только с помощью boxrig core, конфигурация отображения в boxrig UI и конфигурация запуска оболочки через PTY имеют различные требования к среде. В этой таблице можно узнать необходимую ОС, а также функции отрисовки и ввода в зависимости от используемой конфигурации. Общую картину функциональности см. в [статусе поддержки](../compatibility.md), а инструкции по встраиванию — в [руководстве по конфигурациям среды](../index.md#встраивание-в-приложение).
 

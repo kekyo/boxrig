@@ -1,6 +1,6 @@
 # Изучение внутренней архитектуры
 
-[English](../../en/development/internals.md) · [日本語](../../ja/development/internals.md)
+[English](../../en/development/internals.md) · [العربية](../../ar/development/internals.md) · [Español](../../es/development/internals.md) · [Français](../../fr/development/internals.md) · [हिन्दी](../../hi/development/internals.md) · [日本語](../../ja/development/internals.md) · [한국어](../../ko/development/internals.md) · [Português](../../pt/development/internals.md) · Русский · [简体中文](../../zh-CN/development/internals.md)
 
 Этот документ предназначен для разработчиков, вносящих изменения в boxrig, чтобы они могли выявить модули, подлежащие изменению, и зависимости. В нём описываются границы, обеспечивающие независимость core, управление состоянием терминала и ресурсами отрисовки, а также точки подключения реализаций для различных сред. Роли и права собственности, которые должна понимать используемая приложением программа, см. в [Основных понятиях](../architecture.md), а публичный API — в [Предметном указателе API](../reference/api.md).
 

@@ -1,6 +1,6 @@
 # 文字処理の処理量と保持量
 
-[English](../en/text-workload-measurements.md)
+[English](../en/text-workload-measurements.md) · [العربية](../ar/text-workload-measurements.md) · [Español](../es/text-workload-measurements.md) · [Français](../fr/text-workload-measurements.md) · [हिन्दी](../hi/text-workload-measurements.md) · 日本語 · [한국어](../ko/text-workload-measurements.md) · [Português](../pt/text-workload-measurements.md) · [Русский](../ru/text-workload-measurements.md) · [简体中文](../zh-CN/text-workload-measurements.md)
 
 検索、出現監視、正規表現認識、コピー・貼り付けで使う処理量とメモリ量を調べる方法を説明します。
 計測ドライバーは、長い履歴や多数の一致を含む入力を作り、訪問したセルやバイト、確保量、通知キューの最大件数を出力します。

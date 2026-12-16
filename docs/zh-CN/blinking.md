@@ -1,6 +1,6 @@
 # 使文字和光标闪烁
 
-[English](../en/blinking.md) · [日本語](../ja/blinking.md)
+[English](../en/blinking.md) · [العربية](../ar/blinking.md) · [Español](../es/blinking.md) · [Français](../fr/blinking.md) · [हिन्दी](../hi/blinking.md) · [日本語](../ja/blinking.md) · [한국어](../ko/blinking.md) · [Português](../pt/blinking.md) · [Русский](../ru/blinking.md) · 简体中文
 
 在 boxrig UI 中，可以启用文字与光标的闪烁，也可以更改二者各自的间隔。由于设置是按视图持有的，因此可以将同一个终端同时显示在闪烁画面和固定显示画面上。
 

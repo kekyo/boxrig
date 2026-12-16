@@ -1,6 +1,6 @@
 # Настройка шрифтов и раскладки экрана
 
-[English](../en/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md)
+[English](../en/fonts-and-layout.md) · [العربية](../ar/fonts-and-layout.md) · [Español](../es/fonts-and-layout.md) · [Français](../fr/fonts-and-layout.md) · [हिन्दी](../hi/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md) · [한국어](../ko/fonts-and-layout.md) · [Português](../pt/fonts-and-layout.md) · Русский · [简体中文](../zh-CN/fonts-and-layout.md)
 
 В boxrig UI можно изменять шрифт и размер шрифта, используемые в терминале, а также указывать альтернативные шрифты и цветные шрифты. Поскольку при увеличении размера шрифта меняется и число строк и столбцов, помещающееся в одно и то же окно, получаются фактические размеры ячеек и они отражаются в макете. Содержимое символов и ширину столбцов хранит boxrig core, а выбор шрифта и его размещение на экране осуществляет UI.
 

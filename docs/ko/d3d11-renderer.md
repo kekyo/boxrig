@@ -1,6 +1,6 @@
 # 앱이 소유한 Direct3D 11 렌더링 대상으로 출력하기
 
-[English](../en/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md)
+[English](../en/d3d11-renderer.md) · [العربية](../ar/d3d11-renderer.md) · [Español](../es/d3d11-renderer.md) · [Français](../fr/d3d11-renderer.md) · [हिन्दी](../hi/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md) · 한국어 · [Português](../pt/d3d11-renderer.md) · [Русский](../ru/d3d11-renderer.md) · [简体中文](../zh-CN/d3d11-renderer.md)
 
 boxrig UI에서 배치한 문자나 이미지를 애플리케이션이 소유한 Direct3D 11 texture에 렌더링할 수 있습니다. 다른 렌더링과 터미널을 합성할 경우나 화면 밖에서 터미널 이미지를 만들 경우에 사용합니다. [전체 예](../../examples/win32/d3d11_renderer.c)에서는 렌더링한 픽셀을 다시 읽어와 `boxrig-d3d11.ppm`에 저장할 수 있습니다.
 

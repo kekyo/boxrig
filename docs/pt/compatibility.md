@@ -1,6 +1,6 @@
 # Status de compatibilidade
 
-[English](../en/compatibility.md) · [日本語](../ja/compatibility.md)
+[English](../en/compatibility.md) · [العربية](../ar/compatibility.md) · [Español](../es/compatibility.md) · [Français](../fr/compatibility.md) · [हिन्दी](../hi/compatibility.md) · [日本語](../ja/compatibility.md) · [한국어](../ko/compatibility.md) · Português · [Русский](../ru/compatibility.md) · [简体中文](../zh-CN/compatibility.md)
 
 Este é um resumo sobre as [funcionalidades do README](../../README_pt.md#recursos), para verificar o escopo de uso e a configuração necessária. A sequência de controle de caracteres e imagens é interpretada pelo boxrig core, e a exibição e a entrada podem ser integradas por meio do boxrig UI. Primeiro, confira o resumo das funcionalidades e, em seguida, prossiga para as condições do ambiente a ser utilizado. Os detalhes da sequência de controle, os requisitos mínimos do SO e o ambiente de validação estão reunidos nas referências no final.
 

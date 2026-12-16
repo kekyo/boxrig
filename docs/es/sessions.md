@@ -1,6 +1,6 @@
 # Conectar el terminal con el canal de comunicación
 
-[English](../en/sessions.md) · [日本語](../ja/sessions.md)
+[English](../en/sessions.md) · [العربية](../ar/sessions.md) · Español · [Français](../fr/sessions.md) · [हिन्दी](../hi/sessions.md) · [日本語](../ja/sessions.md) · [한국어](../ko/sessions.md) · [Português](../pt/sessions.md) · [Русский](../ru/sessions.md) · [简体中文](../zh-CN/sessions.md)
 
 Para mostrar la salida del shell y operar pulsando teclas, se conecta el shell con el terminal mediante un canal de comunicación. Al usar la API de sesión, se puede pasar a boxrig core los datos recibidos desde PTY o desde un canal de comunicación propio, y enviar de vuelta al otro extremo las entradas de teclas y las respuestas del terminal. Para la visualización en pantalla se combina con boxrig UI. Si solo se utiliza la comunicación, se obtienen los resultados del core desde la aplicación.
 

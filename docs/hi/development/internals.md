@@ -1,6 +1,6 @@
 # आंतरिक डिज़ाइन की जाँच करें
 
-[English](../../en/development/internals.md) · [日本語](../../ja/development/internals.md)
+[English](../../en/development/internals.md) · [العربية](../../ar/development/internals.md) · [Español](../../es/development/internals.md) · [Français](../../fr/development/internals.md) · हिन्दी · [日本語](../../ja/development/internals.md) · [한국어](../../ko/development/internals.md) · [Português](../../pt/development/internals.md) · [Русский](../../ru/development/internals.md) · [简体中文](../../zh-CN/development/internals.md)
 
 यह दस्तावेज़ उन डेवलपर्स के लिए सामग्री है जो boxrig में परिवर्तन करते हैं, ताकि वे जिन मॉड्यूलों में परिवर्तन किया जा रहा है और जिन पर निर्भरता है, उनकी जाँच कर सकें। यह core की स्वतंत्रता बनाए रखने वाली सीमाओं, टर्मिनल स्थिति और रेंडरिंग संसाधनों के प्रबंधन, तथा पर्यावरण-विशिष्ट कार्यान्वयनों के जुड़ाव बिंदुओं की व्याख्या करता है। जिन भूमिकाओं और स्वामित्व को उपयोग करने वाले एप्लिकेशन को समझना चाहिए, उनके लिए [मूलभूत अवधारणाएँ](../architecture.md) देखें, और सार्वजनिक API के लिए [API अनुक्रमणिका](../reference/api.md) देखें।
 

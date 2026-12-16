@@ -1,6 +1,6 @@
 # Connect a character encoding converter to a terminal
 
-[日本語](../ja/encoding-hooks.md)
+English · [العربية](../ar/encoding-hooks.md) · [Español](../es/encoding-hooks.md) · [Français](../fr/encoding-hooks.md) · [हिन्दी](../hi/encoding-hooks.md) · [日本語](../ja/encoding-hooks.md) · [한국어](../ko/encoding-hooks.md) · [Português](../pt/encoding-hooks.md) · [Русский](../ru/encoding-hooks.md) · [简体中文](../zh-CN/encoding-hooks.md)
 
 Screen text, search text, and strings passed to `boxrig_terminal_send_text()` use UTF-8. A UTF-8 connection can send and receive multilingual text with the default settings.
 For a peer that uses another encoding, register an application converter that supports that encoding on its terminal.

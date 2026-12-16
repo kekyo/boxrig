@@ -1,6 +1,6 @@
 # Checking terminal behavior with emitted control sequences
 
-[日本語](../ja/boxrig_emitter.md)
+English · [العربية](../ar/boxrig_emitter.md) · [Español](../es/boxrig_emitter.md) · [Français](../fr/boxrig_emitter.md) · [हिन्दी](../hi/boxrig_emitter.md) · [日本語](../ja/boxrig_emitter.md) · [한국어](../ko/boxrig_emitter.md) · [Português](../pt/boxrig_emitter.md) · [Русский](../ru/boxrig_emitter.md) · [简体中文](../zh-CN/boxrig_emitter.md)
 
 `boxrig_emitter` lets you try colors, cursors, images, keyboard input, and other features individually and inspect terminal display and responses.
 It is a CLI tool that emits test text, control sequences, and queries, and also runs in terminals other than boxrig.

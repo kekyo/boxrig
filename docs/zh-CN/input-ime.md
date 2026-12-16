@@ -1,6 +1,6 @@
 # 连接输入与 IME
 
-[English](../en/input-ime.md) · [日本語](../ja/input-ime.md)
+[English](../en/input-ime.md) · [العربية](../ar/input-ime.md) · [Español](../es/input-ime.md) · [Français](../fr/input-ime.md) · [हिन्दी](../hi/input-ime.md) · [日本語](../ja/input-ime.md) · [한국어](../ko/input-ime.md) · [Português](../pt/input-ime.md) · [Русский](../ru/input-ime.md) · 简体中文
 
 使用 boxrig UI 的标准组件，即可通过按键或鼠标操作终端，并显示 IME 的预编辑文本和候选项。组件负责接收来自操作系统的输入，boxrig core 则将输入转换为符合终端模式的发送的字节序列。应用程序会在会话等场景中将该发送的字节序列传递给通信对方。
 

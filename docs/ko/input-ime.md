@@ -1,6 +1,6 @@
 # 입력과 IME를 연결하기
 
-[English](../en/input-ime.md) · [日本語](../ja/input-ime.md)
+[English](../en/input-ime.md) · [العربية](../ar/input-ime.md) · [Español](../es/input-ime.md) · [Français](../fr/input-ime.md) · [हिन्दी](../hi/input-ime.md) · [日本語](../ja/input-ime.md) · 한국어 · [Português](../pt/input-ime.md) · [Русский](../ru/input-ime.md) · [简体中文](../zh-CN/input-ime.md)
 
 boxrig UI의 표준 컴포넌트를 사용하면 키나 마우스로 터미널을 조작하고, IME의 조합 중인 텍스트나 후보를 표시할 수 있습니다. OS로부터의 입력 수신은 컴포넌트가 담당하며, boxrig core가 입력을 터미널의 모드에 맞는 전송할 바이트 시퀀스로 변환합니다. 애플리케이션은 세션 등에서 그 전송할 바이트 시퀀스를 통신 상대방에게 전달합니다.
 

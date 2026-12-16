@@ -1,6 +1,6 @@
 # 배경의 색상·이미지·투명도를 설정합니다
 
-[English](../en/background.md) · [日本語](../ja/background.md)
+[English](../en/background.md) · [العربية](../ar/background.md) · [Español](../es/background.md) · [Français](../fr/background.md) · [हिन्दी](../hi/background.md) · [日本語](../ja/background.md) · 한국어 · [Português](../pt/background.md) · [Русский](../ru/background.md) · [简体中文](../zh-CN/background.md)
 
 boxrig UI에서는 터미널 뒤에 색상이나 이미지를 배치하고, 해당 환경에서는 데스크톱의 투명도를 조절할 수 있습니다. 예를 들어, 문자는 불투명한 상태로 남기고 배경만 반투명하게 하는 표시를 만들 수 있습니다. OS에 슬라이드 글래스 효과를 요청하는 설정도 있습니다.
 

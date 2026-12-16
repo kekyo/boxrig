@@ -1,6 +1,6 @@
 # 렌더링 방식 선택
 
-[English](../en/renderers.md) · [日本語](../ja/renderers.md)
+[English](../en/renderers.md) · [العربية](../ar/renderers.md) · [Español](../es/renderers.md) · [Français](../fr/renderers.md) · [हिन्दी](../hi/renderers.md) · [日本語](../ja/renderers.md) · 한국어 · [Português](../pt/renderers.md) · [Русский](../ru/renderers.md) · [简体中文](../zh-CN/renderers.md)
 
 boxrig UI는 기존 창 내에 터미널을 표시하는 구성과 애플리케이션의 GPU 렌더링 대상에 터미널을 그리는 구성 모두에서 사용할 수 있습니다. 창에 배치할 경우에는 환경별 컴포넌트를, 애플리케이션의 FBO나 texture로 출력할 경우에는 렌더러를 선택합니다. 터미널의 문자와 속성을 유지하는 boxrig core는 두 구성 모두에서 공통입니다.
 

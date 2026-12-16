@@ -1,6 +1,6 @@
 # التحقق أثناء التطوير
 
-[English](../../en/development/testing.md) · [日本語](../../ja/development/testing.md)
+[English](../../en/development/testing.md) · العربية · [Español](../../es/development/testing.md) · [Français](../../fr/development/testing.md) · [हिन्दी](../../hi/development/testing.md) · [日本語](../../ja/development/testing.md) · [한국어](../../ko/development/testing.md) · [Português](../../pt/development/testing.md) · [Русский](../../ru/development/testing.md) · [简体中文](../../zh-CN/development/testing.md)
 
 بالنسبة لمن قاموا بتعديل كود boxrig أو الأمثلة العامة، نشرح خطوات التحقق من نتائج التحليل، وعرض الشاشة، والإدخال، والاستخدام من SDK. نتحقق في كل اختبار على حدة من وظائف core، وعرض UI وتشغيله، والاتصال بمثال تنفيذ الطرفية. للاطلاع على تثبيت التطبيقات التي تستخدم المكتبة، راجع [دليل البناء](../building.md).
 

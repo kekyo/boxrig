@@ -1,6 +1,6 @@
 # المفاهيم الأساسية لـ boxrig
 
-[English](../en/architecture.md) · [日本語](../ja/architecture.md)
+[English](../en/architecture.md) · العربية · [Español](../es/architecture.md) · [Français](../fr/architecture.md) · [हिन्दी](../hi/architecture.md) · [日本語](../ja/architecture.md) · [한국어](../ko/architecture.md) · [Português](../pt/architecture.md) · [Русский](../ru/architecture.md) · [简体中文](../zh-CN/architecture.md)
 
 عند استخدام boxrig، يمكنك إنشاء تطبيقات تدمج الطرفية في شاشة موجودة، أو برامج تحلل مخرجات الطرفية دون فتح الشاشة. اختر boxrig core وboxrig UI وفقًا للاستخدام، وعند التواصل مع الصدفة وما شابه، قم بتوصيل قناة اتصال. تشرح هذه الصفحة المعالجات التي يمكن تركها للمكتبة، والأجزاء التي يجب أن يوفرها التطبيق.
 

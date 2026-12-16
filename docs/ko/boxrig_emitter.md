@@ -1,6 +1,6 @@
 # 제어 시퀀스를 출력하여 확인하기
 
-[English](../en/boxrig_emitter.md) · [日本語](../ja/boxrig_emitter.md)
+[English](../en/boxrig_emitter.md) · [العربية](../ar/boxrig_emitter.md) · [Español](../es/boxrig_emitter.md) · [Français](../fr/boxrig_emitter.md) · [हिन्दी](../hi/boxrig_emitter.md) · [日本語](../ja/boxrig_emitter.md) · 한국어 · [Português](../pt/boxrig_emitter.md) · [Русский](../ru/boxrig_emitter.md) · [简体中文](../zh-CN/boxrig_emitter.md)
 
 `boxrig_emitter`를 사용하면 색상, 커서, 이미지, 키 입력 등을 하나씩 시험하고 터미널의 표시와 응답을 확인할 수 있습니다. 확인용 문자, 제어 시퀀스, 문의를 출력하는 CLI 도구로, boxrig 이외의 터미널에서도 실행할 수 있습니다. 표시 결과를 알고 싶은 경우에는 이 페이지의 짧은 실행 예제부터 시작하십시오. 보낸 바이트 시퀀스의 해석이나 대응 범위를 조사하려는 경우에는 맨 끝의 사양 가이드로 넘어가십시오.
 

@@ -1,6 +1,6 @@
 # Manejo de la posición de desplazamiento y de las barras
 
-[English](../en/scrollbars.md) · [日本語](../ja/scrollbars.md)
+[English](../en/scrollbars.md) · [العربية](../ar/scrollbars.md) · Español · [Français](../fr/scrollbars.md) · [हिन्दी](../hi/scrollbars.md) · [日本語](../ja/scrollbars.md) · [한국어](../ko/scrollbars.md) · [Português](../pt/scrollbars.md) · [Русский](../ru/scrollbars.md) · [简体中文](../zh-CN/scrollbars.md)
 
 En boxrig UI puedes desplazarte por la salida anterior y volver a la posición actual. Usa la barra de desplazamiento del componente o conecta la de tu aplicación. boxrig core gestiona los límites y la posición del historial. Puedes consultarlos y modificar la posición desde la interfaz.
 

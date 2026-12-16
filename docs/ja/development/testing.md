@@ -1,6 +1,6 @@
 # 開発時に検証する
 
-[English](../../en/development/testing.md)
+[English](../../en/development/testing.md) · [العربية](../../ar/development/testing.md) · [Español](../../es/development/testing.md) · [Français](../../fr/development/testing.md) · [हिन्दी](../../hi/development/testing.md) · 日本語 · [한국어](../../ko/development/testing.md) · [Português](../../pt/development/testing.md) · [Русский](../../ru/development/testing.md) · [简体中文](../../zh-CN/development/testing.md)
 
 boxrigのコードや公開例を変更した人向けに、解析結果、画面表示、入力、SDKからの利用を確認する手順を説明します。
 coreの機能、UIの表示や操作、ターミナル実装例への接続を、それぞれのテストで確かめます。

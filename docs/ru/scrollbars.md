@@ -1,6 +1,6 @@
 # Обработка позиции прокрутки и полос прокрутки
 
-[English](../en/scrollbars.md) · [日本語](../ja/scrollbars.md)
+[English](../en/scrollbars.md) · [العربية](../ar/scrollbars.md) · [Español](../es/scrollbars.md) · [Français](../fr/scrollbars.md) · [हिन्दी](../hi/scrollbars.md) · [日本語](../ja/scrollbars.md) · [한국어](../ko/scrollbars.md) · [Português](../pt/scrollbars.md) · Русский · [简体中文](../zh-CN/scrollbars.md)
 
 В boxrig UI можно прокручивать и читать предыдущий вывод, а также возвращаться к текущей позиции вывода. Существует способ использования стандартной панели, прилагаемой к компоненту, и способ подключения панели приложения. Диапазон истории прокрутки и текущая позиция управляются boxrig core и могут быть получены и изменены из UI.
 

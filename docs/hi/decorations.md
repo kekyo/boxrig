@@ -1,6 +1,6 @@
 # कर्सर और चयनित क्षेत्र का रूप बदलें
 
-[English](../en/decorations.md) · [日本語](../ja/decorations.md)
+[English](../en/decorations.md) · [العربية](../ar/decorations.md) · [Español](../es/decorations.md) · [Français](../fr/decorations.md) · हिन्दी · [日本語](../ja/decorations.md) · [한국어](../ko/decorations.md) · [Português](../pt/decorations.md) · [Русский](../ru/decorations.md) · [简体中文](../zh-CN/decorations.md)
 
 boxrig UI में, आप कर्सर को पतली ऊर्ध्वाधर रेखा में बदल सकते हैं, या चयनित क्षेत्र को रंग से रंग सकते हैं। चूँकि आकार और रंग को प्रत्येक व्यू के लिए निर्दिष्ट किया जा सकता है, इसलिए एक ही टर्मिनल को अलग-अलग रूप में भी प्रदर्शित किया जा सकता है। boxrig core द्वारा रखे गए अक्षर गुण और कॉपी किया जाने वाला क्षेत्र स्वयं नहीं बदलते।
 

@@ -1,6 +1,6 @@
 # Obter, selecionar e pesquisar strings do terminal
 
-[English](../en/text.md) · [日本語](../ja/text.md)
+[English](../en/text.md) · [العربية](../ar/text.md) · [Español](../es/text.md) · [Français](../fr/text.md) · [हिन्दी](../hi/text.md) · [日本語](../ja/text.md) · [한국어](../ko/text.md) · Português · [Русский](../ru/text.md) · [简体中文](../zh-CN/text.md)
 
 É possível salvar o conteúdo exibido no terminal em um arquivo, pesquisar uma string ou detectar a ocorrência de uma saída específica. Esses processos podem ser utilizados apenas com o boxrig core, sem a necessidade de abrir uma tela. Ao usar o boxrig UI, também é possível combinar seleção com o mouse, destaque dos resultados de busca e formatação dos resultados de reconhecimento.
 

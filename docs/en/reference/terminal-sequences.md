@@ -1,6 +1,6 @@
 # Control sequences and input protocols
 
-[日本語](../../ja/reference/terminal-sequences.md)
+English · [العربية](../../ar/reference/terminal-sequences.md) · [Español](../../es/reference/terminal-sequences.md) · [Français](../../fr/reference/terminal-sequences.md) · [हिन्दी](../../hi/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md) · [한국어](../../ko/reference/terminal-sequences.md) · [Português](../../pt/reference/terminal-sequences.md) · [Русский](../../ru/reference/terminal-sequences.md) · [简体中文](../../zh-CN/reference/terminal-sequences.md)
 
 Control sequences sent to a terminal specify operations such as red text, cursor movement, and screen switching.
 The tables cover the sequences interpreted by the default core and the bytes it returns for input and queries. Builds with `BOXRIG_FEATURE_EXTENDED_VT=0` use the controls for log output. [Control sequences for logs](../core-features.md#control-sequences-for-logs)

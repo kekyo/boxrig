@@ -1,6 +1,6 @@
 # किसी भी स्ट्रिंग का रेगुलर एक्सप्रेशन से मिलान
 
-[English](../en/regex.md) · [日本語](../ja/regex.md)
+[English](../en/regex.md) · [العربية](../ar/regex.md) · [Español](../es/regex.md) · [Français](../fr/regex.md) · हिन्दी · [日本語](../ja/regex.md) · [한국어](../ko/regex.md) · [Português](../pt/regex.md) · [Русский](../ru/regex.md) · [简体中文](../zh-CN/regex.md)
 
 `boxrig/regex.h` एक ऐसा API है जो टर्मिनल या GUI बनाए बिना UTF-8 स्ट्रिंग की मेलिंग करता है। इसे `libboxrig.a` या साझा लाइब्रेरी `libboxrig.so` से लिंक करके उपयोग किया जाता है। इसके द्वारा स्क्रीन के स्ट्रिंग पहचानकर्ता के समान व्याकरण और मेल नियमों के साथ मेलिंग की जा सकती है।
 

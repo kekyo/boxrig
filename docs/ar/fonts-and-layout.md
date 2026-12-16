@@ -1,6 +1,6 @@
 # ضبط الخط وتخطيط الشاشة
 
-[English](../en/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md)
+[English](../en/fonts-and-layout.md) · العربية · [Español](../es/fonts-and-layout.md) · [Français](../fr/fonts-and-layout.md) · [हिन्दी](../hi/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md) · [한국어](../ko/fonts-and-layout.md) · [Português](../pt/fonts-and-layout.md) · [Русский](../ru/fonts-and-layout.md) · [简体中文](../zh-CN/fonts-and-layout.md)
 
 في واجهة boxrig UI، يمكنك تغيير الخط وحجم النص المستخدمين في الطرفية، كما يمكنك تحديد خط بديل أو خط ملون. وبما أن زيادة حجم النص تغير عدد الصفوف والأعمدة الذي يمكن أن يتسع فيه نفس النافذة، فإننا نحصل على أبعاد الخلايا الفعلية ونعكسها في التخطيط. يحتفظ boxrig core بمحتوى النص وعرض الأعمدة، بينما تتولى واجهة المستخدم اختيار الخط وترتيبه على الشاشة.
 

@@ -1,6 +1,6 @@
 # टर्मिनल से होस्ट की ओर अनुरोधों को संभालना
 
-[English](../en/host-integration.md) · [日本語](../ja/host-integration.md)
+[English](../en/host-integration.md) · [العربية](../ar/host-integration.md) · [Español](../es/host-integration.md) · [Français](../fr/host-integration.md) · हिन्दी · [日本語](../ja/host-integration.md) · [한국어](../ko/host-integration.md) · [Português](../pt/host-integration.md) · [Русский](../ru/host-integration.md) · [简体中文](../zh-CN/host-integration.md)
 
 टर्मिनल के भीतर चलने वाले प्रोग्राम द्वारा भेजे गए नियंत्रण अनुक्रम के अनुसार, आप विंडो शीर्षक बदल सकते हैं, या क्लिपबोर्ड और डेस्कटॉप सूचनाओं का उपयोग कर सकते हैं। अनुरोधों का विश्लेषण boxrig core करता है, और वास्तव में OS को संचालित करने वाला टर्मिनल को एम्बेड करने वाला एप्लिकेशन होता है। रेंडरिंग और इनपुट स्वीकार करने की तरह ही, आप एप्लिकेशन में यह चुन सकते हैं कि कौन-से ऑपरेशन की अनुमति दी जाए और OS से कैसे कनेक्ट होना है।
 

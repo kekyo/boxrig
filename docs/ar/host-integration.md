@@ -1,6 +1,6 @@
 # معالجة طلبات الطرفية إلى المضيف
 
-[English](../en/host-integration.md) · [日本語](../ja/host-integration.md)
+[English](../en/host-integration.md) · العربية · [Español](../es/host-integration.md) · [Français](../fr/host-integration.md) · [हिन्दी](../hi/host-integration.md) · [日本語](../ja/host-integration.md) · [한국어](../ko/host-integration.md) · [Português](../pt/host-integration.md) · [Русский](../ru/host-integration.md) · [简体中文](../zh-CN/host-integration.md)
 
 اعتمادًا على تسلسل التحكم الذي ترسله البرامج العاملة داخل الطرفية، يمكنك تغيير عنوان النافذة أو استخدام الحافظة أو إشعارات سطح المكتب. يقوم boxrig core بتحليل الطلبات، بينما تقوم التطبيقات التي تضم الطرفية بتشغيل نظام التشغيل فعليًا. وكما هو الحال مع التصيير واستقبال المدخلات، يمكن للتطبيق اختيار أي عمليات يُسمح بها وكيفية الاتصال بنظام التشغيل.
 

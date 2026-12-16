@@ -1,6 +1,6 @@
 # وثائق boxrig
 
-[English](../en/index.md) · [日本語](../ja/index.md)
+[English](../en/index.md) · العربية · [Español](../es/index.md) · [Français](../fr/index.md) · [हिन्दी](../hi/index.md) · [日本語](../ja/index.md) · [한국어](../ko/index.md) · [Português](../pt/index.md) · [Русский](../ru/index.md) · [简体中文](../zh-CN/index.md)
 
 مكتبة boxrig مكتوبة بلغة C99 وتتيح دمج طرفية في تطبيقك. يعرض [ملف README](../../README_ar.md) الميزات ولقطات الشاشة وأمثلة قصيرة لاستخدام الواجهة والنواة. يتيح لك هذا الفهرس الوصول إلى أدلة الميزات وإرشادات الدمج لكل بيئة وتفاصيل المواصفات المدعومة.
 

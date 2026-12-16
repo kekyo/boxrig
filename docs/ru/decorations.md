@@ -1,6 +1,6 @@
 # Изменение внешнего вида курсора и выделения
 
-[English](../en/decorations.md) · [日本語](../ja/decorations.md)
+[English](../en/decorations.md) · [العربية](../ar/decorations.md) · [Español](../es/decorations.md) · [Français](../fr/decorations.md) · [हिन्दी](../hi/decorations.md) · [日本語](../ja/decorations.md) · [한국어](../ko/decorations.md) · [Português](../pt/decorations.md) · Русский · [简体中文](../zh-CN/decorations.md)
 
 В boxrig UI можно изменить курсор на тонкую вертикальную полосу или заливать выделение цветом. Поскольку форму и цвет можно задавать для каждого представления, можно отображать один и тот же терминал с разным внешним видом. Символьные атрибуты, хранящиеся в boxrig core, а также само выделяемое для копирования пространство не изменяются.
 

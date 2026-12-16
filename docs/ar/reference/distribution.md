@@ -1,6 +1,6 @@
 # توزيع تطبيقات باستخدام SDK
 
-[English](../../en/reference/distribution.md) · [日本語](../../ja/reference/distribution.md)
+[English](../../en/reference/distribution.md) · العربية · [Español](../../es/reference/distribution.md) · [Français](../../fr/reference/distribution.md) · [हिन्दी](../../hi/reference/distribution.md) · [日本語](../../ja/reference/distribution.md) · [한국어](../../ko/reference/distribution.md) · [Português](../../pt/reference/distribution.md) · [Русский](../../ru/reference/distribution.md) · [简体中文](../../zh-CN/reference/distribution.md)
 
 تختلف حزمة التوزيع الخاصة بتطبيق يتضمن boxrig حسب ما إذا كان يستخدم core فقط أو يضيف UI أو Pty. في هذه الصفحة، بعد عرض SDK المتاح حاليًا، سنشرح الاعتمادات أثناء الربط وأثناء التشغيل، والملفات المرفقة حسب نظام التشغيل، والترخيص. للاطلاع على خطوات إنشاء SDK، راجع [البناء والتثبيت](../building.md)، وللاطلاع على أول مثال استخدام، راجع [README الخاص بـ SDK](../../../README_pack.md).
 

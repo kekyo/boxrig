@@ -1,6 +1,6 @@
 # دمج في GTK 3/4
 
-[English](../../en/platforms/gtk.md) · [日本語](../../ja/platforms/gtk.md)
+[English](../../en/platforms/gtk.md) · العربية · [Español](../../es/platforms/gtk.md) · [Français](../../fr/platforms/gtk.md) · [हिन्दी](../../hi/platforms/gtk.md) · [日本語](../../ja/platforms/gtk.md) · [한국어](../../ko/platforms/gtk.md) · [Português](../../pt/platforms/gtk.md) · [Русский](../../ru/platforms/gtk.md) · [简体中文](../../zh-CN/platforms/gtk.md)
 
 عند استخدام نسخة GTK من واجهة boxrig UI، يمكنك وضع ويدجت الطرفية داخل تطبيق GTK. يمكنك تصيير أحرف الطرفية وصورها، ودمج الاختيار والنسخ وإدخال IME في شاشة GTK. يدير boxrig core محتوى الطرفية، بينما تتولى GTK ترتيب الويدجتات والإدخال الأصلي. يربط التطبيق الاتصالات ومزامنة النموذج ومعالجة الإطارات.
 

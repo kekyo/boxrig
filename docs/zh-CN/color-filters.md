@@ -1,6 +1,6 @@
 # 按视图分别校正颜色
 
-[English](../en/color-filters.md) · [日本語](../ja/color-filters.md)
+[English](../en/color-filters.md) · [العربية](../ar/color-filters.md) · [Español](../es/color-filters.md) · [Français](../fr/color-filters.md) · [हिन्दी](../hi/color-filters.md) · [日本語](../ja/color-filters.md) · [한국어](../ko/color-filters.md) · [Português](../pt/color-filters.md) · [Русский](../ru/color-filters.md) · 简体中文
 
 使用 boxrig UI 的颜色校正后，可以同时以普通颜色和高对比度显示同一个终端。该功能可在不更改 boxrig core 所保存的字符和颜色的情况下，更改每个视图的渲染颜色。
 

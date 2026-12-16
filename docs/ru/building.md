@@ -1,6 +1,6 @@
 # Сборка и установка
 
-[English](../en/building.md) · [日本語](../ja/building.md)
+[English](../en/building.md) · [العربية](../ar/building.md) · [Español](../es/building.md) · [Français](../fr/building.md) · [हिन्दी](../hi/building.md) · [日本語](../ja/building.md) · [한국어](../ko/building.md) · [Português](../pt/building.md) · Русский · [简体中文](../zh-CN/building.md)
 
 Это процедура сборки boxrig из исходного кода и подготовки заголовочных файлов и библиотек, которые будут использоваться приложением. В качестве основы используются GCC и GNU Make на Linux. Для Windows выполняется кросс-сборка с помощью MinGW-w64.
 

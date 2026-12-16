@@ -1,6 +1,6 @@
 # Données de délimitation des mots Unicode
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · [العربية](./README_ar.md) · [Español](./README_es.md) · Français · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 `18.0.0/` contient des données fixes permettant d'implémenter et de valider les [frontières de mots par défaut de UAX #29](https://www.unicode.org/reports/tr29/tr29-49.html). Il utilise la même Unicode 18.0.0 que utf8proc utilisée dans core.
 

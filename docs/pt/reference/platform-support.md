@@ -1,6 +1,6 @@
 # Suporte por ambiente e escopo de verificação
 
-[English](../../en/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md)
+[English](../../en/reference/platform-support.md) · [العربية](../../ar/reference/platform-support.md) · [Español](../../es/reference/platform-support.md) · [Français](../../fr/reference/platform-support.md) · [हिन्दी](../../hi/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md) · [한국어](../../ko/reference/platform-support.md) · Português · [Русский](../../ru/reference/platform-support.md) · [简体中文](../../zh-CN/reference/platform-support.md)
 
 As configurações que interpretam a saída do terminal apenas com o boxrig core, as configurações que exibem na boxrig UI e as configurações que executam um shell via PTY possuem condições de ambiente distintas. Nesta tabela, é possível verificar o SO necessário e as funcionalidades de renderização e entrada conforme a configuração utilizada. Para uma visão geral das funcionalidades, consulte [Situação de compatibilidade](../compatibility.md). Para o procedimento de integração, consulte [Guia por ambiente](../index.md#integrar-o-boxrig-a-um-aplicativo).
 

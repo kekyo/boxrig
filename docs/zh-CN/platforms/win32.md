@@ -1,6 +1,6 @@
 # 集成到 Win32 应用程序中
 
-[English](../../en/platforms/win32.md) · [日本語](../../ja/platforms/win32.md)
+[English](../../en/platforms/win32.md) · [العربية](../../ar/platforms/win32.md) · [Español](../../es/platforms/win32.md) · [Français](../../fr/platforms/win32.md) · [हिन्दी](../../hi/platforms/win32.md) · [日本語](../../ja/platforms/win32.md) · [한국어](../../ko/platforms/win32.md) · [Português](../../pt/platforms/win32.md) · [Русский](../../ru/platforms/win32.md) · 简体中文
 
 使用 boxrig UI 的 Win32 组件，可以将终端子窗口放置在现有的 `HWND` 内。可显示由 boxrig core 解析的字符和图像，并可通过按键、鼠标和 IME 进行操作。标准渲染、OpenGL 和 Direct3D 11 均可使用通用的输入、布局和帧操作。
 

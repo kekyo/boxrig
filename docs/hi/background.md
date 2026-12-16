@@ -1,6 +1,6 @@
 # पृष्ठभूमि का रंग, छवि और पारदर्शिता सेट करें
 
-[English](../en/background.md) · [日本語](../ja/background.md)
+[English](../en/background.md) · [العربية](../ar/background.md) · [Español](../es/background.md) · [Français](../fr/background.md) · हिन्दी · [日本語](../ja/background.md) · [한국어](../ko/background.md) · [Português](../pt/background.md) · [Русский](../ru/background.md) · [简体中文](../zh-CN/background.md)
 
 boxrig UI में, टर्मिनल के पीछे रंग या छवियाँ रखी जा सकती हैं, और संगत वातावरण में डेस्कटॉप पर पारदर्शिता लागू की जा सकती है। उदाहरण के लिए, आप ऐसा प्रदर्शन बना सकते हैं जिसमें अक्षर अपारदर्शी बने रहें और केवल पृष्ठभूमि अर्धपारदर्शी हो। OS से स्लाइड ग्लास प्रभाव माँगने का विकल्प भी उपलब्ध है।
 

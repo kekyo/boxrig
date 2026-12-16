@@ -1,6 +1,6 @@
 # Verificación durante el desarrollo
 
-[English](../../en/development/testing.md) · [日本語](../../ja/development/testing.md)
+[English](../../en/development/testing.md) · [العربية](../../ar/development/testing.md) · Español · [Français](../../fr/development/testing.md) · [हिन्दी](../../hi/development/testing.md) · [日本語](../../ja/development/testing.md) · [한국어](../../ko/development/testing.md) · [Português](../../pt/development/testing.md) · [Русский](../../ru/development/testing.md) · [简体中文](../../zh-CN/development/testing.md)
 
 Para quienes hayan modificado el código de boxrig o los ejemplos públicos, se explican los pasos para verificar los resultados del análisis, la visualización en pantalla, la entrada y el uso desde el SDK. En cada prueba se comprueban, respectivamente, las funciones del core, la visualización y el manejo de la UI, y la conexión a ejemplos de implementación de terminal. Para la integración de aplicaciones que utilicen la biblioteca, consulte la [Guía de compilación](../building.md).
 

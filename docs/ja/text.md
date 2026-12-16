@@ -1,6 +1,6 @@
 # 端末の文字列を取得・選択・検索する
 
-[English](../en/text.md)
+[English](../en/text.md) · [العربية](../ar/text.md) · [Español](../es/text.md) · [Français](../fr/text.md) · [हिन्दी](../hi/text.md) · 日本語 · [한국어](../ko/text.md) · [Português](../pt/text.md) · [Русский](../ru/text.md) · [简体中文](../zh-CN/text.md)
 
 端末の表示内容をファイルへ保存したり、文字列を検索したり、特定の出力が現れたことを検出したりできます。
 これらの処理はboxrig coreだけでも利用でき、画面を開く必要はありません。

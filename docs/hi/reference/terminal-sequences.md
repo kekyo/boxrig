@@ -1,6 +1,6 @@
 # नियंत्रण अनुक्रम और इनपुट प्रोटोकॉल
 
-[English](../../en/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md)
+[English](../../en/reference/terminal-sequences.md) · [العربية](../../ar/reference/terminal-sequences.md) · [Español](../../es/reference/terminal-sequences.md) · [Français](../../fr/reference/terminal-sequences.md) · हिन्दी · [日本語](../../ja/reference/terminal-sequences.md) · [한국어](../../ko/reference/terminal-sequences.md) · [Português](../../pt/reference/terminal-sequences.md) · [Русский](../../ru/reference/terminal-sequences.md) · [简体中文](../../zh-CN/reference/terminal-sequences.md)
 
 अक्षरों को लाल करना, कर्सर को चलाना, स्क्रीन बदलना जैसे ऑपरेशन, टर्मिनल को भेजे जाने वाले नियंत्रण अनुक्रम द्वारा निर्दिष्ट किए जा सकते हैं। नीचे दी गई तालिका दर्शाती है कि डिफ़ॉल्ट core कौन-से नियंत्रण अनुक्रमों की व्याख्या करता है, और इनपुट या पूछताछ के अनुसार कौन-से बाइट अनुक्रम लौटाता है। यदि `BOXRIG_FEATURE_EXTENDED_VT=0` चुना जाता है, तो लॉग प्रदर्शन के लिए नियंत्रण अनुक्रमों का उपयोग किया जा सकता है। [लॉग में उपयोग किए जा सकने वाले नियंत्रण अनुक्रम](../core-features.md#लॉग-में-उपयोग-किया-जा-सकने-वाला-नियंत्रण-अनुक्रम)
 

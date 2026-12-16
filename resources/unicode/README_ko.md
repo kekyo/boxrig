@@ -1,6 +1,6 @@
 # 유니코드 단어 경계 데이터
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · 한국어 · [Português](./README_pt.md) · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 `18.0.0/`에는 [UAX #29의 기본 단어 경계](https://www.unicode.org/reports/tr29/tr29-49.html)를 구현하고 검증하기 위한 고정 데이터가 포함되어 있습니다. core에서 사용하는 utf8proc와 동일한 Unicode 18.0.0을 사용합니다.
 

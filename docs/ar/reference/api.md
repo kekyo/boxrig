@@ -1,6 +1,6 @@
 # فهرس واجهة برمجة التطبيقات العامة
 
-[English](../../en/reference/api.md) · [日本語](../../ja/reference/api.md)
+[English](../../en/reference/api.md) · العربية · [Español](../../es/reference/api.md) · [Français](../../fr/reference/api.md) · [हिन्दी](../../hi/reference/api.md) · [日本語](../../ja/reference/api.md) · [한국어](../../ko/reference/api.md) · [Português](../../pt/reference/api.md) · [Русский](../../ru/reference/api.md) · [简体中文](../../zh-CN/reference/api.md)
 
 يمكنك البحث عن الرؤوس المعلنة بناءً على العمليات التي ترغب في تنفيذها، مثل تفسير مخرجات الطرفية، والبحث في سلاسل نصية، ودمجها في نوافذ. للمعالجات التي لا تستخدم الشاشة أو للتصيير الخاص، استخدم boxrig core، وللتصيير واستقبال المدخلات حسب البيئة، استخدم boxrig UI. واجهة برمجة التطبيقات المعلنة مكتوبة بلغة C99، ويمكن استدعاؤها أيضًا من C++.
 

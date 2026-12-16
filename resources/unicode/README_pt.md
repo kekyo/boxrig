@@ -1,6 +1,6 @@
 # Dados de fronteira de palavras Unicode
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · Português · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 O `18.0.0/` contém dados fixos para implementar e validar a [fronteira de palavra padrão do UAX #29](https://www.unicode.org/reports/tr29/tr29-49.html). É utilizado o mesmo Unicode 18.0.0 usado pelo utf8proc no core.
 

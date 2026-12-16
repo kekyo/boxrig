@@ -1,6 +1,6 @@
 # Integrar ao GTK 3/4
 
-[English](../../en/platforms/gtk.md) · [日本語](../../ja/platforms/gtk.md)
+[English](../../en/platforms/gtk.md) · [العربية](../../ar/platforms/gtk.md) · [Español](../../es/platforms/gtk.md) · [Français](../../fr/platforms/gtk.md) · [हिन्दी](../../hi/platforms/gtk.md) · [日本語](../../ja/platforms/gtk.md) · [한국어](../../ko/platforms/gtk.md) · Português · [Русский](../../ru/platforms/gtk.md) · [简体中文](../../zh-CN/platforms/gtk.md)
 
 Ao usar a versão GTK da boxrig UI, é possível inserir um widget de terminal em uma aplicação GTK. É possível renderizar caracteres e imagens do terminal e integrar seleção, cópia e entrada por IME na tela GTK. O conteúdo do terminal é gerenciado pelo boxrig core, enquanto o GTK lida com o posicionamento do widget e a entrada nativa. A aplicação conecta comunicação, sincronização do modelo e processamento de quadros.
 

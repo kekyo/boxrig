@@ -1,6 +1,6 @@
 # ضبط لون الخلفية والصورة والشفافية
 
-[English](../en/background.md) · [日本語](../ja/background.md)
+[English](../en/background.md) · العربية · [Español](../es/background.md) · [Français](../fr/background.md) · [हिन्दी](../hi/background.md) · [日本語](../ja/background.md) · [한국어](../ko/background.md) · [Português](../pt/background.md) · [Русский](../ru/background.md) · [简体中文](../zh-CN/background.md)
 
 في واجهة boxrig UI، يمكن وضع ألوان أو صور خلف الطرفية، وفي البيئات المدعومة يمكن جعل سطح المكتب شفافًا. على سبيل المثال، يمكن إنشاء عرض يترك النصوص غير شفافة بينما يجعل الخلفية فقط شبه شفافة. كما توجد إعدادات لطلب تأثير الزجاج المصقول من نظام التشغيل.
 

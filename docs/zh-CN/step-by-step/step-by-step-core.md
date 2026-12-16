@@ -1,6 +1,6 @@
 # 实现简易终端应用程序 (core)
 
-[English](../../en/step-by-step/step-by-step-core.md) · [日本語](../../ja/step-by-step/step-by-step-core.md)
+[English](../../en/step-by-step/step-by-step-core.md) · [العربية](../../ar/step-by-step/step-by-step-core.md) · [Español](../../es/step-by-step/step-by-step-core.md) · [Français](../../fr/step-by-step/step-by-step-core.md) · [हिन्दी](../../hi/step-by-step/step-by-step-core.md) · [日本語](../../ja/step-by-step/step-by-step-core.md) · [한국어](../../ko/step-by-step/step-by-step-core.md) · [Português](../../pt/step-by-step/step-by-step-core.md) · [Русский](../../ru/step-by-step/step-by-step-core.md) · 简体中文
 
 boxrig core 库负责对字节串进行解析和解释，这是实现终端应用程序时所必需的。boxrig 还有一个更上层的库，即 boxrig UI。下面简要说明二者的区别
 

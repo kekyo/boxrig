@@ -1,6 +1,6 @@
 # GTK 3／4へ組み込む
 
-[English](../../en/platforms/gtk.md)
+[English](../../en/platforms/gtk.md) · [العربية](../../ar/platforms/gtk.md) · [Español](../../es/platforms/gtk.md) · [Français](../../fr/platforms/gtk.md) · [हिन्दी](../../hi/platforms/gtk.md) · 日本語 · [한국어](../../ko/platforms/gtk.md) · [Português](../../pt/platforms/gtk.md) · [Русский](../../ru/platforms/gtk.md) · [简体中文](../../zh-CN/platforms/gtk.md)
 
 boxrig UIのGTK版を使うと、GTKアプリケーションへ端末ウィジェットを配置できます。
 端末の文字や画像を描画し、選択、コピー、IME入力をGTKの画面に組み込めます。

@@ -1,6 +1,6 @@
 # Настройка функций и размера boxrig core
 
-[English](../en/core-features.md) · [日本語](../ja/core-features.md)
+[English](../en/core-features.md) · [العربية](../ar/core-features.md) · [Español](../es/core-features.md) · [Français](../fr/core-features.md) · [हिन्दी](../hi/core-features.md) · [日本語](../ja/core-features.md) · [한국어](../ko/core-features.md) · [Português](../pt/core-features.md) · Русский · [简体中文](../zh-CN/core-features.md)
 
 В boxrig core можно выбирать функции, используемые приложением, на этапе компиляции. Например, для настольного терминала можно использовать отображение Unicode и альтернативный экран, при этом исключив только обработку изображений, и распространять приложение. При выборе настроек сравните как размер кода и констант, входящих в исполняемый файл, так и объём памяти, выделяемый для каждого терминала.
 

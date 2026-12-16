@@ -1,6 +1,6 @@
 # Выбор режима отрисовки
 
-[English](../en/renderers.md) · [日本語](../ja/renderers.md)
+[English](../en/renderers.md) · [العربية](../ar/renderers.md) · [Español](../es/renderers.md) · [Français](../fr/renderers.md) · [हिन्दी](../hi/renderers.md) · [日本語](../ja/renderers.md) · [한국어](../ko/renderers.md) · [Português](../pt/renderers.md) · Русский · [简体中文](../zh-CN/renderers.md)
 
 boxrig UI можно использовать как в конфигурации отображения терминала в существующем окне, так и в конфигурации отрисовки терминала в цель отрисовки GPU приложения. Для размещения в окне выбирается компонент, соответствующий среде, а для вывода в FBO или texture приложения — рендерер. boxrig core, хранящий символы и атрибуты терминала, общий для обеих конфигураций.
 

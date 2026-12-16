@@ -1,6 +1,6 @@
 # GTK 3/4에 통합하기
 
-[English](../../en/platforms/gtk.md) · [日本語](../../ja/platforms/gtk.md)
+[English](../../en/platforms/gtk.md) · [العربية](../../ar/platforms/gtk.md) · [Español](../../es/platforms/gtk.md) · [Français](../../fr/platforms/gtk.md) · [हिन्दी](../../hi/platforms/gtk.md) · [日本語](../../ja/platforms/gtk.md) · 한국어 · [Português](../../pt/platforms/gtk.md) · [Русский](../../ru/platforms/gtk.md) · [简体中文](../../zh-CN/platforms/gtk.md)
 
 boxrig UI의 GTK 버전을 사용하면 GTK 애플리케이션에 터미널 위젯을 배치할 수 있습니다. 터미널의 문자와 이미지를 렌더링하고, 선택, 복사, IME 입력을 GTK 화면에 통합할 수 있습니다. 터미널의 내용은 boxrig core가 관리하며, GTK가 위젯 배치와 네이티브 입력을 처리합니다. 애플리케이션은 통신, 모델 동기화, 프레임 처리를 연결합니다.
 

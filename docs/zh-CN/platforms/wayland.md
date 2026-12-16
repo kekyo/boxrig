@@ -1,6 +1,6 @@
 # 集成到原生 Wayland
 
-[English](../../en/platforms/wayland.md) · [日本語](../../ja/platforms/wayland.md)
+[English](../../en/platforms/wayland.md) · [العربية](../../ar/platforms/wayland.md) · [Español](../../es/platforms/wayland.md) · [Français](../../fr/platforms/wayland.md) · [हिन्दी](../../hi/platforms/wayland.md) · [日本語](../../ja/platforms/wayland.md) · [한국어](../../ko/platforms/wayland.md) · [Português](../../pt/platforms/wayland.md) · [Русский](../../ru/platforms/wayland.md) · 简体中文
 
 使用 boxrig UI 的原生 Wayland 版本时，可以将终端作为应用程序所拥有的 surface 的子级进行显示。这是一种将 Wayland 下的渲染与输入接收相结合的配置，由负责管理终端内容的 boxrig core 来实现。适用于希望不通过 GTK 而构建 Wayland 事件循环的情况。display、专用事件队列、父 surface 以及顶层配置均由应用程序管理。
 

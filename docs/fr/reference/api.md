@@ -1,6 +1,6 @@
 # Index de l'API publique
 
-[English](../../en/reference/api.md) · [日本語](../../ja/reference/api.md)
+[English](../../en/reference/api.md) · [العربية](../../ar/reference/api.md) · [Español](../../es/reference/api.md) · Français · [हिन्दी](../../hi/reference/api.md) · [日本語](../../ja/reference/api.md) · [한국어](../../ko/reference/api.md) · [Português](../../pt/reference/api.md) · [Русский](../../ru/reference/api.md) · [简体中文](../../zh-CN/reference/api.md)
 
 Vous pouvez rechercher les en-têtes publics en fonction des opérations que vous souhaitez effectuer, telles que l'interprétation de la sortie du terminal, la recherche de chaînes de caractères ou l'intégration dans une fenêtre. Pour les traitements ne faisant pas appel à l'écran ou pour un rendu personnalisé, utilisez boxrig core. Pour le rendu et la réception des entrées spécifiques à chaque environnement, utilisez boxrig UI. L'API publique est en C99 et peut également être appelée depuis C++.
 

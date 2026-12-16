@@ -1,6 +1,6 @@
 # टर्मिनल के भीतर छवि प्रदर्शन
 
-[English](../../en/reference/graphics.md) · [日本語](../../ja/reference/graphics.md)
+[English](../../en/reference/graphics.md) · [العربية](../../ar/reference/graphics.md) · [Español](../../es/reference/graphics.md) · [Français](../../fr/reference/graphics.md) · हिन्दी · [日本語](../../ja/reference/graphics.md) · [한국어](../../ko/reference/graphics.md) · [Português](../../pt/reference/graphics.md) · [Русский](../../ru/reference/graphics.md) · [简体中文](../../zh-CN/reference/graphics.md)
 
 Kitty graphics का उपयोग करने पर, आप अक्षरों वाली उसी टर्मिनल स्क्रीन पर स्थिर छवियाँ या एनीमेशन प्रदर्शित कर सकते हैं।boxrig core छवि डेटा और विन्यास की व्याख्या करता है, और boxrig UI उन्हें अक्षरों के ऊपर रेंडर करता है।नीचे `boxrig_term` में `boxrig_emitter` का `kitty-image-static` प्रदर्शित करने का एक उदाहरण दिया गया है।
 

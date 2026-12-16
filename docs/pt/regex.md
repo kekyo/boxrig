@@ -1,6 +1,6 @@
 # Comparação de expressão regular com uma string arbitrária
 
-[English](../en/regex.md) · [日本語](../ja/regex.md)
+[English](../en/regex.md) · [العربية](../ar/regex.md) · [Español](../es/regex.md) · [Français](../fr/regex.md) · [हिन्दी](../hi/regex.md) · [日本語](../ja/regex.md) · [한국어](../ko/regex.md) · Português · [Русский](../ru/regex.md) · [简体中文](../zh-CN/regex.md)
 
 `boxrig/regex.h` é uma API para comparar strings UTF-8 sem gerar um terminal ou uma GUI. É utilizada vinculando-se a `libboxrig.a` ou à biblioteca compartilhada `libboxrig.so`. É possível realizar a comparação com a mesma gramática e regras de correspondência do reconhecedor de strings na tela.
 

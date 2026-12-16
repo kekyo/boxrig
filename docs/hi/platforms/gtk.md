@@ -1,6 +1,6 @@
 # GTK 3/4 में एकीकृत करें
 
-[English](../../en/platforms/gtk.md) · [日本語](../../ja/platforms/gtk.md)
+[English](../../en/platforms/gtk.md) · [العربية](../../ar/platforms/gtk.md) · [Español](../../es/platforms/gtk.md) · [Français](../../fr/platforms/gtk.md) · हिन्दी · [日本語](../../ja/platforms/gtk.md) · [한국어](../../ko/platforms/gtk.md) · [Português](../../pt/platforms/gtk.md) · [Русский](../../ru/platforms/gtk.md) · [简体中文](../../zh-CN/platforms/gtk.md)
 
 boxrig UI के GTK संस्करण का उपयोग करने पर, आप GTK एप्लिकेशन में टर्मिनल विजेट रख सकते हैं। आप टर्मिनल के अक्षरों और छवियों की रेंडरिंग कर सकते हैं, तथा चयन, कॉपी और IME इनपुट को GTK स्क्रीन में एकीकृत कर सकते हैं। टर्मिनल की सामग्री का प्रबंधन boxrig core करता है, जबकि GTK विजेट के लेआउट और नेटिव इनपुट को संभालता है। एप्लिकेशन संचार, मॉडल सिंक्रोनाइज़ेशन और फ़्रेम प्रोसेसिंग को जोड़ता है।
 

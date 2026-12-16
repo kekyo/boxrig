@@ -1,6 +1,6 @@
 # 处理从终端到主机的请求
 
-[English](../en/host-integration.md) · [日本語](../ja/host-integration.md)
+[English](../en/host-integration.md) · [العربية](../ar/host-integration.md) · [Español](../es/host-integration.md) · [Français](../fr/host-integration.md) · [हिन्दी](../hi/host-integration.md) · [日本語](../ja/host-integration.md) · [한국어](../ko/host-integration.md) · [Português](../pt/host-integration.md) · [Русский](../ru/host-integration.md) · 简体中文
 
 根据在终端内运行的程序所发送的控制序列，可以更改窗口标题，或使用剪贴板与桌面通知。解析请求的是 boxrig core，实际操作操作系统的是嵌入了终端的应用程序。与渲染和接收输入一样，允许哪些操作以及如何连接到操作系统，都可以由应用程序来选择。
 

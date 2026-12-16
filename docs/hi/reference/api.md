@@ -1,6 +1,6 @@
 # पब्लिक API की अनुक्रमणिका
 
-[English](../../en/reference/api.md) · [日本語](../../ja/reference/api.md)
+[English](../../en/reference/api.md) · [العربية](../../ar/reference/api.md) · [Español](../../es/reference/api.md) · [Français](../../fr/reference/api.md) · हिन्दी · [日本語](../../ja/reference/api.md) · [한국어](../../ko/reference/api.md) · [Português](../../pt/reference/api.md) · [Русский](../../ru/reference/api.md) · [简体中文](../../zh-CN/reference/api.md)
 
 टर्मिनल आउटपुट की व्याख्या, स्ट्रिंग की खोज, विंडो में एम्बेड करना आदि—आप जो ऑपरेशन करना चाहते हैं, उसके आधार पर पब्लिक हेडर खोज सकते हैं। स्क्रीन का उपयोग न करने वाली प्रक्रियाओं और अनोखी रेंडरिंग के लिए boxrig core का उपयोग करें, तथा पर्यावरण-विशिष्ट रेंडरिंग और इनपुट स्वीकार करने के लिए boxrig UI का उपयोग करें। पब्लिक API C99 में है, और इसे C++ से भी कॉल किया जा सकता है।
 

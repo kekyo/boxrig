@@ -1,6 +1,6 @@
 # Распространение приложений с использованием SDK
 
-[English](../../en/reference/distribution.md) · [日本語](../../ja/reference/distribution.md)
+[English](../../en/reference/distribution.md) · [العربية](../../ar/reference/distribution.md) · [Español](../../es/reference/distribution.md) · [Français](../../fr/reference/distribution.md) · [हिन्दी](../../hi/reference/distribution.md) · [日本語](../../ja/reference/distribution.md) · [한국어](../../ko/reference/distribution.md) · [Português](../../pt/reference/distribution.md) · Русский · [简体中文](../../zh-CN/reference/distribution.md)
 
 Дистрибутив приложения с встроенным boxrig меняется в зависимости от того, используется ли только core, или добавляются UI и PTY. На этой странице после показа доступных в настоящее время SDK описываются зависимости при ссылке и при выполнении, включаемые компоненты для разных ОС и лицензия. Инструкцию по созданию SDK см. в разделе [Сборка и установка](../building.md), а пример первого использования — в [README для SDK](../../../README_pack.md).
 

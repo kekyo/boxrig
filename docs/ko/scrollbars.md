@@ -1,6 +1,6 @@
 # 스크롤 위치와 바 처리
 
-[English](../en/scrollbars.md) · [日本語](../ja/scrollbars.md)
+[English](../en/scrollbars.md) · [العربية](../ar/scrollbars.md) · [Español](../es/scrollbars.md) · [Français](../fr/scrollbars.md) · [हिन्दी](../hi/scrollbars.md) · [日本語](../ja/scrollbars.md) · 한국어 · [Português](../pt/scrollbars.md) · [Русский](../ru/scrollbars.md) · [简体中文](../zh-CN/scrollbars.md)
 
 boxrig UI에서는 과거의 출력을 스크롤하여 읽고, 현재의 출력 위치로 돌아갈 수 있습니다. 컴포넌트에 부속된 표준 바를 사용하는 방법과, 애플리케이션의 바를 연결하는 방법이 있습니다. 스크롤 기록의 범위와 현재 위치는 boxrig core가 관리하며, UI에서 가져오거나 변경할 수 있습니다.
 

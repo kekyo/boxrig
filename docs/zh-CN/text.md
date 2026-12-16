@@ -1,6 +1,6 @@
 # 获取、选择和搜索终端的字符串
 
-[English](../en/text.md) · [日本語](../ja/text.md)
+[English](../en/text.md) · [العربية](../ar/text.md) · [Español](../es/text.md) · [Français](../fr/text.md) · [हिन्दी](../hi/text.md) · [日本語](../ja/text.md) · [한국어](../ko/text.md) · [Português](../pt/text.md) · [Русский](../ru/text.md) · 简体中文
 
 可以将终端的显示内容保存到文件中，也可以搜索字符串，或检测特定输出是否出现。这些处理仅使用 boxrig core 即可，无需打开屏幕。使用 boxrig UI 时，还可以结合鼠标选择、搜索结果高亮以及识别结果装饰。
 

@@ -1,6 +1,6 @@
 # Séquence de contrôle et protocole d'entrée
 
-[English](../../en/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md)
+[English](../../en/reference/terminal-sequences.md) · [العربية](../../ar/reference/terminal-sequences.md) · [Español](../../es/reference/terminal-sequences.md) · Français · [हिन्दी](../../hi/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md) · [한국어](../../ko/reference/terminal-sequences.md) · [Português](../../pt/reference/terminal-sequences.md) · [Русский](../../ru/reference/terminal-sequences.md) · [简体中文](../../zh-CN/reference/terminal-sequences.md)
 
 Des opérations telles que rendre les caractères rouges, déplacer le curseur ou changer d'écran peuvent être spécifiées au moyen de séquences de contrôle envoyées au terminal. Le tableau suivant indique les séquences de contrôle interprétées par le core par défaut, ainsi que les séquences d'octets renvoyées en fonction des entrées ou des requêtes. Si `BOXRIG_FEATURE_EXTENDED_VT=0` est sélectionné, vous pouvez utiliser les séquences de contrôle destinées à l'affichage des journaux. [Séquences de contrôle utilisables dans les journaux](../core-features.md#séquence-de-contrôle-utilisable-dans-les-journaux)
 

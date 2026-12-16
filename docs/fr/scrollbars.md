@@ -1,6 +1,6 @@
 # Gestion de la position de défilement et des barres
 
-[English](../en/scrollbars.md) · [日本語](../ja/scrollbars.md)
+[English](../en/scrollbars.md) · [العربية](../ar/scrollbars.md) · [Español](../es/scrollbars.md) · Français · [हिन्दी](../hi/scrollbars.md) · [日本語](../ja/scrollbars.md) · [한국어](../ko/scrollbars.md) · [Português](../pt/scrollbars.md) · [Русский](../ru/scrollbars.md) · [简体中文](../zh-CN/scrollbars.md)
 
 Dans boxrig UI, vous pouvez faire défiler les sorties précédentes et revenir à la position actuelle. Utilisez la barre de défilement du composant ou raccordez celle de votre application. boxrig core gère les limites de l’historique et la position courante. Vous pouvez les consulter et modifier la position depuis l’interface.
 

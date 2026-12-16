@@ -1,6 +1,6 @@
 # Obtener, seleccionar y buscar cadenas del terminal
 
-[English](../en/text.md) · [日本語](../ja/text.md)
+[English](../en/text.md) · [العربية](../ar/text.md) · Español · [Français](../fr/text.md) · [हिन्दी](../hi/text.md) · [日本語](../ja/text.md) · [한국어](../ko/text.md) · [Português](../pt/text.md) · [Русский](../ru/text.md) · [简体中文](../zh-CN/text.md)
 
 Puede guardar el contenido de la visualización del terminal en un archivo, buscar cadenas o detectar la aparición de una salida específica. Estos procesos pueden utilizarse incluso con solo boxrig core, sin necesidad de abrir una pantalla. Al usar boxrig UI, también se pueden combinar la selección con el ratón, el resaltado de los resultados de búsqueda y el formato de los resultados de reconocimiento.
 

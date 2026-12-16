@@ -9,7 +9,7 @@
 
 ---
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · العربية · [Español](./README_es.md) · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 > تُرجمت هذه الوثائق آليًا عن [الأصل الياباني](./README_ja.md) وقد تحتوي على أخطاء. نرحّب بطلبات السحب لتصحيحها.
 

@@ -1,6 +1,6 @@
 # 实现简易终端应用程序 (UI)
 
-[English](../../en/step-by-step/step-by-step-ui.md) · [日本語](../../ja/step-by-step/step-by-step-ui.md)
+[English](../../en/step-by-step/step-by-step-ui.md) · [العربية](../../ar/step-by-step/step-by-step-ui.md) · [Español](../../es/step-by-step/step-by-step-ui.md) · [Français](../../fr/step-by-step/step-by-step-ui.md) · [हिन्दी](../../hi/step-by-step/step-by-step-ui.md) · [日本語](../../ja/step-by-step/step-by-step-ui.md) · [한국어](../../ko/step-by-step/step-by-step-ui.md) · [Português](../../pt/step-by-step/step-by-step-ui.md) · [Русский](../../ru/step-by-step/step-by-step-ui.md) · 简体中文
 
 使用 boxrig UI 库，只需添加少量代码，即可实现终端应用程序。boxrig 还拥有作为执行更低层级数据处理的库的 boxrig core。以下简要说明二者之间的区别
 

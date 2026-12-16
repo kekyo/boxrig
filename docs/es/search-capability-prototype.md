@@ -1,6 +1,6 @@
 # Evaluación preliminar de la conversión por búsqueda
 
-[English](../en/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md)
+[English](../en/search-capability-prototype.md) · [العربية](../ar/search-capability-prototype.md) · Español · [Français](../fr/search-capability-prototype.md) · [हिन्दी](../hi/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md) · [한국어](../ko/search-capability-prototype.md) · [Português](../pt/search-capability-prototype.md) · [Русский](../ru/search-capability-prototype.md) · [简体中文](../zh-CN/search-capability-prototype.md)
 
 Esta página presenta los resultados de la evaluación de un prototipo de búsqueda con conversión entre mayúsculas y minúsculas y normalización Unicode. Primero explica qué funciones se adoptaron. A continuación detalla las conversiones, la correspondencia con las posiciones originales, el volumen de procesamiento y las expresiones regulares. Para usar las API actuales de búsqueda y reconocimiento, consulta la [guía de texto](./text.md).
 

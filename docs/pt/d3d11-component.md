@@ -1,6 +1,6 @@
 # Usar janela filho do Direct3D 11
 
-[English](../en/d3d11-component.md) · [日本語](../ja/d3d11-component.md)
+[English](../en/d3d11-component.md) · [العربية](../ar/d3d11-component.md) · [Español](../es/d3d11-component.md) · [Français](../fr/d3d11-component.md) · [हिन्दी](../hi/d3d11-component.md) · [日本語](../ja/d3d11-component.md) · [한국어](../ko/d3d11-component.md) · Português · [Русский](../ru/d3d11-component.md) · [简体中文](../zh-CN/d3d11-component.md)
 
 Ao usar o componente Direct3D 11 da boxrig UI, é possível inserir um terminal renderizado por GPU dentro de uma janela Win32 existente. As APIs de terminal, modelo, entrada e posicionamento são comuns aos componentes Win32 padrão. O aplicativo fornece a janela pai, e o componente gerencia o aguardo da conclusão do dispositivo, da swapchain e da exibição.
 

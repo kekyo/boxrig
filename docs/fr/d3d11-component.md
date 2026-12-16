@@ -1,6 +1,6 @@
 # Utiliser une sous-fenêtre Direct3D 11
 
-[English](../en/d3d11-component.md) · [日本語](../ja/d3d11-component.md)
+[English](../en/d3d11-component.md) · [العربية](../ar/d3d11-component.md) · [Español](../es/d3d11-component.md) · Français · [हिन्दी](../hi/d3d11-component.md) · [日本語](../ja/d3d11-component.md) · [한국어](../ko/d3d11-component.md) · [Português](../pt/d3d11-component.md) · [Русский](../ru/d3d11-component.md) · [简体中文](../zh-CN/d3d11-component.md)
 
 L'utilisation du composant Direct3D 11 de boxrig UI permet de placer un terminal dessiné par GPU à l'intérieur d'une fenêtre Win32 existante. Les API de terminal, de modèle, d'entrée et d'agencement sont communes aux composants Win32 standard. L'application fournit la fenêtre parente, et le composant gère l'attente de la finalisation du dispositif, de la swapchain et de l'affichage.
 

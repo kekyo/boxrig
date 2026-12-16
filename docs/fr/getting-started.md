@@ -1,6 +1,6 @@
 # Premiers pas
 
-[English](../en/getting-started.md) · [日本語](../ja/getting-started.md)
+[English](../en/getting-started.md) · [العربية](../ar/getting-started.md) · [Español](../es/getting-started.md) · Français · [हिन्दी](../hi/getting-started.md) · [日本語](../ja/getting-started.md) · [한국어](../ko/getting-started.md) · [Português](../pt/getting-started.md) · [Русский](../ru/getting-started.md) · [简体中文](../zh-CN/getting-started.md)
 
 Lorsque vous affichez un terminal sur l'écran d'un microcontrôleur avec Arduino ou ESP-IDF, veuillez commencer par les [instructions d'installation pour LovyanGFX](./platforms/lovyangfx.md).
 

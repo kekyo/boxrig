@@ -1,6 +1,6 @@
 # 输出控制序列以进行确认
 
-[English](../en/boxrig_emitter.md) · [日本語](../ja/boxrig_emitter.md)
+[English](../en/boxrig_emitter.md) · [العربية](../ar/boxrig_emitter.md) · [Español](../es/boxrig_emitter.md) · [Français](../fr/boxrig_emitter.md) · [हिन्दी](../hi/boxrig_emitter.md) · [日本語](../ja/boxrig_emitter.md) · [한국어](../ko/boxrig_emitter.md) · [Português](../pt/boxrig_emitter.md) · [Русский](../ru/boxrig_emitter.md) · 简体中文
 
 使用 `boxrig_emitter` 可以逐个测试颜色、光标、图像、按键输入等，并确认终端的显示和响应。这是一个用于输出确认用字符、控制序列和查询的 CLI 工具，也可以在 boxrig 以外的终端上运行。如果想了解显示结果，请从本页的简短执行示例开始。如果要查询所发送字节序列的解释及支持范围，请继续阅读末尾的规格指南。
 

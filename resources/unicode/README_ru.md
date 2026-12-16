@@ -1,6 +1,6 @@
 # Данные о границах слов в Unicode
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Português](./README_pt.md) · Русский · [简体中文](./README_zh-CN.md)
 
 `18.0.0/` содержит фиксированные данные для реализации и проверки [стандартных границ слов по UAX #29](https://www.unicode.org/reports/tr29/tr29-49.html). Используется тот же Unicode 18.0.0, что и utf8proc, применяемый в core.
 

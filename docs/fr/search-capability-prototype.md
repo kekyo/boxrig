@@ -1,6 +1,6 @@
 # Évaluation préliminaire de la conversion de recherche
 
-[English](../en/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md)
+[English](../en/search-capability-prototype.md) · [العربية](../ar/search-capability-prototype.md) · [Español](../es/search-capability-prototype.md) · Français · [हिन्दी](../hi/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md) · [한국어](../ko/search-capability-prototype.md) · [Português](../pt/search-capability-prototype.md) · [Русский](../ru/search-capability-prototype.md) · [简体中文](../zh-CN/search-capability-prototype.md)
 
 Cette page présente les résultats de l’évaluation du prototype qui ajoute la conversion de casse et la normalisation Unicode à la recherche de texte. Nous exposons d’abord la décision concernant son adoption. Nous en détaillons ensuite les motifs en examinant successivement les conversions, la correspondance avec les positions du texte d’origine, le débit et les expressions régulières. Pour les API de recherche et de reconnaissance disponibles, consultez le [guide du traitement de texte](./text.md).
 

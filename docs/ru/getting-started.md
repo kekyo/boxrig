@@ -1,6 +1,6 @@
 # Начало работы
 
-[English](../en/getting-started.md) · [日本語](../ja/getting-started.md)
+[English](../en/getting-started.md) · [العربية](../ar/getting-started.md) · [Español](../es/getting-started.md) · [Français](../fr/getting-started.md) · [हिन्दी](../hi/getting-started.md) · [日本語](../ja/getting-started.md) · [한국어](../ko/getting-started.md) · [Português](../pt/getting-started.md) · Русский · [简体中文](../zh-CN/getting-started.md)
 
 Если вы хотите отобразить терминал на экране микроконтроллера с помощью Arduino или ESP-IDF, начните с [инструкции по настройке для LovyanGFX](./platforms/lovyangfx.md).
 

@@ -1,6 +1,6 @@
 # 开发时验证
 
-[English](../../en/development/testing.md) · [日本語](../../ja/development/testing.md)
+[English](../../en/development/testing.md) · [العربية](../../ar/development/testing.md) · [Español](../../es/development/testing.md) · [Français](../../fr/development/testing.md) · [हिन्दी](../../hi/development/testing.md) · [日本語](../../ja/development/testing.md) · [한국어](../../ko/development/testing.md) · [Português](../../pt/development/testing.md) · [Русский](../../ru/development/testing.md) · 简体中文
 
 面向修改了 boxrig 代码或公开示例的人员，说明如何确认解析结果、屏幕显示、输入以及从 SDK 进行使用的步骤。将在各自的测试中验证 core 的功能、UI 的显示与操作，以及与终端实现示例的连接。关于使用该库的应用程序的引入，请参阅[构建指南](../building.md)。
 

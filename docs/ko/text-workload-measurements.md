@@ -1,6 +1,6 @@
 # 문자 처리의 처리량과 보유량
 
-[English](../en/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md)
+[English](../en/text-workload-measurements.md) · [العربية](../ar/text-workload-measurements.md) · [Español](../es/text-workload-measurements.md) · [Français](../fr/text-workload-measurements.md) · [हिन्दी](../hi/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md) · 한국어 · [Português](../pt/text-workload-measurements.md) · [Русский](../ru/text-workload-measurements.md) · [简体中文](../zh-CN/text-workload-measurements.md)
 
 검색, 출현 모니터링, 정규 표현식 인식, 복사·붙여넣기에서 사용되는 처리량과 메모리량을 조사하는 방법을 설명합니다. 측정 드라이버는 긴 스크롤 기록이나 다수의 일치를 포함하는 입력을 생성하고, 방문한 셀 및 바이트, 확보량, 알림 큐의 최대 항목 수를 출력합니다. API 사용법과 짧은 코드 예제는 [문자열 가이드](./text.md)를 참조하십시오.
 

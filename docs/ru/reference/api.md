@@ -1,6 +1,6 @@
 # Индекс публичного API
 
-[English](../../en/reference/api.md) · [日本語](../../ja/reference/api.md)
+[English](../../en/reference/api.md) · [العربية](../../ar/reference/api.md) · [Español](../../es/reference/api.md) · [Français](../../fr/reference/api.md) · [हिन्दी](../../hi/reference/api.md) · [日本語](../../ja/reference/api.md) · [한국어](../../ko/reference/api.md) · [Português](../../pt/reference/api.md) · Русский · [简体中文](../../zh-CN/reference/api.md)
 
 Вы можете найти публичные заголовки на основе операций, которые хотите выполнить, таких как интерпретация вывода терминала, поиск строки, встраивание в окно и т. д. Для обработки без использования экрана и собственной отрисовки используйте boxrig core, а для отрисовки и приёма ввода, специфичных для среды, — boxrig UI. Публичный API написан на C99 и может вызываться также из C++.
 

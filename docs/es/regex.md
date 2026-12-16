@@ -1,6 +1,6 @@
 # Coincidencia de expresiones regulares con una cadena arbitraria
 
-[English](../en/regex.md) · [日本語](../ja/regex.md)
+[English](../en/regex.md) · [العربية](../ar/regex.md) · Español · [Français](../fr/regex.md) · [हिन्दी](../hi/regex.md) · [日本語](../ja/regex.md) · [한국어](../ko/regex.md) · [Português](../pt/regex.md) · [Русский](../ru/regex.md) · [简体中文](../zh-CN/regex.md)
 
 `boxrig/regex.h` es una API para realizar coincidencias en cadenas UTF-8 sin generar un terminal ni una GUI. Se utiliza vinculando `libboxrig.a` o la biblioteca compartida `libboxrig.so`. Permite realizar coincidencias con la misma gramática y reglas de coincidencia que el reconocedor de cadenas de la pantalla.
 

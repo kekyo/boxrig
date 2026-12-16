@@ -1,6 +1,6 @@
 # Conectar entrada e IME
 
-[English](../en/input-ime.md) · [日本語](../ja/input-ime.md)
+[English](../en/input-ime.md) · [العربية](../ar/input-ime.md) · [Español](../es/input-ime.md) · [Français](../fr/input-ime.md) · [हिन्दी](../hi/input-ime.md) · [日本語](../ja/input-ime.md) · [한국어](../ko/input-ime.md) · Português · [Русский](../ru/input-ime.md) · [简体中文](../zh-CN/input-ime.md)
 
 Ao usar os componentes padrão da boxrig UI, é possível operar o terminal com teclado e mouse e exibir texto em composição e sugestões do IME. O recebimento de entrada do SO é responsabilidade dos componentes, e o boxrig core converte a entrada em uma sequência de bytes compatível com o modo do terminal. O aplicativo passa essa sequência de bytes ao destinatário da comunicação, por exemplo, em uma sessão.
 

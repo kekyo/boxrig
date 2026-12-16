@@ -1,6 +1,6 @@
 # 设置字体与屏幕布局
 
-[English](../en/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md)
+[English](../en/fonts-and-layout.md) · [العربية](../ar/fonts-and-layout.md) · [Español](../es/fonts-and-layout.md) · [Français](../fr/fonts-and-layout.md) · [हिन्दी](../hi/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md) · [한국어](../ko/fonts-and-layout.md) · [Português](../pt/fonts-and-layout.md) · [Русский](../ru/fonts-and-layout.md) · 简体中文
 
 在 boxrig UI 中，可以更改终端所使用的字体和字号，也可以指定替代字体和彩色字体。由于放大文字会改变能容纳在同一窗口中的行数和列数，因此会获取实际的单元格尺寸并将其反映到布局中。文字内容和列宽由 boxrig core 保存，而字体的选择与屏幕上的布局则由 UI 负责。
 

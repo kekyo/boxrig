@@ -1,6 +1,6 @@
 # 检查内部设计
 
-[English](../../en/development/internals.md) · [日本語](../../ja/development/internals.md)
+[English](../../en/development/internals.md) · [العربية](../../ar/development/internals.md) · [Español](../../es/development/internals.md) · [Français](../../fr/development/internals.md) · [हिन्दी](../../hi/development/internals.md) · [日本語](../../ja/development/internals.md) · [한국어](../../ko/development/internals.md) · [Português](../../pt/development/internals.md) · [Русский](../../ru/development/internals.md) · 简体中文
 
 本文档是供修改 boxrig 的开发者用于查询被修改模块及其依赖项的资料。文中说明了保持 core 独立性的边界、终端状态与渲染资源的管理，以及按环境划分的实现连接点。关于所使用应用程序应当理解的职责与所有权，请参阅[基本概念](../architecture.md)，关于公开 API 请参阅[API索引](../reference/api.md)。
 

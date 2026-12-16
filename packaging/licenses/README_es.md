@@ -1,6 +1,6 @@
 # Licencias de boxrig y componentes de terceros
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · [العربية](./README_ar.md) · Español · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 El código de boxrig en sí está bajo la licencia MIT. El texto completo se encuentra en `LICENSE`. A las bibliotecas incorporadas y a los datos generados les son aplicables sus respectivas declaraciones de derechos de autor y condiciones de distribución. Por favor, mantén el texto completo y las indicaciones correspondientes en los resultados que redistribuyas. Este directorio recopila de forma conjunta las indicaciones que se utilizan en cada configuración del SDK para el mismo SO. Si solo se utilizan bibliotecas individuales, no es necesario emplear todos los componentes que aparecen en la tabla.
 

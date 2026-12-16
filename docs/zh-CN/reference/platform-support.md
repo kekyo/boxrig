@@ -1,6 +1,6 @@
 # 按环境划分的应对与验证范围
 
-[English](../../en/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md)
+[English](../../en/reference/platform-support.md) · [العربية](../../ar/reference/platform-support.md) · [Español](../../es/reference/platform-support.md) · [Français](../../fr/reference/platform-support.md) · [हिन्दी](../../hi/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md) · [한국어](../../ko/reference/platform-support.md) · [Português](../../pt/reference/platform-support.md) · [Русский](../../ru/reference/platform-support.md) · 简体中文
 
 仅使用 boxrig core 解析终端输出的配置、通过 boxrig UI 进行显示的配置、以及通过 PTY 运行 shell 的配置，各自都有不同的环境条件。在此表中，可根据所采用的配置查询所需的操作系统以及渲染与输入功能。功能的整体概览请参阅 [兼容性](../compatibility.md)，集成步骤请参阅 [按环境划分的指南](../index.md#集成到应用程序)。
 

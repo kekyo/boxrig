@@ -1,6 +1,6 @@
 # حالة التوافق
 
-[English](../en/compatibility.md) · [日本語](../ja/compatibility.md)
+[English](../en/compatibility.md) · العربية · [Español](../es/compatibility.md) · [Français](../fr/compatibility.md) · [हिन्दी](../hi/compatibility.md) · [日本語](../ja/compatibility.md) · [한국어](../ko/compatibility.md) · [Português](../pt/compatibility.md) · [Русский](../ru/compatibility.md) · [简体中文](../zh-CN/compatibility.md)
 
 هذه ملخصات حول [وظائف README](../../README_ar.md#الميزات)، وذلك للتحقق من نطاق الاستخدام والتكوين المطلوب. يتم تفسير تسلسل التحكم الخاص بالأحرف والصور باستخدام boxrig core، ويمكن دمج العرض والإدخال باستخدام boxrig UI. أولاً، راجع ملخص الوظائف، ثم انتقل إلى شروط البيئة التي ستستخدمها. تم تجميع تفاصيل تسلسل التحكم، والحد الأدنى من متطلبات نظام التشغيل، وبيئة الاختبار في مراجع نهاية النص.
 

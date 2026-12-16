@@ -1,6 +1,6 @@
 # 시작하기
 
-[English](../en/getting-started.md) · [日本語](../ja/getting-started.md)
+[English](../en/getting-started.md) · [العربية](../ar/getting-started.md) · [Español](../es/getting-started.md) · [Français](../fr/getting-started.md) · [हिन्दी](../hi/getting-started.md) · [日本語](../ja/getting-started.md) · 한국어 · [Português](../pt/getting-started.md) · [Русский](../ru/getting-started.md) · [简体中文](../zh-CN/getting-started.md)
 
 Arduino나 ESP-IDF에서 마이컴 화면에 터미널을 표시하는 경우, [LovyanGFX용 도입 절차](./platforms/lovyangfx.md)부터 시작하십시오.
 

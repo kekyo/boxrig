@@ -1,6 +1,6 @@
 # SDK를 사용한 애플리케이션의 배포
 
-[English](../../en/reference/distribution.md) · [日本語](../../ja/reference/distribution.md)
+[English](../../en/reference/distribution.md) · [العربية](../../ar/reference/distribution.md) · [Español](../../es/reference/distribution.md) · [Français](../../fr/reference/distribution.md) · [हिन्दी](../../hi/reference/distribution.md) · [日本語](../../ja/reference/distribution.md) · 한국어 · [Português](../../pt/reference/distribution.md) · [Русский](../../ru/reference/distribution.md) · [简体中文](../../zh-CN/reference/distribution.md)
 
 boxrig을 포함한 애플리케이션의 배포 패키지는 core만 사용하는지, UI나PTY를 추가하는지에 따라 달라집니다. 이 페이지에서는 현재 준비할 수 있는 SDK를 보인 후, 링크 시와 실행 시의 종속성, OS별 포함 항목, 라이선스를 설명합니다. SDK 생성 절차는 [빌드와 설치](../building.md), 첫 사용 예는 [SDK용 README](../../../README_pack.md)를 참조하십시오.
 

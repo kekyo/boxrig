@@ -1,6 +1,6 @@
 # 임의 문자열의 정규 표현식 일치
 
-[English](../en/regex.md) · [日本語](../ja/regex.md)
+[English](../en/regex.md) · [العربية](../ar/regex.md) · [Español](../es/regex.md) · [Français](../fr/regex.md) · [हिन्दी](../hi/regex.md) · [日本語](../ja/regex.md) · 한국어 · [Português](../pt/regex.md) · [Русский](../ru/regex.md) · [简体中文](../zh-CN/regex.md)
 
 `boxrig/regex.h`는 터미널이나 GUI를 생성하지 않고 UTF-8 문자열을 일치시키는 API입니다. `libboxrig.a` 또는 공유 라이브러리 `libboxrig.so`에 링크하여 사용합니다. 화면의 문자열 인식기와 동일한 문법 및 일치 규칙으로 일치시킬 수 있습니다.
 

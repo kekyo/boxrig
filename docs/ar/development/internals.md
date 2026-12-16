@@ -1,6 +1,6 @@
 # فحص التصميم الداخلي
 
-[English](../../en/development/internals.md) · [日本語](../../ja/development/internals.md)
+[English](../../en/development/internals.md) · العربية · [Español](../../es/development/internals.md) · [Français](../../fr/development/internals.md) · [हिन्दी](../../hi/development/internals.md) · [日本語](../../ja/development/internals.md) · [한국어](../../ko/development/internals.md) · [Português](../../pt/development/internals.md) · [Русский](../../ru/development/internals.md) · [简体中文](../../zh-CN/development/internals.md)
 
 هذه الوثيقة هي مرجع للمطورين الذين يعدلون boxrig، للتحقق من الوحدات المعدلة والاعتمادات الخاصة بها. وهي تشرح الحدود التي تحافظ على استقلالية core، وإدارة حالة الطرفية وموارد التصيير، ونقاط الربط لتنفيذات كل بيئة. أما الأدوار وحقوق الملكية التي ينبغي للتطبيقات المستخدمة أن تفهمها، فيُرجى الرجوع إلى [المفاهيم الأساسية](../architecture.md)، وإلى [فهرس API](../reference/api.md) بالنسبة لـ API العام.
 

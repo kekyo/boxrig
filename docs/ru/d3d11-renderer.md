@@ -1,6 +1,6 @@
 # Вывод в цель отрисовки Direct3D 11, принадлежащую приложению
 
-[English](../en/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md)
+[English](../en/d3d11-renderer.md) · [العربية](../ar/d3d11-renderer.md) · [Español](../es/d3d11-renderer.md) · [Français](../fr/d3d11-renderer.md) · [हिन्दी](../hi/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md) · [한국어](../ko/d3d11-renderer.md) · [Português](../pt/d3d11-renderer.md) · Русский · [简体中文](../zh-CN/d3d11-renderer.md)
 
 Отрисованные в boxrig UI символы и изображения можно отрисовывать в texture Direct3D 11, принадлежащую приложению. Это используется при комбинировании другой отрисовки с терминалом или при создании изображения терминала вне экрана. В [примере для всего](../../examples/win32/d3d11_renderer.c) отрисованные пиксели можно считать обратно и сохранить в `boxrig-d3d11.ppm`.
 

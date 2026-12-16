@@ -1,6 +1,6 @@
 # Основные понятия boxrig
 
-[English](../en/architecture.md) · [日本語](../ja/architecture.md)
+[English](../en/architecture.md) · [العربية](../ar/architecture.md) · [Español](../es/architecture.md) · [Français](../fr/architecture.md) · [हिन्दी](../hi/architecture.md) · [日本語](../ja/architecture.md) · [한국어](../ko/architecture.md) · [Português](../pt/architecture.md) · Русский · [简体中文](../zh-CN/architecture.md)
 
 Используя boxrig, можно создавать приложения, встраивающие терминал в существующий экран, а также программы, анализирующие вывод терминала без открытия экрана. В зависимости от назначения выбирайте boxrig core и boxrig UI, а при взаимодействии с оболочкой и т. п. подключайте канал связи. На этой странице описываются операции, которые можно поручить библиотеке, и те части, которые должно реализовать приложение.
 

@@ -1,6 +1,6 @@
 # 集成到 GTK 3/4
 
-[English](../../en/platforms/gtk.md) · [日本語](../../ja/platforms/gtk.md)
+[English](../../en/platforms/gtk.md) · [العربية](../../ar/platforms/gtk.md) · [Español](../../es/platforms/gtk.md) · [Français](../../fr/platforms/gtk.md) · [हिन्दी](../../hi/platforms/gtk.md) · [日本語](../../ja/platforms/gtk.md) · [한국어](../../ko/platforms/gtk.md) · [Português](../../pt/platforms/gtk.md) · [Русский](../../ru/platforms/gtk.md) · 简体中文
 
 使用 boxrig UI 的 GTK 版本，即可将终端小部件放置到 GTK 应用程序中。可以渲染终端的文字和图像，并将选择、复制、IME 输入集成到 GTK 界面中。终端内容由 boxrig core 管理，GTK 负责小部件布局与原生输入。应用程序负责连接通信、模型同步和帧处理。
 

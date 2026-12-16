@@ -1,6 +1,6 @@
 # 검색 변환의 시제품 평가
 
-[English](../en/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md)
+[English](../en/search-capability-prototype.md) · [العربية](../ar/search-capability-prototype.md) · [Español](../es/search-capability-prototype.md) · [Français](../fr/search-capability-prototype.md) · [हिन्दी](../hi/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md) · 한국어 · [Português](../pt/search-capability-prototype.md) · [Русский](../ru/search-capability-prototype.md) · [简体中文](../zh-CN/search-capability-prototype.md)
 
 문자열 검색에 대소문자 변환이나 Unicode 정규화를 추가하는 시제품에 대해, 평가 결과와 채택 여부를 기록하고 있습니다. 먼저 채택 여부를 표시하고, 그 다음 변환, 원래 문자 위치와의 대응, 처리량, 정규 표현식 순으로 근거를 설명합니다. 현재 이용 가능한 검색 및 인식 API는 [문자열 가이드](./text.md)를 참조하십시오.
 

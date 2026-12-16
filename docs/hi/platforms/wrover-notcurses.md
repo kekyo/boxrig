@@ -1,6 +1,6 @@
 # ESP-WROVER-KIT पर notcurses-demo प्रदर्शित करें
 
-[English](../../en/platforms/wrover-notcurses.md) · [日本語](../../ja/platforms/wrover-notcurses.md)
+[English](../../en/platforms/wrover-notcurses.md) · [العربية](../../ar/platforms/wrover-notcurses.md) · [Español](../../es/platforms/wrover-notcurses.md) · [Français](../../fr/platforms/wrover-notcurses.md) · हिन्दी · [日本語](../../ja/platforms/wrover-notcurses.md) · [한국어](../../ko/platforms/wrover-notcurses.md) · [Português](../../pt/platforms/wrover-notcurses.md) · [Русский](../../ru/platforms/wrover-notcurses.md) · [简体中文](../../zh-CN/platforms/wrover-notcurses.md)
 
 Linux पर [notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/doc/man/man1/notcurses-demo.1.md) चलाएँ, और इसे USB सीरियल या Wi-Fi के माध्यम से ESP-WROVER-KIT के LCD पर प्रदर्शित किया जा सकता है। PC का रिले प्रोग्राम एक सिम्युलेटेड टर्मिनल (PTY) पर डेमो शुरू करता है, और PTY से पढ़ी गई बाइट सीरीज़ को वैसे ही ESP32 को भेजता है। अक्षरों और नियंत्रण कमांडों की व्याख्या करके LCD पर रेंडरिंग करने वाला ESP32 पर मौजूद boxrig है। जब डेमो टर्मिनल की सुविधाओं या कर्सर की स्थिति के बारे में पूछता है, तो ESP32 का उत्तर सीधे PTY पर वापस आ जाता है।
 

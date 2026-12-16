@@ -1,6 +1,6 @@
 # 字符处理的处理量与保持量
 
-[English](../en/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md)
+[English](../en/text-workload-measurements.md) · [العربية](../ar/text-workload-measurements.md) · [Español](../es/text-workload-measurements.md) · [Français](../fr/text-workload-measurements.md) · [हिन्दी](../hi/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md) · [한국어](../ko/text-workload-measurements.md) · [Português](../pt/text-workload-measurements.md) · [Русский](../ru/text-workload-measurements.md) · 简体中文
 
 本文将说明如何查看搜索、出现监视、正则表达式识别以及复制/粘贴所使用的处理量和内存量。测量驱动会生成包含较长回滚历史或大量匹配的输入，并输出已访问的单元格和字节、已分配量以及通知队列的最大条目数。有关 API 的使用方法及简短代码示例，请参阅[字符串指南](./text.md)。
 

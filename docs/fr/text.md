@@ -1,6 +1,6 @@
 # Récupérer, sélectionner et rechercher des chaînes de caractères dans un terminal
 
-[English](../en/text.md) · [日本語](../ja/text.md)
+[English](../en/text.md) · [العربية](../ar/text.md) · [Español](../es/text.md) · Français · [हिन्दी](../hi/text.md) · [日本語](../ja/text.md) · [한국어](../ko/text.md) · [Português](../pt/text.md) · [Русский](../ru/text.md) · [简体中文](../zh-CN/text.md)
 
 Il est possible d'enregistrer le contenu affiché par le terminal dans un fichier, de rechercher une chaîne de caractères, ou de détecter l'apparition d'une sortie spécifique. Ces traitements peuvent être utilisés même avec uniquement boxrig core, sans qu'il soit nécessaire d'ouvrir un écran. Avec boxrig UI, il est également possible de combiner la sélection au moyen de la souris, la mise en surbrillance des résultats de recherche et la mise en forme des résultats de reconnaissance.
 

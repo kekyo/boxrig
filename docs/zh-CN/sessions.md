@@ -1,6 +1,6 @@
 # 连接终端与通信通道
 
-[English](../en/sessions.md) · [日本語](../ja/sessions.md)
+[English](../en/sessions.md) · [العربية](../ar/sessions.md) · [Español](../es/sessions.md) · [Français](../fr/sessions.md) · [हिन्दी](../hi/sessions.md) · [日本語](../ja/sessions.md) · [한국어](../ko/sessions.md) · [Português](../pt/sessions.md) · [Русский](../ru/sessions.md) · 简体中文
 
 要显示 shell 输出并通过按键进行操作，需用通信通道将 shell 与终端连接起来。使用会话 API 可将从 PTY 或自定义通信通道接收到的数据传递给 boxrig core，并将按键输入和终端响应发送回对方。显示到屏幕时需结合 boxrig UI。若仅使用通信，则从应用程序中获取 core 的结果。
 

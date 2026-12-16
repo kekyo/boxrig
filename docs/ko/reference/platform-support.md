@@ -1,6 +1,6 @@
 # 환경별 대응 및 검증 범위
 
-[English](../../en/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md)
+[English](../../en/reference/platform-support.md) · [العربية](../../ar/reference/platform-support.md) · [Español](../../es/reference/platform-support.md) · [Français](../../fr/reference/platform-support.md) · [हिन्दी](../../hi/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md) · 한국어 · [Português](../../pt/reference/platform-support.md) · [Русский](../../ru/reference/platform-support.md) · [简体中文](../../zh-CN/reference/platform-support.md)
 
 boxrig core만으로 터미널 출력을 해석하는 구성, boxrig UI에서 표시하는 구성, PTY로 셸을 실행하는 구성에는 각각 다른 환경 조건이 있습니다. 이 표에서는 사용하는 구성에 따라 필요한 OS와 렌더링·입력 기능을 확인할 수 있습니다. 기능의 전체적인 개요는 [지원 현황](../compatibility.md), 포함 설정 절차는 [환경별 가이드](../index.md#애플리케이션과-통합하기)를 참조하십시오.
 

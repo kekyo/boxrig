@@ -1,6 +1,6 @@
 # 公开 API 索引
 
-[English](../../en/reference/api.md) · [日本語](../../ja/reference/api.md)
+[English](../../en/reference/api.md) · [العربية](../../ar/reference/api.md) · [Español](../../es/reference/api.md) · [Français](../../fr/reference/api.md) · [हिन्दी](../../hi/reference/api.md) · [日本語](../../ja/reference/api.md) · [한국어](../../ko/reference/api.md) · [Português](../../pt/reference/api.md) · [Русский](../../ru/reference/api.md) · 简体中文
 
 可根据您想要执行的操作，例如终端输出的解析、字符串搜索、嵌入到窗口中等，来查找公开头文件。对于不使用屏幕的处理以及自定义渲染，请使用 boxrig core。对于针对不同环境的渲染和输入接收，请使用 boxrig UI。公开 API 为 C99，也可从 C++ 调用。
 

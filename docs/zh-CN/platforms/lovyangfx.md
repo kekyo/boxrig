@@ -1,6 +1,6 @@
 # 在LovyanGFX的屏幕上显示boxrig的终端
 
-[English](../../en/platforms/lovyangfx.md) · [日本語](../../ja/platforms/lovyangfx.md)
+[English](../../en/platforms/lovyangfx.md) · [العربية](../../ar/platforms/lovyangfx.md) · [Español](../../es/platforms/lovyangfx.md) · [Français](../../fr/platforms/lovyangfx.md) · [हिन्दी](../../hi/platforms/lovyangfx.md) · [日本語](../../ja/platforms/lovyangfx.md) · [한국어](../../ko/platforms/lovyangfx.md) · [Português](../../pt/platforms/lovyangfx.md) · [Русский](../../ru/platforms/lovyangfx.md) · 简体中文
 
 boxrig UI 会在应用程序已初始化的 [LovyanGFX](https://github.com/lovyan03/LovyanGFX/tree/1.3.1) 屏幕上显示终端。Arduino 和 ESP-IDF 均可使用相同的渲染 API。显示日志时请选择 Compact 版。对于与应用进行双向通信的终端，请选择 VT 版。
 

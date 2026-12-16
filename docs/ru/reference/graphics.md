@@ -1,6 +1,6 @@
 # Отображение изображений в терминале
 
-[English](../../en/reference/graphics.md) · [日本語](../../ja/reference/graphics.md)
+[English](../../en/reference/graphics.md) · [العربية](../../ar/reference/graphics.md) · [Español](../../es/reference/graphics.md) · [Français](../../fr/reference/graphics.md) · [हिन्दी](../../hi/reference/graphics.md) · [日本語](../../ja/reference/graphics.md) · [한국어](../../ko/reference/graphics.md) · [Português](../../pt/reference/graphics.md) · Русский · [简体中文](../../zh-CN/reference/graphics.md)
 
 При использовании Kitty graphics можно отображать статические изображения и анимации на том же экране терминала, что и текст. boxrig core интерпретирует данные изображения и их расположение, а boxrig UI выполняет отрисовку поверх текста. Ниже приведён пример отображения `kitty-image-static` из `boxrig_emitter` в `boxrig_term`.
 

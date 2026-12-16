@@ -1,6 +1,6 @@
 # Exportar para o destino de renderização Direct3D 11 de propriedade do aplicativo
 
-[English](../en/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md)
+[English](../en/d3d11-renderer.md) · [العربية](../ar/d3d11-renderer.md) · [Español](../es/d3d11-renderer.md) · [Français](../fr/d3d11-renderer.md) · [हिन्दी](../hi/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md) · [한국어](../ko/d3d11-renderer.md) · Português · [Русский](../ru/d3d11-renderer.md) · [简体中文](../zh-CN/d3d11-renderer.md)
 
 É possível renderizar caracteres e imagens posicionados na boxrig UI em uma texture do Direct3D 11 de propriedade do aplicativo. Isso é usado quando se deseja combinar outra renderização com um terminal ou ao criar imagens do terminal fora da tela. No [exemplo completo](../../examples/win32/d3d11_renderer.c), é possível ler os pixels renderizados e salvá-los em `boxrig-d3d11.ppm`.
 

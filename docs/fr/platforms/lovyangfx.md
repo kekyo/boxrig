@@ -1,6 +1,6 @@
 # Afficher le terminal de boxrig sur l'écran de LovyanGFX
 
-[English](../../en/platforms/lovyangfx.md) · [日本語](../../ja/platforms/lovyangfx.md)
+[English](../../en/platforms/lovyangfx.md) · [العربية](../../ar/platforms/lovyangfx.md) · [Español](../../es/platforms/lovyangfx.md) · Français · [हिन्दी](../../hi/platforms/lovyangfx.md) · [日本語](../../ja/platforms/lovyangfx.md) · [한국어](../../ko/platforms/lovyangfx.md) · [Português](../../pt/platforms/lovyangfx.md) · [Русский](../../ru/platforms/lovyangfx.md) · [简体中文](../../zh-CN/platforms/lovyangfx.md)
 
 boxrig UI affiche le terminal sur l'écran de [LovyanGFX](https://github.com/lovyan03/LovyanGFX/tree/1.3.1) initialisé par l'application. La même API de rendu peut être utilisée avec Arduino et ESP-IDF. Pour l'affichage des journaux, choisissez la version Compacte. Pour un terminal communiquant en double sens avec l'application, choisissez la version VT.
 

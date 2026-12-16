@@ -1,6 +1,6 @@
 # 터미널의 문자열을 가져오기/선택하기/검색하기
 
-[English](../en/text.md) · [日本語](../ja/text.md)
+[English](../en/text.md) · [العربية](../ar/text.md) · [Español](../es/text.md) · [Français](../fr/text.md) · [हिन्दी](../hi/text.md) · [日本語](../ja/text.md) · 한국어 · [Português](../pt/text.md) · [Русский](../ru/text.md) · [简体中文](../zh-CN/text.md)
 
 터미널의 표시 내용을 파일로 저장하거나, 문자열을 검색하거나, 특정 출력이 나타난 것을 감지할 수 있습니다. 이러한 처리는 boxrig core만으로도 이용할 수 있으며, 화면을 열 필요는 없습니다. boxrig UI를 사용하면 마우스로 선택하는 것, 검색 결과를 강조하는 것, 인식 결과를 장식하는 것도 함께 조합할 수 있습니다.
 

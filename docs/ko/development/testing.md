@@ -1,6 +1,6 @@
 # 개발 시 검증하기
 
-[English](../../en/development/testing.md) · [日本語](../../ja/development/testing.md)
+[English](../../en/development/testing.md) · [العربية](../../ar/development/testing.md) · [Español](../../es/development/testing.md) · [Français](../../fr/development/testing.md) · [हिन्दी](../../hi/development/testing.md) · [日本語](../../ja/development/testing.md) · 한국어 · [Português](../../pt/development/testing.md) · [Русский](../../ru/development/testing.md) · [简体中文](../../zh-CN/development/testing.md)
 
 boxrig의 코드나 공개 예제를 수정한 사람을 대상으로, 분석 결과, 화면 표시, 입력, SDK에서의 이용을 확인하는 절차를 설명합니다. core의 기능, UI의 표시 및 조작, 터미널 구현 예제로의 연결을 각각의 테스트에서 확인합니다. 라이브러리를 이용하는 애플리케이션의 도입은 [빌드 가이드](../building.md)를 참조하십시오.
 

@@ -1,6 +1,6 @@
 # Managing scroll positions and scrollbars
 
-[日本語](../ja/scrollbars.md)
+English · [العربية](../ar/scrollbars.md) · [Español](../es/scrollbars.md) · [Français](../fr/scrollbars.md) · [हिन्दी](../hi/scrollbars.md) · [日本語](../ja/scrollbars.md) · [한국어](../ko/scrollbars.md) · [Português](../pt/scrollbars.md) · [Русский](../ru/scrollbars.md) · [简体中文](../zh-CN/scrollbars.md)
 
 boxrig UI lets users scroll through earlier output and return to the current output position.
 Use a component's built-in scrollbar or connect a scrollbar supplied by your application.

@@ -1,6 +1,6 @@
 # اختيار طريقة التصيير
 
-[English](../en/renderers.md) · [日本語](../ja/renderers.md)
+[English](../en/renderers.md) · العربية · [Español](../es/renderers.md) · [Français](../fr/renderers.md) · [हिन्दी](../hi/renderers.md) · [日本語](../ja/renderers.md) · [한국어](../ko/renderers.md) · [Português](../pt/renderers.md) · [Русский](../ru/renderers.md) · [简体中文](../zh-CN/renderers.md)
 
 يمكن استخدام boxrig UI في كل من التكوين الذي يعرض الطرفية داخل نافذة موجودة، والتكوين الذي يرسم الطرفية على هدف التصيير GPU الخاص بالتطبيق. لترتيب الطرفية داخل النافذة، تختار مكوّنًا خاصًا بكل بيئة، أما لإخراج البيانات إلى FBO أو texture التابع للتطبيق، فتختار مُصيّرًا. أما boxrig core الذي يحتفظ بأحرف الطرفية وخصائصها، فهو مشترك في كلا التكوينين.
 

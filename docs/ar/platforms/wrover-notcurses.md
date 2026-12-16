@@ -1,6 +1,6 @@
 # عرض notcurses-demo على ESP-WROVER-KIT
 
-[English](../../en/platforms/wrover-notcurses.md) · [日本語](../../ja/platforms/wrover-notcurses.md)
+[English](../../en/platforms/wrover-notcurses.md) · العربية · [Español](../../es/platforms/wrover-notcurses.md) · [Français](../../fr/platforms/wrover-notcurses.md) · [हिन्दी](../../hi/platforms/wrover-notcurses.md) · [日本語](../../ja/platforms/wrover-notcurses.md) · [한국어](../../ko/platforms/wrover-notcurses.md) · [Português](../../pt/platforms/wrover-notcurses.md) · [Русский](../../ru/platforms/wrover-notcurses.md) · [简体中文](../../zh-CN/platforms/wrover-notcurses.md)
 
 يمكن تشغيل [notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/doc/man/man1/notcurses-demo.1.md) على Linux، وعرضه على شاشة LCD الخاصة بـ ESP-WROVER-KIT عبر USB Serial أو Wi-Fi. يقوم برنامج الوسيط على الحاسوب بتشغيل العرض التوضيحي باستخدام طرفية افتراضية (PTY)، ويرسل سلسلة البايتات التي يقرأها من الـ PTY مباشرةً إلى ESP32. أما boxrig الموجود على ESP32 فهو المسؤول عن تفسير الأحرف وأوامر التحكم وإجراء التصيير على شاشة LCD. وعندما يستعلم العرض التوضيحي عن وظائف الطرفية أو موضع المؤشر، فإن استجابة ESP32 تُرسل مباشرةً إلى الـ PTY.
 

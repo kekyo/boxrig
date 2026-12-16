@@ -1,6 +1,6 @@
 # स्क्रॉल स्थिति और बार को संभालना
 
-[English](../en/scrollbars.md) · [日本語](../ja/scrollbars.md)
+[English](../en/scrollbars.md) · [العربية](../ar/scrollbars.md) · [Español](../es/scrollbars.md) · [Français](../fr/scrollbars.md) · हिन्दी · [日本語](../ja/scrollbars.md) · [한국어](../ko/scrollbars.md) · [Português](../pt/scrollbars.md) · [Русский](../ru/scrollbars.md) · [简体中文](../zh-CN/scrollbars.md)
 
 boxrig UI में, आप पिछले आउटपुट को स्क्रॉल करके पढ़ सकते हैं और वर्तमान आउटपुट स्थिति पर वापस जा सकते हैं। इसके लिए कंपोनेंट से जुड़ी मानक पट्टी का उपयोग करने का तरीका और एप्लिकेशन की पट्टी को जोड़ने का तरीका दोनों हैं। स्क्रॉलबैक इतिहास की सीमा और वर्तमान स्थिति का प्रबंधन boxrig core करता है, और इन्हें UI से प्राप्त तथा बदला जा सकता है।
 

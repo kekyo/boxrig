@@ -1,6 +1,6 @@
 # 在 ESP-WROVER-KIT 上显示 notcurses-demo
 
-[English](../../en/platforms/wrover-notcurses.md) · [日本語](../../ja/platforms/wrover-notcurses.md)
+[English](../../en/platforms/wrover-notcurses.md) · [العربية](../../ar/platforms/wrover-notcurses.md) · [Español](../../es/platforms/wrover-notcurses.md) · [Français](../../fr/platforms/wrover-notcurses.md) · [हिन्दी](../../hi/platforms/wrover-notcurses.md) · [日本語](../../ja/platforms/wrover-notcurses.md) · [한국어](../../ko/platforms/wrover-notcurses.md) · [Português](../../pt/platforms/wrover-notcurses.md) · [Русский](../../ru/platforms/wrover-notcurses.md) · 简体中文
 
 在 Linux 上运行 [notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/doc/man/man1/notcurses-demo.1.md)，即可通过 USB 串口或 Wi-Fi 将其显示在 ESP-WROVER-KIT 的 LCD 上。PC 中继程序通过伪终端（PTY）启动演示，并将从 PTY 读取的字节序列原样发送给 ESP32。对字符和控制命令进行解析并在 LCD 上进行渲染的是 ESP32 上的 boxrig。当演示查询终端功能或光标位置时，ESP32 的响应会原样返回给 PTY。
 

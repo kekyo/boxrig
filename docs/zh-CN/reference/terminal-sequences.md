@@ -1,6 +1,6 @@
 # 控制序列与输入协议
 
-[English](../../en/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md)
+[English](../../en/reference/terminal-sequences.md) · [العربية](../../ar/reference/terminal-sequences.md) · [Español](../../es/reference/terminal-sequences.md) · [Français](../../fr/reference/terminal-sequences.md) · [हिन्दी](../../hi/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md) · [한국어](../../ko/reference/terminal-sequences.md) · [Português](../../pt/reference/terminal-sequences.md) · [Русский](../../ru/reference/terminal-sequences.md) · 简体中文
 
 将文字变红、移动光标、切换屏幕等操作，都可以通过发送至终端的控制序列来指定。下表展示了默认 core 所解释的控制序列，以及根据输入或查询而返回的字节序列。若选择 `BOXRIG_FEATURE_EXTENDED_VT=0`，则可以使用用于日志显示的控制序列。[可在日志中使用的控制序列](../core-features.md#可在日志中使用的控制序列)
 

@@ -1,6 +1,6 @@
 # 터미널에서 호스트로의 요청을 처리함
 
-[English](../en/host-integration.md) · [日本語](../ja/host-integration.md)
+[English](../en/host-integration.md) · [العربية](../ar/host-integration.md) · [Español](../es/host-integration.md) · [Français](../fr/host-integration.md) · [हिन्दी](../hi/host-integration.md) · [日本語](../ja/host-integration.md) · 한국어 · [Português](../pt/host-integration.md) · [Русский](../ru/host-integration.md) · [简体中文](../zh-CN/host-integration.md)
 
 터미널 내에서 실행되는 프로그램이 보내는 제어 시퀀스에 따라, 창 제목을 변경하거나 클립보드나 데스크톱 알림을 사용할 수 있습니다. 요청을 파싱하는 것은 boxrig core이며, 실제로 OS를 조작하는 것은 터미널을 포함하는 애플리케이션입니다. 렌더링 및 입력 수신과 마찬가지로, 어떤 조작을 허용하고 어떻게 OS에 연결할지는 애플리케이션에서 선택할 수 있습니다.
 

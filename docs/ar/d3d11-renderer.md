@@ -1,6 +1,6 @@
 # إخراج إلى هدف التصيير Direct3D 11 الخاص بالتطبيق
 
-[English](../en/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md)
+[English](../en/d3d11-renderer.md) · العربية · [Español](../es/d3d11-renderer.md) · [Français](../fr/d3d11-renderer.md) · [हिन्दी](../hi/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md) · [한국어](../ko/d3d11-renderer.md) · [Português](../pt/d3d11-renderer.md) · [Русский](../ru/d3d11-renderer.md) · [简体中文](../zh-CN/d3d11-renderer.md)
 
 يمكنك رسم النصوص أو الصور التي تم وضعها في واجهة boxrig UI على texture لـ Direct3D 11 تملكها التطبيق. يُستخدم هذا عند دمج تصيير آخر مع طرفية، أو عند إنشاء صورة للطرفية خارج الشاشة. في [مثال كامل](../../examples/win32/d3d11_renderer.c)، يمكنك قراءة البكسلات المرسومة وحفظها في `boxrig-d3d11.ppm`.
 

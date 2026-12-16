@@ -1,6 +1,6 @@
 # 터미널에 문자 인코딩 변환기를 연결하기
 
-[English](../en/encoding-hooks.md) · [日本語](../ja/encoding-hooks.md)
+[English](../en/encoding-hooks.md) · [العربية](../ar/encoding-hooks.md) · [Español](../es/encoding-hooks.md) · [Français](../fr/encoding-hooks.md) · [हिन्दी](../hi/encoding-hooks.md) · [日本語](../ja/encoding-hooks.md) · 한국어 · [Português](../pt/encoding-hooks.md) · [Русский](../ru/encoding-hooks.md) · [简体中文](../zh-CN/encoding-hooks.md)
 
 boxrig은 화면이나 검색에서 처리하는 본문과 `boxrig_terminal_send_text()`에 전달하는 문자열에 UTF-8을 사용합니다. UTF-8을 사용하는 통신 상대와는 기본 설정으로 다국어 텍스트를 송수신할 수 있습니다. 통신 상대가 다른 문자 인코딩을 사용할 때는 해당 문자 인코딩에 맞는 변환기를 터미널별로 등록하십시오.
 

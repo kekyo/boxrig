@@ -1,6 +1,6 @@
 # Choose core features and compare binary size and memory use
 
-[日本語](../ja/core-features.md)
+English · [العربية](../ar/core-features.md) · [Español](../es/core-features.md) · [Français](../fr/core-features.md) · [हिन्दी](../hi/core-features.md) · [日本語](../ja/core-features.md) · [한국어](../ko/core-features.md) · [Português](../pt/core-features.md) · [Русский](../ru/core-features.md) · [简体中文](../zh-CN/core-features.md)
 
 Select the boxrig core features your application uses at compile time. For example, a desktop terminal can use Unicode text and the alternate screen while leaving out image handling.
 When choosing a configuration, compare the code and read-only data in the linked executable as well as the memory allocated for each terminal.

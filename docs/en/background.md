@@ -1,6 +1,6 @@
 # Configuring background colors, images, and transparency
 
-[日本語](../ja/background.md)
+English · [العربية](../ar/background.md) · [Español](../es/background.md) · [Français](../fr/background.md) · [हिन्दी](../hi/background.md) · [日本語](../ja/background.md) · [한국어](../ko/background.md) · [Português](../pt/background.md) · [Русский](../ru/background.md) · [简体中文](../zh-CN/background.md)
 
 boxrig UI can place colors and images behind a terminal and, on supported platforms, show the desktop through it.
 For example, you can make only the background translucent while leaving text opaque.

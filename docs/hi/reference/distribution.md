@@ -1,6 +1,6 @@
 # SDK का उपयोग करके एप्लिकेशन का वितरण
 
-[English](../../en/reference/distribution.md) · [日本語](../../ja/reference/distribution.md)
+[English](../../en/reference/distribution.md) · [العربية](../../ar/reference/distribution.md) · [Español](../../es/reference/distribution.md) · [Français](../../fr/reference/distribution.md) · हिन्दी · [日本語](../../ja/reference/distribution.md) · [한국어](../../ko/reference/distribution.md) · [Português](../../pt/reference/distribution.md) · [Русский](../../ru/reference/distribution.md) · [简体中文](../../zh-CN/reference/distribution.md)
 
 boxrig शामिल करने वाले एप्लिकेशन का वितरण पैकेज इस बात पर निर्भर करता है कि केवल core का उपयोग किया जाए या UI और Pty जोड़े जाएँ। इस पृष्ठ पर, वर्तमान में उपलब्ध SDK दिखाने के बाद, लिंक करते समय और निष्पादन के समय की निर्भरताएँ, OS के अनुसार संलग्न सामग्री, और लाइसेंस की व्याख्या की गई है। SDK बनाने की प्रक्रिया के लिए [बिल्ड और इंस्टॉल](../building.md) देखें, और पहले उपयोग के उदाहरण के लिए [SDK के लिए README](../../../README_pack.md) देखें।
 

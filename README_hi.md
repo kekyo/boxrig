@@ -9,7 +9,7 @@
 
 ---
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · हिन्दी · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 > यह [मूल जापानी दस्तावेज़](./README_ja.md) का मशीन अनुवाद है। इसमें त्रुटियाँ हो सकती हैं। सुधार के लिए पुल रिक्वेस्ट का स्वागत है।
 

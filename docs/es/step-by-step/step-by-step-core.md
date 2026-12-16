@@ -1,6 +1,6 @@
 # Implementar una aplicación de terminal sencilla (core)
 
-[English](../../en/step-by-step/step-by-step-core.md) · [日本語](../../ja/step-by-step/step-by-step-core.md)
+[English](../../en/step-by-step/step-by-step-core.md) · [العربية](../../ar/step-by-step/step-by-step-core.md) · Español · [Français](../../fr/step-by-step/step-by-step-core.md) · [हिन्दी](../../hi/step-by-step/step-by-step-core.md) · [日本語](../../ja/step-by-step/step-by-step-core.md) · [한국어](../../ko/step-by-step/step-by-step-core.md) · [Português](../../pt/step-by-step/step-by-step-core.md) · [Русский](../../ru/step-by-step/step-by-step-core.md) · [简体中文](../../zh-CN/step-by-step/step-by-step-core.md)
 
 La biblioteca boxrig core realiza el análisis y la interpretación de secuencias de bytes, necesarios al implementar aplicaciones de terminal. boxrig cuenta con boxrig UI como biblioteca de nivel superior. A continuación, se muestran brevemente las diferencias
 

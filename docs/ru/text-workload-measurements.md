@@ -1,6 +1,6 @@
 # Объем обработки и объем хранения текстовых данных
 
-[English](../en/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md)
+[English](../en/text-workload-measurements.md) · [العربية](../ar/text-workload-measurements.md) · [Español](../es/text-workload-measurements.md) · [Français](../fr/text-workload-measurements.md) · [हिन्दी](../hi/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md) · [한국어](../ko/text-workload-measurements.md) · [Português](../pt/text-workload-measurements.md) · Русский · [简体中文](../zh-CN/text-workload-measurements.md)
 
 Описывается способ определения объёма вычислений и памяти, используемых при поиске, мониторинге вхождений, распознавании регулярных выражений, а также при копировании и вставке. Драйвер измерения создаёт ввод, содержащий длинную историю прокрутки и множество совпадений, и выводит посещённые ячейки и байты, объём выделенной памяти, а также максимальное количество элементов в очереди уведомлений. Способ использования API и короткие примеры кода см. в [Руководстве по строкам](./text.md).
 

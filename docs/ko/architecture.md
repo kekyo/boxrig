@@ -1,6 +1,6 @@
 # boxrig의 기본 개념
 
-[English](../en/architecture.md) · [日本語](../ja/architecture.md)
+[English](../en/architecture.md) · [العربية](../ar/architecture.md) · [Español](../es/architecture.md) · [Français](../fr/architecture.md) · [हिन्दी](../hi/architecture.md) · [日本語](../ja/architecture.md) · 한국어 · [Português](../pt/architecture.md) · [Русский](../ru/architecture.md) · [简体中文](../zh-CN/architecture.md)
 
 boxrig을 사용하면 기존 화면에 터미널을 포함하는 애플리케이션이나, 화면을 열지 않고 터미널 출력을 분석하는 프로그램을 만들 수 있습니다. 용도에 맞춰 boxrig core와 boxrig UI를 선택하고, 셸 등과 통신하는 경우에는 통신 채널을 연결합니다. 이 페이지에서는 라이브러리에 맡길 수 있는 처리와 애플리케이션이 준비해야 하는 부분을 설명합니다.
 

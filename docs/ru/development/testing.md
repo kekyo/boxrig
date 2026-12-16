@@ -1,6 +1,6 @@
 # Проверка во время разработки
 
-[English](../../en/development/testing.md) · [日本語](../../ja/development/testing.md)
+[English](../../en/development/testing.md) · [العربية](../../ar/development/testing.md) · [Español](../../es/development/testing.md) · [Français](../../fr/development/testing.md) · [हिन्दी](../../hi/development/testing.md) · [日本語](../../ja/development/testing.md) · [한국어](../../ko/development/testing.md) · [Português](../../pt/development/testing.md) · Русский · [简体中文](../../zh-CN/development/testing.md)
 
 Для тех, кто изменил код boxrig или публичные примеры, описываются шаги по проверке результатов анализа, отображения на экране, ввода и использования из SDK. В каждом тесте проверяются функции core, отображение и управление UI, а также подключение к примеру реализации терминала. Для внедрения приложений, использующих библиотеку, см. [Руководство по сборке](../building.md).
 

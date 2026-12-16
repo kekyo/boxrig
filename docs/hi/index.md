@@ -1,6 +1,6 @@
 # boxrig के दस्तावेज़
 
-[English](../en/index.md) · [日本語](../ja/index.md)
+[English](../en/index.md) · [العربية](../ar/index.md) · [Español](../es/index.md) · [Français](../fr/index.md) · हिन्दी · [日本語](../ja/index.md) · [한국어](../ko/index.md) · [Português](../pt/index.md) · [Русский](../ru/index.md) · [简体中文](../zh-CN/index.md)
 
 boxrig अपने ऐप्लिकेशन में टर्मिनल जोड़ने के लिए एक C99 लाइब्रेरी है। [README](../../README_hi.md) में सुविधाएँ, स्क्रीनशॉट और UI व core के छोटे कोड उदाहरण मिलेंगे। यहाँ से आप सुविधाओं की गाइड, अलग-अलग परिवेशों में टर्मिनल जोड़ने के निर्देश और समर्थित विनिर्देश देख सकते हैं।
 

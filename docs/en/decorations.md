@@ -1,6 +1,6 @@
 # Changing cursor and selection appearance
 
-[日本語](../ja/decorations.md)
+English · [العربية](../ar/decorations.md) · [Español](../es/decorations.md) · [Français](../fr/decorations.md) · [हिन्दी](../hi/decorations.md) · [日本語](../ja/decorations.md) · [한국어](../ko/decorations.md) · [Português](../pt/decorations.md) · [Русский](../ru/decorations.md) · [简体中文](../zh-CN/decorations.md)
 
 boxrig UI can display the cursor as a thin vertical bar and fill selections with color.
 Shapes and colors are specified per view, allowing the same terminal to have different appearances.

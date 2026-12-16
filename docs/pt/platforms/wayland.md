@@ -1,6 +1,6 @@
 # Integrar ao Wayland nativo
 
-[English](../../en/platforms/wayland.md) · [日本語](../../ja/platforms/wayland.md)
+[English](../../en/platforms/wayland.md) · [العربية](../../ar/platforms/wayland.md) · [Español](../../es/platforms/wayland.md) · [Français](../../fr/platforms/wayland.md) · [हिन्दी](../../hi/platforms/wayland.md) · [日本語](../../ja/platforms/wayland.md) · [한국어](../../ko/platforms/wayland.md) · Português · [Русский](../../ru/platforms/wayland.md) · [简体中文](../../zh-CN/platforms/wayland.md)
 
 Ao usar a versão nativa do Wayland da boxrig UI, é possível exibir o terminal como filho de uma surface de propriedade do aplicativo. Trata-se de uma configuração que combina renderização no Wayland e recebimento de entrada no boxrig core, que gerencia o conteúdo do terminal. É utilizada quando se deseja montar o loop de eventos do Wayland sem passar pelo GTK. O aplicativo gerencia o display, a fila de eventos dedicada, a surface pai e a configuração de nível superior.
 

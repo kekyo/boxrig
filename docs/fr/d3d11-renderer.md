@@ -1,6 +1,6 @@
 # Émettre vers une cible de rendu Direct3D 11 appartenant à l'application
 
-[English](../en/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md)
+[English](../en/d3d11-renderer.md) · [العربية](../ar/d3d11-renderer.md) · [Español](../es/d3d11-renderer.md) · Français · [हिन्दी](../hi/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md) · [한국어](../ko/d3d11-renderer.md) · [Português](../pt/d3d11-renderer.md) · [Русский](../ru/d3d11-renderer.md) · [简体中文](../zh-CN/d3d11-renderer.md)
 
 Il est possible de réaliser le rendu des caractères et des images placés dans boxrig UI sur une texture Direct3D 11 appartenant à l'application. Cette fonction est utilisée lors de la composition de rendus et de terminaux différents, ou pour générer des images de terminal en dehors de l'écran. Dans [exemple complet](../../examples/win32/d3d11_renderer.c), il est possible de lire à nouveau les pixels rendus et de les enregistrer dans `boxrig-d3d11.ppm`.
 

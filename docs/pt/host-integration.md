@@ -1,6 +1,6 @@
 # Tratamento de solicitações do terminal para o host
 
-[English](../en/host-integration.md) · [日本語](../ja/host-integration.md)
+[English](../en/host-integration.md) · [العربية](../ar/host-integration.md) · [Español](../es/host-integration.md) · [Français](../fr/host-integration.md) · [हिन्दी](../hi/host-integration.md) · [日本語](../ja/host-integration.md) · [한국어](../ko/host-integration.md) · Português · [Русский](../ru/host-integration.md) · [简体中文](../zh-CN/host-integration.md)
 
 De acordo com a sequência de controle enviada por um programa que roda no terminal, é possível alterar o título da janela ou utilizar o clipboard e as notificações da área de trabalho. A análise das requisições é feita pelo boxrig core, enquanto a operação efetiva no SO é realizada pela aplicação que incorpora o terminal. Assim como na renderização e na recepção de entrada, a aplicação pode escolher quais operações permitir e como se conectar ao SO.
 

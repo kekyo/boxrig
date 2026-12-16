@@ -1,6 +1,6 @@
 # Integrar en aplicaciones Win32
 
-[English](../../en/platforms/win32.md) · [日本語](../../ja/platforms/win32.md)
+[English](../../en/platforms/win32.md) · [العربية](../../ar/platforms/win32.md) · Español · [Français](../../fr/platforms/win32.md) · [हिन्दी](../../hi/platforms/win32.md) · [日本語](../../ja/platforms/win32.md) · [한국어](../../ko/platforms/win32.md) · [Português](../../pt/platforms/win32.md) · [Русский](../../ru/platforms/win32.md) · [简体中文](../../zh-CN/platforms/win32.md)
 
 Al utilizar el componente Win32 de boxrig UI, se puede colocar una ventana hija del terminal dentro de un `HWND` existente. Se pueden mostrar caracteres e imágenes interpretados por boxrig core, y se puede interactuar mediante teclado, ratón e IME. Se pueden emplear operaciones comunes de entrada, posicionamiento y manejo de fotogramas en renderizado estándar, OpenGL y Direct3D 11.
 

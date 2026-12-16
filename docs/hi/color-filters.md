@@ -1,6 +1,6 @@
 # प्रत्येक व्यू के लिए रंग को समायोजित करें
 
-[English](../en/color-filters.md) · [日本語](../ja/color-filters.md)
+[English](../en/color-filters.md) · [العربية](../ar/color-filters.md) · [Español](../es/color-filters.md) · [Français](../fr/color-filters.md) · हिन्दी · [日本語](../ja/color-filters.md) · [한국어](../ko/color-filters.md) · [Português](../pt/color-filters.md) · [Русский](../ru/color-filters.md) · [简体中文](../zh-CN/color-filters.md)
 
 boxrig UI के रंग सुधार का उपयोग करने पर, आप एक ही टर्मिनल को सामान्य रंगों और उच्च कॉन्ट्रास्ट दोनों में एक साथ प्रदर्शित कर सकते हैं। यह ऐसी सुविधा है जो boxrig core द्वारा रखे गए अक्षरों और रंगों को बदले बिना, प्रत्येक व्यू के लिए रेंडरिंग रंग बदलती है।
 

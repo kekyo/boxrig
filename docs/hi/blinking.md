@@ -1,6 +1,6 @@
 # अक्षर और कर्सर को ब्लिंकिंग करना
 
-[English](../en/blinking.md) · [日本語](../ja/blinking.md)
+[English](../en/blinking.md) · [العربية](../ar/blinking.md) · [Español](../es/blinking.md) · [Français](../fr/blinking.md) · हिन्दी · [日本語](../ja/blinking.md) · [한국어](../ko/blinking.md) · [Português](../pt/blinking.md) · [Русский](../ru/blinking.md) · [简体中文](../zh-CN/blinking.md)
 
 boxrig UI में, आप अक्षरों और कर्सर की ब्लिंकिंग को सक्षम कर सकते हैं, या प्रत्येक के बीच का अंतराल बदल सकते हैं। चूँकि सेटिंग्स प्रत्येक व्यू के लिए अलग-अलग होती हैं, इसलिए आप एक ही टर्मिनल को ब्लिंकिंग वाले व्यू और स्थिर प्रदर्शन वाले व्यू दोनों में एक साथ प्रदर्शित कर सकते हैं।
 

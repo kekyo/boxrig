@@ -1,6 +1,6 @@
 # 构建与安装
 
-[English](../en/building.md) · [日本語](../ja/building.md)
+[English](../en/building.md) · [العربية](../ar/building.md) · [Español](../es/building.md) · [Français](../fr/building.md) · [हिन्दी](../hi/building.md) · [日本語](../ja/building.md) · [한국어](../ko/building.md) · [Português](../pt/building.md) · [Русский](../ru/building.md) · 简体中文
 
 这是从源代码构建 boxrig，并准备供应用程序使用的头文件和库的步骤。以 Linux 上的 GCC 和 GNU Make 为基础，针对 Windows 则使用 MinGW-w64 进行交叉构建。
 

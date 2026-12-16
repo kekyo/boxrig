@@ -1,6 +1,6 @@
 # SDKを使ったアプリケーションの配布
 
-[English](../../en/reference/distribution.md)
+[English](../../en/reference/distribution.md) · [العربية](../../ar/reference/distribution.md) · [Español](../../es/reference/distribution.md) · [Français](../../fr/reference/distribution.md) · [हिन्दी](../../hi/reference/distribution.md) · 日本語 · [한국어](../../ko/reference/distribution.md) · [Português](../../pt/reference/distribution.md) · [Русский](../../ru/reference/distribution.md) · [简体中文](../../zh-CN/reference/distribution.md)
 
 boxrigを組み込んだアプリケーションの配布物は、coreだけを使うか、UIやPTYを加えるかで変わります。
 このページでは、現在用意できるSDKを示した後、リンク時と実行時の依存、OS別の同梱物、ライセンスを説明します。

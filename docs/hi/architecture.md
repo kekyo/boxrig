@@ -1,6 +1,6 @@
 # boxrig की मूल अवधारणाएँ
 
-[English](../en/architecture.md) · [日本語](../ja/architecture.md)
+[English](../en/architecture.md) · [العربية](../ar/architecture.md) · [Español](../es/architecture.md) · [Français](../fr/architecture.md) · हिन्दी · [日本語](../ja/architecture.md) · [한국어](../ko/architecture.md) · [Português](../pt/architecture.md) · [Русский](../ru/architecture.md) · [简体中文](../zh-CN/architecture.md)
 
 boxrig का उपयोग करके, आप मौजूदा स्क्रीन में टर्मिनल एम्बेड करने वाले एप्लिकेशन, या स्क्रीन खोले बिना टर्मिनल आउटपुट का विश्लेषण करने वाले प्रोग्राम बना सकते हैं। अपने उपयोग के अनुसार boxrig core और boxrig UI चुनें, और शेल आदि के साथ संचार करने की स्थिति में संचार चैनल को जोड़ें। इस पृष्ठ पर, लाइब्रेरी को सौंपे जा सकने वाले प्रसंस्करण और एप्लिकेशन द्वारा तैयार किए जाने वाले भागों की व्याख्या की गई है।
 

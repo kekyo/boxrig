@@ -1,6 +1,6 @@
 # Emitir la secuencia de control y verificarla
 
-[English](../en/boxrig_emitter.md) · [日本語](../ja/boxrig_emitter.md)
+[English](../en/boxrig_emitter.md) · [العربية](../ar/boxrig_emitter.md) · Español · [Français](../fr/boxrig_emitter.md) · [हिन्दी](../hi/boxrig_emitter.md) · [日本語](../ja/boxrig_emitter.md) · [한국어](../ko/boxrig_emitter.md) · [Português](../pt/boxrig_emitter.md) · [Русский](../ru/boxrig_emitter.md) · [简体中文](../zh-CN/boxrig_emitter.md)
 
 Al usar `boxrig_emitter`, puedes probar uno por uno el color, el cursor, las imágenes, las entradas de teclado, etc., y verificar la visualización y la respuesta del terminal. Es una herramienta CLI que emite caracteres de comprobación, secuencias de control y consultas, y puede ejecutarse también en terminales distintos de boxrig. Si deseas conocer los resultados de la visualización, comienza con los breves ejemplos de ejecución de esta página. Si deseas investigar la interpretación de la secuencia de bytes enviada y el rango de compatibilidad, pasa a la guía de especificaciones al final.
 

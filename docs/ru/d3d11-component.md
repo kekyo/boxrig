@@ -1,6 +1,6 @@
 # Использование подоконника Direct3D 11
 
-[English](../en/d3d11-component.md) · [日本語](../ja/d3d11-component.md)
+[English](../en/d3d11-component.md) · [العربية](../ar/d3d11-component.md) · [Español](../es/d3d11-component.md) · [Français](../fr/d3d11-component.md) · [हिन्दी](../hi/d3d11-component.md) · [日本語](../ja/d3d11-component.md) · [한국어](../ko/d3d11-component.md) · [Português](../pt/d3d11-component.md) · Русский · [简体中文](../zh-CN/d3d11-component.md)
 
 При использовании компонента Direct3D 11 из boxrig UI можно разместить терминал, отрисовываемый с помощью GPU, внутри существующего окна Win32. API терминала, модели, ввода и размещения совпадают со стандартными компонентами Win32. Приложение предоставляет родительское окно, а компонент управляет ожиданием готовности устройства, swapchain и отображения.
 

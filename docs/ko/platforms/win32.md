@@ -1,6 +1,6 @@
 # Win32 애플리케이션에 포함하기
 
-[English](../../en/platforms/win32.md) · [日本語](../../ja/platforms/win32.md)
+[English](../../en/platforms/win32.md) · [العربية](../../ar/platforms/win32.md) · [Español](../../es/platforms/win32.md) · [Français](../../fr/platforms/win32.md) · [हिन्दी](../../hi/platforms/win32.md) · [日本語](../../ja/platforms/win32.md) · 한국어 · [Português](../../pt/platforms/win32.md) · [Русский](../../ru/platforms/win32.md) · [简体中文](../../zh-CN/platforms/win32.md)
 
 boxrig UI의 Win32 컴포넌트를 사용하면 기존의 `HWND` 내에 터미널의 자식 창을 배치할 수 있습니다. boxrig core에서 해석한 문자나 이미지를 표시하며, 키나 마우스, IME로 조작할 수 있습니다. 표준 렌더링, OpenGL, Direct3D 11에서 공통된 입력·배치·프레임 조작을 사용할 수 있습니다.
 

@@ -1,6 +1,6 @@
 # Configurar el color de fondo, la imagen y la transparencia
 
-[English](../en/background.md) · [日本語](../ja/background.md)
+[English](../en/background.md) · [العربية](../ar/background.md) · Español · [Français](../fr/background.md) · [हिन्दी](../hi/background.md) · [日本語](../ja/background.md) · [한국어](../ko/background.md) · [Português](../pt/background.md) · [Русский](../ru/background.md) · [简体中文](../zh-CN/background.md)
 
 En boxrig UI, se pueden colocar colores e imágenes detrás del terminal y, en los entornos compatibles, se puede aplicar transparencia al escritorio. Por ejemplo, se puede crear una visualización en la que los caracteres permanezcan opacos y solo el fondo sea semitransparente. También existe una opción para solicitar al sistema operativo el efecto de vidrio esmerilado.
 

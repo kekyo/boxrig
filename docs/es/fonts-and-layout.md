@@ -1,6 +1,6 @@
 # Configurar la fuente y la disposición de la pantalla
 
-[English](../en/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md)
+[English](../en/fonts-and-layout.md) · [العربية](../ar/fonts-and-layout.md) · Español · [Français](../fr/fonts-and-layout.md) · [हिन्दी](../hi/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md) · [한국어](../ko/fonts-and-layout.md) · [Português](../pt/fonts-and-layout.md) · [Русский](../ru/fonts-and-layout.md) · [简体中文](../zh-CN/fonts-and-layout.md)
 
 En boxrig UI, se pueden cambiar la fuente y el tamaño de caracteres que se usan en el terminal, y también se pueden especificar fuentes alternativas y fuentes en color. Al aumentar el tamaño de los caracteres, también cambia el número de filas y columnas que caben en la misma ventana. Por ello, se obtiene la dimensión real de las celdas y se refleja en el diseño. boxrig core conserva el contenido de los caracteres y el ancho de las columnas, mientras que la selección de la fuente y su disposición en la pantalla son responsabilidad de la UI.
 

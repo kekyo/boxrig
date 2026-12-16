@@ -1,6 +1,6 @@
 # تنفيذ تطبيق طرفية بسيط (core)
 
-[English](../../en/step-by-step/step-by-step-core.md) · [日本語](../../ja/step-by-step/step-by-step-core.md)
+[English](../../en/step-by-step/step-by-step-core.md) · العربية · [Español](../../es/step-by-step/step-by-step-core.md) · [Français](../../fr/step-by-step/step-by-step-core.md) · [हिन्दी](../../hi/step-by-step/step-by-step-core.md) · [日本語](../../ja/step-by-step/step-by-step-core.md) · [한국어](../../ko/step-by-step/step-by-step-core.md) · [Português](../../pt/step-by-step/step-by-step-core.md) · [Русский](../../ru/step-by-step/step-by-step-core.md) · [简体中文](../../zh-CN/step-by-step/step-by-step-core.md)
 
 تقوم مكتبة boxrig core بتحليل سلاسل البايتات وتفسيرها، وهو أمر ضروري عند تنفيذ تطبيقات الطرفية. ويوجد لدى boxrig مكتبة أعلى مستوى تُسمى boxrig UI. فيما يلي عرض موجز للاختلافات
 

@@ -1,6 +1,6 @@
 # Corrigir a cor para cada visualização
 
-[English](../en/color-filters.md) · [日本語](../ja/color-filters.md)
+[English](../en/color-filters.md) · [العربية](../ar/color-filters.md) · [Español](../es/color-filters.md) · [Français](../fr/color-filters.md) · [हिन्दी](../hi/color-filters.md) · [日本語](../ja/color-filters.md) · [한국어](../ko/color-filters.md) · Português · [Русский](../ru/color-filters.md) · [简体中文](../zh-CN/color-filters.md)
 
 Ao usar o ajuste de cor da boxrig UI, é possível exibir o mesmo terminal simultaneamente com cores normais e com alto contraste. É uma funcionalidade que altera as cores de renderização para cada visualização, sem modificar os caracteres ou as cores mantidos pelo boxrig core.
 

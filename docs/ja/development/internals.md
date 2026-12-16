@@ -1,6 +1,6 @@
 # 内部設計を調べる
 
-[English](../../en/development/internals.md)
+[English](../../en/development/internals.md) · [العربية](../../ar/development/internals.md) · [Español](../../es/development/internals.md) · [Français](../../fr/development/internals.md) · [हिन्दी](../../hi/development/internals.md) · 日本語 · [한국어](../../ko/development/internals.md) · [Português](../../pt/development/internals.md) · [Русский](../../ru/development/internals.md) · [简体中文](../../zh-CN/development/internals.md)
 
 この文書は、boxrigを変更する開発者が、変更対象のモジュールと依存先を調べるための資料です。
 coreの独立性を保つ境界、端末状態と描画資源の管理、環境別実装の接続点を説明します。

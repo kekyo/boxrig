@@ -1,6 +1,6 @@
 # Datos de límites de palabras Unicode
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · [العربية](./README_ar.md) · Español · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 `18.0.0/` contiene datos fijos para implementar y verificar los [límites de palabra predeterminados de UAX #29](https://www.unicode.org/reports/tr29/tr29-49.html). Se utiliza la misma Unicode 18.0.0 que utf8proc en core.
 

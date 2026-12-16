@@ -9,7 +9,7 @@
 
 ---
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · 한국어 · [Português](./README_pt.md) · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 > [일본어 원문](./README_ja.md)을 기계 번역한 문서로, 일부 내용이 부정확할 수 있습니다. 오류를 발견하면 풀 리퀘스트로 알려 주세요.
 

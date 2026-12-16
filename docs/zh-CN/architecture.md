@@ -1,6 +1,6 @@
 # boxrig 的基本概念
 
-[English](../en/architecture.md) · [日本語](../ja/architecture.md)
+[English](../en/architecture.md) · [العربية](../ar/architecture.md) · [Español](../es/architecture.md) · [Français](../fr/architecture.md) · [हिन्दी](../hi/architecture.md) · [日本語](../ja/architecture.md) · [한국어](../ko/architecture.md) · [Português](../pt/architecture.md) · [Русский](../ru/architecture.md) · 简体中文
 
 使用 boxrig，您可以构建将终端嵌入现有界面的应用程序，或在不打开界面的情况下解析终端输出的程序。请根据用途选择 boxrig core 和 boxrig UI。在与 shell 等进行通信时，则需要连接通信通道。本页面将说明可交由库处理的操作，以及应用程序需要自行提供的部分。
 

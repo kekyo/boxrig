@@ -1,6 +1,6 @@
 # Configurar fonte e disposição da tela
 
-[English](../en/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md)
+[English](../en/fonts-and-layout.md) · [العربية](../ar/fonts-and-layout.md) · [Español](../es/fonts-and-layout.md) · [Français](../fr/fonts-and-layout.md) · [हिन्दी](../hi/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md) · [한국어](../ko/fonts-and-layout.md) · Português · [Русский](../ru/fonts-and-layout.md) · [简体中文](../zh-CN/fonts-and-layout.md)
 
 Na boxrig UI, é possível alterar a fonte e o tamanho da fonte usados no terminal, além de especificar fontes alternativas e fontes coloridas. Como aumentar o tamanho das letras altera o número de linhas e colunas que cabem na mesma janela, obtém-se as dimensões reais das células e elas são refletidas no layout. O conteúdo das letras e a largura das colunas são mantidos pelo boxrig core, enquanto a seleção da fonte e o posicionamento na tela são de responsabilidade da UI.
 

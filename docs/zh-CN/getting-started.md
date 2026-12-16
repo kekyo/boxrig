@@ -1,6 +1,6 @@
 # 快速入门
 
-[English](../en/getting-started.md) · [日本語](../ja/getting-started.md)
+[English](../en/getting-started.md) · [العربية](../ar/getting-started.md) · [Español](../es/getting-started.md) · [Français](../fr/getting-started.md) · [हिन्दी](../hi/getting-started.md) · [日本語](../ja/getting-started.md) · [한국어](../ko/getting-started.md) · [Português](../pt/getting-started.md) · [Русский](../ru/getting-started.md) · 简体中文
 
 如果在 Arduino 或 ESP-IDF 中要在微控制器的屏幕上显示终端，请从 [LovyanGFX 的导入步骤](./platforms/lovyangfx.md) 开始。
 

@@ -1,6 +1,6 @@
 # Управляющая последовательность и протокол ввода
 
-[English](../../en/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md)
+[English](../../en/reference/terminal-sequences.md) · [العربية](../../ar/reference/terminal-sequences.md) · [Español](../../es/reference/terminal-sequences.md) · [Français](../../fr/reference/terminal-sequences.md) · [हिन्दी](../../hi/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md) · [한국어](../../ko/reference/terminal-sequences.md) · [Português](../../pt/reference/terminal-sequences.md) · Русский · [简体中文](../../zh-CN/reference/terminal-sequences.md)
 
 Такие операции, как окрашивание символов в красный цвет, перемещение курсора и переключение экрана, можно задать с помощью управляющей последовательности, отправляемой в терминал. В приведённой ниже таблице показаны управляющие последовательности, которые интерпретирует базовый core по умолчанию, и последовательности байтов, возвращаемые в зависимости от ввода или запроса. При выборе `BOXRIG_FEATURE_EXTENDED_VT=0` можно использовать управляющие последовательности для отображения логов. [Управляющие последовательности, доступные в логах](../core-features.md#управляющая-последовательность-доступная-в-логах)
 

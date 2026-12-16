@@ -1,6 +1,6 @@
 # Selecionar o modo de renderização
 
-[English](../en/renderers.md) · [日本語](../ja/renderers.md)
+[English](../en/renderers.md) · [العربية](../ar/renderers.md) · [Español](../es/renderers.md) · [Français](../fr/renderers.md) · [हिन्दी](../hi/renderers.md) · [日本語](../ja/renderers.md) · [한국어](../ko/renderers.md) · Português · [Русский](../ru/renderers.md) · [简体中文](../zh-CN/renderers.md)
 
 A boxrig UI pode ser usada tanto em uma configuração em que o terminal é exibido dentro de uma janela existente quanto em uma configuração em que o terminal é renderizado no destino de renderização da GPU do aplicativo. Para o posicionamento na janela, selecione o componente específico do ambiente. Para a saída para o FBO ou texture do aplicativo, selecione o renderizador. O boxrig core, que mantém os caracteres e atributos do terminal, é comum em ambas as configurações.
 

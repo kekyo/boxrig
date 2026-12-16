@@ -1,6 +1,6 @@
 # boxrig 및 서드파티 컴포넌트의 라이선스
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · 한국어 · [Português](./README_pt.md) · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 boxrig 자체의 코드는 MIT 라이선스입니다. 본문은 `LICENSE`에 있습니다. 포함된 라이브러리나 생성된 데이터에는 각각의 저작권 표시와 배포 조건이 적용됩니다. 재배포하는 결과물에 대응하는 본문과 표시를 유지하십시오. 이 디렉터리에는 동일한 OS용 SDK의 각 구성에서 사용하는 표시를 모아 수록하고 있습니다. 개별 라이브러리만 사용하는 경우, 표에 있는 모든 컴포넌트를 사용하는 것은 아닙니다.
 

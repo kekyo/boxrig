@@ -1,6 +1,6 @@
 # boxrig core की सुविधाओं और आकार को समायोजित करना
 
-[English](../en/core-features.md) · [日本語](../ja/core-features.md)
+[English](../en/core-features.md) · [العربية](../ar/core-features.md) · [Español](../es/core-features.md) · [Français](../fr/core-features.md) · हिन्दी · [日本語](../ja/core-features.md) · [한국어](../ko/core-features.md) · [Português](../pt/core-features.md) · [Русский](../ru/core-features.md) · [简体中文](../zh-CN/core-features.md)
 
 boxrig core में, एप्लिकेशन में उपयोग की जाने वाली सुविधाओं को कंपाइल समय पर चुना जा सकता है। उदाहरण के लिए, डेस्कटॉप टर्मिनल पर Unicode प्रदर्शन और वैकल्पिक स्क्रीन का उपयोग करते हुए, केवल छवि प्रसंस्करण को हटाकर वितरित किया जा सकता है। सेटिंग चुनते समय, एक्जीक्यूटेबल फ़ाइल में शामिल कोड और स्थिरांकों का आकार, तथा प्रत्येक टर्मिनल के लिए आरक्षित मेमोरी—दोनों की तुलना करें।
 

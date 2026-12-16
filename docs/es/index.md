@@ -1,6 +1,6 @@
 # Documentación de boxrig
 
-[English](../en/index.md) · [日本語](../ja/index.md)
+[English](../en/index.md) · [العربية](../ar/index.md) · Español · [Français](../fr/index.md) · [हिन्दी](../hi/index.md) · [日本語](../ja/index.md) · [한국어](../ko/index.md) · [Português](../pt/index.md) · [Русский](../ru/index.md) · [简体中文](../zh-CN/index.md)
 
 boxrig es una biblioteca en C99 para integrar un terminal en tus aplicaciones. El [README](../../README_es.md) presenta sus funciones, capturas de pantalla y ejemplos breves de UI y core. En este índice encontrarás guías por función y por plataforma y detalles de las especificaciones compatibles.
 

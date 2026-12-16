@@ -1,6 +1,6 @@
 # Unicode 单词边界数据
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · 简体中文
 
 `18.0.0/` 中收录了用于实现和验证 [UAX #29 默认词边界](https://www.unicode.org/reports/tr29/tr29-49.html) 的固定数据。使用与 core 中所用的 utf8proc 相同的 Unicode 18.0.0。
 

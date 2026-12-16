@@ -1,6 +1,6 @@
 # Volume de traitement et volume de stockage du traitement des caractères
 
-[English](../en/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md)
+[English](../en/text-workload-measurements.md) · [العربية](../ar/text-workload-measurements.md) · [Español](../es/text-workload-measurements.md) · Français · [हिन्दी](../hi/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md) · [한국어](../ko/text-workload-measurements.md) · [Português](../pt/text-workload-measurements.md) · [Русский](../ru/text-workload-measurements.md) · [简体中文](../zh-CN/text-workload-measurements.md)
 
 Nous expliquons comment vérifier la quantité de traitement et la quantité de mémoire utilisées lors de la recherche, de la surveillance des occurrences, de la reconnaissance d'expressions régulières, ainsi que de la copie et de la colle. Le pilote de mesure génère une entrée contenant un historique long ou de nombreuses correspondances, puis affiche les cellules et les octets consultés, la quantité allouée, ainsi que le nombre maximal d'éléments dans la file d'attente des notifications. Pour connaître l'utilisation de l'API et des exemples de code courts, consultez [le guide sur les chaînes de caractères](./text.md).
 

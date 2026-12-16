@@ -1,6 +1,6 @@
 # البدء
 
-[English](../en/getting-started.md) · [日本語](../ja/getting-started.md)
+[English](../en/getting-started.md) · العربية · [Español](../es/getting-started.md) · [Français](../fr/getting-started.md) · [हिन्दी](../hi/getting-started.md) · [日本語](../ja/getting-started.md) · [한국어](../ko/getting-started.md) · [Português](../pt/getting-started.md) · [Русский](../ru/getting-started.md) · [简体中文](../zh-CN/getting-started.md)
 
 عند عرض طرفية على شاشة المتحكم الدقيق باستخدام Arduino أو ESP-IDF، يرجى البدء من [خطوات التثبيت الخاصة بـ LovyanGFX](./platforms/lovyangfx.md).
 

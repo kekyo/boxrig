@@ -1,6 +1,6 @@
 # 네이티브 Wayland에 통합하기
 
-[English](../../en/platforms/wayland.md) · [日本語](../../ja/platforms/wayland.md)
+[English](../../en/platforms/wayland.md) · [العربية](../../ar/platforms/wayland.md) · [Español](../../es/platforms/wayland.md) · [Français](../../fr/platforms/wayland.md) · [हिन्दी](../../hi/platforms/wayland.md) · [日本語](../../ja/platforms/wayland.md) · 한국어 · [Português](../../pt/platforms/wayland.md) · [Русский](../../ru/platforms/wayland.md) · [简体中文](../../zh-CN/platforms/wayland.md)
 
 boxrig UI의 네이티브 Wayland 버전을 사용하면, 애플리케이션이 소유하는 서피스의 자식으로 터미널을 표시할 수 있습니다. 터미널의 내용을 관리하는 boxrig core에 Wayland에서의 렌더링과 입력 수신을 결합한 구성입니다. GTK를 거치지 않고 Wayland의 이벤트 루프를 구성하고자 할 때 사용합니다. display, 전용 이벤트 큐, 부모 서피스, 최상위 레벨 구성은 애플리케이션이 관리합니다.
 

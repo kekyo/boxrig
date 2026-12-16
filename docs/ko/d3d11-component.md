@@ -1,6 +1,6 @@
 # Direct3D 11 하위 창 사용
 
-[English](../en/d3d11-component.md) · [日本語](../ja/d3d11-component.md)
+[English](../en/d3d11-component.md) · [العربية](../ar/d3d11-component.md) · [Español](../es/d3d11-component.md) · [Français](../fr/d3d11-component.md) · [हिन्दी](../hi/d3d11-component.md) · [日本語](../ja/d3d11-component.md) · 한국어 · [Português](../pt/d3d11-component.md) · [Русский](../ru/d3d11-component.md) · [简体中文](../zh-CN/d3d11-component.md)
 
 boxrig UI의 Direct3D 11 컴포넌트를 사용하면 기존 Win32 창 내에 GPU로 그리는 터미널을 배치할 수 있습니다. 터미널, 모델, 입력, 배치 API는 표준 Win32 컴포넌트와 공통입니다. 애플리케이션이 상위 창을 준비하고, 컴포넌트가 디바이스, 스와프체인, 표시의 완료 대기를 관리합니다.
 

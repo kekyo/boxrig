@@ -1,6 +1,6 @@
 # नेटिव Wayland में एकीकृत करें
 
-[English](../../en/platforms/wayland.md) · [日本語](../../ja/platforms/wayland.md)
+[English](../../en/platforms/wayland.md) · [العربية](../../ar/platforms/wayland.md) · [Español](../../es/platforms/wayland.md) · [Français](../../fr/platforms/wayland.md) · हिन्दी · [日本語](../../ja/platforms/wayland.md) · [한국어](../../ko/platforms/wayland.md) · [Português](../../pt/platforms/wayland.md) · [Русский](../../ru/platforms/wayland.md) · [简体中文](../../zh-CN/platforms/wayland.md)
 
 boxrig UI के नेटिव Wayland संस्करण का उपयोग करने पर, एप्लिकेशन के स्वामित्व वाली सरफेस के बच्चे के रूप में टर्मिनल प्रदर्शित किया जा सकता है। यह ऐसी संरचना है जिसमें टर्मिनल की सामग्री का प्रबंधन करने वाले boxrig core में Wayland पर रेंडरिंग और इनपुट प्राप्त करना दोनों एक साथ जोड़े गए हैं। इसका उपयोग तब किया जाता है जब GTK के बिना Wayland का इवेंट लूप बनाना हो। display, समर्पित इवेंट क्यू, पैरेंट सरफेस और टॉप-लेवल संरचना का प्रबंधन एप्लिकेशन करता है।
 

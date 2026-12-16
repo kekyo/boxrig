@@ -1,6 +1,6 @@
 # अक्षर प्रसंस्करण की प्रसंस्करण मात्रा और धारण मात्रा
 
-[English](../en/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md)
+[English](../en/text-workload-measurements.md) · [العربية](../ar/text-workload-measurements.md) · [Español](../es/text-workload-measurements.md) · [Français](../fr/text-workload-measurements.md) · हिन्दी · [日本語](../ja/text-workload-measurements.md) · [한국어](../ko/text-workload-measurements.md) · [Português](../pt/text-workload-measurements.md) · [Русский](../ru/text-workload-measurements.md) · [简体中文](../zh-CN/text-workload-measurements.md)
 
 हम खोज, उपस्थिति निगरानी, रेगुलर एक्सप्रेशन पहचान, तथा कॉपी-पेस्ट में उपयोग होने वाली प्रसंस्करण मात्रा और मेमोरी मात्रा की जाँच करने के तरीके की व्याख्या करते हैं। मापन ड्राइवर लंबे स्क्रॉलबैक इतिहास या बड़ी संख्या में मेल वाला इनपुट बनाता है, और देखे गए सेल तथा बाइट, आरक्षित मात्रा, और सूचना क्यू की अधिकतम आइटम संख्या आउटपुट करता है। API के उपयोग और छोटे कोड उदाहरण के लिए [स्ट्रिंग गाइड](./text.md) देखें।
 

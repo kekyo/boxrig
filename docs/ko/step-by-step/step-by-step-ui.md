@@ -1,6 +1,6 @@
 # 간이 터미널 애플리케이션 구현하기 (UI)
 
-[English](../../en/step-by-step/step-by-step-ui.md) · [日本語](../../ja/step-by-step/step-by-step-ui.md)
+[English](../../en/step-by-step/step-by-step-ui.md) · [العربية](../../ar/step-by-step/step-by-step-ui.md) · [Español](../../es/step-by-step/step-by-step-ui.md) · [Français](../../fr/step-by-step/step-by-step-ui.md) · [हिन्दी](../../hi/step-by-step/step-by-step-ui.md) · [日本語](../../ja/step-by-step/step-by-step-ui.md) · 한국어 · [Português](../../pt/step-by-step/step-by-step-ui.md) · [Русский](../../ru/step-by-step/step-by-step-ui.md) · [简体中文](../../zh-CN/step-by-step/step-by-step-ui.md)
 
 boxrig UI 라이브러리를 사용하면 소량의 코드만 추가하면 터미널 애플리케이션을 구현할 수 있습니다. boxrig에는 더 낮은 수준의 데이터 처리를 수행하는 라이브러리로서 boxrig core가 있습니다. 아래에 차이점을 간단히 나타냅니다
 

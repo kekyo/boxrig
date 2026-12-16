@@ -1,6 +1,6 @@
 # खोज रूपांतरण का प्रारंभिक मूल्यांकन
 
-[English](../en/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md)
+[English](../en/search-capability-prototype.md) · [العربية](../ar/search-capability-prototype.md) · [Español](../es/search-capability-prototype.md) · [Français](../fr/search-capability-prototype.md) · हिन्दी · [日本語](../ja/search-capability-prototype.md) · [한국어](../ko/search-capability-prototype.md) · [Português](../pt/search-capability-prototype.md) · [Русский](../ru/search-capability-prototype.md) · [简体中文](../zh-CN/search-capability-prototype.md)
 
 स्ट्रिंग खोज में बड़े-छोटे अक्षरों का रूपांतरण और Unicode सामान्यीकरण जोड़ने वाले प्रोटोटाइप के बारे में, मूल्यांकन परिणाम और स्वीकृति/अस्वीकृति दर्ज की गई है। पहले स्वीकृति/अस्वीकृति दिखाई जाती है, और उसके बाद क्रमशः रूपांतरण, मूल अक्षर स्थिति के साथ मेल, प्रसंस्करण मात्रा और रेगुलर एक्सप्रेशन के आधार पर कारण बताया जाता है। वर्तमान में उपलब्ध खोज और पहचान API के लिए [स्ट्रिंग गाइड](./text.md) देखें।
 

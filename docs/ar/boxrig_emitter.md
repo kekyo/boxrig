@@ -1,6 +1,6 @@
 # إخراج تسلسل التحكم والتحقق منه
 
-[English](../en/boxrig_emitter.md) · [日本語](../ja/boxrig_emitter.md)
+[English](../en/boxrig_emitter.md) · العربية · [Español](../es/boxrig_emitter.md) · [Français](../fr/boxrig_emitter.md) · [हिन्दी](../hi/boxrig_emitter.md) · [日本語](../ja/boxrig_emitter.md) · [한국어](../ko/boxrig_emitter.md) · [Português](../pt/boxrig_emitter.md) · [Русский](../ru/boxrig_emitter.md) · [简体中文](../zh-CN/boxrig_emitter.md)
 
 عند استخدام `boxrig_emitter`، يمكنك اختبار الألوان والمؤشر والصور وإدخال المفاتيح وغيرها واحدًا تلو الآخر، والتحقق من عرض الطرفية واستجابتها. إنه أداة سطر أوامر تُخرج أحرفًا للتحقق وتسلسل تحكم واستعلامات، ويمكن تشغيلها على طرفيات غير boxrig أيضًا. إذا كنت ترغب في معرفة نتائج العرض، فابدأ بأمثلة التشغيل القصيرة في هذه الصفحة. أما إذا كنت تريد فحص تفسير تسلسل البايتات المرسلة أو نطاق التغطية، فانتقل إلى دليل المواصفات في النهاية.
 

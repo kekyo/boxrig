@@ -1,6 +1,6 @@
 # Validation lors du développement
 
-[English](../../en/development/testing.md) · [日本語](../../ja/development/testing.md)
+[English](../../en/development/testing.md) · [العربية](../../ar/development/testing.md) · [Español](../../es/development/testing.md) · Français · [हिन्दी](../../hi/development/testing.md) · [日本語](../../ja/development/testing.md) · [한국어](../../ko/development/testing.md) · [Português](../../pt/development/testing.md) · [Русский](../../ru/development/testing.md) · [简体中文](../../zh-CN/development/testing.md)
 
 Pour les personnes ayant modifié le code de boxrig ou les exemples publics, nous expliquons les étapes permettant de vérifier les résultats d'analyse, l'affichage à l'écran, les entrées et l'utilisation depuis le SDK. Les fonctionnalités du core, l'affichage et la manipulation de l'UI, ainsi que la connexion à un exemple d'implémentation de terminal, sont vérifiés dans chaque test. Pour l'intégration d'une application utilisant la bibliothèque, veuillez consulter le [guide de compilation](../building.md).
 

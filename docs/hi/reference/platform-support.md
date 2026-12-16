@@ -1,6 +1,6 @@
 # पर्यावरण के अनुसार समर्थन और सत्यापन दायरा
 
-[English](../../en/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md)
+[English](../../en/reference/platform-support.md) · [العربية](../../ar/reference/platform-support.md) · [Español](../../es/reference/platform-support.md) · [Français](../../fr/reference/platform-support.md) · हिन्दी · [日本語](../../ja/reference/platform-support.md) · [한국어](../../ko/reference/platform-support.md) · [Português](../../pt/reference/platform-support.md) · [Русский](../../ru/reference/platform-support.md) · [简体中文](../../zh-CN/reference/platform-support.md)
 
 केवल boxrig core के साथ टर्मिनल आउटपुट की व्याख्या करने वाली व्यवस्था, boxrig UI में प्रदर्शित करने वाली व्यवस्था, और PTY के माध्यम से शेल चलाने वाली व्यवस्था में क्रमशः अलग-अलग पर्यावरणीय शर्तें होती हैं। इस तालिका में, आप जिस व्यवस्था का उपयोग कर रहे हैं, उसके आधार पर आवश्यक OS तथा रेंडरिंग और इनपुट कार्यक्षमताओं की जाँच कर सकते हैं। कार्यक्षमताओं का समग्र अवलोकन [समर्थन स्थिति](../compatibility.md) में, और एम्बेड करने की प्रक्रिया [पर्यावरण-वार गाइड](../index.md#ऐप्लिकेशन-में-टर्मिनल-जोड़ना) में देखें।
 

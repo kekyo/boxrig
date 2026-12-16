@@ -1,6 +1,6 @@
 # تقييم نموذج أولي لتحويل البحث
 
-[English](../en/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md)
+[English](../en/search-capability-prototype.md) · العربية · [Español](../es/search-capability-prototype.md) · [Français](../fr/search-capability-prototype.md) · [हिन्दी](../hi/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md) · [한국어](../ko/search-capability-prototype.md) · [Português](../pt/search-capability-prototype.md) · [Русский](../ru/search-capability-prototype.md) · [简体中文](../zh-CN/search-capability-prototype.md)
 
 تعرض هذه الصفحة نتائج تقييم نموذج أولي يُضيف تحويل حالة الأحرف وتطبيع Unicode إلى البحث النصي. نعرض أولًا قرار اعتماد النموذج، ثم نشرح أسبابه من خلال التحويلات وربط النتائج بمواضعها في النص الأصلي ومعدل المعالجة والتعبيرات النمطية. راجع [دليل النصوص](./text.md) لمعرفة واجهات البحث والتعرّف المتاحة حاليًا.
 

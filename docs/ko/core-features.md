@@ -1,6 +1,6 @@
 # boxrig core의 기능과 크기를 조정하는
 
-[English](../en/core-features.md) · [日本語](../ja/core-features.md)
+[English](../en/core-features.md) · [العربية](../ar/core-features.md) · [Español](../es/core-features.md) · [Français](../fr/core-features.md) · [हिन्दी](../hi/core-features.md) · [日本語](../ja/core-features.md) · 한국어 · [Português](../pt/core-features.md) · [Русский](../ru/core-features.md) · [简体中文](../zh-CN/core-features.md)
 
 boxrig core에서는 애플리케이션에서 사용할 기능을 컴파일 시에 선택할 수 있습니다. 예를 들어, 데스크톱 터미널에서 유니코드 표시와 대체 화면을 사용하면서 이미지 처리만 제외하여 배포할 수 있습니다. 설정을 선택할 때는 실행 파일에 포함되는 코드와 상수의 크기, 터미널별로 확보해야 하는 메모리를 모두 비교하십시오.
 

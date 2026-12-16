@@ -1,6 +1,6 @@
 # Afficher notcurses-demo sur ESP-WROVER-KIT
 
-[English](../../en/platforms/wrover-notcurses.md) · [日本語](../../ja/platforms/wrover-notcurses.md)
+[English](../../en/platforms/wrover-notcurses.md) · [العربية](../../ar/platforms/wrover-notcurses.md) · [Español](../../es/platforms/wrover-notcurses.md) · Français · [हिन्दी](../../hi/platforms/wrover-notcurses.md) · [日本語](../../ja/platforms/wrover-notcurses.md) · [한국어](../../ko/platforms/wrover-notcurses.md) · [Português](../../pt/platforms/wrover-notcurses.md) · [Русский](../../ru/platforms/wrover-notcurses.md) · [简体中文](../../zh-CN/platforms/wrover-notcurses.md)
 
 Exécutez [notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/doc/man/man1/notcurses-demo.1.md) sous Linux, et vous pouvez l'afficher sur l'écran LCD de l'ESP-WROVER-KIT via USB série ou Wi-Fi. Le programme relais sur le PC lance la démo via un terminal pseudo (PTY) et envoie directement à l'ESP32 la chaîne de bytes lue depuis le PTY. C'est boxrig sur l'ESP32 qui interprète les caractères et les commandes de contrôle, puis effectue le rendu sur l'écran LCD. Lorsque la démo interroge les fonctionnalités du terminal ou la position du curseur, la réponse de l'ESP32 est renvoyée telle quelle au PTY.
 

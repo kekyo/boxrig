@@ -1,6 +1,6 @@
 # Alterar a aparência do cursor e da seleção
 
-[English](../en/decorations.md) · [日本語](../ja/decorations.md)
+[English](../en/decorations.md) · [العربية](../ar/decorations.md) · [Español](../es/decorations.md) · [Français](../fr/decorations.md) · [हिन्दी](../hi/decorations.md) · [日本語](../ja/decorations.md) · [한국어](../ko/decorations.md) · Português · [Русский](../ru/decorations.md) · [简体中文](../zh-CN/decorations.md)
 
 Na boxrig UI, é possível alterar o cursor para uma barra vertical fina ou preencher a seleção com cor. Como o formato e a cor podem ser especificados para cada visualização, também é possível exibir o mesmo terminal com aparências diferentes. As propriedades de caracteres mantidas pelo boxrig core, bem como a própria área a ser copiada, não são alteradas.
 

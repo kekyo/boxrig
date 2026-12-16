@@ -1,6 +1,6 @@
 # Compiler et installation
 
-[English](../en/building.md) · [日本語](../ja/building.md)
+[English](../en/building.md) · [العربية](../ar/building.md) · [Español](../es/building.md) · Français · [हिन्दी](../hi/building.md) · [日本語](../ja/building.md) · [한국어](../ko/building.md) · [Português](../pt/building.md) · [Русский](../ru/building.md) · [简体中文](../zh-CN/building.md)
 
 Il s'agit de la procédure consistant à compiler boxrig à partir du code source et à préparer les en-têtes ainsi que les bibliothèques à utiliser dans l'application. Elle repose fondamentalement sur GCC et GNU Make sous Linux, tandis que pour Windows, la compilation croisée est effectuée avec MinGW-w64.
 

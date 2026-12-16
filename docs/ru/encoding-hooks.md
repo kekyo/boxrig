@@ -1,6 +1,6 @@
 # Подключение преобразователя кодировки символов к терминалу
 
-[English](../en/encoding-hooks.md) · [日本語](../ja/encoding-hooks.md)
+[English](../en/encoding-hooks.md) · [العربية](../ar/encoding-hooks.md) · [Español](../es/encoding-hooks.md) · [Français](../fr/encoding-hooks.md) · [हिन्दी](../hi/encoding-hooks.md) · [日本語](../ja/encoding-hooks.md) · [한국어](../ko/encoding-hooks.md) · [Português](../pt/encoding-hooks.md) · Русский · [简体中文](../zh-CN/encoding-hooks.md)
 
 boxrig использует UTF-8 для основного текста, с которым работают экран и поиск, а также для строки, передаваемой в `boxrig_terminal_send_text()`. При работе с контрагентами по связи, использующими UTF-8, в режиме по умолчанию можно отправлять и получать многоязычный текст. Если контрагент по связи использует другую кодировку символов, зарегистрируйте преобразователь, соответствующий этой кодировке, для каждого терминала.
 

@@ -1,6 +1,6 @@
 # مطابقة تعبير نمطي لأي سلسلة نصية
 
-[English](../en/regex.md) · [日本語](../ja/regex.md)
+[English](../en/regex.md) · العربية · [Español](../es/regex.md) · [Français](../fr/regex.md) · [हिन्दी](../hi/regex.md) · [日本語](../ja/regex.md) · [한국어](../ko/regex.md) · [Português](../pt/regex.md) · [Русский](../ru/regex.md) · [简体中文](../zh-CN/regex.md)
 
 `boxrig/regex.h` هي واجهة برمجة تطبيقات لمطابقة سلاسل نصية UTF-8 دون إنشاء طرفية أو واجهة رسومية. تُستخدم عبر ربطها بـ `libboxrig.a` أو المكتبة المشتركة `libboxrig.so`. يمكن إجراء المطابقة باستخدام نفس القواعد النحوية وقواعد المطابقة الخاصة بمُحلل السلاسل النصية على الشاشة.
 

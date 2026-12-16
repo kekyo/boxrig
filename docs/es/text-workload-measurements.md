@@ -1,6 +1,6 @@
 # Carga de procesamiento y capacidad de retención del procesamiento de caracteres
 
-[English](../en/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md)
+[English](../en/text-workload-measurements.md) · [العربية](../ar/text-workload-measurements.md) · Español · [Français](../fr/text-workload-measurements.md) · [हिन्दी](../hi/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md) · [한국어](../ko/text-workload-measurements.md) · [Português](../pt/text-workload-measurements.md) · [Русский](../ru/text-workload-measurements.md) · [简体中文](../zh-CN/text-workload-measurements.md)
 
 Se explica cómo comprobar el consumo de procesamiento y la cantidad de memoria utilizados en búsquedas, vigilancia de apariciones, reconocimiento de expresiones regulares y copia y pegado. El controlador de medición genera una entrada que contiene un historial largo y numerosas coincidencias, y emite las celdas y bytes visitados, la cantidad de memoria reservada y el número máximo de elementos en la cola de notificaciones. Para conocer cómo usar la API y ver ejemplos de código breves, consulta la [Guía de cadenas](./text.md).
 

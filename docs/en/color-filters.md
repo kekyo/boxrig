@@ -1,6 +1,6 @@
 # Applying color filters per view
 
-[日本語](../ja/color-filters.md)
+English · [العربية](../ar/color-filters.md) · [Español](../es/color-filters.md) · [Français](../fr/color-filters.md) · [हिन्दी](../hi/color-filters.md) · [日本語](../ja/color-filters.md) · [한국어](../ko/color-filters.md) · [Português](../pt/color-filters.md) · [Русский](../ru/color-filters.md) · [简体中文](../zh-CN/color-filters.md)
 
 boxrig UI color filters can display the same terminal in normal colors and high contrast simultaneously.
 They change each view's drawing colors without changing the text or colors held by boxrig core.

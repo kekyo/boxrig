@@ -1,6 +1,6 @@
 # تصحيح الألوان لكل واجهة عرض
 
-[English](../en/color-filters.md) · [日本語](../ja/color-filters.md)
+[English](../en/color-filters.md) · العربية · [Español](../es/color-filters.md) · [Français](../fr/color-filters.md) · [हिन्दी](../hi/color-filters.md) · [日本語](../ja/color-filters.md) · [한국어](../ko/color-filters.md) · [Português](../pt/color-filters.md) · [Русский](../ru/color-filters.md) · [简体中文](../zh-CN/color-filters.md)
 
 عند استخدام تصحيح الألوان في مكتبة boxrig UI، يمكن عرض نفس الطرفية في الوقت نفسه بالألوان العادية وبتباين عالٍ. وهي ميزة تسمح بتغيير ألوان التصيير لكل واجهة عرض دون تغيير الأحرف أو الألوان التي يحتفظ بها مكتبة boxrig core.
 

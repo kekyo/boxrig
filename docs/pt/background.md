@@ -1,6 +1,6 @@
 # Definir a cor de plano de fundo, a imagem e a transparência
 
-[English](../en/background.md) · [日本語](../ja/background.md)
+[English](../en/background.md) · [العربية](../ar/background.md) · [Español](../es/background.md) · [Français](../fr/background.md) · [हिन्दी](../hi/background.md) · [日本語](../ja/background.md) · [한국어](../ko/background.md) · Português · [Русский](../ru/background.md) · [简体中文](../zh-CN/background.md)
 
 Na boxrig UI, é possível colocar cores ou imagens atrás do terminal e, em ambientes compatíveis, ativar a transparência da área de trabalho. Por exemplo, é possível criar uma exibição em que os caracteres permaneçam opacos e apenas o plano de fundo fique semitransparente. Também há uma configuração para solicitar ao SO o efeito de vidro fosco.
 

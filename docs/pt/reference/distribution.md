@@ -1,6 +1,6 @@
 # Distribuição de aplicações que utilizam o SDK
 
-[English](../../en/reference/distribution.md) · [日本語](../../ja/reference/distribution.md)
+[English](../../en/reference/distribution.md) · [العربية](../../ar/reference/distribution.md) · [Español](../../es/reference/distribution.md) · [Français](../../fr/reference/distribution.md) · [हिन्दी](../../hi/reference/distribution.md) · [日本語](../../ja/reference/distribution.md) · [한국어](../../ko/reference/distribution.md) · Português · [Русский](../../ru/reference/distribution.md) · [简体中文](../../zh-CN/reference/distribution.md)
 
 O pacote de distribuição de uma aplicação que incorpora o boxrig varia conforme se utiliza apenas o core ou se adiciona a UI e o PTY. Nesta página, após apresentar os SDKs atualmente disponíveis, explicamos as dependências no momento do link e na execução, os arquivos incluídos por sistema operacional e a licença. Para o procedimento de criação do SDK, consulte [Compilar e instalar](../building.md). Para o primeiro exemplo de uso, consulte [README para o SDK](../../../README_pack.md).
 

@@ -1,6 +1,6 @@
 # रेंडरिंग पद्धति चुनें
 
-[English](../en/renderers.md) · [日本語](../ja/renderers.md)
+[English](../en/renderers.md) · [العربية](../ar/renderers.md) · [Español](../es/renderers.md) · [Français](../fr/renderers.md) · हिन्दी · [日本語](../ja/renderers.md) · [한국어](../ko/renderers.md) · [Português](../pt/renderers.md) · [Русский](../ru/renderers.md) · [简体中文](../zh-CN/renderers.md)
 
 boxrig UI का उपयोग मौजूदा विंडो के भीतर टर्मिनल प्रदर्शित करने वाली व्यवस्था और एप्लिकेशन के GPU रेंडरिंग लक्ष्य पर टर्मिनल रेंडर करने वाली व्यवस्था दोनों में किया जा सकता है। विंडो में रखने के लिए पर्यावरण-विशिष्ट घटक चुनें, और एप्लिकेशन के FBO या texture पर आउटपुट के लिए रेंडरर चुनें। टर्मिनल के अक्षरों और गुणों को संरक्षित करने वाला boxrig core दोनों व्यवस्थाओं में समान होता है।
 

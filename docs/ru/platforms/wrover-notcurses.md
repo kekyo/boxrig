@@ -1,6 +1,6 @@
 # Отображение notcurses-demo на ESP-WROVER-KIT
 
-[English](../../en/platforms/wrover-notcurses.md) · [日本語](../../ja/platforms/wrover-notcurses.md)
+[English](../../en/platforms/wrover-notcurses.md) · [العربية](../../ar/platforms/wrover-notcurses.md) · [Español](../../es/platforms/wrover-notcurses.md) · [Français](../../fr/platforms/wrover-notcurses.md) · [हिन्दी](../../hi/platforms/wrover-notcurses.md) · [日本語](../../ja/platforms/wrover-notcurses.md) · [한국어](../../ko/platforms/wrover-notcurses.md) · [Português](../../pt/platforms/wrover-notcurses.md) · Русский · [简体中文](../../zh-CN/platforms/wrover-notcurses.md)
 
 Запустите [notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/doc/man/man1/notcurses-demo.1.md) в Linux, и вы сможете отобразить его на ЖК-дисплее ESP-WROVER-KIT по USB-последовательному интерфейсу или через Wi-Fi. Программа-посредник на ПК запускает демонстрацию в псевдотерминале (PTY) и отправляет ESP32 без изменений последовательность байтов, прочитанную из PTY. boxrig на ESP32 интерпретирует символы и управляющие команды и выполняет отрисовку на ЖК-дисплее. Когда демонстрация запрашивает функции терминала или положение курсора, ответ ESP32 возвращается напрямую в PTY.
 

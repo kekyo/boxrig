@@ -1,6 +1,6 @@
 # Интеграция в нативный Wayland
 
-[English](../../en/platforms/wayland.md) · [日本語](../../ja/platforms/wayland.md)
+[English](../../en/platforms/wayland.md) · [العربية](../../ar/platforms/wayland.md) · [Español](../../es/platforms/wayland.md) · [Français](../../fr/platforms/wayland.md) · [हिन्दी](../../hi/platforms/wayland.md) · [日本語](../../ja/platforms/wayland.md) · [한국어](../../ko/platforms/wayland.md) · [Português](../../pt/platforms/wayland.md) · Русский · [简体中文](../../zh-CN/platforms/wayland.md)
 
 При использовании нативной версии boxrig UI для Wayland можно отображать терминал в качестве дочернего элемента surface, принадлежащего приложению. Это конфигурация, в которой boxrig core, управляющий содержимым терминала, объединяет отрисовку в Wayland и приём ввода. Используется, когда требуется создать цикл событий Wayland без посредства GTK. Приложение управляет display, специализированной очередью событий, родительским surface и конфигурацией верхнего уровня.
 

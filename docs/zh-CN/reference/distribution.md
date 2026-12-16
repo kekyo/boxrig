@@ -1,6 +1,6 @@
 # 使用 SDK 的应用程序分发
 
-[English](../../en/reference/distribution.md) · [日本語](../../ja/reference/distribution.md)
+[English](../../en/reference/distribution.md) · [العربية](../../ar/reference/distribution.md) · [Español](../../es/reference/distribution.md) · [Français](../../fr/reference/distribution.md) · [हिन्दी](../../hi/reference/distribution.md) · [日本語](../../ja/reference/distribution.md) · [한국어](../../ko/reference/distribution.md) · [Português](../../pt/reference/distribution.md) · [Русский](../../ru/reference/distribution.md) · 简体中文
 
 集成了 boxrig 的应用程序的分发包，会因是仅使用 core，还是添加 UI 或 PTY 而有所不同。本页面在展示当前可提供的 SDK 之后，将说明链接时与运行时的依赖、各 OS 对应的打包内容以及许可证。SDK 的创建步骤请参阅[构建与安装](../building.md)，首个使用示例请参阅[面向 SDK 的 README](../../../README_pack.md)。
 

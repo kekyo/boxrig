@@ -1,6 +1,6 @@
 # Unicode शब्द सीमा डेटा
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · हिन्दी · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 `18.0.0/` में [UAX #29 की डिफ़ॉल्ट शब्द सीमा](https://www.unicode.org/reports/tr29/tr29-49.html) को लागू और सत्यापित करने के लिए स्थिर डेटा शामिल है। core में उपयोग होने वाले utf8proc के समान ही Unicode 18.0.0 का उपयोग किया जाता है।
 

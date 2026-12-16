@@ -1,6 +1,6 @@
 # boxrig与第三方组件的许可证
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · 简体中文
 
 boxrig 本身的代码采用 MIT 许可证。正文位于 `LICENSE` 中。所嵌入的库及生成数据均适用各自的版权声明和分发条件。请保留与重新分发成果物相对应的正文和显示内容。本目录汇总了面向同一操作系统的 SDK 各配置中所使用的显示内容。仅使用单个库时，未必会使用表中列出的所有组件。
 

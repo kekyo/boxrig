@@ -1,6 +1,6 @@
 # 간이 터미널 애플리케이션 구현하기 (core)
 
-[English](../../en/step-by-step/step-by-step-core.md) · [日本語](../../ja/step-by-step/step-by-step-core.md)
+[English](../../en/step-by-step/step-by-step-core.md) · [العربية](../../ar/step-by-step/step-by-step-core.md) · [Español](../../es/step-by-step/step-by-step-core.md) · [Français](../../fr/step-by-step/step-by-step-core.md) · [हिन्दी](../../hi/step-by-step/step-by-step-core.md) · [日本語](../../ja/step-by-step/step-by-step-core.md) · 한국어 · [Português](../../pt/step-by-step/step-by-step-core.md) · [Русский](../../ru/step-by-step/step-by-step-core.md) · [简体中文](../../zh-CN/step-by-step/step-by-step-core.md)
 
 boxrig core 라이브러리는 터미널 애플리케이션을 구현할 때 필요한 바이트 시퀀스의 파싱 및 해석을 수행합니다. boxrig에는 더 상위 레이어의 라이브러리로서 boxrig UI가 있습니다. 아래에 차이점을 간단히 나타냅니다
 

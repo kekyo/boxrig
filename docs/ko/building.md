@@ -1,6 +1,6 @@
 # 빌드와 설치
 
-[English](../en/building.md) · [日本語](../ja/building.md)
+[English](../en/building.md) · [العربية](../ar/building.md) · [Español](../es/building.md) · [Français](../fr/building.md) · [हिन्दी](../hi/building.md) · [日本語](../ja/building.md) · 한국어 · [Português](../pt/building.md) · [Русский](../ru/building.md) · [简体中文](../zh-CN/building.md)
 
 소스에서 boxrig을 빌드하고, 애플리케이션에서 사용할 헤더와 라이브러리를 준비하는 절차입니다. Linux상의 GCC와 GNU Make를 기본으로 하며, Windows용은 MinGW-w64로 크로스빌드합니다.
 

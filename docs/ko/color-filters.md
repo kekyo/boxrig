@@ -1,6 +1,6 @@
 # 뷰별로 색상을 보정합니다
 
-[English](../en/color-filters.md) · [日本語](../ja/color-filters.md)
+[English](../en/color-filters.md) · [العربية](../ar/color-filters.md) · [Español](../es/color-filters.md) · [Français](../fr/color-filters.md) · [हिन्दी](../hi/color-filters.md) · [日本語](../ja/color-filters.md) · 한국어 · [Português](../pt/color-filters.md) · [Русский](../ru/color-filters.md) · [简体中文](../zh-CN/color-filters.md)
 
 boxrig UI의 색 보정을 사용하면 동일한 터미널을 일반 색상과 높은 대비로 동시에 표시할 수 있습니다. boxrig core가 유지하는 문자나 색상을 변경하지 않고, 뷰별 렌더링 색상을 변경하는 기능입니다.
 

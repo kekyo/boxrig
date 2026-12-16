@@ -1,5 +1,7 @@
 # 簡易ターミナルアプリケーションを実装する (UI)
 
+[English](../../en/step-by-step/step-by-step-ui.md) · [العربية](../../ar/step-by-step/step-by-step-ui.md) · [Español](../../es/step-by-step/step-by-step-ui.md) · [Français](../../fr/step-by-step/step-by-step-ui.md) · [हिन्दी](../../hi/step-by-step/step-by-step-ui.md) · 日本語 · [한국어](../../ko/step-by-step/step-by-step-ui.md) · [Português](../../pt/step-by-step/step-by-step-ui.md) · [Русский](../../ru/step-by-step/step-by-step-ui.md) · [简体中文](../../zh-CN/step-by-step/step-by-step-ui.md)
+
 boxrig UIライブラリを使用すると、少量のコードを追加するだけで、ターミナルアプリケーションを実現できます。
 boxrigには、より低レベルのデータ処理を行うライブラリとしてboxrig coreがあります。以下に、簡単に違いを示します:
 

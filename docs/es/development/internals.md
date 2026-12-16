@@ -1,6 +1,6 @@
 # Examinar el diseño interno
 
-[English](../../en/development/internals.md) · [日本語](../../ja/development/internals.md)
+[English](../../en/development/internals.md) · [العربية](../../ar/development/internals.md) · Español · [Français](../../fr/development/internals.md) · [हिन्दी](../../hi/development/internals.md) · [日本語](../../ja/development/internals.md) · [한국어](../../ko/development/internals.md) · [Português](../../pt/development/internals.md) · [Русский](../../ru/development/internals.md) · [简体中文](../../zh-CN/development/internals.md)
 
 Este documento es material para que los desarrolladores que modifiquen boxrig investiguen el módulo objeto de modificación y sus dependencias. Explica los límites que preservan la independencia del core, la gestión del estado del terminal y los recursos de renderizado, así como los puntos de conexión de las implementaciones por entorno. Para los roles y la propiedad que debe comprender la aplicación que lo utilice, consulte [Conceptos básicos](../architecture.md). Para la API pública, consulte [Índice de API](../reference/api.md).
 

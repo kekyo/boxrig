@@ -1,6 +1,6 @@
 # Интеграция в GTK 3/4
 
-[English](../../en/platforms/gtk.md) · [日本語](../../ja/platforms/gtk.md)
+[English](../../en/platforms/gtk.md) · [العربية](../../ar/platforms/gtk.md) · [Español](../../es/platforms/gtk.md) · [Français](../../fr/platforms/gtk.md) · [हिन्दी](../../hi/platforms/gtk.md) · [日本語](../../ja/platforms/gtk.md) · [한국어](../../ko/platforms/gtk.md) · [Português](../../pt/platforms/gtk.md) · Русский · [简体中文](../../zh-CN/platforms/gtk.md)
 
 При использовании GTK-версии boxrig UI можно размещать виджет терминала в GTK-приложении. Отрисовка символов и изображений терминала, а также встраивание функций выделения, копирования и ввода через IME в экран GTK становятся возможными. Содержимое терминала управляется boxrig core, а GTK отвечает за размещение виджета и нативный ввод. Приложение связывает между собой передачу данных, синхронизацию моделей и обработку кадров.
 

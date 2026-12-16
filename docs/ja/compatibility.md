@@ -1,6 +1,6 @@
 # 対応状況
 
-[English](../en/compatibility.md)
+[English](../en/compatibility.md) · [العربية](../ar/compatibility.md) · [Español](../es/compatibility.md) · [Français](../fr/compatibility.md) · [हिन्दी](../hi/compatibility.md) · 日本語 · [한국어](../ko/compatibility.md) · [Português](../pt/compatibility.md) · [Русский](../ru/compatibility.md) · [简体中文](../zh-CN/compatibility.md)
 
 [READMEの機能](../../README_ja.md#機能)について、使える範囲と必要な構成を確認するための概要です。
 文字や画像の制御列をboxrig coreで解釈し、boxrig UIで表示や入力を組み込めます。

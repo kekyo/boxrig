@@ -1,6 +1,6 @@
 # Volume de processamento e volume de armazenamento de processamento de caracteres
 
-[English](../en/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md)
+[English](../en/text-workload-measurements.md) · [العربية](../ar/text-workload-measurements.md) · [Español](../es/text-workload-measurements.md) · [Français](../fr/text-workload-measurements.md) · [हिन्दी](../hi/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md) · [한국어](../ko/text-workload-measurements.md) · Português · [Русский](../ru/text-workload-measurements.md) · [简体中文](../zh-CN/text-workload-measurements.md)
 
 Explicaremos como verificar o consumo de processamento e a quantidade de memória utilizados em busca, monitoramento de ocorrências, reconhecimento de expressões regulares e cópia e colagem. O driver de medição gera uma entrada que contém um histórico longo e muitas correspondências, e exibe as células e bytes visitados, a quantidade alocada e o número máximo de itens na fila de notificações. Para saber como usar a API e ver exemplos de código curtos, consulte o [Guia de Strings](./text.md).
 

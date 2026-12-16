@@ -1,6 +1,6 @@
 # Estado de compatibilidad
 
-[English](../en/compatibility.md) · [日本語](../ja/compatibility.md)
+[English](../en/compatibility.md) · [العربية](../ar/compatibility.md) · Español · [Français](../fr/compatibility.md) · [हिन्दी](../hi/compatibility.md) · [日本語](../ja/compatibility.md) · [한국어](../ko/compatibility.md) · [Português](../pt/compatibility.md) · [Русский](../ru/compatibility.md) · [简体中文](../zh-CN/compatibility.md)
 
 Este es un resumen sobre las [funcionalidades de README](../../README_es.md#funciones), con el fin de verificar el alcance de uso y la configuración necesaria. La secuencia de control de caracteres e imágenes se interpreta con boxrig core, y se pueden integrar la visualización y la entrada mediante boxrig UI. Primero, revise el resumen de las funcionalidades y, a continuación, pase a las condiciones del entorno que utilizará. Los detalles de la secuencia de control, los requisitos mínimos del sistema operativo y el entorno de verificación se han recopilado en los enlaces de referencia al final.
 

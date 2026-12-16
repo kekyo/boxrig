@@ -1,6 +1,6 @@
 # تنفيذ تطبيق طرفية بسيط (واجهة المستخدم)
 
-[English](../../en/step-by-step/step-by-step-ui.md) · [日本語](../../ja/step-by-step/step-by-step-ui.md)
+[English](../../en/step-by-step/step-by-step-ui.md) · العربية · [Español](../../es/step-by-step/step-by-step-ui.md) · [Français](../../fr/step-by-step/step-by-step-ui.md) · [हिन्दी](../../hi/step-by-step/step-by-step-ui.md) · [日本語](../../ja/step-by-step/step-by-step-ui.md) · [한국어](../../ko/step-by-step/step-by-step-ui.md) · [Português](../../pt/step-by-step/step-by-step-ui.md) · [Русский](../../ru/step-by-step/step-by-step-ui.md) · [简体中文](../../zh-CN/step-by-step/step-by-step-ui.md)
 
 عند استخدام مكتبة مكتبة boxrig UI، يمكنك تنفيذ تطبيق طرفية بمجرد إضافة كمية صغيرة من الكود. يحتوي boxrig على boxrig core كمكتبة تقوم بمعالجة البيانات على مستوى أدنى. فيما يلي عرض موجز للاختلافات
 

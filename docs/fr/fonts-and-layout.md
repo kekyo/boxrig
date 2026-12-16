@@ -1,6 +1,6 @@
 # Configurer la police et la disposition de l'écran
 
-[English](../en/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md)
+[English](../en/fonts-and-layout.md) · [العربية](../ar/fonts-and-layout.md) · [Español](../es/fonts-and-layout.md) · Français · [हिन्दी](../hi/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md) · [한국어](../ko/fonts-and-layout.md) · [Português](../pt/fonts-and-layout.md) · [Русский](../ru/fonts-and-layout.md) · [简体中文](../zh-CN/fonts-and-layout.md)
 
 Dans boxrig UI, il est possible de modifier la police et la taille des caractères utilisées par le terminal, ainsi que de spécifier des polices alternatives ou des polices colorées. Lorsque les caractères sont agrandis, le nombre de lignes et de colonnes pouvant tenir dans la même fenêtre change. C'est pourquoi les dimensions réelles des cellules sont obtenues et intégrées au rendu du layout. Le contenu des caractères et la largeur des colonnes sont gérés par boxrig core, tandis que la sélection de la police et son agencement à l'écran incombent à l'UI.
 

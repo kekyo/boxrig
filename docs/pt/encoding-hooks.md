@@ -1,6 +1,6 @@
 # Conectar um conversor de codificação de caracteres ao terminal
 
-[English](../en/encoding-hooks.md) · [日本語](../ja/encoding-hooks.md)
+[English](../en/encoding-hooks.md) · [العربية](../ar/encoding-hooks.md) · [Español](../es/encoding-hooks.md) · [Français](../fr/encoding-hooks.md) · [हिन्दी](../hi/encoding-hooks.md) · [日本語](../ja/encoding-hooks.md) · [한국어](../ko/encoding-hooks.md) · Português · [Русский](../ru/encoding-hooks.md) · [简体中文](../zh-CN/encoding-hooks.md)
 
 O boxrig utiliza UTF-8 para o texto principal manipulado na tela e na busca, bem como para a string passada a `boxrig_terminal_send_text()`. Com um interlocutor de comunicação que utiliza UTF-8, é possível enviar e receber texto multilíngue com as configurações padrão. Quando o interlocutor de comunicação utilizar outra codificação de caracteres, registre um conversor correspondente a essa codificação para cada terminal.
 

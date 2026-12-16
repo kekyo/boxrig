@@ -1,6 +1,6 @@
 # ESP-WROVER-KIT에 notcurses-demo를 표시하기
 
-[English](../../en/platforms/wrover-notcurses.md) · [日本語](../../ja/platforms/wrover-notcurses.md)
+[English](../../en/platforms/wrover-notcurses.md) · [العربية](../../ar/platforms/wrover-notcurses.md) · [Español](../../es/platforms/wrover-notcurses.md) · [Français](../../fr/platforms/wrover-notcurses.md) · [हिन्दी](../../hi/platforms/wrover-notcurses.md) · [日本語](../../ja/platforms/wrover-notcurses.md) · 한국어 · [Português](../../pt/platforms/wrover-notcurses.md) · [Русский](../../ru/platforms/wrover-notcurses.md) · [简体中文](../../zh-CN/platforms/wrover-notcurses.md)
 
 Linux에서 [notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/doc/man/man1/notcurses-demo.1.md)를 실행하면, USB 시리얼 또는 Wi-Fi를 통해 ESP-WROVER-KIT의 LCD에 표시할 수 있습니다. PC의 중계 프로그램은 의사 터미널(PTY)에서 데모를 시작하고, PTY에서 읽은 바이트 문자열을 그대로 ESP32로 보냅니다. 문자나 제어 명령을 해석하여 LCD에 렌더링하는 것은 ESP32 상의 boxrig입니다. 터미널의 기능이나 커서 위치를 데모가 조회하면, ESP32의 응답이 그대로 PTY로 돌아갑니다.
 

@@ -1,6 +1,6 @@
 # 부속 터미널 사용
 
-[English](../en/boxrig_term.md) · [日本語](../ja/boxrig_term.md)
+[English](../en/boxrig_term.md) · [العربية](../ar/boxrig_term.md) · [Español](../es/boxrig_term.md) · [Français](../fr/boxrig_term.md) · [हिन्दी](../hi/boxrig_term.md) · [日本語](../ja/boxrig_term.md) · 한국어 · [Português](../pt/boxrig_term.md) · [Русский](../ru/boxrig_term.md) · [简体中文](../zh-CN/boxrig_term.md)
 
 `boxrig_term`은 boxrig core와 boxrig UI의 공개 API를 사용하여 셸을 조작하는 터미널 구현의 코드 예제입니다. 색상이 지정된 문자, 이미지, 선택·복사, IME, 배경 투명도 등을 시험해 보고, 애플리케이션에 통합하는 방법을 소스에서 확인할 수 있습니다. 다음은 `boxrig_term`으로 셸 출력을 표시한 예제입니다.
 

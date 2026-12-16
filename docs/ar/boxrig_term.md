@@ -1,6 +1,6 @@
 # استخدام الطرفية المرفقة
 
-[English](../en/boxrig_term.md) · [日本語](../ja/boxrig_term.md)
+[English](../en/boxrig_term.md) · العربية · [Español](../es/boxrig_term.md) · [Français](../fr/boxrig_term.md) · [हिन्दी](../hi/boxrig_term.md) · [日本語](../ja/boxrig_term.md) · [한국어](../ko/boxrig_term.md) · [Português](../pt/boxrig_term.md) · [Русский](../ru/boxrig_term.md) · [简体中文](../zh-CN/boxrig_term.md)
 
 `boxrig_term` هو مثال كود لتنفيذ طرفية يقوم بتشغيل الصدفة باستخدام واجهات برمجة التطبيقات العامة الخاصة بـ boxrig core و boxrig UI. يمكنك تجربة النصوص الملونة والصور والتحديد والنسخ وIME والشفافية الخلفية وغيرها، كما يمكنك التحقق من كيفية دمجه في التطبيقات من المصدر. فيما يلي مثال على عرض مخرجات الصدفة باستخدام `boxrig_term`.
 

@@ -1,6 +1,6 @@
 # Usar ventanas hijas de Direct3D 11
 
-[English](../en/d3d11-component.md) · [日本語](../ja/d3d11-component.md)
+[English](../en/d3d11-component.md) · [العربية](../ar/d3d11-component.md) · Español · [Français](../fr/d3d11-component.md) · [हिन्दी](../hi/d3d11-component.md) · [日本語](../ja/d3d11-component.md) · [한국어](../ko/d3d11-component.md) · [Português](../pt/d3d11-component.md) · [Русский](../ru/d3d11-component.md) · [简体中文](../zh-CN/d3d11-component.md)
 
 Al utilizar el componente Direct3D 11 de boxrig UI, se puede colocar un terminal dibujado por GPU dentro de una ventana Win32 existente. Las API de terminal, modelo, entrada y posicionamiento son comunes con los componentes Win32 estándar. La aplicación proporciona la ventana contenedora, y el componente gestiona la espera a que se completen el dispositivo, la swapchain y la presentación.
 

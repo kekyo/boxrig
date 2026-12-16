@@ -1,6 +1,6 @@
 # Retrieving, selecting, and searching terminal text
 
-[日本語](../ja/text.md)
+English · [العربية](../ar/text.md) · [Español](../es/text.md) · [Français](../fr/text.md) · [हिन्दी](../hi/text.md) · [日本語](../ja/text.md) · [한국어](../ko/text.md) · [Português](../pt/text.md) · [Русский](../ru/text.md) · [简体中文](../zh-CN/text.md)
 
 You can save terminal contents to a file, search text, and detect particular output.
 These operations work with boxrig core alone and do not require a display.

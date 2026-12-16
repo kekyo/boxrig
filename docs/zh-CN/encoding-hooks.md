@@ -1,6 +1,6 @@
 # 将字符编码转换器连接到终端
 
-[English](../en/encoding-hooks.md) · [日本語](../ja/encoding-hooks.md)
+[English](../en/encoding-hooks.md) · [العربية](../ar/encoding-hooks.md) · [Español](../es/encoding-hooks.md) · [Français](../fr/encoding-hooks.md) · [हिन्दी](../hi/encoding-hooks.md) · [日本語](../ja/encoding-hooks.md) · [한국어](../ko/encoding-hooks.md) · [Português](../pt/encoding-hooks.md) · [Русский](../ru/encoding-hooks.md) · 简体中文
 
 boxrig 在屏幕和搜索中处理的正文，以及传递给 `boxrig_terminal_send_text()` 的字符串，均使用 UTF-8。对于使用 UTF-8 的通信对方，可在默认设置下收发多语言文本。当通信对方使用其他字符编码时，请为每个终端注册与该字符编码对应的转换器。
 

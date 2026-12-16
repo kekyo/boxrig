@@ -1,6 +1,6 @@
 # Secuencia de control y protocolo de entrada
 
-[English](../../en/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md)
+[English](../../en/reference/terminal-sequences.md) · [العربية](../../ar/reference/terminal-sequences.md) · Español · [Français](../../fr/reference/terminal-sequences.md) · [हिन्दी](../../hi/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md) · [한국어](../../ko/reference/terminal-sequences.md) · [Português](../../pt/reference/terminal-sequences.md) · [Русский](../../ru/reference/terminal-sequences.md) · [简体中文](../../zh-CN/reference/terminal-sequences.md)
 
 Operaciones como hacer que el texto sea rojo, mover el cursor o cambiar de pantalla se pueden especificar mediante una secuencia de control que se envía al terminal. La siguiente tabla muestra la secuencia de control que interpreta el core predeterminado y la secuencia de bytes que devuelve en respuesta a entradas o consultas. Si se selecciona `BOXRIG_FEATURE_EXTENDED_VT=0`, se puede utilizar la secuencia de control para la visualización de registros. [Secuencias de control disponibles en los registros](../core-features.md#secuencia-de-control-utilizable-en-los-registros)
 

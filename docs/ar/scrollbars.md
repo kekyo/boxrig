@@ -1,6 +1,6 @@
 # التعامل مع موضع التمرير والشريط
 
-[English](../en/scrollbars.md) · [日本語](../ja/scrollbars.md)
+[English](../en/scrollbars.md) · العربية · [Español](../es/scrollbars.md) · [Français](../fr/scrollbars.md) · [हिन्दी](../hi/scrollbars.md) · [日本語](../ja/scrollbars.md) · [한국어](../ko/scrollbars.md) · [Português](../pt/scrollbars.md) · [Русский](../ru/scrollbars.md) · [简体中文](../zh-CN/scrollbars.md)
 
 في واجهة boxrig UI، يمكنك تمرير الإخراج السابق لقراءته والعودة إلى موضع الإخراج الحالي. هناك طريقة باستخدام الشريط القياسي المرفق بالمكوّن، وطريقة بتوصيل شريط التطبيق. يدير boxrig core نطاق سجل التمرير والموضع الحالي، ويمكن الحصول عليهما وتغييرهما من واجهة المستخدم.
 

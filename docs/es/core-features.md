@@ -1,6 +1,6 @@
 # Ajustar las funciones y el tamaño de boxrig core
 
-[English](../en/core-features.md) · [日本語](../ja/core-features.md)
+[English](../en/core-features.md) · [العربية](../ar/core-features.md) · Español · [Français](../fr/core-features.md) · [हिन्दी](../hi/core-features.md) · [日本語](../ja/core-features.md) · [한국어](../ko/core-features.md) · [Português](../pt/core-features.md) · [Русский](../ru/core-features.md) · [简体中文](../zh-CN/core-features.md)
 
 En boxrig core, se pueden seleccionar las funciones que se utilizarán en la aplicación en el momento de la compilación. Por ejemplo, en un terminal de escritorio se pueden usar la representación Unicode y la pantalla alternativa, mientras que solo se excluye el procesamiento de imágenes para distribuir el binario. Al elegir la configuración, compare tanto el tamaño del código y de las constantes incluidos en el archivo ejecutable como la memoria que debe reservarse para cada terminal.
 

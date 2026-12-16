@@ -1,6 +1,6 @@
 # عرض طرفية boxrig على شاشة LovyanGFX
 
-[English](../../en/platforms/lovyangfx.md) · [日本語](../../ja/platforms/lovyangfx.md)
+[English](../../en/platforms/lovyangfx.md) · العربية · [Español](../../es/platforms/lovyangfx.md) · [Français](../../fr/platforms/lovyangfx.md) · [हिन्दी](../../hi/platforms/lovyangfx.md) · [日本語](../../ja/platforms/lovyangfx.md) · [한국어](../../ko/platforms/lovyangfx.md) · [Português](../../pt/platforms/lovyangfx.md) · [Русский](../../ru/platforms/lovyangfx.md) · [简体中文](../../zh-CN/platforms/lovyangfx.md)
 
 تعرض مكتبة boxrig UI الطرفية على شاشة [LovyanGFX](https://github.com/lovyan03/LovyanGFX/tree/1.3.1) التي قام التطبيق بتهيئتها. يمكن استخدام نفس واجهة برمجة التصيير في Arduino وESP-IDF. لعرض السجلات، اختر النسخة المدمجة، وللطرفية التي تتواصل ثنائي الاتجاه مع التطبيق، اختر النسخة VT.
 

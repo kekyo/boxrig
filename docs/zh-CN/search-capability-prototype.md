@@ -1,6 +1,6 @@
 # 搜索转换的试作评估
 
-[English](../en/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md)
+[English](../en/search-capability-prototype.md) · [العربية](../ar/search-capability-prototype.md) · [Español](../es/search-capability-prototype.md) · [Français](../fr/search-capability-prototype.md) · [हिन्दी](../hi/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md) · [한국어](../ko/search-capability-prototype.md) · [Português](../pt/search-capability-prototype.md) · [Русский](../ru/search-capability-prototype.md) · 简体中文
 
 关于在字符串搜索中加入大小写转换和 Unicode 规范化的试验，现记录评估结果与是否采纳。先给出是否采纳的结论，随后依次按转换、与原始字符位置的对齐、处理量、正则表达式的顺序说明依据。当前可用的搜索与识别 API 请参阅[字符串指南](./text.md)。
 

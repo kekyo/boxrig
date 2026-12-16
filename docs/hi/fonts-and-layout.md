@@ -1,6 +1,6 @@
 # फ़ॉन्ट और स्क्रीन लेआउट सेट करें
 
-[English](../en/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md)
+[English](../en/fonts-and-layout.md) · [العربية](../ar/fonts-and-layout.md) · [Español](../es/fonts-and-layout.md) · [Français](../fr/fonts-and-layout.md) · हिन्दी · [日本語](../ja/fonts-and-layout.md) · [한국어](../ko/fonts-and-layout.md) · [Português](../pt/fonts-and-layout.md) · [Русский](../ru/fonts-and-layout.md) · [简体中文](../zh-CN/fonts-and-layout.md)
 
 boxrig UI में, टर्मिनल में उपयोग होने वाले फ़ॉन्ट और अक्षर आकार को बदला जा सकता है, तथा वैकल्पिक फ़ॉन्ट या रंगीन फ़ॉन्ट भी निर्दिष्ट किए जा सकते हैं। अक्षरों को बड़ा करने पर उसी विंडो में समा जाने वाली पंक्तियों और स्तंभों की संख्या भी बदल जाती है, इसलिए वास्तविक सेल आयाम प्राप्त करके उन्हें लेआउट में लागू किया जाता है। अक्षरों की सामग्री और कॉलम चौड़ाई boxrig core द्वारा रखी जाती है, जबकि फ़ॉन्ट का चयन और स्क्रीन पर उनकी व्यवस्था UI द्वारा की जाती है।
 

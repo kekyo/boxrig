@@ -1,6 +1,6 @@
 # 选择渲染方式
 
-[English](../en/renderers.md) · [日本語](../ja/renderers.md)
+[English](../en/renderers.md) · [العربية](../ar/renderers.md) · [Español](../es/renderers.md) · [Français](../fr/renderers.md) · [हिन्दी](../hi/renderers.md) · [日本語](../ja/renderers.md) · [한국어](../ko/renderers.md) · [Português](../pt/renderers.md) · [Русский](../ru/renderers.md) · 简体中文
 
 boxrig UI 可用于将终端显示在现有窗口中的配置，也可用于将终端渲染到应用程序的 GPU 渲染目标中的配置。对于窗口中的布局，需选择环境专用组件。对于输出到应用程序的 FBO 或 texture，则需选择渲染器。用于保存终端字符和属性的 boxrig core 在这两种配置中均通用。
 

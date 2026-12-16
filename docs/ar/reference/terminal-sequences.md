@@ -1,6 +1,6 @@
 # تسلسل تحكم وبروتوكول إدخال
 
-[English](../../en/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md)
+[English](../../en/reference/terminal-sequences.md) · العربية · [Español](../../es/reference/terminal-sequences.md) · [Français](../../fr/reference/terminal-sequences.md) · [हिन्दी](../../hi/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md) · [한국어](../../ko/reference/terminal-sequences.md) · [Português](../../pt/reference/terminal-sequences.md) · [Русский](../../ru/reference/terminal-sequences.md) · [简体中文](../../zh-CN/reference/terminal-sequences.md)
 
 يمكن تحديد عمليات مثل جعل النص أحمر، وتحريك المؤشر، وتبديل الشاشة، باستخدام تسلسل تحكم يُرسل إلى الطرفية. توضح الجدول التالي تسلسل التحكم الذي يفسره النواة الافتراضية، وتسلسل البايتات الذي يُرجعه استجابةً للإدخالات أو الاستعلامات. عند اختيار `BOXRIG_FEATURE_EXTENDED_VT=0`، يمكن استخدام تسلسل التحكم المخصص لعرض السجلات. [تسلسلات التحكم القابلة للاستخدام في السجلات](../core-features.md#تسلسل-تحكم-قابل-للاستخدام-في-السجل)
 

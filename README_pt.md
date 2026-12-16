@@ -9,7 +9,7 @@ Uma biblioteca em C99 para integrar um terminal aos seus aplicativos.
 
 ---
 
-[English](./README.md) · [日本語](./README_ja.md)
+[English](./README.md) · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · Português · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 > Esta tradução automática do [original em japonês](./README_ja.md) pode conter erros. Agradecemos as correções por meio de pull requests.
 

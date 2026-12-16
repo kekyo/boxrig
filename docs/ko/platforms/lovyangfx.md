@@ -1,6 +1,6 @@
 # LovyanGFX 화면에 boxrig의 터미널을 표시합니다
 
-[English](../../en/platforms/lovyangfx.md) · [日本語](../../ja/platforms/lovyangfx.md)
+[English](../../en/platforms/lovyangfx.md) · [العربية](../../ar/platforms/lovyangfx.md) · [Español](../../es/platforms/lovyangfx.md) · [Français](../../fr/platforms/lovyangfx.md) · [हिन्दी](../../hi/platforms/lovyangfx.md) · [日本語](../../ja/platforms/lovyangfx.md) · 한국어 · [Português](../../pt/platforms/lovyangfx.md) · [Русский](../../ru/platforms/lovyangfx.md) · [简体中文](../../zh-CN/platforms/lovyangfx.md)
 
 boxrig UI는 애플리케이션이 초기화한 [LovyanGFX](https://github.com/lovyan03/LovyanGFX/tree/1.3.1) 화면에 터미널을 표시합니다. Arduino와 ESP-IDF에서 동일한 렌더링 API를 사용할 수 있습니다. 로그 표시에는 Compact 버전을, 애플리케이션과 양방향으로 통신하는 터미널에는 VT 버전을 선택하십시오.
 

@@ -1,6 +1,6 @@
 # 지원 현황
 
-[English](../en/compatibility.md) · [日本語](../ja/compatibility.md)
+[English](../en/compatibility.md) · [العربية](../ar/compatibility.md) · [Español](../es/compatibility.md) · [Français](../fr/compatibility.md) · [हिन्दी](../hi/compatibility.md) · [日本語](../ja/compatibility.md) · 한국어 · [Português](../pt/compatibility.md) · [Русский](../ru/compatibility.md) · [简体中文](../zh-CN/compatibility.md)
 
 [README의 기능](../../README_ko.md#기능)에 대해, 사용 가능한 범위와 필요한 구성을 확인하기 위한 개요입니다. 문자나 이미지의 제어 시퀀스를 boxrig core에서 해석하고, boxrig UI에서 표시나 입력을 통합할 수 있습니다. 먼저 기능의 개요를 확인한 후, 이용할 환경의 조건으로 넘어가 주세요. 제어 시퀀스의 세부 사항, OS의 최소 조건, 검증 환경은 말미의 참조처에 정리해 두었습니다.
 

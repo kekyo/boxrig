@@ -1,6 +1,6 @@
 # Sélectionner le mode de rendu
 
-[English](../en/renderers.md) · [日本語](../ja/renderers.md)
+[English](../en/renderers.md) · [العربية](../ar/renderers.md) · [Español](../es/renderers.md) · Français · [हिन्दी](../hi/renderers.md) · [日本語](../ja/renderers.md) · [한국어](../ko/renderers.md) · [Português](../pt/renderers.md) · [Русский](../ru/renderers.md) · [简体中文](../zh-CN/renderers.md)
 
 Avec boxrig UI, vous pouvez afficher un terminal dans une fenêtre existante ou le dessiner sur une cible de rendu GPU de l’application. Choisissez un composant adapté à votre plateforme pour une fenêtre, ou un moteur de rendu pour écrire dans un FBO ou une texture de l’application. Dans les deux cas, boxrig core conserve les caractères et leurs attributs.
 

@@ -1,6 +1,6 @@
 # 设置背景颜色、图像和透明效果
 
-[English](../en/background.md) · [日本語](../ja/background.md)
+[English](../en/background.md) · [العربية](../ar/background.md) · [Español](../es/background.md) · [Français](../fr/background.md) · [हिन्दी](../hi/background.md) · [日本語](../ja/background.md) · [한국어](../ko/background.md) · [Português](../pt/background.md) · [Русский](../ru/background.md) · 简体中文
 
 在 boxrig UI 中，可以将颜色或图像置于终端后方，并在支持的环境中实现桌面透明效果。例如，可以让文字保持不透明，仅将背景设为半透明。此外，也提供有向操作系统请求磨砂玻璃效果的设置。
 

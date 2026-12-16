@@ -1,6 +1,6 @@
 # Intermitência de caracteres e cursor
 
-[English](../en/blinking.md) · [日本語](../ja/blinking.md)
+[English](../en/blinking.md) · [العربية](../ar/blinking.md) · [Español](../es/blinking.md) · [Français](../fr/blinking.md) · [हिन्दी](../hi/blinking.md) · [日本語](../ja/blinking.md) · [한국어](../ko/blinking.md) · Português · [Русский](../ru/blinking.md) · [简体中文](../zh-CN/blinking.md)
 
 No boxrig UI, é possível ativar a intermitência de caracteres e do cursor, bem como alterar o intervalo de cada um. Como as configurações são mantidas para cada visualização, o mesmo terminal pode ser exibido simultaneamente em uma tela com intermitência e em uma tela com exibição fixa.
 

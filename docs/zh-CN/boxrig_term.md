@@ -1,6 +1,6 @@
 # 使用附属终端
 
-[English](../en/boxrig_term.md) · [日本語](../ja/boxrig_term.md)
+[English](../en/boxrig_term.md) · [العربية](../ar/boxrig_term.md) · [Español](../es/boxrig_term.md) · [Français](../fr/boxrig_term.md) · [हिन्दी](../hi/boxrig_term.md) · [日本語](../ja/boxrig_term.md) · [한국어](../ko/boxrig_term.md) · [Português](../pt/boxrig_term.md) · [Русский](../ru/boxrig_term.md) · 简体中文
 
 `boxrig_term` 是一个终端实现代码示例，它使用 boxrig core 和 boxrig UI 的公开 API 来操作 Shell。您可以尝试彩色文字、图像、选择与复制、IME、背景透明等功能，并从源代码中确认如何将其嵌入到应用程序中。以下是使用 `boxrig_term` 显示 Shell 输出的示例。
 

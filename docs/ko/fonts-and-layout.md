@@ -1,6 +1,6 @@
 # 폰트와 화면 배치를 설정합니다
 
-[English](../en/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md)
+[English](../en/fonts-and-layout.md) · [العربية](../ar/fonts-and-layout.md) · [Español](../es/fonts-and-layout.md) · [Français](../fr/fonts-and-layout.md) · [हिन्दी](../hi/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md) · 한국어 · [Português](../pt/fonts-and-layout.md) · [Русский](../ru/fonts-and-layout.md) · [简体中文](../zh-CN/fonts-and-layout.md)
 
 boxrig UI에서는 터미널에 사용할 글꼴과 문자 크기를 변경할 수 있으며, 대체 글꼴이나 컬러 글꼴도 지정할 수 있습니다. 문자를 키우면 같은 창에 들어맞는 행과 열 수도 달라지므로, 실제 셀 크기를 가져와 레이아웃에 반영합니다. 문자 내용과 열 너비는 boxrig core가 유지하고, 글꼴 선택과 화면상 배치는 UI가 담당합니다.
 

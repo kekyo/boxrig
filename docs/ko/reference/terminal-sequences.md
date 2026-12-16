@@ -1,6 +1,6 @@
 # 제어 시퀀스와 입력 프로토콜
 
-[English](../../en/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md)
+[English](../../en/reference/terminal-sequences.md) · [العربية](../../ar/reference/terminal-sequences.md) · [Español](../../es/reference/terminal-sequences.md) · [Français](../../fr/reference/terminal-sequences.md) · [हिन्दी](../../hi/reference/terminal-sequences.md) · [日本語](../../ja/reference/terminal-sequences.md) · 한국어 · [Português](../../pt/reference/terminal-sequences.md) · [Русский](../../ru/reference/terminal-sequences.md) · [简体中文](../../zh-CN/reference/terminal-sequences.md)
 
 문자를 빨갛게 하거나, 커서를 움직이거나, 화면을 전환하는 등의 조작은 터미널로 보내는 제어 시퀀스로 지정할 수 있습니다. 다음 표는 기본 core가 해석하는 제어 시퀀스와, 입력 또는 조회에 따라 반환하는 바이트 시퀀스를 나타냅니다. `BOXRIG_FEATURE_EXTENDED_VT=0`을 선택한 경우 로그 표시용 제어 시퀀스를 사용할 수 있습니다. [로그에서 사용할 수 있는 제어 시퀀스](../core-features.md#로그에서-사용할-수-있는-제어-시퀀스)
 

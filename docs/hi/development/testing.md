@@ -1,6 +1,6 @@
 # विकास के दौरान सत्यापित करें
 
-[English](../../en/development/testing.md) · [日本語](../../ja/development/testing.md)
+[English](../../en/development/testing.md) · [العربية](../../ar/development/testing.md) · [Español](../../es/development/testing.md) · [Français](../../fr/development/testing.md) · हिन्दी · [日本語](../../ja/development/testing.md) · [한국어](../../ko/development/testing.md) · [Português](../../pt/development/testing.md) · [Русский](../../ru/development/testing.md) · [简体中文](../../zh-CN/development/testing.md)
 
 boxrig के कोड या सार्वजनिक उदाहरणों में बदलाव करने वाले लोगों के लिए, विश्लेषण परिणाम, स्क्रीन प्रदर्शन, इनपुट और SDK से उपयोग की पुष्टि करने की प्रक्रिया की व्याख्या की जाती है। core की कार्यक्षमताएँ, UI का प्रदर्शन और संचालन, तथा टर्मिनल कार्यान्वयन उदाहरण से कनेक्शन को प्रत्येक परीक्षण में जाँचा जाता है। लाइब्रेरी का उपयोग करने वाले एप्लिकेशन की स्थापना के लिए [बिल्ड गाइड](../building.md) देखें।
 

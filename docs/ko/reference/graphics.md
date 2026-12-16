@@ -1,6 +1,6 @@
 # 터미널 내 이미지 표시
 
-[English](../../en/reference/graphics.md) · [日本語](../../ja/reference/graphics.md)
+[English](../../en/reference/graphics.md) · [العربية](../../ar/reference/graphics.md) · [Español](../../es/reference/graphics.md) · [Français](../../fr/reference/graphics.md) · [हिन्दी](../../hi/reference/graphics.md) · [日本語](../../ja/reference/graphics.md) · 한국어 · [Português](../../pt/reference/graphics.md) · [Русский](../../ru/reference/graphics.md) · [简体中文](../../zh-CN/reference/graphics.md)
 
 Kitty graphics를 사용하면 문자와 동일한 터미널 화면에 정지 이미지나 애니메이션을 표시할 수 있습니다. boxrig core가 이미지 데이터와 배치를 해석하고, boxrig UI가 문자와 겹쳐 렌더링합니다. 다음은 `boxrig_term`에서 `boxrig_emitter`의 `kitty-image-static`을 표시한 예입니다.
 

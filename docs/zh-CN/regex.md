@@ -1,6 +1,6 @@
 # 任意字符串的正则表达式匹配
 
-[English](../en/regex.md) · [日本語](../ja/regex.md)
+[English](../en/regex.md) · [العربية](../ar/regex.md) · [Español](../es/regex.md) · [Français](../fr/regex.md) · [हिन्दी](../hi/regex.md) · [日本語](../ja/regex.md) · [한국어](../ko/regex.md) · [Português](../pt/regex.md) · [Русский](../ru/regex.md) · 简体中文
 
 `boxrig/regex.h` 是一个在不生成终端或 GUI 的情况下匹配 UTF-8 字符串的 API。需链接 `libboxrig.a` 或共享库 `libboxrig.so` 后使用。可使用与屏幕字符串识别器相同的语法和匹配规则进行匹配。
 

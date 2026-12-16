@@ -1,6 +1,6 @@
 # Обработка запросов от терминала к хосту
 
-[English](../en/host-integration.md) · [日本語](../ja/host-integration.md)
+[English](../en/host-integration.md) · [العربية](../ar/host-integration.md) · [Español](../es/host-integration.md) · [Français](../fr/host-integration.md) · [हिन्दी](../hi/host-integration.md) · [日本語](../ja/host-integration.md) · [한국어](../ko/host-integration.md) · [Português](../pt/host-integration.md) · Русский · [简体中文](../zh-CN/host-integration.md)
 
 В зависимости от управляющей последовательности, отправляемой программой, работающей в терминале, можно изменять заголовок окна или использовать буфер обмена и уведомления на рабочем столе. Анализ запросов выполняет boxrig core, а фактическое взаимодействие с ОС осуществляет приложение, в которое интегрирован терминал. Как и при отрисовке и приёме ввода, приложение может выбирать, какие операции разрешать и как подключаться к ОС.
 

@@ -1,6 +1,6 @@
 # 支持情况
 
-[English](../en/compatibility.md) · [日本語](../ja/compatibility.md)
+[English](../en/compatibility.md) · [العربية](../ar/compatibility.md) · [Español](../es/compatibility.md) · [Français](../fr/compatibility.md) · [हिन्दी](../hi/compatibility.md) · [日本語](../ja/compatibility.md) · [한국어](../ko/compatibility.md) · [Português](../pt/compatibility.md) · [Русский](../ru/compatibility.md) · 简体中文
 
 关于[README的功能](../../README_zh-CN.md#功能)，这是用于确认可用范围及所需配置的概要。可在boxrig core中解析字符和图像的控制序列，并在boxrig UI中集成显示与输入功能。请先确认功能概要，然后再查看所使用环境的要求。控制序列的详细信息、操作系统的最低要求以及验证环境均已汇总于文末的参考链接处。
 

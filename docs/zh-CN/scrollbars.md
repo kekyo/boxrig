@@ -1,6 +1,6 @@
 # 处理滚动位置与滚动条
 
-[English](../en/scrollbars.md) · [日本語](../ja/scrollbars.md)
+[English](../en/scrollbars.md) · [العربية](../ar/scrollbars.md) · [Español](../es/scrollbars.md) · [Français](../fr/scrollbars.md) · [हिन्दी](../hi/scrollbars.md) · [日本語](../ja/scrollbars.md) · [한국어](../ko/scrollbars.md) · [Português](../pt/scrollbars.md) · [Русский](../ru/scrollbars.md) · 简体中文
 
 在 boxrig UI 中，您可以滚动阅读过去的输出，并返回到当前的输出位置。有两种方式，使用组件附带的标准栏，以及连接应用程序的栏。回滚历史的范围和当前位置由 boxrig core 管理，可从 UI 中获取和修改。
 

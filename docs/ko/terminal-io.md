@@ -1,6 +1,6 @@
 # 송수신할 문자와 키를 설정합니다
 
-[English](../en/terminal-io.md) · [日本語](../ja/terminal-io.md)
+[English](../en/terminal-io.md) · [العربية](../ar/terminal-io.md) · [Español](../es/terminal-io.md) · [Français](../fr/terminal-io.md) · [हिन्दी](../hi/terminal-io.md) · [日本語](../ja/terminal-io.md) · 한국어 · [Português](../pt/terminal-io.md) · [Русский](../ru/terminal-io.md) · [简体中文](../zh-CN/terminal-io.md)
 
 Enter나 붙여넣기 시의 줄바꿈, 수신하는 줄바꿈, 문자 인코딩을 통신 상대에 맞추기 위한 설정입니다. 예를 들어, Enter로 LF를 보내는 기기와의 연결에 사용할 수 있습니다. 줄바꿈과 키의 초기값은 터미널 생성 시에 지정합니다. 외부 문자 인코딩 변환기는 생성 후에 등록합니다. Enter·삭제 키·화살표 키의 설정은 생성 후에도 일괄로 변경할 수 있습니다. 동일한 터미널을 표시하는 여러 뷰는 동일한 송수신 규칙을 사용합니다. UI의 색이나 글꼴과는 독립된 설정입니다.
 

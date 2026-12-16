@@ -1,6 +1,6 @@
 # Modifier l'apparence du curseur et de la sélection
 
-[English](../en/decorations.md) · [日本語](../ja/decorations.md)
+[English](../en/decorations.md) · [العربية](../ar/decorations.md) · [Español](../es/decorations.md) · Français · [हिन्दी](../hi/decorations.md) · [日本語](../ja/decorations.md) · [한국어](../ko/decorations.md) · [Português](../pt/decorations.md) · [Русский](../ru/decorations.md) · [简体中文](../zh-CN/decorations.md)
 
 Dans boxrig UI, il est possible de modifier le curseur en une fine barre verticale ou de colorer la sélection. Comme la forme et la couleur peuvent être spécifiées pour chaque vue, il est également possible d'afficher le même terminal avec un aspect différent. Les attributs de caractère conservés par boxrig core, ainsi que la plage elle-même à copier, ne sont pas modifiés.
 

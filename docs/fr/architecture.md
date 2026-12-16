@@ -1,6 +1,6 @@
 # Concepts de base de boxrig
 
-[English](../en/architecture.md) · [日本語](../ja/architecture.md)
+[English](../en/architecture.md) · [العربية](../ar/architecture.md) · [Español](../es/architecture.md) · Français · [हिन्दी](../hi/architecture.md) · [日本語](../ja/architecture.md) · [한국어](../ko/architecture.md) · [Português](../pt/architecture.md) · [Русский](../ru/architecture.md) · [简体中文](../zh-CN/architecture.md)
 
 En utilisant boxrig, vous pouvez créer des applications qui intègrent un terminal dans une interface existante, ainsi que des programmes qui analysent la sortie du terminal sans ouvrir d'interface. Choisissez boxrig core et boxrig UI en fonction de votre usage, et connectez le canal de communication lorsque vous communiquez avec un shell, etc. Cette page explique les traitements que l'on peut confier à la bibliothèque ainsi que les parties que l'application doit fournir.
 

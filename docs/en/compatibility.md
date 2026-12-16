@@ -1,6 +1,6 @@
 # Compatibility
 
-[日本語](../ja/compatibility.md)
+English · [العربية](../ar/compatibility.md) · [Español](../es/compatibility.md) · [Français](../fr/compatibility.md) · [हिन्दी](../hi/compatibility.md) · [日本語](../ja/compatibility.md) · [한국어](../ko/compatibility.md) · [Português](../pt/compatibility.md) · [Русский](../ru/compatibility.md) · [简体中文](../zh-CN/compatibility.md)
 
 This overview explains the scope and required configurations for the [features in the README](../../README.md#features).
 boxrig core interprets text and image control sequences, and boxrig UI integrates display and input.

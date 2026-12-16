@@ -1,6 +1,6 @@
 # Коррекция цвета для каждого представления
 
-[English](../en/color-filters.md) · [日本語](../ja/color-filters.md)
+[English](../en/color-filters.md) · [العربية](../ar/color-filters.md) · [Español](../es/color-filters.md) · [Français](../fr/color-filters.md) · [हिन्दी](../hi/color-filters.md) · [日本語](../ja/color-filters.md) · [한국어](../ko/color-filters.md) · [Português](../pt/color-filters.md) · Русский · [简体中文](../zh-CN/color-filters.md)
 
 При использовании коррекции цветов boxrig UI можно одновременно отображать один и тот же терминал в обычных цветах и с высоким контрастом. Это функция, позволяющая изменять цвет отрисовки для каждого представления, не меняя символы и цвета, хранящиеся в boxrig core.
 

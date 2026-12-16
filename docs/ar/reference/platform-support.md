@@ -1,6 +1,6 @@
 # الدعم حسب البيئة ونطاق الاختبار
 
-[English](../../en/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md)
+[English](../../en/reference/platform-support.md) · العربية · [Español](../../es/reference/platform-support.md) · [Français](../../fr/reference/platform-support.md) · [हिन्दी](../../hi/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md) · [한국어](../../ko/reference/platform-support.md) · [Português](../../pt/reference/platform-support.md) · [Русский](../../ru/reference/platform-support.md) · [简体中文](../../zh-CN/reference/platform-support.md)
 
 توجد شروط بيئية مختلفة لكل من التكوين الذي يفسر مخرجات الطرفية باستخدام boxrig core فقط، والتكوين الذي يعرضها عبر boxrig UI، والتكوين الذي يشغل الصدفة عبر PTY. في هذه الجدول، يمكنك التحقق من نظام التشغيل المطلوب ووظائف التصيير والإدخال بناءً على التكوين الذي تستخدمه. للاطلاع على الصورة الكاملة للوظائف، راجع [حالة الدعم](../compatibility.md)، ولإجراءات الدمج، راجع [دليل حسب البيئة](../index.md#الدمج-في-تطبيقك).
 

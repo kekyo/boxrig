@@ -1,6 +1,6 @@
 # 输出到应用程序所属的 Direct3D 11 渲染目标
 
-[English](../en/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md)
+[English](../en/d3d11-renderer.md) · [العربية](../ar/d3d11-renderer.md) · [Español](../es/d3d11-renderer.md) · [Français](../fr/d3d11-renderer.md) · [हिन्दी](../hi/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md) · [한국어](../ko/d3d11-renderer.md) · [Português](../pt/d3d11-renderer.md) · [Русский](../ru/d3d11-renderer.md) · 简体中文
 
 可以将 boxrig UI 中布置的文字和图像渲染到应用程序所拥有的 Direct3D 11 texture 上。适用于将另一渲染内容与终端合成，或在屏幕外生成终端图像的情况。[整体示例](../../examples/win32/d3d11_renderer.c) 中，可以读取已渲染的像素并保存到 `boxrig-d3d11.ppm`。
 

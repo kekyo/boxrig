@@ -1,6 +1,6 @@
 # Manejo de solicitudes desde el terminal hacia el host
 
-[English](../en/host-integration.md) · [日本語](../ja/host-integration.md)
+[English](../en/host-integration.md) · [العربية](../ar/host-integration.md) · Español · [Français](../fr/host-integration.md) · [हिन्दी](../hi/host-integration.md) · [日本語](../ja/host-integration.md) · [한국어](../ko/host-integration.md) · [Português](../pt/host-integration.md) · [Русский](../ru/host-integration.md) · [简体中文](../zh-CN/host-integration.md)
 
 Según la secuencia de control enviada por un programa que se ejecuta en el terminal, se pueden cambiar los títulos de las ventanas o utilizar el portapapeles y las notificaciones del escritorio. boxrig core es el encargado de analizar las solicitudes, mientras que la aplicación que incorpora el terminal es la que opera realmente el SO. Al igual que en el renderizado y la recepción de entrada, la aplicación puede elegir qué operaciones permitir y cómo conectarse al SO.
 

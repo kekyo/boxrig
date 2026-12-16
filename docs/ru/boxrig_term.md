@@ -1,6 +1,6 @@
 # Использовать встроенный терминал
 
-[English](../en/boxrig_term.md) · [日本語](../ja/boxrig_term.md)
+[English](../en/boxrig_term.md) · [العربية](../ar/boxrig_term.md) · [Español](../es/boxrig_term.md) · [Français](../fr/boxrig_term.md) · [हिन्दी](../hi/boxrig_term.md) · [日本語](../ja/boxrig_term.md) · [한국어](../ko/boxrig_term.md) · [Português](../pt/boxrig_term.md) · Русский · [简体中文](../zh-CN/boxrig_term.md)
 
 `boxrig_term` — это пример кода реализации терминала, который управляет оболочкой с использованием публичных API boxrig core и boxrig UI. Здесь можно опробовать цветные символы, изображения, выделение и копирование, IME, прозрачность фона и другие возможности, а также посмотреть в исходном коде, как интегрировать его в приложение. Ниже приведён пример отображения вывода оболочки с помощью `boxrig_term`.
 

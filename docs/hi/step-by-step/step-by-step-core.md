@@ -1,6 +1,6 @@
 # boxrig core से एक सरल टर्मिनल ऐप्लिकेशन बनाना
 
-[English](../../en/step-by-step/step-by-step-core.md) · [日本語](../../ja/step-by-step/step-by-step-core.md)
+[English](../../en/step-by-step/step-by-step-core.md) · [العربية](../../ar/step-by-step/step-by-step-core.md) · [Español](../../es/step-by-step/step-by-step-core.md) · [Français](../../fr/step-by-step/step-by-step-core.md) · हिन्दी · [日本語](../../ja/step-by-step/step-by-step-core.md) · [한국어](../../ko/step-by-step/step-by-step-core.md) · [Português](../../pt/step-by-step/step-by-step-core.md) · [Русский](../../ru/step-by-step/step-by-step-core.md) · [简体中文](../../zh-CN/step-by-step/step-by-step-core.md)
 
 boxrig core टर्मिनल को मिलने वाले बाइट्स का क्रम पार्स करती है और उनका अर्थ समझती है। boxrig में इसके ऊपर काम करने वाली लाइब्रेरी boxrig UI भी है। आइए देखें कि दोनों की भूमिकाएँ कैसे अलग हैं।
 

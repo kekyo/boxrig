@@ -1,6 +1,6 @@
 # Traitement des requêtes du terminal vers l'hôte
 
-[English](../en/host-integration.md) · [日本語](../ja/host-integration.md)
+[English](../en/host-integration.md) · [العربية](../ar/host-integration.md) · [Español](../es/host-integration.md) · Français · [हिन्दी](../hi/host-integration.md) · [日本語](../ja/host-integration.md) · [한국어](../ko/host-integration.md) · [Português](../pt/host-integration.md) · [Русский](../ru/host-integration.md) · [简体中文](../zh-CN/host-integration.md)
 
 En fonction de la séquence de contrôle envoyée par un programme exécuté dans le terminal, il est possible de modifier le titre de la fenêtre ou d'utiliser le presse-papiers ainsi que les notifications du bureau. C'est boxrig core qui analyse les requêtes, tandis que c'est l'application qui intègre le terminal qui manipule réellement le système d'exploitation. Tout comme pour le rendu et la réception des entrées, l'application peut choisir quelles opérations autoriser et comment se connecter au système d'exploitation.
 

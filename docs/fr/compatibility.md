@@ -1,6 +1,6 @@
 # État de prise en charge
 
-[English](../en/compatibility.md) · [日本語](../ja/compatibility.md)
+[English](../en/compatibility.md) · [العربية](../ar/compatibility.md) · [Español](../es/compatibility.md) · Français · [हिन्दी](../hi/compatibility.md) · [日本語](../ja/compatibility.md) · [한국어](../ko/compatibility.md) · [Português](../pt/compatibility.md) · [Русский](../ru/compatibility.md) · [简体中文](../zh-CN/compatibility.md)
 
 Aperçu des [fonctionnalités de README](../../README_fr.md#fonctionnalités), destiné à vérifier la portée d'utilisation et la configuration requise. La séquence de contrôle des caractères et des images est interprétée par boxrig core, et l'affichage ainsi que l'entrée peuvent être intégrés via boxrig UI. Veuillez d'abord consulter l'aperçu des fonctionnalités, puis passer aux conditions de l'environnement d'utilisation. Les détails sur la séquence de contrôle, les exigences minimales du système d'exploitation et l'environnement de validation sont résumés dans les références à la fin.
 

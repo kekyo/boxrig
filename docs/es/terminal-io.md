@@ -1,6 +1,6 @@
 # Configurar los caracteres y teclas de envío y recepción
 
-[English](../en/terminal-io.md) · [日本語](../ja/terminal-io.md)
+[English](../en/terminal-io.md) · [العربية](../ar/terminal-io.md) · Español · [Français](../fr/terminal-io.md) · [हिन्दी](../hi/terminal-io.md) · [日本語](../ja/terminal-io.md) · [한국어](../ko/terminal-io.md) · [Português](../pt/terminal-io.md) · [Русский](../ru/terminal-io.md) · [简体中文](../zh-CN/terminal-io.md)
 
 Son ajustes para los saltos de línea al pulsar Enter o al pegar, los saltos de línea recibidos y la codificación de caracteres para adaptarla al interlocutor de la comunicación. Por ejemplo, se pueden utilizar para conectarse a dispositivos que envían LF al pulsar Enter. Los valores iniciales de los saltos de línea y de las teclas se especifican al generar el terminal. Los conversores externos de codificación de caracteres se registran después de la generación. Los ajustes de las teclas Enter, de borrado y de flecha también se pueden modificar de forma masiva después de la generación. Varias vistas que muestran el mismo terminal utilizan las mismas reglas de envío y recepción. Se trata de ajustes independientes del color y de la fuente de la UI.
 

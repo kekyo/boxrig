@@ -1,6 +1,6 @@
 # बिल्ड और इंस्टॉल
 
-[English](../en/building.md) · [日本語](../ja/building.md)
+[English](../en/building.md) · [العربية](../ar/building.md) · [Español](../es/building.md) · [Français](../fr/building.md) · हिन्दी · [日本語](../ja/building.md) · [한국어](../ko/building.md) · [Português](../pt/building.md) · [Русский](../ru/building.md) · [简体中文](../zh-CN/building.md)
 
 यह स्रोत से boxrig का बिल्ड करने और एप्लिकेशन में उपयोग करने के लिए हेडर तथा लाइब्रेरियाँ तैयार करने की प्रक्रिया है। यह मूल रूप से Linux पर GCC और GNU Make पर आधारित है, जबकि Windows के लिए MinGW-w64 के साथ क्रॉस-बिल्ड किया जाता है।
 

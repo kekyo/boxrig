@@ -1,6 +1,6 @@
 # استخدام نافذة فرعية لـ Direct3D 11
 
-[English](../en/d3d11-component.md) · [日本語](../ja/d3d11-component.md)
+[English](../en/d3d11-component.md) · العربية · [Español](../es/d3d11-component.md) · [Français](../fr/d3d11-component.md) · [हिन्दी](../hi/d3d11-component.md) · [日本語](../ja/d3d11-component.md) · [한국어](../ko/d3d11-component.md) · [Português](../pt/d3d11-component.md) · [Русский](../ru/d3d11-component.md) · [简体中文](../zh-CN/d3d11-component.md)
 
 عند استخدام مكوّن Direct3D 11 الخاص بـ boxrig UI، يمكنك وضع طرفية تُرسم بواسطة وحدة معالجة الرسومات داخل نافذة Win32 موجودة. واجهات برمجة التطبيقات الخاصة بالطرفية والنموذج والإدخال والتخطيط مشتركة مع مكوّنات Win32 القياسية. تقوم التطبيقات بتوفير النافذة الأصل، بينما يتولى المكوّن إدارة انتظار اكتمال الجهاز وسلسلة التبديل والعرض.
 

@@ -1,6 +1,6 @@
 # LovyanGFX की स्क्रीन पर boxrig का टर्मिनल प्रदर्शित करें
 
-[English](../../en/platforms/lovyangfx.md) · [日本語](../../ja/platforms/lovyangfx.md)
+[English](../../en/platforms/lovyangfx.md) · [العربية](../../ar/platforms/lovyangfx.md) · [Español](../../es/platforms/lovyangfx.md) · [Français](../../fr/platforms/lovyangfx.md) · हिन्दी · [日本語](../../ja/platforms/lovyangfx.md) · [한국어](../../ko/platforms/lovyangfx.md) · [Português](../../pt/platforms/lovyangfx.md) · [Русский](../../ru/platforms/lovyangfx.md) · [简体中文](../../zh-CN/platforms/lovyangfx.md)
 
 boxrig UI, एप्लिकेशन द्वारा इनिशियलाइज़ किए गए [LovyanGFX](https://github.com/lovyan03/LovyanGFX/tree/1.3.1) की स्क्रीन पर टर्मिनल प्रदर्शित करता है। Arduino और ESP-IDF में एक ही रेंडरिंग API का उपयोग किया जा सकता है। लॉग प्रदर्शित करने के लिए Compact संस्करण चुनें, और एप्लिकेशन के साथ द्विदिश रूप से संचार करने वाले टर्मिनल के लिए VT संस्करण चुनें।
 

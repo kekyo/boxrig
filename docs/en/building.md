@@ -1,6 +1,6 @@
 # Building and installing
 
-[日本語](../ja/building.md)
+English · [العربية](../ar/building.md) · [Español](../es/building.md) · [Français](../fr/building.md) · [हिन्दी](../hi/building.md) · [日本語](../ja/building.md) · [한국어](../ko/building.md) · [Português](../pt/building.md) · [Русский](../ru/building.md) · [简体中文](../zh-CN/building.md)
 
 This guide builds boxrig from source and prepares the headers and libraries for your application.
 It uses GCC and GNU Make on Linux, with MinGW-w64 for Windows cross-builds.

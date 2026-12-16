@@ -1,6 +1,6 @@
 # Getting started
 
-[日本語](../ja/getting-started.md)
+English · [العربية](../ar/getting-started.md) · [Español](../es/getting-started.md) · [Français](../fr/getting-started.md) · [हिन्दी](../hi/getting-started.md) · [日本語](../ja/getting-started.md) · [한국어](../ko/getting-started.md) · [Português](../pt/getting-started.md) · [Русский](../ru/getting-started.md) · [简体中文](../zh-CN/getting-started.md)
 
 For a terminal on a microcontroller display using Arduino or ESP-IDF, start with the [LovyanGFX guide](./platforms/lovyangfx.md).
 

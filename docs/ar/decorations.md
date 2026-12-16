@@ -1,6 +1,6 @@
 # تغيير مظهر المؤشر والنطاق المحدد
 
-[English](../en/decorations.md) · [日本語](../ja/decorations.md)
+[English](../en/decorations.md) · العربية · [Español](../es/decorations.md) · [Français](../fr/decorations.md) · [हिन्दी](../hi/decorations.md) · [日本語](../ja/decorations.md) · [한국어](../ko/decorations.md) · [Português](../pt/decorations.md) · [Русский](../ru/decorations.md) · [简体中文](../zh-CN/decorations.md)
 
 في boxrig UI، يمكنك تغيير المؤشر إلى قضيب رأسي رفيع، أو صبغ النطاق المحدد بلون. وبما أن الشكل واللون يمكن تحديدهما لكل واجهة عرض، فيمكنك أيضًا عرض نفس الطرفية بمظهر مختلف. لا يتم تغيير خصائص الأحرف التي يحتفظ بها boxrig core، ولا النطاق نفسه الذي يتم نسخه.
 

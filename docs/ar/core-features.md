@@ -1,6 +1,6 @@
 # ضبط وظائف boxrig core وحجمها
 
-[English](../en/core-features.md) · [日本語](../ja/core-features.md)
+[English](../en/core-features.md) · العربية · [Español](../es/core-features.md) · [Français](../fr/core-features.md) · [हिन्दी](../hi/core-features.md) · [日本語](../ja/core-features.md) · [한국어](../ko/core-features.md) · [Português](../pt/core-features.md) · [Русский](../ru/core-features.md) · [简体中文](../zh-CN/core-features.md)
 
 يمكنك اختيار الميزات التي ستُستخدم في التطبيق أثناء عملية التجميع في boxrig core. على سبيل المثال، يمكنك استخدام عرض Unicode والشاشة البديلة في طرفية سطح المكتب، مع استبعاد معالجة الصور فقط وتوزيع البرنامج. عند اختيار الإعدادات، قارن كلًا من حجم الكود والثوابت الموجودة في ملف التنفيذ، وحجم الذاكرة التي يجب تخصيصها لكل طرفية.
 

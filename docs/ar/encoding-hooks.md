@@ -1,6 +1,6 @@
 # توصيل محول ترميز الأحرف بالطرفية
 
-[English](../en/encoding-hooks.md) · [日本語](../ja/encoding-hooks.md)
+[English](../en/encoding-hooks.md) · العربية · [Español](../es/encoding-hooks.md) · [Français](../fr/encoding-hooks.md) · [हिन्दी](../hi/encoding-hooks.md) · [日本語](../ja/encoding-hooks.md) · [한국어](../ko/encoding-hooks.md) · [Português](../pt/encoding-hooks.md) · [Русский](../ru/encoding-hooks.md) · [简体中文](../zh-CN/encoding-hooks.md)
 
 يستخدم boxrig ترميز UTF-8 للنص الأساسي الذي تتم معالجته في الشاشة أو عند البحث، وكذلك لسلسلة النصوص التي تُمرر إلى `boxrig_terminal_send_text()`. مع الأطراف المتصلة التي تستخدم UTF-8، يمكن إرسال النصوص متعددة اللغات واستقبالها بالإعدادات الافتراضية. عندما تستخدم الأطراف المتصلة ترميز أحرف آخر، يرجى تسجيل محول يتوافق مع ذلك الترميز لكل طرفية.
 

@@ -1,6 +1,6 @@
 # Définir les caractères et les touches à envoyer et à recevoir
 
-[English](../en/terminal-io.md) · [日本語](../ja/terminal-io.md)
+[English](../en/terminal-io.md) · [العربية](../ar/terminal-io.md) · [Español](../es/terminal-io.md) · Français · [हिन्दी](../hi/terminal-io.md) · [日本語](../ja/terminal-io.md) · [한국어](../ko/terminal-io.md) · [Português](../pt/terminal-io.md) · [Русский](../ru/terminal-io.md) · [简体中文](../zh-CN/terminal-io.md)
 
 Il s'agit des paramètres permettant d'ajuster l'entrée par la touche Entrée, les sauts de ligne lors de la collage, les sauts de ligne reçus, ainsi que l'encodage des caractères en fonction de l'interlocuteur de communication. Par exemple, ils peuvent être utilisés pour se connecter à un appareil qui envoie LF avec la touche Entrée. Les valeurs par défaut pour les sauts de ligne et les touches sont spécifiées lors de la génération du terminal. Un convertisseur externe d'encodage des caractères est enregistré après la génération. Les paramètres des touches Entrée, Suppr et flèches peuvent également être modifiés en bloc après la génération. Plusieurs vues affichant le même terminal utilisent les mêmes règles d'envoi et de réception. Il s'agit de paramètres indépendants des couleurs et des polices de l'interface utilisateur.
 

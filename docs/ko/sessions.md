@@ -1,6 +1,6 @@
 # 터미널과 통신 채널을 연결하기
 
-[English](../en/sessions.md) · [日本語](../ja/sessions.md)
+[English](../en/sessions.md) · [العربية](../ar/sessions.md) · [Español](../es/sessions.md) · [Français](../fr/sessions.md) · [हिन्दी](../hi/sessions.md) · [日本語](../ja/sessions.md) · 한국어 · [Português](../pt/sessions.md) · [Русский](../ru/sessions.md) · [简体中文](../zh-CN/sessions.md)
 
 셸의 출력을 표시하고 키를 눌러 조작하려면, 셸과 터미널 사이를 통신 채널로 연결합니다. 세션 API를 사용하면, PTY나 자체 통신 채널에서 수신한 데이터를 boxrig core로 전달하고, 키 입력이나 터미널의 응답을 상대방으로 다시 보낼 수 있습니다. 화면 표시에는 boxrig UI를 함께 사용하며, 통신만 사용하는 경우에는 core의 결과를 애플리케이션에서 가져옵니다.
 

@@ -1,6 +1,6 @@
 # 更改光标与选区的外观
 
-[English](../en/decorations.md) · [日本語](../ja/decorations.md)
+[English](../en/decorations.md) · [العربية](../ar/decorations.md) · [Español](../es/decorations.md) · [Français](../fr/decorations.md) · [हिन्दी](../hi/decorations.md) · [日本語](../ja/decorations.md) · [한국어](../ko/decorations.md) · [Português](../pt/decorations.md) · [Русский](../ru/decorations.md) · 简体中文
 
 在 boxrig UI 中，可以将光标改为细竖线，也可以用颜色填充选区。由于形状和颜色可以针对每个视图进行指定，因此也可以以不同外观显示同一个终端。boxrig core 所保存的字符属性以及要复制的范围本身均不会被更改。
 

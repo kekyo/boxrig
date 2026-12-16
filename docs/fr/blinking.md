@@ -1,6 +1,6 @@
 # Faire clignoter les caractères et le curseur
 
-[English](../en/blinking.md) · [日本語](../ja/blinking.md)
+[English](../en/blinking.md) · [العربية](../ar/blinking.md) · [Español](../es/blinking.md) · Français · [हिन्दी](../hi/blinking.md) · [日本語](../ja/blinking.md) · [한국어](../ko/blinking.md) · [Português](../pt/blinking.md) · [Русский](../ru/blinking.md) · [简体中文](../zh-CN/blinking.md)
 
 Dans boxrig UI, il est possible d'activer le clignotement des caractères et du curseur, ou de modifier l'intervalle de chacun. Comme les paramètres sont propres à chaque vue, le même terminal peut être affiché simultanément sur une vue avec clignotement et sur une vue avec affichage fixe.
 

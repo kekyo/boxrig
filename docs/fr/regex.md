@@ -1,6 +1,6 @@
 # Correspondance d'une expression régulière avec une chaîne de caractères arbitraire
 
-[English](../en/regex.md) · [日本語](../ja/regex.md)
+[English](../en/regex.md) · [العربية](../ar/regex.md) · [Español](../es/regex.md) · Français · [हिन्दी](../hi/regex.md) · [日本語](../ja/regex.md) · [한국어](../ko/regex.md) · [Português](../pt/regex.md) · [Русский](../ru/regex.md) · [简体中文](../zh-CN/regex.md)
 
 `boxrig/regex.h` est une API permettant de comparer des chaînes de caractères UTF-8 sans générer de terminal ni de GUI. Elle s'utilise en la liant à `libboxrig.a` ou à la bibliothèque partagée `libboxrig.so`. Il est possible d'effectuer des comparaisons avec la même grammaire et les mêmes règles de correspondance que le détecteur de chaînes de caractères à l'écran.
 

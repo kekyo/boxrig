@@ -1,6 +1,6 @@
 # Оценка прототипа поискового преобразования
 
-[English](../en/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md)
+[English](../en/search-capability-prototype.md) · [العربية](../ar/search-capability-prototype.md) · [Español](../es/search-capability-prototype.md) · [Français](../fr/search-capability-prototype.md) · [हिन्दी](../hi/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md) · [한국어](../ko/search-capability-prototype.md) · [Português](../pt/search-capability-prototype.md) · Русский · [简体中文](../zh-CN/search-capability-prototype.md)
 
 На этой странице приведены результаты оценки прототипа поиска с преобразованием регистра и нормализацией Unicode. Сначала изложено решение о его применении, затем рассмотрены преобразования, привязка к позициям в исходном тексте, производительность и регулярные выражения. Доступные API поиска и распознавания описаны в [руководстве по работе с текстом](./text.md).
 

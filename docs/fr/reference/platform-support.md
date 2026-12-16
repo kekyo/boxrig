@@ -1,6 +1,6 @@
 # Prise en charge par environnement et portée de validation
 
-[English](../../en/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md)
+[English](../../en/reference/platform-support.md) · [العربية](../../ar/reference/platform-support.md) · [Español](../../es/reference/platform-support.md) · Français · [हिन्दी](../../hi/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md) · [한국어](../../ko/reference/platform-support.md) · [Português](../../pt/reference/platform-support.md) · [Русский](../../ru/reference/platform-support.md) · [简体中文](../../zh-CN/reference/platform-support.md)
 
 Les configurations consistant à interpréter la sortie du terminal uniquement avec boxrig core, à l'afficher via boxrig UI, et à faire exécuter un shell via PTY présentent chacune des conditions d'environnement différentes. Ce tableau permet de déterminer, en fonction de la configuration utilisée, le système d'exploitation requis ainsi que les fonctionnalités de rendu et d'entrée. Pour une vue d'ensemble des fonctionnalités, consultez [État de prise en charge](../compatibility.md). Pour les procédures d'intégration, consultez [Guide par environnement](../index.md#intégrer-boxrig-à-une-application).
 

@@ -1,6 +1,6 @@
 # حجم معالجة وحجم تخزين معالجة النصوص
 
-[English](../en/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md)
+[English](../en/text-workload-measurements.md) · العربية · [Español](../es/text-workload-measurements.md) · [Français](../fr/text-workload-measurements.md) · [हिन्दी](../hi/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md) · [한국어](../ko/text-workload-measurements.md) · [Português](../pt/text-workload-measurements.md) · [Русский](../ru/text-workload-measurements.md) · [简体中文](../zh-CN/text-workload-measurements.md)
 
 نشرح طريقة فحص كمية المعالجة وكمية الذاكرة المستخدمة في البحث ومراقبة الظهور والتعرف على التعبيرات النمطية والنسخ واللصق. ينشئ برنامج التشغيل للقياس مدخلات تتضمن سجل تمرير طويلًا أو عددًا كبيرًا من المطابقات، ثم يخرج الخلايا والبايتات التي تمت زيارتها وكمية الذاكرة المخصصة وأقصى عدد من عناصر قائمة الإشعارات. للاطلاع على كيفية استخدام واجهة برمجة التطبيقات وأمثلة برمجية قصيرة، راجع [دليل سلاسل النصوص](./text.md).
 

@@ -1,6 +1,6 @@
 # boxrig 文档
 
-[English](../en/index.md) · [日本語](../ja/index.md)
+[English](../en/index.md) · [العربية](../ar/index.md) · [Español](../es/index.md) · [Français](../fr/index.md) · [हिन्दी](../hi/index.md) · [日本語](../ja/index.md) · [한국어](../ko/index.md) · [Português](../pt/index.md) · [Русский](../ru/index.md) · 简体中文
 
 boxrig 是一个用于在应用程序中嵌入终端功能的 C99 库。[README](../../README_zh-CN.md) 用截图展示了主要功能，并给出使用 UI 和 core 的简短示例。本目录按功能和运行环境列出集成指南及具体的支持范围。
 

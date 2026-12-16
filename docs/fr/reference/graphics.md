@@ -1,6 +1,6 @@
 # Affichage d'images dans le terminal
 
-[English](../../en/reference/graphics.md) · [日本語](../../ja/reference/graphics.md)
+[English](../../en/reference/graphics.md) · [العربية](../../ar/reference/graphics.md) · [Español](../../es/reference/graphics.md) · Français · [हिन्दी](../../hi/reference/graphics.md) · [日本語](../../ja/reference/graphics.md) · [한국어](../../ko/reference/graphics.md) · [Português](../../pt/reference/graphics.md) · [Русский](../../ru/reference/graphics.md) · [简体中文](../../zh-CN/reference/graphics.md)
 
 En utilisant les Kitty graphics, il est possible d'afficher des images fixes ou des animations sur le même écran de terminal que les caractères. boxrig core interprète les données d'image et l'agencement, et boxrig UI effectue le rendu en les superposant aux caractères. Voici un exemple d'affichage de `kitty-image-static` de `boxrig_emitter` dans `boxrig_term`.
 

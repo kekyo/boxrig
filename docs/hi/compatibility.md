@@ -1,6 +1,6 @@
 # समर्थन स्थिति
 
-[English](../en/compatibility.md) · [日本語](../ja/compatibility.md)
+[English](../en/compatibility.md) · [العربية](../ar/compatibility.md) · [Español](../es/compatibility.md) · [Français](../fr/compatibility.md) · हिन्दी · [日本語](../ja/compatibility.md) · [한국어](../ko/compatibility.md) · [Português](../pt/compatibility.md) · [Русский](../ru/compatibility.md) · [简体中文](../zh-CN/compatibility.md)
 
 [README की सुविधाओं](../../README_hi.md#सुविधाएँ) के बारे में, यह उपलब्ध दायरे और आवश्यक संरचना की जाँच के लिए एक सारांश है। अक्षरों और छवियों के नियंत्रण अनुक्रम की boxrig core द्वारा व्याख्या की जा सकती है, और boxrig UI में प्रदर्शन तथा इनपुट शामिल किए जा सकते हैं। सबसे पहले सुविधाओं का सारांश देखें, फिर उपयोग किए जाने वाले वातावरण की शर्तों की ओर बढ़ें। नियंत्रण अनुक्रम के विवरण, OS की न्यूनतम शर्तें, और सत्यापन वातावरण अंत में दिए गए संदर्भों में संकलित हैं।
 

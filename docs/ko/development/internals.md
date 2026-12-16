@@ -1,6 +1,6 @@
 # 내부 설계 조사
 
-[English](../../en/development/internals.md) · [日本語](../../ja/development/internals.md)
+[English](../../en/development/internals.md) · [العربية](../../ar/development/internals.md) · [Español](../../es/development/internals.md) · [Français](../../fr/development/internals.md) · [हिन्दी](../../hi/development/internals.md) · [日本語](../../ja/development/internals.md) · 한국어 · [Português](../../pt/development/internals.md) · [Русский](../../ru/development/internals.md) · [简体中文](../../zh-CN/development/internals.md)
 
 이 문서는 boxrig을 수정하는 개발자가 수정 대상 모듈과 의존 대상을 조사하기 위한 자료입니다. core의 독립성을 유지하는 경계, 터미널 상태와 렌더링 자원의 관리, 환경별 구현의 연결 지점을 설명합니다. 이용하는 애플리케이션이 이해해야 할 역할과 소유권은 [기본 개념](../architecture.md), 공개 API는 [API 색인](../reference/api.md)을 참조하십시오.
 

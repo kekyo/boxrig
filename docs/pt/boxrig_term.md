@@ -1,6 +1,6 @@
 # Usar o terminal incluso
 
-[English](../en/boxrig_term.md) · [日本語](../ja/boxrig_term.md)
+[English](../en/boxrig_term.md) · [العربية](../ar/boxrig_term.md) · [Español](../es/boxrig_term.md) · [Français](../fr/boxrig_term.md) · [हिन्दी](../hi/boxrig_term.md) · [日本語](../ja/boxrig_term.md) · [한국어](../ko/boxrig_term.md) · Português · [Русский](../ru/boxrig_term.md) · [简体中文](../zh-CN/boxrig_term.md)
 
 `boxrig_term` é um exemplo de código de implementação de terminal que opera um shell usando as APIs públicas do boxrig core e do boxrig UI. É possível testar caracteres coloridos, imagens, seleção e cópia,IME, transparência de fundo etc., e verificar como integrar ao aplicativo a partir do código-fonte. A seguir, um exemplo de exibição da saída do shell com `boxrig_term`.
 

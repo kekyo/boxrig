@@ -1,6 +1,6 @@
 # ऐप के स्वामित्व वाले Direct3D 11 रेंडरिंग लक्ष्य पर आउटपुट करें
 
-[English](../en/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md)
+[English](../en/d3d11-renderer.md) · [العربية](../ar/d3d11-renderer.md) · [Español](../es/d3d11-renderer.md) · [Français](../fr/d3d11-renderer.md) · हिन्दी · [日本語](../ja/d3d11-renderer.md) · [한국어](../ko/d3d11-renderer.md) · [Português](../pt/d3d11-renderer.md) · [Русский](../ru/d3d11-renderer.md) · [简体中文](../zh-CN/d3d11-renderer.md)
 
 boxrig UI में रखे गए अक्षरों या छवियों को, एप्लिकेशन के स्वामित्व वाले Direct3D 11 texture पर रेंडर किया जा सकता है। इसका उपयोग अन्य रेंडरिंग और टर्मिनल को संयोजित करने के मामले में, या स्क्रीन के बाहर टर्मिनल की छवि बनाने के मामले में किया जाता है। [संपूर्ण उदाहरण](../../examples/win32/d3d11_renderer.c) में, रेंडर किए गए पिक्सेल को वापस पढ़कर `boxrig-d3d11.ppm` में सहेजा जा सकता है।
 

@@ -1,6 +1,6 @@
 # Public API index
 
-[日本語](../../ja/reference/api.md)
+English · [العربية](../../ar/reference/api.md) · [Español](../../es/reference/api.md) · [Français](../../fr/reference/api.md) · [हिन्दी](../../hi/reference/api.md) · [日本語](../../ja/reference/api.md) · [한국어](../../ko/reference/api.md) · [Português](../../pt/reference/api.md) · [Русский](../../ru/reference/api.md) · [简体中文](../../zh-CN/reference/api.md)
 
 Find public headers by task, such as interpreting terminal output, searching text, or embedding a terminal in a window.
 Use boxrig core for processing without a display or for custom rendering, and boxrig UI for platform-specific rendering and input handling.

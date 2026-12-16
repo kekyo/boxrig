@@ -1,6 +1,6 @@
 # शुरुआत कैसे करें
 
-[English](../en/getting-started.md) · [日本語](../ja/getting-started.md)
+[English](../en/getting-started.md) · [العربية](../ar/getting-started.md) · [Español](../es/getting-started.md) · [Français](../fr/getting-started.md) · हिन्दी · [日本語](../ja/getting-started.md) · [한국어](../ko/getting-started.md) · [Português](../pt/getting-started.md) · [Русский](../ru/getting-started.md) · [简体中文](../zh-CN/getting-started.md)
 
 यदि आप Arduino या ESP-IDF के साथ माइक्रोकंट्रोलर की स्क्रीन पर टर्मिनल प्रदर्शित करना चाहते हैं, तो कृपया [LovyanGFX के लिए स्थापना चरण](./platforms/lovyangfx.md) से शुरू करें।
 

@@ -1,6 +1,6 @@
 # 공개 API 인덱스
 
-[English](../../en/reference/api.md) · [日本語](../../ja/reference/api.md)
+[English](../../en/reference/api.md) · [العربية](../../ar/reference/api.md) · [Español](../../es/reference/api.md) · [Français](../../fr/reference/api.md) · [हिन्दी](../../hi/reference/api.md) · [日本語](../../ja/reference/api.md) · 한국어 · [Português](../../pt/reference/api.md) · [Русский](../../ru/reference/api.md) · [简体中文](../../zh-CN/reference/api.md)
 
 터미널 출력 해석, 문자열 검색, 창에 삽입하기 등 수행하고자 하는 작업에서 공개 헤더를 찾을 수 있습니다. 화면을 사용하지 않는 처리나 독자적인 렌더링에는 boxrig core를, 환경별 렌더링과 입력 수신에는 boxrig UI를 사용합니다. 공개 API는 C99이며, C++에서도 호출할 수 있습니다.
 

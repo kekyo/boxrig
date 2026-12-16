@@ -1,6 +1,6 @@
 # دمج في Wayland الأصلي
 
-[English](../../en/platforms/wayland.md) · [日本語](../../ja/platforms/wayland.md)
+[English](../../en/platforms/wayland.md) · العربية · [Español](../../es/platforms/wayland.md) · [Français](../../fr/platforms/wayland.md) · [हिन्दी](../../hi/platforms/wayland.md) · [日本語](../../ja/platforms/wayland.md) · [한국어](../../ko/platforms/wayland.md) · [Português](../../pt/platforms/wayland.md) · [Русский](../../ru/platforms/wayland.md) · [简体中文](../../zh-CN/platforms/wayland.md)
 
 عند استخدام النسخة الأصلية من Wayland لـ boxrig UI، يمكن عرض الطرفية كطفل لسطح (surface) تمتلكه التطبيقات. وهي تكوين يجمع بين التصيير واستقبال المدخلات عبر Wayland في boxrig core، الذي يدير محتوى الطرفية. تُستخدم هذه الطريقة عندما ترغب في بناء حلقة أحداث Wayland دون الاعتماد على GTK. تقوم التطبيقات بإدارة display وقائمة الأحداث المخصصة وسطح الوالد والتكوين من المستوى الأعلى.
 

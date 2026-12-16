@@ -1,6 +1,6 @@
 # عرض الصور داخل الطرفية
 
-[English](../../en/reference/graphics.md) · [日本語](../../ja/reference/graphics.md)
+[English](../../en/reference/graphics.md) · العربية · [Español](../../es/reference/graphics.md) · [Français](../../fr/reference/graphics.md) · [हिन्दी](../../hi/reference/graphics.md) · [日本語](../../ja/reference/graphics.md) · [한국어](../../ko/reference/graphics.md) · [Português](../../pt/reference/graphics.md) · [Русский](../../ru/reference/graphics.md) · [简体中文](../../zh-CN/reference/graphics.md)
 
 عند استخدام Kitty graphics، يمكن عرض الصور الثابتة أو الرسوم المتحركة على نفس شاشة الطرفية التي تُعرض عليها النصوص. يقوم boxrig core بتفسير بيانات الصورة وترتيبها، بينما يقوم boxrig UI بالتصيير فوق النصوص. فيما يلي مثال على عرض `kitty-image-static` الخاص بـ `boxrig_emitter` باستخدام `boxrig_term`.
 

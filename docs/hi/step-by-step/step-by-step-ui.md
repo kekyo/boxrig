@@ -1,6 +1,6 @@
 # boxrig UI से एक सरल टर्मिनल ऐप्लिकेशन बनाना
 
-[English](../../en/step-by-step/step-by-step-ui.md) · [日本語](../../ja/step-by-step/step-by-step-ui.md)
+[English](../../en/step-by-step/step-by-step-ui.md) · [العربية](../../ar/step-by-step/step-by-step-ui.md) · [Español](../../es/step-by-step/step-by-step-ui.md) · [Français](../../fr/step-by-step/step-by-step-ui.md) · हिन्दी · [日本語](../../ja/step-by-step/step-by-step-ui.md) · [한국어](../../ko/step-by-step/step-by-step-ui.md) · [Português](../../pt/step-by-step/step-by-step-ui.md) · [Русский](../../ru/step-by-step/step-by-step-ui.md) · [简体中文](../../zh-CN/step-by-step/step-by-step-ui.md)
 
 boxrig UI की मदद से आप थोड़ा सा कोड जोड़कर टर्मिनल ऐप्लिकेशन बना सकते हैं। boxrig में निचले स्तर पर डेटा प्रोसेस करने वाली लाइब्रेरी boxrig core भी है। आइए देखें कि दोनों की भूमिकाएँ कैसे अलग हैं।
 

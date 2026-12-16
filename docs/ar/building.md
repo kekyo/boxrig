@@ -1,6 +1,6 @@
 # البناء والتثبيت
 
-[English](../en/building.md) · [日本語](../ja/building.md)
+[English](../en/building.md) · العربية · [Español](../es/building.md) · [Français](../fr/building.md) · [हिन्दी](../hi/building.md) · [日本語](../ja/building.md) · [한국어](../ko/building.md) · [Português](../pt/building.md) · [Русский](../ru/building.md) · [简体中文](../zh-CN/building.md)
 
 هذه هي الخطوات لبناء boxrig من المصدر، وإعداد الرؤوس والمكتبات التي ستُستخدم في التطبيق. يعتمد الأساس على GCC وGNU Make على Linux، أما لنظام Windows فيتم البناء المتقاطع باستخدام MinGW-w64.
 

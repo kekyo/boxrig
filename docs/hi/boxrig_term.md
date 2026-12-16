@@ -1,6 +1,6 @@
 # संलग्न टर्मिनल का उपयोग करें
 
-[English](../en/boxrig_term.md) · [日本語](../ja/boxrig_term.md)
+[English](../en/boxrig_term.md) · [العربية](../ar/boxrig_term.md) · [Español](../es/boxrig_term.md) · [Français](../fr/boxrig_term.md) · हिन्दी · [日本語](../ja/boxrig_term.md) · [한국어](../ko/boxrig_term.md) · [Português](../pt/boxrig_term.md) · [Русский](../ru/boxrig_term.md) · [简体中文](../zh-CN/boxrig_term.md)
 
 `boxrig_term` एक टर्मिनल कार्यान्वयन का कोड उदाहरण है जो boxrig core और boxrig UI के सार्वजनिक API का उपयोग करके शेल को नियंत्रित करता है। आप रंगीन अक्षर, छवियाँ, चयन/कॉपी, IME, पृष्ठभूमि पारदर्शिता आदि को आज़मा सकते हैं, और स्रोत से एप्लिकेशन में इसे कैसे एकीकृत करना है, यह देख सकते हैं। नीचे `boxrig_term` के साथ शेल का आउटपुट प्रदर्शित करने का एक उदाहरण दिया गया है।
 

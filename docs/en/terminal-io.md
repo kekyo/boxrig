@@ -1,6 +1,6 @@
 # Configuring terminal text and key I/O
 
-[日本語](../ja/terminal-io.md)
+English · [العربية](../ar/terminal-io.md) · [Español](../es/terminal-io.md) · [Français](../fr/terminal-io.md) · [हिन्दी](../hi/terminal-io.md) · [日本語](../ja/terminal-io.md) · [한국어](../ko/terminal-io.md) · [Português](../pt/terminal-io.md) · [Русский](../ru/terminal-io.md) · [简体中文](../zh-CN/terminal-io.md)
 
 You can adjust Enter and paste newlines, received newlines, and character encoding to match the communication peer.
 Examples include devices that expect LF for Enter.

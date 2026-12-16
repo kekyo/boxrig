@@ -1,6 +1,6 @@
 # Configurar os caracteres e teclas a serem enviados e recebidos
 
-[English](../en/terminal-io.md) · [日本語](../ja/terminal-io.md)
+[English](../en/terminal-io.md) · [العربية](../ar/terminal-io.md) · [Español](../es/terminal-io.md) · [Français](../fr/terminal-io.md) · [हिन्दी](../hi/terminal-io.md) · [日本語](../ja/terminal-io.md) · [한국어](../ko/terminal-io.md) · Português · [Русский](../ru/terminal-io.md) · [简体中文](../zh-CN/terminal-io.md)
 
 É uma configuração para o retorno de carro do Enter e da colagem, para o retorno de carro recebido e para a adaptação da codificação de caracteres ao parceiro de comunicação. Por exemplo, pode ser usada para conexão com dispositivos que enviam LF ao pressionar Enter. Os valores iniciais de retorno de carro e de teclas são especificados no momento da geração do terminal. Conversores externos de codificação de caracteres são registrados após a geração. As configurações das teclas Enter, de exclusão e de seta também podem ser alteradas em lote após a geração. Várias visualizações que exibem o mesmo terminal utilizam as mesmas regras de envio e recebimento. É uma configuração independente das cores e fontes da UI.
 

@@ -1,6 +1,6 @@
 # Direct3D 11 की सब-विंडो का उपयोग करें
 
-[English](../en/d3d11-component.md) · [日本語](../ja/d3d11-component.md)
+[English](../en/d3d11-component.md) · [العربية](../ar/d3d11-component.md) · [Español](../es/d3d11-component.md) · [Français](../fr/d3d11-component.md) · हिन्दी · [日本語](../ja/d3d11-component.md) · [한국어](../ko/d3d11-component.md) · [Português](../pt/d3d11-component.md) · [Русский](../ru/d3d11-component.md) · [简体中文](../zh-CN/d3d11-component.md)
 
 boxrig UI के Direct3D 11 घटक का उपयोग करके, आप मौजूदा Win32 विंडो के भीतर GPU पर चित्रित टर्मिनल रख सकते हैं। टर्मिनल, मॉडल, इनपुट और लेआउट के API मानक Win32 घटकों के समान हैं। एप्लिकेशन पेरेंट विंडो तैयार करती है, और घटक डिवाइस, swapchain तथा प्रदर्शन के पूरा होने की प्रतीक्षा का प्रबंधन करता है।
 

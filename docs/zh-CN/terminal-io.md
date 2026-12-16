@@ -1,6 +1,6 @@
 # 设置发送和接收的字符与按键
 
-[English](../en/terminal-io.md) · [日本語](../ja/terminal-io.md)
+[English](../en/terminal-io.md) · [العربية](../ar/terminal-io.md) · [Español](../es/terminal-io.md) · [Français](../fr/terminal-io.md) · [हिन्दी](../hi/terminal-io.md) · [日本語](../ja/terminal-io.md) · [한국어](../ko/terminal-io.md) · [Português](../pt/terminal-io.md) · [Русский](../ru/terminal-io.md) · 简体中文
 
 这是用于设置 Enter 键、粘贴时的换行、接收到的换行，以及使字符编码与通信对方相匹配的参数。例如，可用于连接会通过 Enter 键发送 LF 的设备。换行和按键的初始值在生成终端时指定。外部字符编码转换器则在生成后注册。Enter 键、删除键和方向键的设置，也可以在生成后批量更改。显示同一终端的多个视图会使用相同的收发规则。这是独立于 UI 颜色和字体的设置。
 

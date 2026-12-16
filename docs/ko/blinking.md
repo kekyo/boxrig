@@ -1,6 +1,6 @@
 # 문자와 커서를 깜박임시키기
 
-[English](../en/blinking.md) · [日本語](../ja/blinking.md)
+[English](../en/blinking.md) · [العربية](../ar/blinking.md) · [Español](../es/blinking.md) · [Français](../fr/blinking.md) · [हिन्दी](../hi/blinking.md) · [日本語](../ja/blinking.md) · 한국어 · [Português](../pt/blinking.md) · [Русский](../ru/blinking.md) · [简体中文](../zh-CN/blinking.md)
 
 boxrig UI에서는 문자와 커서의 깜박임을 활성화하거나 각각의 간격을 변경할 수 있습니다. 설정은 뷰별로 가지고 있으므로, 동일한 터미널을 깜박이는 화면과 고정 표시 화면에 동시에 표시할 수 있습니다.
 

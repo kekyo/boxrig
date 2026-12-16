@@ -1,6 +1,6 @@
 # Win32 एप्लिकेशन में एम्बेड करें
 
-[English](../../en/platforms/win32.md) · [日本語](../../ja/platforms/win32.md)
+[English](../../en/platforms/win32.md) · [العربية](../../ar/platforms/win32.md) · [Español](../../es/platforms/win32.md) · [Français](../../fr/platforms/win32.md) · हिन्दी · [日本語](../../ja/platforms/win32.md) · [한국어](../../ko/platforms/win32.md) · [Português](../../pt/platforms/win32.md) · [Русский](../../ru/platforms/win32.md) · [简体中文](../../zh-CN/platforms/win32.md)
 
 boxrig UI के Win32 घटक का उपयोग करके, आप मौजूदा `HWND` के भीतर टर्मिनल की सब-विंडो रख सकते हैं। आप boxrig core द्वारा व्याख्यायित अक्षरों और छवियों को प्रदर्शित कर सकते हैं, और इसे कुंजियों, माउस तथा IME से नियंत्रित कर सकते हैं। मानक रेंडरिंग, OpenGL और Direct3D 11 में साझा इनपुट, विन्यास और फ्रेम संचालन का उपयोग किया जा सकता है।
 

@@ -1,6 +1,6 @@
 # دمج في تطبيق Win32
 
-[English](../../en/platforms/win32.md) · [日本語](../../ja/platforms/win32.md)
+[English](../../en/platforms/win32.md) · العربية · [Español](../../es/platforms/win32.md) · [Français](../../fr/platforms/win32.md) · [हिन्दी](../../hi/platforms/win32.md) · [日本語](../../ja/platforms/win32.md) · [한국어](../../ko/platforms/win32.md) · [Português](../../pt/platforms/win32.md) · [Русский](../../ru/platforms/win32.md) · [简体中文](../../zh-CN/platforms/win32.md)
 
 عند استخدام مكوّن Win32 الخاص بـ boxrig UI، يمكنك وضع نوافذ فرعية للطرفية داخل `HWND` موجود. يمكن عرض الأحرف والصور التي تم تفسيرها بواسطة boxrig core، ويمكن التحكم فيها عبر المفاتيح والفأرة وIME. يمكن استخدام عمليات الإدخال والترتيب ومعالجة الإطارات المشتركة مع التصيير القياسي وOpenGL وDirect3D 11.
 

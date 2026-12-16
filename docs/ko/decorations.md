@@ -1,6 +1,6 @@
 # 커서와 선택 영역의 모양을 변경하기
 
-[English](../en/decorations.md) · [日本語](../ja/decorations.md)
+[English](../en/decorations.md) · [العربية](../ar/decorations.md) · [Español](../es/decorations.md) · [Français](../fr/decorations.md) · [हिन्दी](../hi/decorations.md) · [日本語](../ja/decorations.md) · 한국어 · [Português](../pt/decorations.md) · [Русский](../ru/decorations.md) · [简体中文](../zh-CN/decorations.md)
 
 boxrig UI에서는 커서를 가는 세로 막대로 바꾸거나, 선택 영역을 색으로 칠할 수 있습니다. 형태와 색상은 뷰마다 지정할 수 있으므로, 같은 터미널을 서로 다른 모습으로 표시할 수도 있습니다. boxrig core가 보유하는 문자 속성이나, 복사할 범위 그 자체는 변경하지 않습니다.
 
