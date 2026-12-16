@@ -22,6 +22,21 @@ npm ci --prefix tests/p2/win32
 If packages are missing, record their names and the tests that cannot run, then install them.
 An unavailable environment does not count as a passing test.
 
+## Test the release process locally
+
+The full suite includes `make test-release`, which requires Bash, Git, jq, zip, unzip, and sha256sum. It checks tag eligibility, all 12 attachments, and recovery from interrupted releases using temporary repositories. It needs no GitHub write access or private key.
+
+Run `make test-arduino-consumers` to compile the sketches with Arduino CLI and PlatformIO.
+
+For ESP-IDF tests, build the ZIP using the [packaging instructions](../building.md#build-distribution-packages). The tests extract the ZIP into a temporary repository and verify that adding boxrig as a Git dependency also pulls in LovyanGFX. Activate the ESP-IDF environment and run the following commands.
+
+```sh
+archive="artifacts/boxrig-$(npx --yes screw-up format -f -e '{version}')-arduino.zip"
+bash tests/check_espidf_consumers.sh "$archive" idf
+```
+
+Replace `idf` with `pio` to test the same configurations with PlatformIO. Use `examples` to build the four ESP-WROVER-KIT examples with the same ZIP.
+
 ## C/C++ static analysis
 
 The full test suite includes Cppcheck. To use the same version as CI, run `sudo apt install cppcheck` on Ubuntu 24.04.

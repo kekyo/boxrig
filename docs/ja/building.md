@@ -34,7 +34,7 @@ Makefileが参照する主な開発環境は次のとおりです。
 | native Wayland | Wayland client／server 1.22以降、xkbcommon 1.6以降、IBus 1.5.29以降、wayland-scanner、wayland-cursor |
 | OpenGL | OpenGLとEGLの開発パッケージ。Wayland版ではwayland-eglも使用 |
 | Windows | amd64向けとi686向けのMinGW-w64。C++で記述したサンプル部分には対応するg++も使用 |
-| Linux SDKのライセンス情報生成 | Node.js、npm、[生成ツール](../../tools/codegen/package.json)の開発依存 |
+| SDKの設定ヘッダーやライセンス情報の生成 | Node.js、npm、[生成ツール](../../tools/codegen/package.json)の開発依存 |
 | 配布用パッケージの生成 | Bash、tar、gzip、zip。Linuxの複数ターゲット向けにはPodmanとQEMU/binfmt |
 
 共通Makefileは、指定したターゲット以外の依存も設定の読み込み時に照会します。
@@ -53,7 +53,7 @@ Debian／UbuntuでMozcを使う場合は、5系には`fcitx5`と`fcitx5-mozc`、
 GTKへ入力を委譲する場合は、対応するGTK用IMEモジュールも導入してください。
 直接接続と委譲の対応範囲は[入力とIME](./input-ime.md)を参照してください。
 
-LinuxのSDKをインストールする前に、ライセンス表示を生成するツールを用意します。
+LinuxまたはWindowsのSDKをインストールする前に、設定ヘッダーなどを生成するツールを用意します。`./build_package.sh --target win32`でWindows版だけを生成する場合も、先に次のコマンドを実行してください。
 
 ```sh
 npm ci --prefix tools/codegen
@@ -197,8 +197,8 @@ Windows版も生成する場合は、前述のクロスビルド環境を用意�
 リリースには`13`、`noble`、`resolute`も指定でき、それぞれ`trixie`、`24.04`、`26.04`に対応します。
 `--list-targets`を付けると、イメージやパッケージを作らずに対象一覧を確認できます。
 
-`build_package.sh`は必要に応じてサブモジュールを初期化し、`npm ci`で生成ツールの依存を用意します。
-出力先はリポジトリ直下の`artifacts/`です。既定ではLinux版9種類、Windows版2種類、Arduino・ESP-IDF共通のZIPを1点を生成します。
+`build_package.sh`は必要なサブモジュールを初期化します。Windows版だけを生成する場合を除き、`npm ci`も実行します。
+出力先はリポジトリ直下の`artifacts/`です。既定ではLinux版9種類、Windows版2種類、Arduino・ESP-IDF共通のZIP1点を生成します。
 バージョン番号は、[screw-upのformatコマンド](https://github.com/kekyo/screw-up#format-command)を`npx --yes screw-up format -f -e '{version}'`で実行して取得します。
 
 | ファイル名 | 対象 |

@@ -34,7 +34,7 @@ Install the OS development packages needed for your configuration.
 | Native Wayland | Wayland client/server 1.22 or later, xkbcommon 1.6 or later, IBus 1.5.29 or later, wayland-scanner, wayland-cursor |
 | OpenGL | OpenGL and EGL development packages; Wayland also uses wayland-egl |
 | Windows | MinGW-w64 for amd64 and i686; matching g++ for sample code written in C++ |
-| Generating Linux SDK license information | Node.js, npm, and development dependencies for the [code generation tools](../../tools/codegen/package.json) |
+| Generating SDK configuration headers and license information | Node.js, npm, and development dependencies for the [code generation tools](../../tools/codegen/package.json) |
 | Creating distribution packages | Bash, tar, gzip, zip; Podman and QEMU/binfmt for multiple Linux targets |
 
 The shared Makefile queries dependencies beyond the requested target while reading its configuration.
@@ -53,7 +53,7 @@ System candidates with 4 on X11 also require a UI such as `fcitx-ui-classic`.
 For input delegated to GTK, also install the matching GTK IME module.
 See [Input and IME](./input-ime.md) for the supported direct and delegated routes.
 
-Before installing a Linux SDK, prepare the tools that generate license notices.
+Before installing a Linux or Windows SDK, install the tools that generate configuration headers and other SDK files. Also run this command before building Windows packages alone with `./build_package.sh --target win32`.
 
 ```sh
 npm ci --prefix tools/codegen
@@ -196,7 +196,7 @@ Each filter accepts a comma-separated list.
 Release aliases `13`, `noble`, and `resolute` select `trixie`, `24.04`, and `26.04`.
 Use `--list-targets` to list the selection without building images or packages.
 
-`build_package.sh` initializes submodules and installs code generation dependencies with `npm ci` as needed.
+`build_package.sh` initializes the required submodules. It also runs `npm ci` unless you select Windows only.
 Output goes to `artifacts/` at the repository root. The default selection creates nine Linux archives, two Windows archives, and one source ZIP for Arduino and ESP-IDF.
 The version is obtained by running [screw-up's format command](https://github.com/kekyo/screw-up#format-command) as `npx --yes screw-up format -f -e '{version}'`.
 
