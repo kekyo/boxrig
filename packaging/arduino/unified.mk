@@ -33,6 +33,11 @@ arduino-library: $(CODEGEN_DIR)/generate-arduino-metadata.mjs
 	cp deps/libpng/scripts/pnglibconf.h.prebuilt "$(ARDUINO_DIR)/extras/libpng/scripts/"
 	cp $(zlib) deps/zlib/*.h deps/zlib/LICENSE "$(ARDUINO_DIR)/extras/zlib/"
 	cp packaging/arduino/png.h packaging/arduino/zlib.h "$(ARDUINO_DIR)/src/"
+	mkdir -p "$(ARDUINO_DIR)/examples"
+	cp -R examples/BoxrigWrover examples/BoxrigVT examples/BoxrigScroll examples/BoxrigGraphics "$(ARDUINO_DIR)/examples/"
+	for example in BoxrigVT BoxrigScroll BoxrigGraphics; do \
+		cp examples/BoxrigWrover/WroverKit.h "$(ARDUINO_DIR)/examples/$$example/" || exit 1; \
+	done
 	node $(CODEGEN_DIR)/generate-arduino-metadata.mjs "$(ARDUINO_DIR)" "$(BOXRIG_VERSION)" unified \
 		"$(addprefix core/,$(common))" "$(addprefix core/,$(compact))" "$(addprefix core/,$(vt)) utf8proc/utf8proc.c" \
 		"$(addprefix core/,$(graphics)) $(patsubst deps/%,%,$(png) $(zlib))"

@@ -1,5 +1,5 @@
 /* boxrig - Under MIT. VT terminal over a 115200 baud USB serial connection. */
-#include <boxrig_vt.h>
+#include <boxrig.h>
 #include <esp_timer.h>
 #include "SampleGlyphs.h"
 #include "WroverKit.h"

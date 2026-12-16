@@ -1,5 +1,5 @@
 /* boxrig - Under MIT. Local scrollback and selection over a 115200 baud monitor. */
-#include <boxrig_vt.h>
+#include <boxrig.h>
 
 #if BOXRIG_LGFX_SCROLLBACK && BOXRIG_LGFX_SELECTION
 #include "WroverKit.h"
@@ -81,7 +81,7 @@ void loop()
 void setup()
 {
     Serial.begin(115200);
-    Serial.println("Enable BOXRIG_LGFX_SCROLLBACK and BOXRIG_LGFX_SELECTION in boxrig_options.h.");
+    Serial.println("Enable BOXRIG_VT, BOXRIG_LGFX_SCROLLBACK and BOXRIG_LGFX_SELECTION in build_opt.h.");
 }
 
 /** No terminal is attached when the optional features are disabled. */

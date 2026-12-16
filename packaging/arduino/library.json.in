@@ -5,12 +5,13 @@
   "keywords": ["terminal", "ansi", "display", "lovyangfx"],
   "repository": {
     "type": "git",
-    "url": "https://github.com/kekyo/boxrig.git"
+    "url": "https://github.com/kekyo/boxrig-artifacts.git"
   },
   "authors": [{ "name": "Kouji Matsui", "maintainer": true }],
   "license": "MIT",
   "homepage": "https://github.com/kekyo/boxrig",
   "frameworks": "arduino",
+  "export": { "include": ["src", "extras", "examples", "README_ja.md"] },
   "platforms": "*",
   "headers": ["{{header}}"],
   "dependencies": {

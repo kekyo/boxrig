@@ -1,5 +1,5 @@
 /* boxrig - Under MIT. A local terminal application, no host or SD card needed. */
-#include <boxrig_graphics.h>
+#include <boxrig.h>
 #include <esp_timer.h>
 #include "WroverKit.h"
 
