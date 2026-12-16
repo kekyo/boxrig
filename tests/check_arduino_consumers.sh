@@ -1,45 +1,45 @@
 #!/bin/bash
-# Compile from the archives alone. Leave the user's sketchbook and board untouched.
+# Compile sketches from an installed archive. No board or upload is required.
 set -euo pipefail
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
-for variant in compact vt graphics; do
-    if [[ $variant == compact ]]; then
-        archive=$(realpath "$1")
-        library=boxrig
-        sketch=BoxrigWrover
-    elif [[ $variant == vt ]]; then
-        archive=$(realpath "${1%-arduino.zip}-arduino-vt.zip")
-        library=boxrig-vt
-        sketch=BoxrigVT
-    else
-        archive=$(realpath "${1%-arduino.zip}-arduino-graphics.zip")
-        library=boxrig-graphics
-        sketch=BoxrigGraphics
-    fi
-    unzip -q "$archive" -d "$root"
-    example="$root/$library/examples/$sketch"
-    arduino-cli compile --fqbn esp32:esp32:esp32wroverkit --library "$root/$library" "$example"
-    pio pkg pack -o "$root" "$archive"
-    mkdir -p "$root/$variant/src"
-    cp "$example"/* "$root/$variant/src/"
-    cat >"$root/$variant/platformio.ini" <<EOF_CONFIG
-[env:display]
-platform = espressif32
-board = esp-wrover-kit
-framework = arduino
-lib_deps = file://$archive
-EOF_CONFIG
-    pio run -d "$root/$variant"
+archive=$(realpath "$1")
+unzip -q "$archive" -d "$root"
+library="$root/boxrig"
+pio pkg pack -o "$root" "$archive"
+packed=("$root"/*.tar.gz)
+# PlatformIO's default library filters exclude extras. Test the registry tarball too.
+tar -tzf "$packed" > "$root/files"
+for license in utf8proc/LICENSE.md libpng/LICENSE zlib/LICENSE; do
+    grep -Fx "extras/$license" "$root/files"
 done
-# Set the same C++ macros for the user sketch and all sources in the library.
-flags="-DBOXRIG_LGFX_SCROLLBACK=1 -DBOXRIG_LGFX_SELECTION=1"
-example="$root/boxrig-vt/examples/BoxrigScroll"
-arduino-cli compile --fqbn esp32:esp32:esp32wroverkit --library "$root/boxrig-vt" \
-    --build-property "compiler.cpp.extra_flags=$flags" "$example"
-mkdir -p "$root/scroll/src"
-cp "$example"/* "$root/scroll/src/"
-cp "$root/vt/platformio.ini" "$root/scroll/"
-echo "build_flags = $flags" >> "$root/scroll/platformio.ini"
-pio run -d "$root/scroll"
-arduino-cli compile --fqbn esp32:esp32:esp32s3 --library "$root/boxrig" tests/lovyangfx/Sprite
+
+for sketch in BoxrigWrover BoxrigVT BoxrigGraphics BoxrigScroll Sprite; do
+    flags=()
+    source="$archive"
+    platform=espressif32
+    board=esp-wrover-kit
+    fqbn=esp32:esp32:esp32wroverkit
+    example="$library/examples/$sketch"
+    if [[ $sketch == Sprite ]]; then
+        example=tests/lovyangfx/Sprite
+        platform=espressif8266
+        board=nodemcuv2
+        fqbn=esp32:esp32:esp32s3
+    elif [[ $sketch != BoxrigWrover ]]; then
+        mapfile -t flags < "$example/build_opt.h"
+        if [[ $sketch == BoxrigGraphics ]]; then source=$packed; fi
+    fi
+    arduino-cli compile --fqbn "$fqbn" --library "$library" "$example"
+    mkdir -p "$root/$sketch/src"
+    cp "$example"/* "$root/$sketch/src/"
+    cat >"$root/$sketch/platformio.ini" <<EOF_CONFIG
+[env:display]
+platform = $platform
+board = $board
+framework = arduino
+lib_deps = file://$source
+build_flags = ${flags[*]}
+EOF_CONFIG
+    pio run -d "$root/$sketch"
+done

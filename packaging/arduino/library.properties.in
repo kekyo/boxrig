@@ -1,11 +1,11 @@
-name={{name}}
+name=boxrig
 version={{version}}
 author=Kouji Matsui
-maintainer=Kouji Matsui
+maintainer=Kouji Matsui <k@kekyo.net>
 sentence={{description}}
-paragraph={{details}}
+paragraph=Use ASCII logs by default or enable UTF-8, terminal replies, local scrollback, selection and image rendering when building your sketch.
 category=Display
 url=https://github.com/kekyo/boxrig
 architectures=*
 depends=LovyanGFX (>=1.3.1)
-includes={{header}}
+includes=boxrig.h

@@ -1,5 +1,5 @@
 {
-  "name": "{{name}}",
+  "name": "boxrig",
   "version": "{{version}}",
   "description": "{{description}}",
   "keywords": ["terminal", "ansi", "display", "lovyangfx"],
@@ -13,7 +13,7 @@
   "frameworks": "arduino",
   "export": { "include": ["src", "extras", "examples", "README_ja.md"] },
   "platforms": "*",
-  "headers": ["{{header}}"],
+  "headers": ["boxrig.h"],
   "dependencies": {
     "lovyan03/LovyanGFX": ">=1.3.1"
   }
