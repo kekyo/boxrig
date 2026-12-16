@@ -100,7 +100,7 @@ Win32 通知的标题最大为 63 个 UTF-16 code unit，正文为 255 个。超
 | native Wayland | 在协议与输入serial条件下处理选择 | provider未连接。写入为UNAVAILABLE，读取为DENIED |
 | Win32 | `CF_UNICODETEXT`。换行根据需要转换 | 将`c/s/0`对应至系统clipboard。读取默认拒绝 |
 
-UI 的粘贴上限默认为 8 MiB，重试的片段为 4 KiB。附属终端会明确调整为 core 的 32 KiB/64 KiB。将换行统一为 LF，移除 LF 和制表符以外的控制字符，即使进入等待发送状态，也会继续执行相同的粘贴操作。在 Win32 中，无法保证从 `EmptyClipboard()` 成功到 `SetClipboardData()` 失败期间恢复旧内容。[Windows 的 clipboard 操作](https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-operations)即为此类限制。
+UI 默认允许一次粘贴最多 8 MiB 的数据，重试时每段为 4 KiB。示例终端显式采用 core 的 32 KiB/64 KiB 限制。它会将换行统一为 LF，保留 LF 和制表符，删除其他控制字符。即使发送需要等待，也会继续同一次粘贴操作。在 Win32 上，如果 `EmptyClipboard()` 成功而随后的 `SetClipboardData()` 失败，原剪贴板内容可能无法恢复。这一限制源自 [Windows 剪贴板操作](https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-operations)。
 
 设置 GTK 3 为 `ATK_ROLE_TERMINAL`，设置 GTK 4 为 `GTK_ACCESSIBLE_ROLE_TERMINAL`。启用正文公开后，可从 GTK 3 的 `AtkText` 和 GTK 4 的 `GtkAccessibleText` 获取正在显示的正文、光标、选区、字符属性以及变更通知。正文公开默认处于禁用状态。GTK 4 不提供正文坐标获取，也不提供来自辅助技术的光标和选区变更。仅设置 role 并不会使正文公开，请参阅 [GTK](../platforms/gtk.md#从支持技术中获取正文) 了解设置方法和范围。
 

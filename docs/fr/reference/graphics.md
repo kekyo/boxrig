@@ -81,8 +81,8 @@ Les formats sont RGB avec `f=24`, RGBA avec `f=32`, et PNG avec `f=100`. `o=z` c
 | --- | --- |
 | En-tête, payload d'une seule colonne | 1 024 octets, 4 096 octets |
 | Largeur et hauteur de l'image | Chacune jusqu'à 1 000 000 de pixels. La limite de capacité s'applique également. |
-| `graphics_storage_capacity` | 128 Mo |
-| `graphics_decode_capacity` | 192 Mo |
+| `graphics_storage_capacity` | 128 MiB |
+| `graphics_decode_capacity` | 192 MiB |
 | `graphics_image_capacity` | 4 096 images |
 | `graphics_placement_capacity` | Configuration 8 192 |
 | `graphics_transport_name_capacity` | 4 KiB |

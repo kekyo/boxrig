@@ -6,7 +6,7 @@ Dans boxrig UI, il est possible de modifier la police et la taille des caractèr
 
 ## Spécifier la police et la taille du texte
 
-La fonction suivante permet de modifier la police des composants X11 déjà créés en monospace 16 DIP. Si vous continuez à disposer les composants et à gérer les cadres, vous pourrez afficher les caractères avec la nouvelle taille. Avec la `boxrig_font_specification` commune, vous spécifiez la famille, la taille des caractères, l'épaisseur, le glyphe, l'espacement interligne, la police alternative, etc.
+La fonction suivante applique une police à chasse fixe de 16 DIP à un composant X11 existant. Poursuivez la mise en page du composant et le traitement des trames pour afficher le texte à la nouvelle taille. La structure commune `boxrig_font_specification` permet de définir la famille, le corps, la graisse, le style, l’interligne et les polices de substitution.
 
 ```c
 #include <boxrig/x11.h>

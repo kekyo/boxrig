@@ -46,7 +46,7 @@ Définissez les pixels RGBA8, la largeur, la hauteur, le stride, le nombre d'oct
 
 Le préfixe de la constante est `BOXRIG_UI_BACKGROUND_`. L'opacité globale et l'alpha des pixels sont multipliés une seule fois. La désactivation est possible en passant `NULL`. L'image est fixée à la vue et ne se déplace ni n'est effacée lors du défilement du terminal ou de l'effacement de l'image Kitty.
 
-La limite supérieure par défaut de la quantité conservée est de 64 Mo, la valeur maximale configurable est de 256 Mo, et chaque côté peut atteindre 16384 pixels au maximum. Il est également nécessaire de respecter les conditions de capacité du rendeur. Le décodage des fichiers est effectué côté application, et l'agencement des tuiles ainsi que la composition par addition et multiplication ne sont pas disponibles dans l'API actuelle.
+La limite supérieure par défaut de la quantité conservée est de 64 MiB, la valeur maximale configurable est de 256 MiB, et chaque côté peut atteindre 16384 pixels au maximum. Il est également nécessaire de respecter les conditions de capacité du rendeur. Le décodage des fichiers est effectué côté application, et l'agencement des tuiles ainsi que la composition par addition et multiplication ne sont pas disponibles dans l'API actuelle.
 
 ## Appliquer la transparence à l'arrière-plan du terminal
 

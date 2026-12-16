@@ -102,12 +102,12 @@ Consulte [Obtención, selección y búsqueda de cadenas](../text.md) para las AP
 | --- | --- |
 | 0 | Inicializar todos los atributos |
 | 1, 2, 3 | Negrita, color claro, cursiva. En 22, negrita y color claro. En 23, eliminar cursiva |
-| 4, 21, 4:1〜4:5 | Subrayado de línea simple, línea doble, línea simple/línea doble/línea ondulada/línea discontinua/línea de trazos |
+| 4, 21, 4:1–4:5 | Subrayado de línea simple, línea doble, línea simple/línea doble/línea ondulada/línea discontinua/línea de trazos |
 | 24, 4:0 | Eliminar subrayado |
 | 5, 6 | Parpadeo lento, parpadeo rápido. En 25, eliminar ambos |
 | 7, 8, 9 | Inversión, ocultación, tachado. Se desactivan en 27, 28, 29 |
-| 30〜37, 40〜47 | Fondo y primer plano básicos de 8 colores |
-| 90〜97, 100〜107 | Fondo y primer plano claros de 8 colores |
+| 30–37, 40–47 | Fondo y primer plano básicos de 8 colores |
+| 90–97, 100–107 | Fondo y primer plano claros de 8 colores |
 | 38, 48, 58 | Colores extendidos para primer plano, fondo y subrayado. Color por índice `5;n`, color RGB `2;r;g;b`. También se admiten separados por dos puntos |
 | 39, 49, 59 | Restaurar los colores de primer plano, fondo y subrayado a los valores predeterminados |
 
@@ -161,7 +161,7 @@ La respuesta de capacidad a las consultas es `p=title,body,?:o=always,unfocused,
 | `CSI ? 15/25/26/75/85 n` | Respectivamente `?10n`, `?20n`, `?27;1;0;0n`, `?70n`, `?83n` |
 | `CSI c`, `CSI > c` | `CSI ? 62 ; 6 ; 22 c`, `CSI > 1 ; 0 ; 0 c` |
 | `CSI > 0 q` | Devuelve DCS, `>`, barra vertical, `boxrig` y ST en ese orden |
-| `CSI Ps $ p`, formato privado | `CSI Ps ; Pm $ y`. Pm: 1 = válido, 2 = no válido, 0 = desconocido |
+| `CSI Ps $ p`, formato privado | `CSI Ps ; Pm $ y`. Pm vale 1 si está activado, 2 si está desactivado y 0 si se desconoce |
 | `CSI 14 t`, `CSI 16 t` | Dimensiones en píxeles físicos del área de renderizado y de la celda configurados |
 | `DCS $q selector ST` | La especificación correspondiente es `DCS 1$r state ST`. La no correspondiente es `DCS 0$r ST` |
 
@@ -170,7 +170,7 @@ Los selectores de DECRQSS son `m`, `r`, `s`, `SP q` y `"q`. No responde a column
 ## Teclas, pegado y envío del ratón
 
 `send_key()` recibe una tecla lógica, modificadores, pulsación/repetición/soltado y la cadena asociada. En el formato legacy, se utilizan las columnas de xterm para F1~F20, y los números de teclas de función de Kitty para F21~F35 y las teclas multimedia, etc. La repetición utiliza la misma columna que la pulsación, y el soltado normalmente no se envía. Para los caracteres con Alt, se antepone ESC. Los caracteres ASCII con Control se convierten a C0/DEL correspondientes, y en el caso de los caracteres con Shift se da prioridad al símbolo lógico real.
-Confirmación del IME, pegado: esta conversión de teclas no se aplica a `send_text()`.
+Esta conversión de teclas no se aplica al texto confirmado por el IME, al pegado ni a `send_text()`.
 
 En el teclado Kitty, se consulta con `CSI ? u` y se sustituye/añade/desactiva con `CSI = flags ; 1/2/3 u`. Se guarda y configura con `CSI > flags u`, y se restaura con `CSI < count u`. Existen pilas independientes de 16 niveles para primary y alternate. Al superarse el límite, se descarta el elemento más antiguo. RIS inicializa ambas.
 

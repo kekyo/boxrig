@@ -12,7 +12,7 @@ Cette page explique comment lancer un exemple d'implémentation et tester l'affi
 
 Dans `boxrig_term`, le contenu du terminal est géré par le core, tandis que le rendu et la réception des entrées sont assurés par l'UI. Le démarrage du shell, la communication et la boucle d'événements sont connectés côté application. Si vous souhaitez vérifier les rôles à partir d'un code court, consultez [l'exemple d'implémentation du README](../../README_fr.md#exemples-dintégration). Si vous souhaitez créer un terminal étape par étape, consultez [la procédure pas à pas destinée à l'UI](./step-by-step/step-by-step-ui.md). L'ensemble de l'implémentation peut être suivi à partir des applications [X11](../../examples/boxrig_term/x11/application.c), [GTK 3](../../examples/boxrig_term/gtk3/application.c), [GTK 4](../../examples/boxrig_term/gtk4/application.c), [Wayland](../../examples/boxrig_term/wayland/application.c) et [Win32](../../examples/boxrig_term/win32/application.c).
 
-Suivez les [procédures de compilation](./building.md) : sous Linux, exécutez `make native`. Sous Windows, exécutez `make win32`. Veuillez préparer les bibliothèques GUI et l'environnement d'exécution nécessaires. La démo de terminal ne peut pas être effectuée en ne compilant que le core.
+Suivez les [instructions de compilation](./building.md) et exécutez `make native` sous Linux ou `make win32` sous Windows. Préparez les bibliothèques graphiques et l’environnement d’exécution nécessaires. Compiler uniquement le noyau ne suffit pas pour obtenir le terminal de démonstration.
 
 Pour vérifier en maintenant le contenu d'affichage constant, vous pouvez lancer [boxrig_emitter](./boxrig_emitter.md) en tant que processus enfant. Pour apprendre pas à pas l'utilisation de la bibliothèque, veuillez consulter [UI step-by-step](./step-by-step/step-by-step-ui.md).
 
@@ -87,7 +87,7 @@ Veuillez tester séparément les deux démos utilisant F11.
 
 Dans les versions GTK3, X11 et Wayland native, lorsque vous faites glisser le bord d'une fenêtre normale, la largeur et la hauteur du terminal changent par incréments de cellule. En mode plein écran ou en mode carrelage, la largeur et la hauteur attribuées par le gestionnaire de fenêtres sont utilisées.
 
-Dans certains environnements Wayland, nous avons constaté le phénomène suivant : lorsque l'on relâche un bouton de la souris, la fenêtre de la version GTK3 revient à la taille qu'elle avait pendant le glissement. Ce comportement est reproduisible avec la combinaison du paquet GTK3 `3.24.41-4ubuntu1.3` d'Ubuntu 24.04 et de Weston 13.0.0. [Traitement de restauration de la taille de GTK3 sous Wayland](https://github.com/GNOME/gtk/blob/11ba24a1f643447d98c09cf71dfe5be305d94733/gdk/wayland/gdkwindow-wayland.c#L1693-L1731)
+Dans certains environnements Wayland, lorsque vous relâchez le bouton de la souris, la fenêtre GTK3 reprend une taille intermédiaire du redimensionnement. Le problème se reproduit avec le paquet GTK3 `3.24.41-4ubuntu1.3` d’Ubuntu 24.04 et Weston 13.0.0. Voir le [code de restauration de la taille dans GTK3 sous Wayland](https://github.com/GNOME/gtk/blob/11ba24a1f643447d98c09cf71dfe5be305d94733/gdk/wayland/gdkwindow-wayland.c#L1693-L1731).
 
 La valeur par défaut `auto` place le texte en haut tant que toutes les lignes de la sortie tiennent dans la zone d'affichage. Lorsque les lignes ne peuvent plus tenir en raison des sauts de ligne ou du rétrogradation, la dernière ligne est alignée en bas. Lorsque la fenêtre est agrandie et que toutes les lignes tiennent, ou immédiatement après effacement de l'écran, le texte retourne à l'alignement en haut.
 
@@ -161,7 +161,7 @@ Veuillez consulter [Contexte](./background.md) pour les conditions relatives au 
 | `BOXRIG_ALLOW_NOTIFICATIONS` | Autoriser les notifications uniquement lorsqu'il correspond exactement à `1` |
 | `BOXRIG_ALLOW_GRAPHICS_EXTERNAL` | Autoriser les données d'image externes uniquement lorsqu'il correspond exactement à `1` |
 | `BOXRIG_AUTO_URLS` | Désactiver la reconnaissance automatique des URL avec `0` |
-| `BOXRIG_CONPTY` | Win32 : `system`, `packaged-preferred`, `packaged-required` |
+| `BOXRIG_CONPTY` | Sous Win32, les valeurs possibles sont `system`, `packaged-preferred`, `packaged-required` |
 | `BOXRIG_CONPTY_DIRECTORY` | Chemin absolu du ConPTY inclus |
 
 On transmet au processus enfant `COLORTERM=truecolor`, qui indique la prise en charge de la couleur 24 bits. Le même résultat est obtenu si `COLORTERM` du parent n’est pas défini, est vide ou prend une autre valeur. `NO_COLOR` et `FORCE_COLOR`, utilisés pour choisir l’affichage des couleurs, sont hérités tels quels.

@@ -116,7 +116,7 @@ La valeur de retour de `write(data, length)` est le nombre d'octets traités. M�
 | `x`, `y` | 0, 0 | Spécifie en pixels la distance depuis le coin supérieur gauche de l'écran après rotation. |
 | `columns`, `rows` | 0, 0 | L'élément 0 utilise le nombre de caractères qui tient dans la largeur ou la hauteur restante. Les pixels fractionnaires ne sont pas réécrits. |
 | `dma` | `true` | Effectue le rendu dans un autre buffer de ligne même pendant le transfert DMA. Si `false`, un seul buffer est utilisé pour un transfert synchrone. |
-| `mergeGap` | Compact : 0, VT : 1 | Spécifie le nombre maximal de cellules non modifiées qui peuvent être insérées entre les zones modifiées d'une même ligne lorsqu'elles sont envoyées groupées. |
+| `mergeGap` | 0 pour Compact, 1 pour VT | Spécifie le nombre maximal de cellules non modifiées qui peuvent être insérées entre les zones modifiées d'une même ligne lorsqu'elles sont envoyées groupées. |
 | `cellWidth`, `cellHeight` | 4, 8 | Dans la version VT, la largeur et la hauteur d'une cellule sont spécifiées en pixels. Chacune doit être supérieure ou égale à 1. |
 
 Par exemple, lors de la mise à jour de la première et de la troisième cellule, si `mergeGap = 0`, le transfert s'effectue deux fois. Si `mergeGap = 1`, tout est envoyé en une seule fois, y compris la deuxième cellule. Lorsqu'un glyphe est ajouté ou pour des dimensions de cellule autres que celles par défaut, `mergeGap` n'est pas utilisé, car la zone modifiée est redessinée ligne par ligne.

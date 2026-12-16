@@ -116,7 +116,7 @@ El valor de retorno de `write(data, length)` es el número de bytes procesados. 
 | `x`, `y` | 0, 0 | Se especifica en píxeles la distancia desde la esquina superior izquierda de la pantalla tras la rotación. |
 | `columns`, `rows` | 0, 0 | El elemento 0 utiliza el número de caracteres que cabe en el ancho o altura restante. No se reescriben los píxeles fraccionarios. |
 | `dma` | `true` | Se realiza el renderizado en otro búfer de fila durante la transferencia DMA. Si es `false`, se realiza una transferencia síncrona con uno solo. |
-| `mergeGap` | Compacto: 0, VT: 1 | Se especifica el límite máximo de celdas sin cambios que se pueden incluir entre las secciones modificadas de la misma fila al enviarlas agrupadas. |
+| `mergeGap` | 0 en Compact y 1 en VT | Se especifica el límite máximo de celdas sin cambios que se pueden incluir entre las secciones modificadas de la misma fila al enviarlas agrupadas. |
 | `cellWidth`, `cellHeight` | 4, 8 | En la versión VT, se especifican el ancho y la altura de una celda en píxeles. Ambos deben ser 1 o más. |
 
 Por ejemplo, al actualizar la primera y la tercera celda, si `mergeGap = 0`, se realizan 2 transferencias. Si `mergeGap = 1`, se envía todo en una sola transferencia, incluida la segunda celda. En el caso de que se añada un glifo o con dimensiones de celda distintas a las estándar, no se utiliza `mergeGap` porque el rango de cambios se dibuja de nuevo para cada línea.
@@ -139,11 +139,11 @@ En la versión VT, se pueden ajustar los siguientes límites mediante `BoxrigCon
 
 | Término | Valor predeterminado | Uso |
 | --- | ---: | --- |
-| `scrollbackRows` | 0 filas | historial de desplazamiento de la pantalla normal |
-| `controlStringBytes` | 4,096 bytes. La versión con soporte de imágenes: 5,122 bytes | 1 cadena de control |
-| `outputBytes` | 16,384 bytes | suma de las respuestas del terminal y los eventos de entrada |
-| `hyperlinkBytes` | 4,096 bytes | suma del destino del enlace y el identificador |
-| `hostItems`, `hostPayloadBytes` | 16 elementos, 4,096 bytes | eventos y solicitudes que se pasan a la aplicación |
+| `scrollbackRows` | 0 filas | Historial de desplazamiento de la pantalla normal |
+| `controlStringBytes` | 4096 bytes o 5122 bytes en la versión con imágenes | Una cadena de control |
+| `outputBytes` | 16 384 bytes | Total de respuestas del terminal y eventos de entrada |
+| `hyperlinkBytes` | 4096 bytes | Tamaño combinado del destino del enlace y su identificador |
+| `hostItems`, `hostPayloadBytes` | 16 elementos y 4096 bytes | Eventos y solicitudes para la aplicación |
 | `clipboardBytes` | 0 bytes | 1 operación con el portapapeles |
 | `notificationBytes`, `pendingNotifications` | 0 bytes, 0 | Datos de 1 notificación y número de notificaciones pendientes |
 

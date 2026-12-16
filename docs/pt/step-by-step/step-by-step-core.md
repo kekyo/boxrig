@@ -4,8 +4,8 @@
 
 A biblioteca boxrig core realiza a análise e a interpretação de sequências de bytes, necessárias ao implementar um aplicativo de terminal. O boxrig possui, como biblioteca de nível superior, o boxrig UI. A seguir, são mostradas brevemente as diferenças
 
-- boxrig core é uma biblioteca que realiza a análise e a interpretação de sequências de bytes. É extremamente neutra e não possui dependências externas. Devido a esse alto grau de independência, ela pode ser reutilizada também em dispositivos e ambientes que não são suportados por padrão pelo boxrig. No entanto, ela não realiza de forma alguma operações em dispositivos de exibição ou entradas específicos, nem em textos que são processados ou transmitidos. Tais operações precisam ser implementadas pelo usuário.
-- boxrig UI é uma biblioteca reutilizável que utiliza o boxrig core para realizar renderização e recebimento de entrada por meio de dispositivos de entrada e saída específicos. Uma API que permite controlar widgets X11 e controles Win32 com uma implementação mínima foi disponibilizada, e ela foi projetada para ser facilmente incorporada ao seu aplicativo.
+- O boxrig core analisa e interpreta sequências de bytes. Como independe do ambiente e dispensa dependências externas, você também pode usá-lo em dispositivos e plataformas sem suporte nativo no boxrig. Cabe ao aplicativo controlar a tela, receber entradas e manipular o texto que passa por esses dispositivos.
+- O boxrig UI usa o boxrig core para renderizar o conteúdo e receber entradas em dispositivos específicos. Com a API, você controla widgets do X11 e controles do Win32 com poucas linhas de código e pode integrá-los ao seu aplicativo.
 
 Este guia é um material de aprendizagem para implementar, de forma gradual, uma aplicação de terminal que funcione em um ambiente X11 a partir da API pública do boxrig core. Como mostrado acima, ao usar o boxrig core diretamente, são necessárias operações de nível muito baixo, portanto ele não é adequado para desenvolvedores comuns. Se você deseja adicionar funcionalidades de terminal a uma aplicação, recomendamos que consulte primeiro o [guia para o boxrig UI](./step-by-step-ui.md).
 

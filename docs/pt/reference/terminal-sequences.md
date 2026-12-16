@@ -62,7 +62,7 @@ Por padrão, o UTF-8 é interpretado sequencialmente. Os caracteres recebidos em
 | `CSI s`, `CSI u` | Salvar e restaurar o cursor | `s` quando o modo de margens esquerda e direita está desativado |
 | `CSI ! p` | Reset suave | DECSTR |
 | `CSI Ps " q` | Configuração de proteção de célula | Ativado em 1, desativado em 0/2 |
-| `CSI 22 ; Ps t`, `CSI 23 ; Ps t` | Solicitação de salvamento e restauração do título | 0 para ambos, 1 para ícone, 2 para janela. Local de salvamento: host |
+| `CSI 22 ; Ps t`, `CSI 23 ; Ps t` | Solicitação de salvamento e restauração do título | 0 para ambos, 1 para ícone, 2 para janela. O host salva o título |
 | `CSI 8 ; rows ; columns t` | [Solicitação ao host para alterar o número de linhas e colunas](../host-integration.md#tratamento-de-solicitações-de-alteração-do-número-de-linhas-e-colunas) | Omissão de cada eixo é mantida, 0 para dimensões da tela. Permissão e dimensões reais são definidas pelo host |
 
 O `CSI 0/4/5 i` de controle de impressora e o bloqueio/desbloqueio de memória são aceitos, mas não realizam nenhuma ação. Para especificações desconhecidas, após ler o terminal, retorna-se à exibição normal de caracteres.
@@ -102,16 +102,16 @@ Consulte [Obtenção, seleção e pesquisa de strings](../text.md) para as APIs 
 | --- | --- |
 | 0 | Inicializar todos os atributos |
 | 1, 2, 3 | Negrito, cor clara, itálico. Em 22, remover negrito e cor clara. Em 23, remover itálico |
-| 4, 21, 4:1〜4:5 | Sublinhado de linha simples, linha dupla, linha simples/linha dupla/linha ondulada/linha pontilhada/linha tracejada |
+| 4, 21, 4:1–4:5 | Sublinhado de linha simples, linha dupla, linha simples/linha dupla/linha ondulada/linha pontilhada/linha tracejada |
 | 24, 4:0 | Remover o sublinhado |
 | 5, 6 | Intermitência lenta, intermitência rápida. Em 25, remover ambas |
 | 7, 8, 9 | Inversão, ocultação, sublinhado tracejado. Desativar em 27, 28, 29 |
-| 30〜37, 40〜47 | 8 cores básicas para primeiro plano e plano de fundo |
-| 90〜97, 100〜107 | 8 cores claras para primeiro plano e plano de fundo |
+| 30–37, 40–47 | 8 cores básicas para primeiro plano e plano de fundo |
+| 90–97, 100–107 | 8 cores claras para primeiro plano e plano de fundo |
 | 38, 48, 58 | Cores estendidas para primeiro plano, plano de fundo e sublinhado. Cores por índice `5;n`, cores RGB `2;r;g;b`. Também suporta separação por dois-pontos |
 | 39, 49, 59 | Restaurar as cores de primeiro plano, plano de fundo e sublinhado para os valores padrão |
 
-O `CSI Ps SP q` de DECSCUSR é: 0/1 para retângulo em intermitência, 2 para retângulo fixo, 3/4 para sublinhado em intermitência/fixo, e 5/6 para barra vertical em intermitência/fixa. A relação com as configurações de cursor sobrescritas na UI é explicada em [Cursor e seleção](../decorations.md), e o período de intermitência em [Intermitência](../blinking.md).
+Em DECSCUSR, `CSI Ps SP q` usa 0/1 para um bloco piscante e 2 para um bloco fixo. Os valores 3/4 correspondem a um sublinhado piscante ou fixo e 5/6 a uma barra vertical piscante ou fixa. Consulte [Cursor e seleção](../decorations.md) para saber como a UI substitui essas opções e [Intermitência](../blinking.md) para configurar o intervalo.
 
 ## OSC・DCS・APC
 
@@ -161,7 +161,7 @@ A resposta de capacidade a consultas é `p=title,body,?:o=always,unfocused,invis
 | `CSI ? 15/25/26/75/85 n` | respectivamente `?10n`, `?20n`, `?27;1;0;0n`, `?70n`, `?83n` |
 | `CSI c`, `CSI > c` | `CSI ? 62 ; 6 ; 22 c`, `CSI > 1 ; 0 ; 0 c` |
 | `CSI > 0 q` | Retorna DCS, `>`, barra vertical, `boxrig` e ST na ordem |
-| `CSI Ps $ p`, formato privado | `CSI Ps ; Pm $ y`. Pm: 1 é válido, 2 é inválido, 0 é desconhecido |
+| `CSI Ps $ p`, formato privado | `CSI Ps ; Pm $ y`. Pm vale 1 para ativo, 2 para inativo e 0 para desconhecido |
 | `CSI 14 t`, `CSI 16 t` | Dimensões em pixels físicos da área de renderização e da célula configuradas |
 | `DCS $q selector ST` | A especificação correspondente é `DCS 1$r state ST`. A não correspondente é `DCS 0$r ST` |
 

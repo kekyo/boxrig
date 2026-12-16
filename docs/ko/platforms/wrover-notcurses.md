@@ -205,9 +205,9 @@ TCP 연결을 정상적으로 종료하면, USB에 `MEM`로 시작하는 4줄이
 
 | 숫자 순서 | 측정 대상 | 값의 배열 |
 | --- | --- | --- |
-| 1～2 | Arduino의 `setup()` 및 `loop()`를 실행하는 태스크 스택 | 할당량, 시작부터 해당 시점까지의 최소 여유 용량 |
-| 3～6 | 내부 RAM 힙 | 할당됨, 여유, 최소 여유, 확보 가능한 최대 연속 영역 |
-| 7～10 | 외부 RAM(PSRAM) 힙 | 내부 RAM과 동일한 순서 |
+| 1–2 | Arduino의 `setup()` 및 `loop()`를 실행하는 태스크 스택 | 할당량, 시작부터 해당 시점까지의 최소 여유 용량 |
+| 3–6 | 내부 RAM 힙 | 할당됨, 여유, 최소 여유, 확보 가능한 최대 연속 영역 |
+| 7–10 | 외부 RAM(PSRAM) 힙 | 내부 RAM과 동일한 순서 |
 
 스택 사용량의 기준은 설정량에서 [최소 여유 용량](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/system/freertos.html#uxTaskGetStackHighWaterMark__TaskHandle_t)을 뺀 값입니다. 힙은 1바이트 단위로 접근할 수 있는 영역을 대상으로 합니다. [힙의 최소 여유 용량](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/system/mem_alloc.html#heap_caps_get_minimum_free_size__uint32_t)은 영역별 최소값의 합계입니다. 각 영역이 최소가 되는 시점은 서로 다를 수 있습니다.
 

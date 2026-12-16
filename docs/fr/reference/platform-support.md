@@ -96,11 +96,11 @@ Le titre d'une notification Win32 peut contenir jusqu'à 63 unités de code UTF-
 
 | Composition | Copier/coller par l'utilisateur | OSC 52 du terminal associé |
 | --- | --- | --- |
-| X11/GTK 3/4 | PRIMARY et CLIPBOARD | Écriture dans la destination de sélection correspondante. Lecture refusée par défaut |
-| Wayland natif | Gestion de la sélection sous les conditions du protocole et de la sérialisation d'entrée | Fournisseur non connecté. Écriture : UNAVAILABLE, lecture : DENIED |
-| Win32 | `CF_UNICODETEXT`. Conversion des sauts de ligne si nécessaire | Correspondance de `c/s/0` au presse-papiers système. Lecture refusée par défaut |
+| X11 et GTK 3/4 | PRIMARY et CLIPBOARD | Écriture dans la sélection correspondante. Lecture refusée par défaut |
+| Wayland natif | Gestion de la sélection selon le protocole et le numéro de série de l’événement d’entrée | Aucun fournisseur connecté. L’écriture renvoie UNAVAILABLE et la lecture DENIED |
+| Win32 | `CF_UNICODETEXT`. Conversion des sauts de ligne si nécessaire | `c/s/0` désignent le presse-papiers système. Lecture refusée par défaut |
 
-La limite maximale de collage de l'UI est de 8 Mo par défaut, et le fragment à réessayer est de 4 Ko. Le terminal associé est explicitement aligné sur les 32 Ko/64 Ko du core. Les sauts de ligne sont uniformisés en LF, les caractères de contrôle autres que LF et les tabulations sont supprimés, et le même collage se poursuit même si l'envoi est en attente. Sous Win32, la restauration du contenu précédent n'est pas garantie jusqu'à l'échec de `SetClipboardData()` après la réussite de `EmptyClipboard()`. Il s'agit d'une contrainte conforme aux [opérations de clipboard sous Windows](https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-operations).
+Par défaut, l’interface accepte jusqu’à 8 MiB par collage et reprend les envois par fragments de 4 KiB. Le terminal fourni reprend explicitement les limites de 32 KiB/64 KiB du noyau. Il convertit les fins de ligne en LF et supprime les caractères de contrôle à l’exception de LF et des tabulations. Si l’envoi est en attente, le collage reprend là où il s’est arrêté. Sous Win32, si `EmptyClipboard()` réussit puis que `SetClipboardData()` échoue, la restauration du contenu précédent n’est pas garantie. Cette limite tient au [fonctionnement du presse-papiers de Windows](https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-operations).
 
 GTK 3 définit `ATK_ROLE_TERMINAL` et GTK 4 définit `GTK_ACCESSIBLE_ROLE_TERMINAL`. Lorsque l'exposition du texte est activée, il est possible d'obtenir, depuis `AtkText` de GTK 3 et `GtkAccessibleText` de GTK 4, le texte affiché, le curseur, la sélection, les attributs des caractères et les notifications de modification. L'exposition du texte est désactivée par défaut. GTK 4 ne fournit ni l'obtention des coordonnées du texte, ni les modifications de curseur et de sélection provenant des technologies d'assistance. Le rôle seul n'active pas l'exposition du texte. Pour connaître la méthode de configuration et la portée, consultez [GTK](../platforms/gtk.md#récupérer-le-texte-à-partir-des-technologies-de-support).
 

@@ -100,7 +100,7 @@ Win32 알림의 제목은 최대 63개의 UTF-16 코드 유닛, 본문은 255자
 | native Wayland | 프로토콜 및 입력 serial 조건 하에서 선택을 처리 | provider 미연결. 쓰기는 UNAVAILABLE, 읽기는 DENIED |
 | Win32 | `CF_UNICODETEXT`. 줄바꿈은 필요에 따라 변환 | `c/s/0`을 시스템 클립보드에 대응. 읽기는 기본적으로 거부 |
 
-UI 붙여넣기 상한은 기본값 8 MiB이며, 재시도하는 조각은 4 KiB입니다. 부속 터미널은 core의 32 KiB/64 KiB에 명시적으로 맞춥니다. 줄 바꿈을 LF로 통일하고, LF와 탭 이외의 제어 문자를 제거하며, 전송 대기 상태가 되어도 동일한 붙여넣기를 계속합니다. Win32에서는 `EmptyClipboard()` 성공 후 `SetClipboardData()` 실패까지 이전 내용의 복원을 보장할 수 없습니다. 이는 [Windows의 clipboard 조작](https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-operations)을 따르는 제약입니다.
+UI의 기본 붙여넣기 한도는 8 MiB이며 전송을 재시도하는 단위는 4 KiB입니다. 예제 터미널은 core의 32 KiB/64 KiB 한도에 맞춰 명시적으로 설정합니다. 줄 바꿈을 LF로 통일하고 LF와 탭을 제외한 제어 문자를 제거합니다. 전송 대기 상태가 되어도 같은 붙여넣기 작업을 이어 갑니다. Win32에서는 `EmptyClipboard()`가 성공한 뒤 `SetClipboardData()`가 실패하면 기존 내용을 복원하지 못할 수 있습니다. 이는 [Windows 클립보드 작동 방식](https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-operations)에 따른 제약입니다.
 
 GTK 3는 `ATK_ROLE_TERMINAL`을, GTK 4는 `GTK_ACCESSIBLE_ROLE_TERMINAL`를 설정합니다. 본문 노출을 활성화하면, GTK 3의 `AtkText`와 GTK 4의 `GtkAccessibleText`로부터 표시 중인 본문, 카렛, 선택 영역, 문자 속성, 변경 알림을 가져올 수 있습니다. 본문 노출은 기본적으로 비활성화되어 있습니다. GTK 4는 본문 좌표 가져오기와 보조 기술로부터의 카렛·선택 변경을 제공하지 않습니다. role만으로는 본문이 노출되지 않으며, 설정 방법과 범위는 [GTK](../platforms/gtk.md#지원-기술에서-본문을-가져오기)를 참조하십시오.
 

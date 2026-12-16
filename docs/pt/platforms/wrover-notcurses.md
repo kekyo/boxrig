@@ -205,9 +205,9 @@ Ao fechar com sucesso a conexão TCP, são exibidas no USB quatro linhas que com
 
 | Ordem numérica | Objeto de medição | Sequência de valores |
 | --- | --- | --- |
-| 1～2 | Pilha de tarefas que executam `setup()` e `loop()` do Arduino | Quantidade alocada, capacidade livre mínima desde o início até esse momento |
-| 3～6 | Heap da RAM interna | Alocado, livre, livre mínimo, maior região contígua que pode ser alocada |
-| 7～10 | Heap da RAM externa (PSRAM) | Mesma ordem que a RAM interna |
+| 1–2 | Pilha de tarefas que executam `setup()` e `loop()` do Arduino | Quantidade alocada, capacidade livre mínima desde o início até esse momento |
+| 3–6 | Heap da RAM interna | Alocado, livre, livre mínimo, maior região contígua que pode ser alocada |
+| 7–10 | Heap da RAM externa (PSRAM) | Mesma ordem que a RAM interna |
 
 A estimativa do uso do stack é o valor obtido subtraindo a [capacidade livre mínima](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/system/freertos.html#uxTaskGetStackHighWaterMark__TaskHandle_t) do valor definido. O heap abrange áreas acessíveis em unidades de 1 byte. A [capacidade livre mínima do heap](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/system/mem_alloc.html#heap_caps_get_minimum_free_size__uint32_t) é a soma dos valores mínimos de cada área. O momento em que cada área atinge o mínimo pode ser diferente.
 

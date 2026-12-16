@@ -76,7 +76,7 @@ Use Ctrl＋`+`/`-` para ampliar ou reduzir o tamanho dos caracteres, e Ctrl＋`0
 | `BOXRIG_SELECTION_STYLE_DEMO=1` | Decoração da seleção | Ctrl+Shift+F10 |
 | `BOXRIG_CURSOR_STYLE_DEMO=1` | Decoração do cursor | Ctrl+Shift+F11 |
 | `BOXRIG_CURSOR_STYLE_DEMO=2` | 3 formas de caixas preenchidas conforme o foco | Ctrl+Shift+F11 |
-| `BOXRIG_FONT_ANTIALIAS=system/grayscale` | Desenha os contornos dos caracteres no padrão do sistema ou em tons de cinza (padrão: `system`) | — |
+| `BOXRIG_FONT_ANTIALIAS=system/grayscale` | Desenha os contornos dos caracteres no padrão do sistema ou em tons de cinza (por padrão, `system`) | — |
 | `BOXRIG_BOX_DRAWING=legacy/conservative/bulk` | Renderização de linhas de contorno do Cairo (padrão é `conservative`) | — |
 | `BOXRIG_COLOR_GLYPHS=0/1` | Exibição monocromática/colorida de emojis etc. no Linux | Ctrl+Shift+F11 |
 | `BOXRIG_COLOR_FILTER_DEMO=1` | Correção das cores de exibição | Ctrl+Shift+F12 |
@@ -161,7 +161,7 @@ A partir do plano de fundo 0%, não fica completamente transparente, retornando 
 | `BOXRIG_ALLOW_NOTIFICATIONS` | Permitir notificações somente quando houver correspondência exata com `1` |
 | `BOXRIG_ALLOW_GRAPHICS_EXTERNAL` | Permitir dados de imagem externos somente quando houver correspondência exata com `1` |
 | `BOXRIG_AUTO_URLS` | Desativar o reconhecimento automático de URL com `0` |
-| `BOXRIG_CONPTY` | Win32: `system`, `packaged-preferred`, `packaged-required` |
+| `BOXRIG_CONPTY` | No Win32, os valores possíveis são `system`, `packaged-preferred`, `packaged-required` |
 | `BOXRIG_CONPTY_DIRECTORY` | Caminho absoluto do ConPTY incluído |
 
 Ao processo filho, é passado `COLORTERM=truecolor`, que indica suporte a cores de 24 bits. O mesmo ocorre se o `COLORTERM` do pai não estiver definido, for uma string vazia ou tiver outro valor. `NO_COLOR` e `FORCE_COLOR`, usados na seleção da exibição de cores, são herdados inalterados.

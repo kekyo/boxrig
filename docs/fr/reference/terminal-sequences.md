@@ -62,7 +62,7 @@ Par défaut, UTF-8 est interprété séquentiellement. Les caractères reçus pa
 | `CSI s`, `CSI u` | Sauvegarder/restaurer le curseur | `s` lorsque le mode de marge gauche/droite est désactivé |
 | `CSI ! p` | Réinitialisation logicielle | DECSTR |
 | `CSI Ps " q` | Configuration de la protection des cellules | Actif avec 1, désactivé avec 0/2 |
-| `CSI 22 ; Ps t`, `CSI 23 ; Ps t` | Demande de sauvegarde/restauration du titre | 0 pour les deux, 1 pour l'icône, 2 pour la fenêtre. Destination de sauvegarde : hôte |
+| `CSI 22 ; Ps t`, `CSI 23 ; Ps t` | Demande de sauvegarde/restauration du titre | 0 pour les deux, 1 pour l'icône, 2 pour la fenêtre. Enregistrement sur l’hôte |
 | `CSI 8 ; rows ; columns t` | [Demande à l'hôte de modification du nombre de lignes et de colonnes](../host-integration.md#gestion-de-la-demande-de-modification-du-nombre-de-lignes-et-de-colonnes) | Omission de chaque axe conservée, 0 pour les dimensions d'affichage. L'hôte détermine l'autorisation et les dimensions réelles |
 
 Les commandes `CSI 0/4/5 i` de contrôle d'imprimante ainsi que le verrouillage/déverrouillage de la mémoire sont acceptées sans qu'aucune action ne soit effectuée. En cas de spécification inconnue, le terminal retourne à l'affichage normal des caractères après avoir lu le terminal.
@@ -102,12 +102,12 @@ Pour les API traitant de l'historique de défilement, de la sélection et de la 
 | --- | --- |
 | 0 | Initialiser toutes les propriétés |
 | 1, 2, 3 | Gras, couleur claire, italique. À 22, désactiver le gras et la couleur claire. À 23, désactiver l'italique |
-| 4, 21, 4:1〜4:5 | Trait simple, trait double, soulignement en trait simple/trait double/trait ondulé/trait pointillé/trait interrompu |
+| 4, 21, 4:1–4:5 | Trait simple, trait double, soulignement en trait simple/trait double/trait ondulé/trait pointillé/trait interrompu |
 | 24, 4:0 | Désactiver le soulignement |
 | 5, 6 | Clignotement lent, clignotement rapide. À 25, désactiver les deux |
 | 7, 8, 9 | Inversion, masquage, soulignement barré. Annulé avec 27, 28, 29 |
-| 30〜37, 40〜47 | 8 couleurs de premier plan et d'arrière-plan de base |
-| 90〜97, 100〜107 | 8 couleurs de premier plan et d'arrière-plan claires |
+| 30–37, 40–47 | 8 couleurs de premier plan et d'arrière-plan de base |
+| 90–97, 100–107 | 8 couleurs de premier plan et d'arrière-plan claires |
 | 38, 48, 58 | Couleurs étendues pour premier plan, arrière-plan et soulignement. Couleur par index `5;n`, couleur RGB `2;r;g;b`. La séparation par deux-points est également prise en charge |
 | 39, 49, 59 | Réinitialise les couleurs de premier plan, d'arrière-plan et de soulignement aux valeurs par défaut |
 
@@ -161,7 +161,7 @@ La réponse de capacité aux demandes est `p=title,body,?:o=always,unfocused,inv
 | `CSI ? 15/25/26/75/85 n` | Respectivement `?10n`, `?20n`, `?27;1;0;0n`, `?70n`, `?83n` |
 | `CSI c`, `CSI > c` | `CSI ? 62 ; 6 ; 22 c`, `CSI > 1 ; 0 ; 0 c` |
 | `CSI > 0 q` | Renvoie DCS, `>`, barre verticale, `boxrig` et ST dans cet ordre |
-| `CSI Ps $ p`, format privé | `CSI Ps ; Pm $ y`. Pm : 1 = valide, 2 = invalide, 0 = inconnu |
+| `CSI Ps $ p`, format privé | `CSI Ps ; Pm $ y`. Pm vaut 1 si le mode est actif, 2 s’il est inactif et 0 s’il est inconnu |
 | `CSI 14 t`, `CSI 16 t` | Dimensions physiques en pixels de la zone de rendu et de la cellule configurées |
 | `DCS $q selector ST` | La spécification correspondante est `DCS 1$r state ST`, celle non prise en charge est `DCS 0$r ST` |
 
@@ -170,7 +170,7 @@ Les sélecteurs de DECRQSS sont `m`, `r`, `s`, `SP q` et `"q`. Les colonnes non 
 ## Envoi de touches, de collage et de la souris
 
 `send_key()` reçoit une touche logique, des modificateurs, un appui/maintenance/libération ainsi que la chaîne de caractères associée. Dans le format legacy, les colonnes d'xterm sont utilisées pour F1 à F20, et les numéros de touches fonctionnelles de Kitty pour F21 à F35 ainsi que pour les touches multimédia, etc. La maintenance utilise la même colonne que l'appui, et la libération n'est généralement pas envoyée. Pour les caractères avec Alt, ESC est placé en préfixe. Les caractères ASCII avec Control sont convertis en C0/DEL correspondants, et pour ceux avec Shift, le symbole logique réel est privilégié.
-Confirmation de l'IME, collage : cette conversion de touches n'est pas appliquée à `send_text()`.
+Cette conversion des touches ne s’applique ni au texte validé par l’IME, ni au collage, ni à `send_text()`.
 
 Dans le clavier Kitty, on interroge avec `CSI ? u`, et on remplace/ajoute/désactive avec `CSI = flags ; 1/2/3 u`. On enregistre et applique la configuration avec `CSI > flags u`, et on la restaure avec `CSI < count u`. Il existe des piles indépendantes de 16 niveaux pour primary et alternate. En cas de dépassement, le plus ancien élément est éliminé. RIS initialise les deux.
 

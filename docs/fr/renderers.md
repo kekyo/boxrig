@@ -2,7 +2,7 @@
 
 [English](../en/renderers.md) · [日本語](../ja/renderers.md)
 
-boxrig UI peut être utilisé dans les deux configurations : l'affichage du terminal à l'intérieur d'une fenêtre existante, et le rendu du terminal vers la cible de rendu GPU d'une application. Pour le placement dans une fenêtre, on sélectionne un composant adapté à l'environnement. Pour la sortie vers le FBO ou la texture de l'application, on sélectionne un rendeur. boxrig core, qui conserve les caractères et les attributs du terminal, est commun aux deux configurations.
+Avec boxrig UI, vous pouvez afficher un terminal dans une fenêtre existante ou le dessiner sur une cible de rendu GPU de l’application. Choisissez un composant adapté à votre plateforme pour une fenêtre, ou un moteur de rendu pour écrire dans un FBO ou une texture de l’application. Dans les deux cas, boxrig core conserve les caractères et leurs attributs.
 
 Si vous devez implémenter vous-même l'intégralité du rendu, il est également possible d'obtenir des cellules depuis le core. Pour cet exemple minimal, consultez le [README](../../README_fr.md#interpréter-la-sortie-dun-terminal-sans-écran). Pour les étapes d'implémentation, consultez le [guide pas à pas pour le core](./step-by-step/step-by-step-core.md).
 

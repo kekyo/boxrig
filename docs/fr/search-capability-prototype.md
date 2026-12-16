@@ -2,7 +2,7 @@
 
 [English](../en/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md)
 
-Nous consignons les résultats d'évaluation et la décision d'acceptation ou de rejet concernant une version bêta qui ajoute la conversion en minuscules/majuscules et la normalisation Unicode à la recherche de chaînes de caractères. Nous indiquons d'abord la décision, puis nous expliquons les justifications dans l'ordre suivant : conversion, correspondance avec la position originale des caractères, volume de traitement et expression régulière. Pour les API de recherche et de reconnaissance actuellement disponibles, veuillez consulter [le guide des chaînes de caractères](./text.md).
+Cette page présente les résultats de l’évaluation du prototype qui ajoute la conversion de casse et la normalisation Unicode à la recherche de texte. Nous exposons d’abord la décision concernant son adoption. Nous en détaillons ensuite les motifs en examinant successivement les conversions, la correspondance avec les positions du texte d’origine, le débit et les expressions régulières. Pour les API de recherche et de reconnaissance disponibles, consultez le [guide du traitement de texte](./text.md).
 
 ## Objectif de l'évaluation et décision d'acceptation ou de rejet
 

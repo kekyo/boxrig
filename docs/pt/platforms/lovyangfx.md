@@ -116,7 +116,7 @@ O valor de retorno de `write(data, length)` é o número de bytes processados. M
 | `x`, `y` | 0, 0 | Especifica a distância a partir do canto superior esquerdo da tela após a rotação, em pixels. |
 | `columns`, `rows` | 0, 0 | O item 0 utiliza o número de caracteres que cabe na largura ou altura restante. Os pixels fracionários não são substituídos. |
 | `dma` | `true` | Realiza a renderização em outro buffer de linha durante a transferência DMA. Se for `false`, realiza a transferência síncrona em um único buffer. |
-| `mergeGap` | Compacto = 0, VT = 1 | Especifica o limite máximo de células inalteradas que podem ser incluídas entre as alterações da mesma linha ao enviá-las agrupadas. |
+| `mergeGap` | 0 no Compact e 1 no VT | Especifica o limite máximo de células inalteradas que podem ser incluídas entre as alterações da mesma linha ao enviá-las agrupadas. |
 | `cellWidth`, `cellHeight` | 4, 8 | Na versão VT, especifique a largura e a altura de 1 célula em pixels. Ambos devem ser 1 ou mais. |
 
 Por exemplo, ao atualizar a 1ª e a 3ª células, se for `mergeGap = 0`, a transferência ocorre 2 vezes. Se for `mergeGap = 1`, é enviada uma única vez, incluindo a 2ª célula. No caso de adição de glifos e em dimensões de célula que não sejam padrão, como a faixa de alterações é redesenhada linha por linha, o `mergeGap` não é usado.

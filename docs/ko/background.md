@@ -93,7 +93,7 @@ boxrig_ui_status status = boxrig_ui_view_set_cell_background_mode(
 | GTK 4/Wayland | 유효한 경로에는 4.18 이후의 [커밋 요청 API](https://docs.gtk.org/gdk4-wayland/method.WaylandSurface.force_next_commit.html)가 필요 |
 | GTK 4/X11 | 현재는 제공되지 않음. [XID 획득 API의 비권장화](https://docs.gtk.org/gdk4-x11/method.X11Surface.get_xid.html)를 이유로 표준 연결을 채택하지 않고 있음 |
 
-임의 SDK의 대상은 `install-background-wayland`, `install-background-gtk3`, `install-background-gtk4`입니다. GTK의 일반 위젯에 대해서는 이 종속성을 필수로 하고 있지 않습니다. GTK 4.14〜4.16에서 빌드한 adapter는 이용 불가를 보고하는 구성입니다.
+임의 SDK의 대상은 `install-background-wayland`, `install-background-gtk3`, `install-background-gtk4`입니다. GTK의 일반 위젯에 대해서는 이 종속성을 필수로 하고 있지 않습니다. GTK 4.14–4.16에서 빌드한 adapter는 이용 불가를 보고하는 구성입니다.
 
 네이티브 X11 영역은 device pixel이며, Wayland와 GTK adapter에서는 논리 좌표입니다. 영역 수 0의 의미도 네이티브 X11에서는 전체, GTK와 Wayland에서는 빈 영역이라는 점에서 다릅니다. provider는 UI 스레드에서 사용하며, 빌린 네이티브 리소스를 해제하기 전에 provider를 해제하십시오.
 

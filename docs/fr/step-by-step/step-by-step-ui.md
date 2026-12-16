@@ -4,8 +4,8 @@
 
 En utilisant la bibliothèque boxrig UI, il est possible de mettre en œuvre une application terminal en n'ajoutant qu'une petite quantité de code. boxrig dispose de boxrig core, une bibliothèque qui effectue un traitement de données de niveau plus bas. Les différences sont présentées brièvement ci-dessous
 
-- boxrig core est une bibliothèque qui effectue le parsing et l'interprétation de chaînes de bytes. Elle est extrêmement neutre et ne présente aucune dépendance externe. En raison de ce haut degré d'indépendance, elle peut être réutilisée même pour des périphériques ou des environnements que boxrig ne prend pas en charge par défaut. Cependant, elle n'effectue absolument aucune opération sur des périphériques d'affichage ou des entrées spécifiques, ni sur le texte qui y est transmis, et ces aspects doivent être implémentés par l'utilisateur.
-- boxrig UI est une bibliothèque réutilisable qui utilise boxrig core pour effectuer le rendu et la réception des entrées via des périphériques d'entrée/sortie spécifiques. Une API permettant de contrôler des widgets X11 et des contrôles Win32 avec une implémentation minimale est fournie, et elle est conçue pour être facilement intégrée à votre application.
+- boxrig core analyse et interprète les séquences d’octets. Indépendante de l’environnement et sans dépendance externe, cette bibliothèque s’utilise aussi sur des appareils et des plateformes que boxrig ne prend pas en charge par défaut. L’application pilote l’affichage, gère les entrées et traite le texte qui transite par ces périphériques.
+- boxrig UI s’appuie sur boxrig core pour assurer le rendu et gérer les entrées sur des périphériques précis. Son API permet de piloter des widgets X11 ou des contrôles Win32 avec peu de code, ce qui facilite leur intégration dans votre application.
 
 Ce guide est un support pédagogique permettant d'implémenter progressivement une application de terminal fonctionnant dans un environnement X11 à partir de l'API publique de boxrig UI. Il décrit également un aperçu de son utilisation avec Wayland, OpenGL, Win32 (GDI), Direct 2D/3D, etc.
 

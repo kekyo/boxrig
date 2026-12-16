@@ -161,7 +161,7 @@ A partir del 0% de fondo, no se vuelve completamente transparente, sino que vuel
 | `BOXRIG_ALLOW_NOTIFICATIONS` | Permitir notificaciones solo cuando coincida exactamente con `1` |
 | `BOXRIG_ALLOW_GRAPHICS_EXTERNAL` | Permitir datos de imagen externos solo cuando coincida exactamente con `1` |
 | `BOXRIG_AUTO_URLS` | `0` desactiva el reconocimiento automático de URL |
-| `BOXRIG_CONPTY` | En Win32: `system`, `packaged-preferred`, `packaged-required` |
+| `BOXRIG_CONPTY` | En Win32 se admite `system`, `packaged-preferred`, `packaged-required` |
 | `BOXRIG_CONPTY_DIRECTORY` | Ruta absoluta del ConPTY incluido |
 
 Se pasa al proceso hijo `COLORTERM=truecolor`, que indica compatibilidad con color de 24 bits. Lo mismo ocurre si `COLORTERM` del proceso padre no está definido, está vacío o tiene otro valor. `NO_COLOR` y `FORCE_COLOR`, que se utilizan para seleccionar la representación de colores, se heredan tal cual.

@@ -205,9 +205,9 @@ Lorsque la connexion TCP est fermée correctement, quatre lignes commençant par
 
 | Ordre des valeurs | Objet de mesure | Séquence des valeurs |
 | --- | --- | --- |
-| 1～2 | Stack des tâches exécutant `setup()` et `loop()` d'Arduino | Quantité allouée, espace libre minimal depuis le démarrage jusqu'à ce moment |
-| 3～6 | Heap de la RAM interne | Alloué, libre, libre minimal, plus grande zone contiguë pouvant être réservée |
-| 7～10 | Heap de la RAM externe (PSRAM) | Même ordre que la RAM interne |
+| 1–2 | Stack des tâches exécutant `setup()` et `loop()` d'Arduino | Quantité allouée, espace libre minimal depuis le démarrage jusqu'à ce moment |
+| 3–6 | Heap de la RAM interne | Alloué, libre, libre minimal, plus grande zone contiguë pouvant être réservée |
+| 7–10 | Heap de la RAM externe (PSRAM) | Même ordre que la RAM interne |
 
 L'ordre de grandeur de l'utilisation du tas est la valeur obtenue en soustrayant [l'espace libre minimal](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/system/freertos.html#uxTaskGetStackHighWaterMark__TaskHandle_t) de la valeur définie. Le tas concerne les zones accessibles par unités d'un octet. [L'espace libre minimal du tas](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/system/mem_alloc.html#heap_caps_get_minimum_free_size__uint32_t) est la somme des valeurs minimales par zone. Le moment où chaque zone atteint sa valeur minimale peut varier.
 
