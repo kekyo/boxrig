@@ -67,8 +67,8 @@ Las definiciones públicas se encuentran en `include/boxrig/`. En los comentario
 | OUT_OF_MEMORY, LIMIT_EXCEEDED | Verifica la falta de memoria y el límite de configuración |
 | WOULD_BLOCK | Avanza la cola, etc., y luego vuelve a intentar los elementos pendientes de acuerdo con el contrato |
 | INCOMPLETE | El resultado actual del reconocimiento está incompleto. Obténlo después de avanzar el escaneo o el rescaneo |
-| ESTÁNCARO | La posición o el rango conservados son antiguos. Obtener de nuevo |
-| OCUPADO | Hay otro propietario o procesos pendientes |
+| STALE | La posición o el rango conservados son antiguos. Obtener de nuevo |
+| BUSY | Hay otro propietario o procesos pendientes |
 
 En `feed()` se comprueban tanto el estado como el número de bytes consumidos. Cuando el evento de envío es `WOULD_BLOCK`, se vuelve a intentar todo el evento. Ejemplos de esta diferencia se encuentran en [Configuración de envío y recepción](../terminal-io.md) y [Sesión](../sessions.md).
 

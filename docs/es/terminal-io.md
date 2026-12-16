@@ -64,7 +64,7 @@ Se aplica la secuencia de control especificada a la entrada de teclas legacy, co
 
 Specifique por separado el comportamiento de ambas teclas mediante `input.backspace_binding` y `input.delete_binding`. El prefijo del valor es `BOXRIG_ERASE_`.
 
-| Valor | Retroceso | Eliminar |
+| Valor | Backspace | Delete |
 | --- | --- | --- |
 | `AUTO`, valor predeterminado | DEL, `0x7f` | `ESC [ 3 ~` |
 | `ASCII_BACKSPACE` | BS, `0x08` | BS, `0x08` |

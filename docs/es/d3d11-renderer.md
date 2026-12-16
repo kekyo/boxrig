@@ -21,7 +21,7 @@ Rellene `device` y `target` de la configuración y páselos a `boxrig_d3d11_rend
 | recurso | `texture` o `surface`, uno de los dos |
 | configuración | mip único, array único, recuento de muestras 1, recurso normal que puede usarse como destino de renderizado |
 | formato de color | `B8G8R8A8_UNORM` o `B8G8R8A8_UNORM_SRGB` |
-| alfa | `PREMULTIPLIED` o `IGNORE` |
+| alpha | `PREMULTIPLIED` o `IGNORE` |
 | dimensiones y DPI | dimensiones de píxeles físicos que coinciden con el recurso, DPI positivo |
 | Generación | Generación distinta de cero para device y target respectivamente |
 

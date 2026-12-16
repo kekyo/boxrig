@@ -46,16 +46,16 @@ wine ./build/boxrig_term/win32/amd64/boxrig_term.exe
 
 | Operación | Resultado |
 | --- | --- |
-| Arrastrar hacia la izquierda | Selección por caracteres |
-| Doble clic / triple clic | Selección de una línea lógica que combina palabras Unicode / saltos de línea |
-| Ctrl + arrastrar hacia la izquierda | Selección rectangular por cuadrícula |
-| Mayús + arrastrar | Mantener la selección en el terminal incluso mientras se rastrea el ratón en el proceso hijo |
-| Ctrl + Mayús + C | Copiar la selección al PORTAPAPEL |
-| Ctrl+Shift+V, Shift+Insert | Pegar desde el PORTAPAPEL |
-| Clic medio | Pegar desde PRIMARY disponible en Linux |
-| Clic derecho | Si el seguimiento del ratón no tiene prioridad, copiar la selección válida al PORTAPAPEL |
-| Rueda | Normalmente desplazar el historial de desplazamiento 3 líneas. Si el seguimiento del ratón está activado en el proceso hijo, enviar la entrada |
-| Shift+rueda | Desplazar el historial de desplazamiento del terminal |
+| Arrastrar con el botón izquierdo pulsado | Seleccionar el texto carácter a carácter |
+| Doble o triple clic | El doble clic selecciona una palabra según las reglas de Unicode. El triple clic selecciona toda la línea lógica, incluidos los renglones creados por el ajuste de línea. |
+| Ctrl + arrastrar con el botón izquierdo | Seleccionar un rectángulo de filas y columnas |
+| Mayús + arrastrar | Seleccionar en el terminal incluso si el proceso hijo realiza el seguimiento del ratón |
+| Ctrl + Mayús + C | Copiar la selección en CLIPBOARD |
+| Ctrl + Mayús + V o Mayús + Insert | Pegar desde CLIPBOARD |
+| Clic central | Pegar desde PRIMARY en Linux si está disponible |
+| Clic derecho | Copiar la selección activa en CLIPBOARD si el seguimiento del ratón no tiene prioridad |
+| Rueda | Desplazar el historial 3 líneas o enviar el evento al proceso hijo si tiene activado el seguimiento del ratón |
+| Mayús + rueda | Desplazar el historial del terminal |
 | Ctrl + rueda | Ampliar / reducir caracteres |
 
 Varios clics con Ctrl también constituyen una selección de caracteres rectangular. Se mantiene el destino establecido al inicio de la selección hasta su finalización, y aunque la tecla modificadora cambie a mitad de proceso, no se envían duplicados al PTY. La copia rectangular separa las líneas mostradas con LF y, de forma predeterminada, elimina las celdas vacías que se extienden hasta el extremo derecho de la línea, así como los espacios de un solo byte. Si hay caracteres a la derecha de la selección, se conservan los espacios en blanco anteriores a dichos caracteres. Con `BOXRIG_BLOCK_COPY_TRIM_TRAILING_SPACES=0` se conservan los espacios en blanco, y con `1` se eliminan.
@@ -63,7 +63,7 @@ Al especificar esta variable de entorno, también se puede cambiar mientras se e
 
 En pantalla alternativa, se desactiva la barra de historial de desplazamiento. Cuando no hay seguimiento con el ratón y el modo 1007 está activo, se puede configurar la rueda vertical como las teclas Arriba y Abajo para el proceso hijo. Para los límites de copia y pegado y las diferencias entre entornos, consulta la [tabla de correspondencia](./reference/platform-support.md).
 
-Los enlaces HTTP/HTTPS reconocidos automáticamente como OSC 8 se pueden abrir con un clic izquierdo sin modificación. Para distinguirlos del arrastre o de múltiples clics, se espera la determinación tras el clic. La operación de apertura se cancela al moverse fuera del área, al perder el foco o al actualizar el contenido. Se da prioridad a OSC 8; si el URI no está permitido, se sustituye por el reconocimiento automático y no se abre. No se abren los URI con host vacío, con espacios o caracteres de control, ni los que superen los 8.192 bytes. Con `BOXRIG_AUTO_URLS=0` se puede desactivar únicamente el reconocimiento automático.
+Abre los enlaces OSC 8 y los enlaces HTTP/HTTPS detectados automáticamente con un clic izquierdo sin teclas modificadoras. La aplicación espera un instante para distinguir el clic de un arrastre o de varios clics seguidos. Si el puntero sale del enlace, la ventana pierde el foco o cambia el texto, se cancela la apertura. Los enlaces OSC 8 tienen prioridad. Si el URI no está permitido, la aplicación tampoco abre el enlace que haya detectado automáticamente en su lugar. No se abren los URI sin nombre de host, con espacios o caracteres de control o de más de 8192 bytes. Con `BOXRIG_AUTO_URLS=0` se desactiva únicamente la detección automática.
 
 ## Cambiar la fuente y la visualización
 

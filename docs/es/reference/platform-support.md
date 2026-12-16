@@ -96,7 +96,7 @@ El título de una notificación Win32 tiene un máximo de 63 unidades de código
 
 | Configuración | Copiar y pegar del usuario | OSC 52 del terminal adjunto |
 | --- | --- | --- |
-| X11/GTK 3/4 | PRIMARY y PEGATINA | Escritura en el destino de selección correspondiente. La lectura se deniega por defecto |
+| X11/GTK 3/4 | PRIMARY y CLIPBOARD | Escritura en el destino de selección correspondiente. La lectura se deniega por defecto |
 | Wayland nativo | Manejo de la selección bajo las condiciones del protocolo y de la secuencia de entrada | Proveedor no conectado. La escritura es UNAVAILABLE, la lectura es DENIED |
 | Win32 | `CF_UNICODETEXT`. Conversión de saltos de línea según sea necesario | Asignar `c/s/0` a la pegatina del sistema. La lectura se deniega por defecto |
 

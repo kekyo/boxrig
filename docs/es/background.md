@@ -38,7 +38,7 @@ Los colores se especifican en sRGB de 8 bits sin multiplicar por alfa. La paleta
 
 Se configuran en `boxrig_ui_background_image` los píxeles RGBA8, el ancho, la altura, el stride, el número de bytes disponibles, la opacidad total y el método de posicionamiento, y se pasan a `set_background_image()`. Al tener éxito, se copian los píxeles, por lo que posteriormente se puede liberar el búfer original. En caso de fallo, se mantiene la imagen anterior.
 
-| ajuste | resultado |
+| fit | resultado |
 | --- | --- |
 | `COVER` | Llena todo el área manteniendo la relación de aspecto y recorta las partes sobrantes desde el centro |
 | `CONTAIN` | Enmarca todo en el centro manteniendo la relación de aspecto y vuelve transparentes los márgenes |

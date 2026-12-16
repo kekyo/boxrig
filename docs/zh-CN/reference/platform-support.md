@@ -30,7 +30,7 @@
 
 Wayland 的构建使用固定的 wayland-protocols 1.50 XML。wayland-server 用于测试。xdg-shell 与窗口装饰、任意 libdecor 0.2 及以上版本，均用于拥有顶层窗口的附属终端侧。
 
-原生 Wayland 组件需要 `wl_compositor`、`wl_shm`、`wl_subcompositor`。生成时若不存在则无法使用，运行期间若丢失，则视为致命连接状态。键盘和指针需要 seat，IME 需要 text-input-v3，复制则需要相应的数据设备/主选择协议。
+原生 Wayland 组件需要 `wl_compositor`、`wl_shm` 和 `wl_subcompositor`。如果创建组件时缺少其中之一，组件便不可用。运行时失去其中之一则视为致命连接错误。键盘和指针还需要 seat，IME 需要 text-input-v3，复制功能需要相应的 data-device 或 primary-selection 协议。
 viewporter 与 fractional-scale 组合使用以支持分数倍率。在缺少所需协议的配置中，无法使用该功能。
 
 text-input-v3 的 interface version 2 处理词节属性，version 1 处理传统的预编辑文本。即使仅更新协议定义，也不会增加连接端不存在的功能。请参阅[协议原文](https://github.com/wayland-mirror/wayland-protocols/blob/1.50/unstable/text-input/text-input-unstable-v3.xml)和[集成步骤](../platforms/wayland.md)。不支持 touch、DnD、HTML、图像剪贴板。
@@ -78,7 +78,7 @@ text-input-v3 的 interface version 2 处理词节属性，version 1 处理传�
 | 直接fcitx 4 | 光标与锚点、同步替换、包含预编辑文本的字符串面板 | 通过键盘操作候选项。在SYSTEM显示中会使用带装饰的预编辑文本 |
 | native Wayland text-input-v3 | 将删除与确认视为同一个替换 | 需要目标连接协议 |
 | XIM | 为对应的服务器提供上下文级和字符级编辑 | 若服务器不公开字符串转换能力，则无法使用 |
-| Win32 | 文档流、所选字符串的重新转换 | 普通的IME确认会发送至PTY。仅凭共同的同步所有者是无法切换的 |
+| Win32 | DOCUMENTFEED、所选字符串的重新转换 | 普通的IME确认会发送至PTY。仅凭共同的同步所有者是无法切换的 |
 
 如果应用程序不注册文档，则会将常规确认字符发送到PTY。对于仅公开上下文的GTK/Wayland/兼容XIM，会拒绝删除文档，且不会将后续的确认发送到PTY。编辑需要注册同步所有者。请参阅[输入与IME](../input-ime.md)。
 
@@ -110,7 +110,7 @@ UI 的粘贴上限默认为 8 MiB，重试的片段为 4 KiB。附属终端会�
 
 通常，GTK 4 Wayland 的 OS 候选位置取决于 [IBus 的整数倍率处理](https://github.com/ibus/ibus/blob/1.5.29-rc2/client/gtk2/ibusimcontext.c#L1585) 和 [GNOME Shell 46 的逻辑坐标处理](https://github.com/GNOME/gnome-shell/blob/46.0/js/ui/ibusCandidatePopup.js#L211)。对于分数倍率下的候选位置，请连同终端移动和焦点变更一并确认。
 
-boxrig 的字符串转换并不仅将模拟回调的成功视为与外部服务器的通信成功。libX11 1.8.7 的回复处理存在空指针引用和源复制问题。对象为 [官方源码](https://www.x.org/releases/individual/lib/libX11-1.8.7.tar.xz) 中的 `modules/im/ximcp/imCallbk.c`。在缺乏字符串转换能力的 IBus XIM 连接中，将不使用该能力，而是继续输入。
+仅凭模拟回调成功，无法判断 XIM 字符串转换能否与外部服务器正常通信。libX11 1.8.7 的响应处理存在 NULL 指针解引用和复制源方面的问题。请参阅[官方源代码](https://www.x.org/releases/individual/lib/libX11-1.8.7.tar.xz)中的 `modules/im/ximcp/imCallbk.c`。若 IBus XIM 连接不支持字符串转换，则继续接收输入，但不使用该功能。
 
 ## 外部规范来源
 

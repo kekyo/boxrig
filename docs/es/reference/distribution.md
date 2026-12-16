@@ -57,7 +57,7 @@ El valor predeterminado es `BOXRIG_WIN32_PTY_RUNTIME_SYSTEM`, que carga dinámic
 
 | Selección | Acción |
 | --- | --- |
-| SISTEMA | Usar la versión incluida con el SO |
+| SYSTEM | Usar la versión incluida con el SO |
 | PACKAGED_PREFERRED | Priorizar la versión incluida en el directorio especificado. En condiciones en las que los archivos o funciones objetivo no estén disponibles, volver a la versión incluida con el SO |
 | PACKAGED_REQUIRED | Usar únicamente la versión incluida; en caso de fallo, no volver a la versión incluida con el SO |
 

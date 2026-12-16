@@ -64,7 +64,7 @@ boxrig_status create_line_terminal(boxrig_terminal **terminal_out)
 
 请分别通过 `input.backspace_binding` 和 `input.delete_binding` 指定这两个按键的行为。值的前缀为 `BOXRIG_ERASE_`。
 
-| 值 | 退格 | 删除 |
+| 值 | Backspace | Delete |
 | --- | --- | --- |
 | `AUTO`，默认 | DEL，`0x7f` | `ESC [ 3 ~` |
 | `ASCII_BACKSPACE` | BS，`0x08` | BS，`0x08` |
