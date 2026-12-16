@@ -40,7 +40,7 @@ if (profile === 'unified') {
   const path = 'packaging/arduino/source.c.in';
   const template = await readFile(path, 'utf8');
   // Use the same groups as the build recipe so each file is compiled once.
-  const conditions = ['1', '!BOXRIG_VT', 'BOXRIG_VT'];
+  const conditions = ['1', '!BOXRIG_VT', 'BOXRIG_VT', 'BOXRIG_KITTY_GRAPHICS'];
   for (const [index, group] of groups.entries()) {
     for (const source of group.split(' ')) {
       const target = join(output, 'src', source);

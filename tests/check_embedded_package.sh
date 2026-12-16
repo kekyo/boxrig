@@ -4,7 +4,7 @@ set -euo pipefail
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 unzip -q "$1" -d "$root"
-cp tests/lovyangfx/{test_display.cpp,Arduino.h,LovyanGFX.hpp} "$root/"
+cp tests/lovyangfx/{test_display.cpp,test_selection.cpp,test_scrollback.cpp,Arduino.h,LovyanGFX.hpp} "$root/"
 cd "$root"
 cat > vt.cpp <<'CPP'
 #include <boxrig.h>
@@ -28,13 +28,40 @@ int main()
     assert(!boxrig_terminal_output_peek(terminal.terminal(), &bytes));
 }
 CPP
+# Check PNG and zlib independently on the first pixel of a blank display.
+cat > graphics.cpp <<'CPP'
+#include <boxrig.h>
+#include <cassert>
+int main()
+{
+    const char *commands[] = {
+        "\033_Ga=T,i=1,f=100,C=1;"
+        "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAF0lEQVR4nGP4z8Dw"
+        "n+E/QwMDmP7/vx4AP1cH+TNnSIYAAAAASUVORK5CYII=\033\\",
+        "\033_Ga=T,i=1,C=1,f=24,s=2,v=2,o=z;eJz7z8DA8B+E////DwAd7gX7\033\\",
+    };
+    for (auto command : commands) {
+        lgfx::LGFXBase lcd(8, 8);
+        Boxrig vt;
+        BoxrigConfig c;
+        c.limits.graphicsStorageBytes = 4096;
+        c.limits.graphicsDecodeBytes = 131072;
+        c.limits.graphicsImages = c.limits.graphicsPlacements = 2;
+        assert(!vt.begin(lcd, c));
+        vt.print("\033[?25l");
+        vt.print(command);
+        assert(!vt.draw() && lcd.pixels[0] == 0xf800);
+    }
+}
+CPP
 # Arduino compiles all translation units below src, including subdirectories.
 mapfile -t sources < <(find boxrig/src -name '*.c')
 mapfile -t renderers < <(find boxrig/src -name '*.cpp')
 cxx=("${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -DARDUINO -I. -Iboxrig/src)
-for variant in compact vt; do
+for variant in compact vt graphics; do
     flags=()
     if [[ $variant != compact ]]; then flags+=(-DBOXRIG_VT=1); fi
+    if [[ $variant == graphics ]]; then flags+=(-DBOXRIG_KITTY_GRAPHICS=1); fi
     mkdir "$variant"
     for file in "${sources[@]}"; do
         "${CC:-cc}" -std=c99 -Wall -Wextra -Werror -Iboxrig/src "${flags[@]}" \
@@ -42,17 +69,41 @@ for variant in compact vt; do
     done
     "${cxx[@]}" "${flags[@]}" -c "${renderers[0]}" -o "$variant/ui.o"
     nm --defined-only "$variant"/*.o > "$variant/symbols"
-    if grep -Eq ' (png_read_info|inflate)$' "$variant/symbols"; then exit 1; fi
+    if [[ $variant != graphics ]] && grep -Eq ' (png_read_info|inflate)$' "$variant/symbols"; then exit 1; fi
     if [[ $variant == compact ]]; then
         if grep -q ' utf8proc_encode_char$' "$variant/symbols"; then exit 1; fi
         "${cxx[@]}" test_display.cpp compact/*.o -o display
         ./display
-    else
+    elif [[ $variant == vt ]]; then
         "${cxx[@]}" "${flags[@]}" vt.cpp vt/*.o -o unicode
         ./unicode
         echo "PASS installed VT archive, UTF-8 width and geometry"
+    else
+        "${cxx[@]}" "${flags[@]}" graphics.cpp graphics/*.o -o images
+        ./images
+        echo "PASS installed graphics archive, PNG and zlib decoded and composited"
     fi
+    # The optional controls only affect the C++ renderer.
+    if [[ $variant == compact ]]; then continue; fi
+    for scroll in 0 1; do
+        for select in 0 1; do
+            controls=()
+            if ((scroll)); then controls+=(scrollback); fi
+            if ((select)); then controls+=(selection); fi
+            for feature in "${controls[@]}"; do
+                "${cxx[@]}" "${flags[@]}" -DBOXRIG_LGFX_SCROLLBACK=$scroll -DBOXRIG_LGFX_SELECTION=$select \
+                    "test_$feature.cpp" "${renderers[@]}" "$variant"/*.c.o -o "$feature"
+                "./$feature"
+            done
+        done
+    done
 done
+
+if "${cxx[@]}" -DBOXRIG_KITTY_GRAPHICS=1 -fsyntax-only graphics.cpp 2>invalid.log; then
+    echo "FAIL graphics without VT" >&2
+    exit 1
+fi
+grep -q 'BOXRIG_KITTY_GRAPHICS requires BOXRIG_VT' invalid.log
 
 # Reject a sketch compiled with a different Boxrig layout from its library.
 for flags in '-DBOXRIG_VT=1' '-DBOXRIG_VT=1 -DBOXRIG_LGFX_SELECTION=1'; do
