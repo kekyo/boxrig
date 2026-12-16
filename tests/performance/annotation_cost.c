@@ -99,14 +99,6 @@ static phase_measurement measure_end(measured_phase phase,
     return result;
 }
 
-static bool bounded(phase_measurement value, size_t annotations,
-    size_t rows)
-{
-    /* An intentionally generous work ceiling independent of retained history. */
-    size_t allowance = 64 * (annotations + 1) * (rows + 1);
-    return value.fragments <= allowance;
-}
-
 static void print_measurement(const char *phase, size_t iteration,
     size_t history, size_t annotations, size_t rows, size_t visible,
     uint64_t revision, bool all_visible, phase_measurement value)
@@ -275,13 +267,15 @@ static void run_case(size_t history, size_t annotations, size_t rows,
             visible, revision, all_visible, query);
         print_measurement("hit", iteration, history, annotations, rows,
             visible, revision, all_visible, hit);
-        if (check_bound &&
-            (!bounded(sync, annotations, rows) ||
-             !bounded(query, annotations, rows) ||
-             !bounded(hit, annotations, rows))) {
-            fprintf(stderr, "FAIL history-independent fragment bound "
-                "iteration=%zu sync=%zu query=%zu hit=%zu\n",
-                iteration, sync.fragments, query.fragments, hit.fragments);
+        /* At most one fragment lookup per row in each phase, even with
+         * overlapping annotations. An empty set needs no row metadata. */
+        size_t row_budget = annotations == 0 ? 0 : rows;
+        /* Keep the hit-test ceiling independent of retained history. */
+        if (check_bound && (sync.fragments > row_budget ||
+                query.fragments > row_budget || hit.fragments > 64)) {
+            fprintf(stderr, "FAIL annotation fragment budget "
+                "iteration=%zu rows=%zu sync=%zu query=%zu hit=%zu\n",
+                iteration, row_budget, sync.fragments, query.fragments, hit.fragments);
             exit(1);
         }
     }
