@@ -145,7 +145,11 @@ case $2 in
         update --arg name "$name" --arg digest "sha256:$digest" --argjson id "$id" \
             '.[0].assets += [{id:$id, name:$name, digest:$digest, state:"uploaded",size:1}]' ;;
     edit)
-        [[ "$*" == *'--draft=false'* && "$*" == *'--verify-tag'* ]]
+        [[ "$*" == *'--draft=false'* ]]
+        # gh verifies the --tag option, not the positional release identifier.
+        if [[ -n ${TAG_REMOVED:-} && "$*" == *" --tag $3 "* && "$*" == *'--verify-tag'* ]]; then
+            exit 1
+        fi
         [[ -z ${FAIL_PUBLISH:-} ]]
         update '.[0].draft = false' ;;
     *) exit 2 ;;
@@ -182,6 +186,8 @@ deploy
 first=$(git -C "$destination" rev-parse main)
 test "$first" = "$(git -C "$destination" rev-parse 1.0.0)"
 test "$(git -C "$destination" ls-tree -r --name-only main)" = $'old\nsrc/boxrig.h'
+TAG_REMOVED=1 expect_failure bash "$scripts/github.sh" publish
+jq -e '.[0].draft' "$FAKE_RELEASE" >/dev/null
 FAIL_PUBLISH=1 expect_failure bash "$scripts/github.sh" publish
 jq -e '.[0].draft' "$FAKE_RELEASE" >/dev/null
 deploy

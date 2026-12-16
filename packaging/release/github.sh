@@ -50,7 +50,9 @@ if [[ $mode == draft && $draft == true ]]; then
 fi
 check_all
 if [[ $mode == publish && $draft == true ]]; then
-    gh release edit "$tag" --draft=false --verify-tag --repo "$repo"
+    # gh only evaluates --verify-tag when the --tag option is present.
+    # https://github.com/cli/cli/blob/v2.103.3/pkg/cmd/release/edit/edit.go#L115-L124
+    gh release edit "$tag" --tag "$tag" --draft=false --verify-tag --repo "$repo"
     release=$(lookup)
     jq -e '.draft == false and .prerelease == false' <<< "$release" >/dev/null
     check_all
