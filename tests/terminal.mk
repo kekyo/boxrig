@@ -168,3 +168,11 @@ test-checkpoint-builds: $(LIBRARY) | $(BUILD_DIR)/tests
 	$(BUILD_DIR)/checkpoint-log/checkpoint-log read $(BUILD_DIR)/checkpoint-log/log.cp
 	$(BUILD_DIR)/tests/checkpoint-full reject $(BUILD_DIR)/checkpoint-log/log.cp
 test: test-checkpoint-builds
+
+.PHONY: test-hyperlink-ranges
+test: test-hyperlink-ranges
+test-hyperlink-ranges: $(BUILD_DIR)/tests/test_hyperlink_ranges
+	ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 $<
+
+$(BUILD_DIR)/tests/test_hyperlink_ranges: tests/test_hyperlink_ranges.c $(CORE_HEADERS) $(LIBRARY) tests/terminal.mk $(TEST_CONFIG_FILES) | $(BUILD_DIR)/tests
+	$(CC) $(CPPFLAGS) $(PUBLIC_CPPFLAGS) $(CFLAGS) $(PROJECT_CFLAGS) $(SANITIZERS) $< $(LIBRARY) $(SANITIZERS) -o $@

@@ -19,6 +19,9 @@ test-annotation-cost: $(ANNOTATION_COST_BINARY) $(ANNOTATION_COST_UNWRAPPED_BINA
 	$(ANNOTATION_COST_UNWRAPPED_BINARY) self-test
 	$(ANNOTATION_COST_BINARY) 16 10 45 2 bound
 	$(ANNOTATION_COST_BINARY) 10000 10 45 2 bound
+	$(ANNOTATION_COST_BINARY) 1000 0 45 2 bound
+	$(ANNOTATION_COST_BINARY) 1000 100 45 2 bound hidden
+	$(ANNOTATION_COST_BINARY) 1000 100 45 2 bound visible
 
 $(BUILD_DIR)/tests/performance/selection_cost: \
 		tests/performance/selection_cost.c $(UI_LIBRARY) $(LIBRARY) tests/performance/annotations.mk $(TEST_CONFIG_FILES) | $(BUILD_DIR)/tests/performance

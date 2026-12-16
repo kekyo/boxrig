@@ -815,7 +815,7 @@ typedef struct boxrig_cell_view {
     bool continuation;
     /** Preserve the font advance and center it in the allocated columns. */
     bool font_dependent;
-    /** Nonzero terminal-lifetime identity of the OSC 8 hyperlink. */
+    /** OSC 8 handle, zero if absent. A retired handle can be reused. */
     uint32_t hyperlink_handle;
     /** Untrusted length-delimited UTF-8 hyperlink URI, or NULL when absent. */
     const char *hyperlink_uri;
@@ -2421,6 +2421,41 @@ typedef struct boxrig_render_cell {
 boxrig_status boxrig_terminal_get_render_cells(
     const boxrig_terminal *terminal, size_t row, size_t column,
     size_t count, boxrig_render_cell *cells_out);
+
+/** One contiguous part of an OSC 8 hyperlink on a viewport row. */
+typedef struct boxrig_hyperlink_range {
+    /** Half-open logical text range including all columns of wide characters. */
+    boxrig_text_range range;
+    /** Nonzero handle shared by the linked cells. Retired handles can be reused. */
+    uint32_t hyperlink_handle;
+    /** Borrowed, untrusted UTF-8 URI. Use the length, not a NUL terminator. */
+    const char *hyperlink_uri;
+    /** Number of bytes in hyperlink_uri. */
+    size_t hyperlink_uri_length;
+    /** Borrowed OSC 8 id parameter, or NULL when absent. */
+    const char *hyperlink_id;
+    /** Number of bytes in hyperlink_id. */
+    size_t hyperlink_id_length;
+} boxrig_hyperlink_range;
+
+/**
+ * Lists maximal runs of equal nonzero OSC 8 handles on one visible row.
+ * @param terminal Terminal to inspect without consuming damage.
+ * @param row Zero-based active viewport row, including scrolled history.
+ * @param ranges Caller storage, or NULL when capacity is zero.
+ * @param capacity Number of elements available in ranges.
+ * @param required_count_out Receives the exact count, even on insufficient capacity.
+ * @return BOXRIG_STATUS_OK, BOXRIG_STATUS_INVALID_ARGUMENT for invalid inputs,
+ *         or BOXRIG_STATUS_LIMIT_EXCEEDED for insufficient capacity or unavailable
+ *         logical positions. No array elements are written on failure.
+ * @remarks Results follow logical column order. Soft wraps split runs at the
+ * row edge but retain offsets from the logical line start. One element per
+ * terminal column always suffices. URI and id pointers are valid until the
+ * next terminal mutation. Link changes need not advance the text revision.
+ */
+boxrig_status boxrig_terminal_query_hyperlink_ranges(
+    const boxrig_terminal *terminal, size_t row,
+    boxrig_hyperlink_range *ranges, size_t capacity, size_t *required_count_out);
 
 /**
  * Reads a storage cell from any retained physical text fragment.

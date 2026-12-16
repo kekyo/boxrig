@@ -48,6 +48,30 @@ int main(void)
     assert(boxrig_terminal_feed(terminal, (const uint8_t *)"①", 3, &consumed) == BOXRIG_STATUS_OK);
     boxrig_cell_view cell;
     assert(boxrig_terminal_get_cell(terminal, 0, 0, &cell) == BOXRIG_STATUS_OK && cell.column_width == 3);
+    const uint8_t updates[] = "\033[?2026h\rA\033[?2026l\033[?2026h\rB\033[?2026l";
+    size_t offset = 0;
+    for (int frame = 0; frame < 2; frame++) {
+        bool ended = false;
+        boxrig_render_cell cells[2];
+        assert(boxrig_terminal_feed_until_update(terminal, updates + offset,
+            sizeof(updates) - 1 - offset, &consumed, &ended) == BOXRIG_STATUS_OK);
+        assert(ended && consumed == 18);
+        offset += consumed;
+        assert(boxrig_terminal_get_render_cells(terminal, 0, 0, 2, cells) == BOXRIG_STATUS_OK);
+        assert(cells[0].text_length == 1 && cells[0].text[0] == 'A' + frame);
+        assert(cells[1].text_length == 1 && cells[1].text[0] == ' ');
+    }
+    assert(offset == sizeof(updates) - 1);
+    const uint8_t linked[] = "\r\033]8;id=a;https://a\007XX\033]8;;\007";
+    assert(boxrig_terminal_feed(terminal, linked, sizeof(linked) - 1,
+        &consumed) == BOXRIG_STATUS_OK && consumed == sizeof(linked) - 1);
+    boxrig_hyperlink_range link;
+    size_t link_count = 0;
+    assert(boxrig_terminal_query_hyperlink_ranges(terminal, 0, &link, 1,
+        &link_count) == BOXRIG_STATUS_OK && link_count == 1);
+    assert(link.range.start.column == 0 && link.range.end.column == 2);
+    assert(link.hyperlink_uri_length == 9 && link.hyperlink_uri[8] == 'a');
+    assert(link.hyperlink_id_length == 1 && link.hyperlink_id[0] == 'a');
     boxrig_ui_model *model = NULL;
     boxrig_ui_view *view = NULL;
     boxrig_ui_view_config view_config = boxrig_ui_view_config_default();

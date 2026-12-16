@@ -676,6 +676,14 @@ boxrig_status boxrig_terminal_get_render_cells(
     return BOXRIG_STATUS_OK;
 }
 
+static const boxrig_hyperlink_entry *cell_hyperlink(
+    const boxrig_terminal *terminal, uint32_t handle)
+{
+    if (handle == 0 || handle > terminal->hyperlink_slot_count) return NULL;
+    const boxrig_hyperlink_entry *entry = &terminal->hyperlinks[handle - 1];
+    return entry->uri != NULL ? entry : NULL;
+}
+
 static boxrig_status describe_cell(
     const boxrig_terminal *terminal,
     const boxrig_cell *cell,
@@ -687,24 +695,12 @@ static boxrig_status describe_cell(
     cell_out->font_dependent = terminal->screen.ambiguous_width == BOXRIG_AMBIGUOUS_WIDTH_FONT &&
         !cell->continuation && boxrig_unicode_text_is_ambiguous(
             (const uint8_t *)boxrig_cell_text(cell), cell->text_length);
-    cell_out->hyperlink_handle = 0;
-    cell_out->hyperlink_uri = NULL;
-    cell_out->hyperlink_uri_length = 0;
-    cell_out->hyperlink_id = NULL;
-    cell_out->hyperlink_id_length = 0;
-    if (cell->hyperlink_handle != 0 &&
-        cell->hyperlink_handle <= terminal->hyperlink_slot_count) {
-        const boxrig_hyperlink_entry *entry =
-            &terminal->hyperlinks[cell->hyperlink_handle - 1];
-
-        if (entry->uri != NULL) {
-            cell_out->hyperlink_handle = cell->hyperlink_handle;
-            cell_out->hyperlink_uri = entry->uri;
-            cell_out->hyperlink_uri_length = entry->uri_length;
-            cell_out->hyperlink_id = entry->id;
-            cell_out->hyperlink_id_length = entry->id_length;
-        }
-    }
+    const boxrig_hyperlink_entry *link = cell_hyperlink(terminal, cell->hyperlink_handle);
+    cell_out->hyperlink_handle = link ? cell->hyperlink_handle : 0;
+    cell_out->hyperlink_uri = link ? link->uri : NULL;
+    cell_out->hyperlink_uri_length = link ? link->uri_length : 0;
+    cell_out->hyperlink_id = link ? link->id : NULL;
+    cell_out->hyperlink_id_length = link ? link->id_length : 0;
     cell_out->attributes = cell->style.attributes;
     if (terminal->screen.reverse_video) {
         cell_out->attributes ^= BOXRIG_CELL_INVERSE;
@@ -737,39 +733,109 @@ boxrig_status boxrig_terminal_get_text_fragment_cell(
     return cell == NULL ? BOXRIG_STATUS_INVALID_ARGUMENT : describe_cell(terminal, cell, cell_out);
 }
 
+static boxrig_status viewport_fragment(
+    const boxrig_terminal *terminal,
+    size_t row,
+    boxrig_text_screen *screen_out,
+    size_t *index_out)
+{
+    boxrig_text_screen text_screen = boxrig_terminal_active_text_screen(terminal);
+    size_t fragment_count = boxrig_terminal_text_fragment_count(terminal, text_screen);
+    size_t viewport_offset = boxrig_terminal_viewport_offset(terminal);
+    if (fragment_count < terminal->screen.rows ||
+        viewport_offset > fragment_count - terminal->screen.rows) {
+        return BOXRIG_STATUS_INVALID_ARGUMENT;
+    }
+    /* Both callers validate row against screen.rows before this addition. */
+    *screen_out = text_screen;
+    *index_out = fragment_count - terminal->screen.rows - viewport_offset + row;
+    return BOXRIG_STATUS_OK;
+}
+
+static size_t row_hyperlink_ranges(
+    const boxrig_terminal *terminal, const boxrig_cell *cells,
+    const boxrig_text_position *origin, boxrig_hyperlink_range *ranges)
+{
+    size_t count = 0;
+    size_t columns = terminal->screen.columns;
+    for (size_t column = 0; column < columns;) {
+        size_t start = column;
+        uint32_t handle = cells[column++].hyperlink_handle;
+        if (handle == 0) continue;
+        /* Wide continuation cells carry their leading cell's handle. */
+        while (column < columns && cells[column].hyperlink_handle == handle) {
+            column++;
+        }
+        const boxrig_hyperlink_entry *link = cell_hyperlink(terminal, handle);
+        if (link == NULL) continue;
+        if (ranges != NULL) {
+            boxrig_hyperlink_range *out = &ranges[count];
+            out->range.start = *origin;
+            out->range.end = *origin;
+            out->range.start.column += start;
+            out->range.end.column += column;
+            out->hyperlink_handle = handle;
+            out->hyperlink_uri = link->uri;
+            out->hyperlink_uri_length = link->uri_length;
+            out->hyperlink_id = link->id;
+            out->hyperlink_id_length = link->id_length;
+        }
+        count++;
+    }
+    return count;
+}
+
+boxrig_status boxrig_terminal_query_hyperlink_ranges(
+    const boxrig_terminal *terminal, size_t row,
+    boxrig_hyperlink_range *ranges, size_t capacity, size_t *required_count_out)
+{
+    if (terminal == NULL || row >= terminal->screen.rows ||
+        required_count_out == NULL || (capacity != 0 && ranges == NULL)) {
+        return BOXRIG_STATUS_INVALID_ARGUMENT;
+    }
+    *required_count_out = 0;
+    if (terminal->hyperlink_slot_count == 0) return BOXRIG_STATUS_OK;
+
+    boxrig_text_screen screen;
+    size_t index;
+    boxrig_status status = viewport_fragment(terminal, row, &screen, &index);
+    if (status != BOXRIG_STATUS_OK) return status;
+    boxrig_text_position origin;
+    status = boxrig_terminal_get_text_position(terminal, screen, index, 0, &origin);
+    if (status != BOXRIG_STATUS_OK) return status;
+    if (origin.column > SIZE_MAX - terminal->screen.columns) {
+        return BOXRIG_STATUS_LIMIT_EXCEEDED;
+    }
+    const boxrig_cell *cells = boxrig_screen_view_cell(&terminal->screen, row, 0);
+    /* A full row buffer can never overflow. Smaller buffers require a count
+     * first to keep the caller's array untouched on failure. */
+    if (capacity < terminal->screen.columns) {
+        size_t count = row_hyperlink_ranges(terminal, cells, &origin, NULL);
+        *required_count_out = count;
+        if (count > capacity) return BOXRIG_STATUS_LIMIT_EXCEEDED;
+        if (count == 0) return BOXRIG_STATUS_OK;
+    }
+    *required_count_out = row_hyperlink_ranges(terminal, cells, &origin, ranges);
+    return BOXRIG_STATUS_OK;
+}
+
 boxrig_status boxrig_terminal_resolve_viewport_cell(
     const boxrig_terminal *terminal,
     size_t row,
     size_t storage_column,
     boxrig_viewport_cell_resolution *resolution_out)
 {
-    boxrig_text_screen text_screen;
-    size_t fragment_count;
-    size_t viewport_offset;
-    size_t viewport_start;
-
     if (terminal == NULL || resolution_out == NULL ||
         row >= terminal->screen.rows ||
         storage_column >= terminal->screen.columns) {
         return BOXRIG_STATUS_INVALID_ARGUMENT;
     }
-    text_screen = boxrig_terminal_active_text_screen(terminal);
-    fragment_count =
-        boxrig_terminal_text_fragment_count(terminal, text_screen);
-    viewport_offset = text_screen == BOXRIG_TEXT_SCREEN_PRIMARY
-                          ? terminal->screen.viewport_offset
-                          : 0u;
-    if (fragment_count < terminal->screen.rows ||
-        viewport_offset > fragment_count - terminal->screen.rows) {
-        return BOXRIG_STATUS_INVALID_ARGUMENT;
-    }
-    viewport_start =
-        fragment_count - terminal->screen.rows - viewport_offset;
-    if (row > SIZE_MAX - viewport_start) {
-        return BOXRIG_STATUS_LIMIT_EXCEEDED;
-    }
-    return boxrig_terminal_resolve_text_fragment_cell(terminal, text_screen,
-        viewport_start + row, storage_column, resolution_out);
+    boxrig_text_screen screen;
+    size_t index;
+    boxrig_status status = viewport_fragment(terminal, row, &screen, &index);
+    if (status != BOXRIG_STATUS_OK) return status;
+    return boxrig_terminal_resolve_text_fragment_cell(
+        terminal, screen, index, storage_column, resolution_out);
 }
 
 boxrig_status boxrig_terminal_resolve_text_fragment_cell(

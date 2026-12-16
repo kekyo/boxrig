@@ -235,6 +235,11 @@ See the [third-party license guide](./packaging/licenses/README.md).
 
 ## History
 
+- 1.1.0
+  - Added `boxrig_terminal_query_hyperlink_ranges()` to retrieve all OSC 8 hyperlinks on a visible row, including rows in scrollback. Each range includes the link's handle, URI, and optional ID.
+  - Sped up UI model synchronization and queries for visible text annotations such as link underlines.
+  - Fixed missing exports for `boxrig_terminal_feed_until_update()` and `boxrig_terminal_get_render_cells()` in the Linux shared library.
+  - Releases now automatically publish the Arduino package to the PlatformIO Registry as [`kekyo/boxrig`](./docs/en/platforms/lovyangfx.md#use-platformio).
 - 1.0.0
   - Added [LovyanGFX terminals](./docs/en/platforms/lovyangfx.md) for microcontroller displays, with a shared source package for Arduino IDE, PlatformIO and native ESP-IDF. Choose Compact for 16-color ASCII logs or VT for interactive UTF-8 sessions.
   - The LovyanGFX VT terminal supports custom glyphs, keyboard and mouse input, and pasting. With scrollback and selection enabled, users can browse history, highlight search matches, and copy linear or rectangular selections as UTF-8.

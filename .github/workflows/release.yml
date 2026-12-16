@@ -122,7 +122,7 @@ jobs:
         with:
           python-version: '3.11'
       - if: matrix.consumer != 'idf'
-        run: pip install platformio==6.2.0
+        run: &install-platformio pip install platformio==6.2.0
       - uses: arduino/setup-arduino-cli@b3cda96fddef6af6c56b4c5efb5c47e2357935db # v2.1.0
         if: matrix.consumer == 'arduino'
         with:
@@ -177,7 +177,8 @@ jobs:
     steps:
       - *checkout
       - *library
-      - run: |
+      - &verify-library
+        run: |
           bash packaging/release/source.sh verify
           bash packaging/release/assets.sh verify arduino
       - id: app
@@ -206,3 +207,21 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: bash packaging/release/github.sh publish
+
+  publish-platformio:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: platformio
+    steps:
+      - *checkout
+      - *library
+      - *verify-library
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - run: *install-platformio
+      - name: Publish and verify the PlatformIO library
+        env:
+          PLATFORMIO_AUTH_TOKEN: ${{ secrets.PLATFORMIO_AUTH_TOKEN }}
+        run: bash packaging/release/platformio.sh
