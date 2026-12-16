@@ -119,7 +119,14 @@ update() {
 }
 if [[ $1 == api ]]; then
     case "$*" in
-        "api --paginate repos/kekyo/boxrig/releases?per_page=100") cat "$state"; exit ;;
+        "api --paginate repos/kekyo/boxrig/releases?per_page=100")
+            if [[ -f $state.previous ]]; then
+                cat "$state.previous"
+                if [[ $FAKE_LAG == once ]]; then rm "$state.previous"; fi
+            else
+                cat "$state"
+            fi
+            exit ;;
         "api --method DELETE repos/kekyo/boxrig/releases/assets/"*)
             echo "$*" >> "$FAKE_LOG"
             update --argjson id "${4##*/}" '.[0].assets |= map(select(.id != $id))'
@@ -129,6 +136,7 @@ if [[ $1 == api ]]; then
 fi
 [[ "$1" == release && "$3" == "$GITHUB_REF_NAME" && "$*" == *" --repo kekyo/boxrig"* ]]
 echo "$*" >> "$FAKE_LOG"
+if [[ -n ${FAKE_LAG:-} ]]; then cp "$state" "$state.previous"; fi
 case $2 in
     create)
         [[ "$*" == *'--draft'* && "$*" == *'--verify-tag'* ]]
@@ -156,6 +164,33 @@ case $2 in
 esac
 EOF
 chmod +x "$root/bin/gh"
+
+check_delayed_updates() {
+    # Simulate a stale list after each write, without waiting for real time to pass.
+    local -x FAKE_RELEASE="$root/lag.json" FAKE_LOG="$root/lag-requests" FAKE_LAG=once
+    local -x GITHUB_OUTPUT="$root/lag-outputs"
+    ln -s /bin/true "$root/bin/sleep"
+    echo '[]' > "$FAKE_RELEASE"
+    bash "$scripts/github.sh" draft
+    jq -e '.[0].draft and (.[0].assets | length == 12)' "$FAKE_RELEASE" >/dev/null
+    bash "$scripts/github.sh" publish
+    jq -e '.[0].draft == false' "$FAKE_RELEASE" >/dev/null
+    test "$(cat "$GITHUB_OUTPUT")" = $'draft=true\ndraft=false'
+    test "$(grep -c '^release create ' "$FAKE_LOG")" = 1
+    test "$(grep -c '^release upload ' "$FAKE_LOG")" = 12
+    test "$(grep -c '^release edit ' "$FAKE_LOG")" = 1
+
+    echo '[]' > "$FAKE_RELEASE"
+    : > "$FAKE_LOG"
+    FAKE_LAG=always expect_failure bash "$scripts/github.sh" draft
+    grep -Fq "Timed out waiting for $GITHUB_REF_NAME after create" "$root/failure"
+    test "$(wc -l < "$FAKE_LOG")" = 1
+    grep -q '^release create ' "$FAKE_LOG"
+    rm "$root/bin/sleep"
+}
+check_delayed_updates
+echo 'PASS delayed release updates, no repeated writes and bounded draft lookup'
+
 git init -q --bare -b main "$root/destination"
 destination="$root/destination"
 git config --global "url.file://$destination.insteadOf" https://github.com/kekyo/boxrig-artifacts.git
