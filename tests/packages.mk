@@ -328,6 +328,11 @@ test: test-package-scripts
 test-package-scripts:
 	bash tests/check_package_scripts.sh
 
+.PHONY: test-release
+test: test-release
+test-release:
+	bash tests/check_release.sh
+
 test: test-packages
 test-packages:
 	bash tests/check_packages.sh "$(CC)" "$(MINGW_AMD64_CC)" "$(MINGW_I686_CC)"
