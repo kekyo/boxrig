@@ -1,6 +1,6 @@
 # Win32アプリケーションへ組み込む
 
-[English](../../en/platforms/win32.md)
+[English](../../en/platforms/win32.md) · [العربية](../../ar/platforms/win32.md) · [Español](../../es/platforms/win32.md) · [Français](../../fr/platforms/win32.md) · [हिन्दी](../../hi/platforms/win32.md) · 日本語 · [한국어](../../ko/platforms/win32.md) · [Português](../../pt/platforms/win32.md) · [Русский](../../ru/platforms/win32.md) · [简体中文](../../zh-CN/platforms/win32.md)
 
 boxrig UIのWin32コンポーネントを使うと、既存の`HWND`内へ端末の子ウィンドウを配置できます。
 boxrig coreで解釈した文字や画像を表示し、キーやマウス、IMEから操作できます。

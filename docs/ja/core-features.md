@@ -1,6 +1,6 @@
 # boxrig coreの機能とサイズを調整する
 
-[English](../en/core-features.md)
+[English](../en/core-features.md) · [العربية](../ar/core-features.md) · [Español](../es/core-features.md) · [Français](../fr/core-features.md) · [हिन्दी](../hi/core-features.md) · 日本語 · [한국어](../ko/core-features.md) · [Português](../pt/core-features.md) · [Русский](../ru/core-features.md) · [简体中文](../zh-CN/core-features.md)
 
 boxrig coreは、アプリケーションで使う機能をコンパイル時に選べます。
 例えば、デスクトップ端末でUnicode表示と代替画面を使いながら、画像処理だけを外して配布できます。

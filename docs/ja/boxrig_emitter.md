@@ -1,6 +1,6 @@
 # 制御列を出力して確認する
 
-[English](../en/boxrig_emitter.md)
+[English](../en/boxrig_emitter.md) · [العربية](../ar/boxrig_emitter.md) · [Español](../es/boxrig_emitter.md) · [Français](../fr/boxrig_emitter.md) · [हिन्दी](../hi/boxrig_emitter.md) · 日本語 · [한국어](../ko/boxrig_emitter.md) · [Português](../pt/boxrig_emitter.md) · [Русский](../ru/boxrig_emitter.md) · [简体中文](../zh-CN/boxrig_emitter.md)
 
 `boxrig_emitter`を使うと、色やカーソル、画像、キー入力などを一つずつ試し、端末の表示や応答を確認できます。
 確認用の文字、制御列、問い合わせを出力するCLIツールで、boxrig以外の端末でも実行できます。

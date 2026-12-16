@@ -1,6 +1,6 @@
 # 検索変換の試作評価
 
-[English](../en/search-capability-prototype.md)
+[English](../en/search-capability-prototype.md) · [العربية](../ar/search-capability-prototype.md) · [Español](../es/search-capability-prototype.md) · [Français](../fr/search-capability-prototype.md) · [हिन्दी](../hi/search-capability-prototype.md) · 日本語 · [한국어](../ko/search-capability-prototype.md) · [Português](../pt/search-capability-prototype.md) · [Русский](../ru/search-capability-prototype.md) · [简体中文](../zh-CN/search-capability-prototype.md)
 
 文字列の検索へ大文字小文字の変換やUnicode正規化を加える試作について、評価結果と採否を記録しています。
 先に採否を示し、その後で変換、元の文字位置との対応、処理量、正規表現の順に根拠を説明します。

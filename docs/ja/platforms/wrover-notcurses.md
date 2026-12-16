@@ -1,5 +1,7 @@
 # ESP-WROVER-KITにnotcurses-demoを表示する
 
+[English](../../en/platforms/wrover-notcurses.md) · [العربية](../../ar/platforms/wrover-notcurses.md) · [Español](../../es/platforms/wrover-notcurses.md) · [Français](../../fr/platforms/wrover-notcurses.md) · [हिन्दी](../../hi/platforms/wrover-notcurses.md) · 日本語 · [한국어](../../ko/platforms/wrover-notcurses.md) · [Português](../../pt/platforms/wrover-notcurses.md) · [Русский](../../ru/platforms/wrover-notcurses.md) · [简体中文](../../zh-CN/platforms/wrover-notcurses.md)
+
 Linuxで[notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/doc/man/man1/notcurses-demo.1.md)を実行し、USBシリアルまたはWi-Fi経由でESP-WROVER-KITのLCDに表示できます。PCの中継プログラムは疑似端末（PTY）でデモを起動し、PTYから読んだバイト列をそのままESP32に送ります。文字や制御命令を解釈してLCDに描画するのはESP32上のboxrigです。端末の機能やカーソル位置をデモが問い合わせると、ESP32の応答がそのままPTYに戻ります。
 
 文字の保持と端末の制御には、PC版と共通のUnicodeセルとVT制御を使います。表示は1文字4×8画素、80桁×30行です。通常画面と代替画面の切り替え、同期更新、256色、RGB指定に対応します。LCDの色は赤5ビット、緑6ビット、青5ビットです。

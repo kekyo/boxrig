@@ -1,6 +1,6 @@
 # 表示先ごとに色を補正する
 
-[English](../en/color-filters.md)
+[English](../en/color-filters.md) · [العربية](../ar/color-filters.md) · [Español](../es/color-filters.md) · [Français](../fr/color-filters.md) · [हिन्दी](../hi/color-filters.md) · 日本語 · [한국어](../ko/color-filters.md) · [Português](../pt/color-filters.md) · [Русский](../ru/color-filters.md) · [简体中文](../zh-CN/color-filters.md)
 
 boxrig UIの色補正を使うと、同じ端末を通常色と高いコントラストで同時に表示できます。
 boxrig coreが保持する文字や色を変えずに、表示先ごとの描画色を変更する機能です。

@@ -1,6 +1,6 @@
 # Testing during development
 
-[日本語](../../ja/development/testing.md)
+English · [العربية](../../ar/development/testing.md) · [Español](../../es/development/testing.md) · [Français](../../fr/development/testing.md) · [हिन्दी](../../hi/development/testing.md) · [日本語](../../ja/development/testing.md) · [한국어](../../ko/development/testing.md) · [Português](../../pt/development/testing.md) · [Русский](../../ru/development/testing.md) · [简体中文](../../zh-CN/development/testing.md)
 
 This guide explains how to check parsing, display, input, and SDK usage after changing boxrig code or public examples.
 The tests cover core features, UI display and interaction, and integration into the terminal implementation examples.

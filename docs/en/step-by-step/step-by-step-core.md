@@ -1,6 +1,6 @@
 # Implementing a simple terminal application (core)
 
-[日本語](../../ja/step-by-step/step-by-step-core.md)
+English · [العربية](../../ar/step-by-step/step-by-step-core.md) · [Español](../../es/step-by-step/step-by-step-core.md) · [Français](../../fr/step-by-step/step-by-step-core.md) · [हिन्दी](../../hi/step-by-step/step-by-step-core.md) · [日本語](../../ja/step-by-step/step-by-step-core.md) · [한국어](../../ko/step-by-step/step-by-step-core.md) · [Português](../../pt/step-by-step/step-by-step-core.md) · [Русский](../../ru/step-by-step/step-by-step-core.md) · [简体中文](../../zh-CN/step-by-step/step-by-step-core.md)
 
 The boxrig core library parses and interprets the byte streams needed to implement a terminal application.
 boxrig also provides a higher-level library, boxrig UI. The main differences are:

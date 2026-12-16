@@ -1,6 +1,6 @@
 # ビルドとインストール
 
-[English](../en/building.md)
+[English](../en/building.md) · [العربية](../ar/building.md) · [Español](../es/building.md) · [Français](../fr/building.md) · [हिन्दी](../hi/building.md) · 日本語 · [한국어](../ko/building.md) · [Português](../pt/building.md) · [Русский](../ru/building.md) · [简体中文](../zh-CN/building.md)
 
 ソースからboxrigをビルドし、アプリケーションで使うヘッダーとライブラリを用意する手順です。
 Linux上のGCCとGNU Makeを基本とし、Windows向けはMinGW-w64でクロスビルドします。

@@ -1,6 +1,6 @@
 # Search transformation prototype evaluation
 
-[日本語](../ja/search-capability-prototype.md)
+English · [العربية](../ar/search-capability-prototype.md) · [Español](../es/search-capability-prototype.md) · [Français](../fr/search-capability-prototype.md) · [हिन्दी](../hi/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md) · [한국어](../ko/search-capability-prototype.md) · [Português](../pt/search-capability-prototype.md) · [Русский](../ru/search-capability-prototype.md) · [简体中文](../zh-CN/search-capability-prototype.md)
 
 This record documents evaluation and decisions for a prototype adding case conversion and Unicode normalization to text search.
 It states the decision first, then explains transformations, mapping to original positions, resource budgets, and regular expressions.

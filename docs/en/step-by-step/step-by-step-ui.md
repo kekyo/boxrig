@@ -1,6 +1,6 @@
 # Implementing a simple terminal application (UI)
 
-[日本語](../../ja/step-by-step/step-by-step-ui.md)
+English · [العربية](../../ar/step-by-step/step-by-step-ui.md) · [Español](../../es/step-by-step/step-by-step-ui.md) · [Français](../../fr/step-by-step/step-by-step-ui.md) · [हिन्दी](../../hi/step-by-step/step-by-step-ui.md) · [日本語](../../ja/step-by-step/step-by-step-ui.md) · [한국어](../../ko/step-by-step/step-by-step-ui.md) · [Português](../../pt/step-by-step/step-by-step-ui.md) · [Русский](../../ru/step-by-step/step-by-step-ui.md) · [简体中文](../../zh-CN/step-by-step/step-by-step-ui.md)
 
 The boxrig UI library lets you build a terminal application with relatively little code.
 boxrig also provides the lower-level boxrig core library. The main differences are:

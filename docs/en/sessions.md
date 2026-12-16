@@ -1,6 +1,6 @@
 # Connecting a terminal to a transport
 
-[日本語](../ja/sessions.md)
+English · [العربية](../ar/sessions.md) · [Español](../es/sessions.md) · [Français](../fr/sessions.md) · [हिन्दी](../hi/sessions.md) · [日本語](../ja/sessions.md) · [한국어](../ko/sessions.md) · [Português](../pt/sessions.md) · [Русский](../ru/sessions.md) · [简体中文](../zh-CN/sessions.md)
 
 To display shell output and interact with it using the keyboard, connect the shell and terminal through a transport.
 The session API passes data received from a PTY or custom transport to boxrig core and sends keyboard input and terminal responses back to the peer.

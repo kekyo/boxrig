@@ -1,6 +1,6 @@
 # native Waylandへ組み込む
 
-[English](../../en/platforms/wayland.md)
+[English](../../en/platforms/wayland.md) · [العربية](../../ar/platforms/wayland.md) · [Español](../../es/platforms/wayland.md) · [Français](../../fr/platforms/wayland.md) · [हिन्दी](../../hi/platforms/wayland.md) · 日本語 · [한국어](../../ko/platforms/wayland.md) · [Português](../../pt/platforms/wayland.md) · [Русский](../../ru/platforms/wayland.md) · [简体中文](../../zh-CN/platforms/wayland.md)
 
 boxrig UIのnative Wayland版を使うと、アプリケーションが所有するsurfaceの子として端末を表示できます。
 端末の内容を管理するboxrig coreに、Waylandでの描画と入力受付を組み合わせた構成です。

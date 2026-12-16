@@ -1,6 +1,6 @@
 # Images inside the terminal
 
-[日本語](../../ja/reference/graphics.md)
+English · [العربية](../../ar/reference/graphics.md) · [Español](../../es/reference/graphics.md) · [Français](../../fr/reference/graphics.md) · [हिन्दी](../../hi/reference/graphics.md) · [日本語](../../ja/reference/graphics.md) · [한국어](../../ko/reference/graphics.md) · [Português](../../pt/reference/graphics.md) · [Русский](../../ru/reference/graphics.md) · [简体中文](../../zh-CN/reference/graphics.md)
 
 Kitty graphics can display still images and animations on the same terminal screen as text.
 boxrig core interprets image data and placements, and boxrig UI composites them with text.

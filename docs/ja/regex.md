@@ -1,5 +1,7 @@
 # 任意文字列の正規表現照合
 
+[English](../en/regex.md) · [العربية](../ar/regex.md) · [Español](../es/regex.md) · [Français](../fr/regex.md) · [हिन्दी](../hi/regex.md) · 日本語 · [한국어](../ko/regex.md) · [Português](../pt/regex.md) · [Русский](../ru/regex.md) · [简体中文](../zh-CN/regex.md)
+
 `boxrig/regex.h`は、端末やGUIを生成せずにUTF-8の文字列を照合するAPIです。
 `libboxrig.a`または共有ライブラリ`libboxrig.so`へリンクして使います。
 画面の文字列認識器と同じ文法・一致規則で照合できます。

@@ -1,6 +1,6 @@
 # フォントと画面配置を設定する
 
-[English](../en/fonts-and-layout.md)
+[English](../en/fonts-and-layout.md) · [العربية](../ar/fonts-and-layout.md) · [Español](../es/fonts-and-layout.md) · [Français](../fr/fonts-and-layout.md) · [हिन्दी](../hi/fonts-and-layout.md) · 日本語 · [한국어](../ko/fonts-and-layout.md) · [Português](../pt/fonts-and-layout.md) · [Русский](../ru/fonts-and-layout.md) · [简体中文](../zh-CN/fonts-and-layout.md)
 
 boxrig UIでは、端末に使うフォントと文字サイズを変更し、代替フォントやカラーフォントも指定できます。
 文字を大きくすると同じウィンドウに収まる行列数も変わるため、実際のセル寸法を取得してレイアウトへ反映します。

@@ -1,6 +1,6 @@
 # 送受信する文字とキーを設定する
 
-[English](../en/terminal-io.md)
+[English](../en/terminal-io.md) · [العربية](../ar/terminal-io.md) · [Español](../es/terminal-io.md) · [Français](../fr/terminal-io.md) · [हिन्दी](../hi/terminal-io.md) · 日本語 · [한국어](../ko/terminal-io.md) · [Português](../pt/terminal-io.md) · [Русский](../ru/terminal-io.md) · [简体中文](../zh-CN/terminal-io.md)
 
 Enterや貼り付けの改行、受信する改行、文字コードを通信相手に合わせるための設定です。
 例えば、EnterでLFを送る機器との接続に利用できます。

@@ -1,6 +1,6 @@
 # Choosing a rendering backend
 
-[日本語](../ja/renderers.md)
+English · [العربية](../ar/renderers.md) · [Español](../es/renderers.md) · [Français](../fr/renderers.md) · [हिन्दी](../hi/renderers.md) · [日本語](../ja/renderers.md) · [한국어](../ko/renderers.md) · [Português](../pt/renderers.md) · [Русский](../ru/renderers.md) · [简体中文](../zh-CN/renderers.md)
 
 boxrig UI can display a terminal inside an existing window or render it to an application-owned GPU target.
 Choose a platform component for window placement, or a renderer for output to an FBO or texture owned by your application.

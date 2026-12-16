@@ -1,6 +1,6 @@
 # Configuring fonts and layout
 
-[日本語](../ja/fonts-and-layout.md)
+English · [العربية](../ar/fonts-and-layout.md) · [Español](../es/fonts-and-layout.md) · [Français](../fr/fonts-and-layout.md) · [हिन्दी](../hi/fonts-and-layout.md) · [日本語](../ja/fonts-and-layout.md) · [한국어](../ko/fonts-and-layout.md) · [Português](../pt/fonts-and-layout.md) · [Русский](../ru/fonts-and-layout.md) · [简体中文](../zh-CN/fonts-and-layout.md)
 
 boxrig UI lets you change terminal fonts and text size and specify fallback and color fonts.
 Larger text also changes the number of rows and columns that fit in a window, so retrieve actual cell dimensions and apply them to layout.

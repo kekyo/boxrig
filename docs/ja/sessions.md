@@ -1,6 +1,6 @@
 # 端末と通信路をつなぐ
 
-[English](../en/sessions.md)
+[English](../en/sessions.md) · [العربية](../ar/sessions.md) · [Español](../es/sessions.md) · [Français](../fr/sessions.md) · [हिन्दी](../hi/sessions.md) · 日本語 · [한국어](../ko/sessions.md) · [Português](../pt/sessions.md) · [Русский](../ru/sessions.md) · [简体中文](../zh-CN/sessions.md)
 
 シェルの出力を表示し、キーを押して操作するには、シェルと端末の間を通信路でつなぎます。
 セッションAPIを使うと、PTYや独自の通信路から受信したデータをboxrig coreへ渡し、キー入力や端末の応答を相手へ送り返せます。

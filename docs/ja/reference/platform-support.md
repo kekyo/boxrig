@@ -1,6 +1,6 @@
 # 環境別の対応と検証範囲
 
-[English](../../en/reference/platform-support.md)
+[English](../../en/reference/platform-support.md) · [العربية](../../ar/reference/platform-support.md) · [Español](../../es/reference/platform-support.md) · [Français](../../fr/reference/platform-support.md) · [हिन्दी](../../hi/reference/platform-support.md) · 日本語 · [한국어](../../ko/reference/platform-support.md) · [Português](../../pt/reference/platform-support.md) · [Русский](../../ru/reference/platform-support.md) · [简体中文](../../zh-CN/reference/platform-support.md)
 
 boxrig coreだけで端末出力を解釈する構成、boxrig UIで表示する構成、PTYでシェルを動かす構成には、それぞれ異なる環境条件があります。
 この表では、利用する構成から必要なOSと描画・入力機能を調べられます。

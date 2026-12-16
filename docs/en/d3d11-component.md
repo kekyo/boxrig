@@ -1,6 +1,6 @@
 # Using a Direct3D 11 child window
 
-[日本語](../ja/d3d11-component.md)
+English · [العربية](../ar/d3d11-component.md) · [Español](../es/d3d11-component.md) · [Français](../fr/d3d11-component.md) · [हिन्दी](../hi/d3d11-component.md) · [日本語](../ja/d3d11-component.md) · [한국어](../ko/d3d11-component.md) · [Português](../pt/d3d11-component.md) · [Русский](../ru/d3d11-component.md) · [简体中文](../zh-CN/d3d11-component.md)
 
 The boxrig UI Direct3D 11 component places a GPU-rendered terminal inside an existing Win32 window.
 Its terminal, model, input, and allocation APIs are shared with the standard Win32 component.

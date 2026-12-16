@@ -1,6 +1,6 @@
 # Platform support and verification scope
 
-[日本語](../../ja/reference/platform-support.md)
+English · [العربية](../../ar/reference/platform-support.md) · [Español](../../es/reference/platform-support.md) · [Français](../../fr/reference/platform-support.md) · [हिन्दी](../../hi/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md) · [한국어](../../ko/reference/platform-support.md) · [Português](../../pt/reference/platform-support.md) · [Русский](../../ru/reference/platform-support.md) · [简体中文](../../zh-CN/reference/platform-support.md)
 
 Using boxrig core to interpret terminal output, boxrig UI to display it, and a PTY to run a shell each have different environment requirements.
 These tables identify the OS, rendering, and input capabilities required by each configuration.

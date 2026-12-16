@@ -1,5 +1,7 @@
 # Run notcurses-demo on an ESP-WROVER-KIT display
 
+English · [العربية](../../ar/platforms/wrover-notcurses.md) · [Español](../../es/platforms/wrover-notcurses.md) · [Français](../../fr/platforms/wrover-notcurses.md) · [हिन्दी](../../hi/platforms/wrover-notcurses.md) · [日本語](../../ja/platforms/wrover-notcurses.md) · [한국어](../../ko/platforms/wrover-notcurses.md) · [Português](../../pt/platforms/wrover-notcurses.md) · [Русский](../../ru/platforms/wrover-notcurses.md) · [简体中文](../../zh-CN/platforms/wrover-notcurses.md)
+
 Run [notcurses-demo](https://github.com/dankamongmen/notcurses/blob/v3.0.7/doc/man/man1/notcurses-demo.1.md) on Linux and display its output on the ESP-WROVER-KIT over USB serial or Wi-Fi. The PC relay starts the demo on a pseudoterminal (PTY) and forwards the bytes it reads from the PTY unchanged to the ESP32. On the ESP32, boxrig interprets text and control sequences and draws the screen. When the demo queries terminal capabilities or the cursor position, the relay sends the ESP32's reply back to the PTY unchanged.
 
 The example uses the same Unicode cells and VT interpreter as the desktop edition. It fits 80 columns and 30 rows on the LCD with 4×8 pixel cells. It supports primary and alternate screens, synchronized updates, 256 colors and RGB colors. The panel uses five bits of red, six of green and five of blue.

@@ -1,6 +1,6 @@
 # 付属ターミナルを使う
 
-[English](../en/boxrig_term.md)
+[English](../en/boxrig_term.md) · [العربية](../ar/boxrig_term.md) · [Español](../es/boxrig_term.md) · [Français](../fr/boxrig_term.md) · [हिन्दी](../hi/boxrig_term.md) · 日本語 · [한국어](../ko/boxrig_term.md) · [Português](../pt/boxrig_term.md) · [Русский](../ru/boxrig_term.md) · [简体中文](../zh-CN/boxrig_term.md)
 
 `boxrig_term`は、boxrig coreとboxrig UIの公開APIを使ってシェルを操作する、ターミナル実装のコード例です。
 色付きの文字、画像、選択・コピー、IME、背景透過などを試し、アプリケーションへの組み込み方をソースから確認できます。

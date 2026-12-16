@@ -1,6 +1,6 @@
 # 描画方式を選ぶ
 
-[English](../en/renderers.md)
+[English](../en/renderers.md) · [العربية](../ar/renderers.md) · [Español](../es/renderers.md) · [Français](../fr/renderers.md) · [हिन्दी](../hi/renderers.md) · 日本語 · [한국어](../ko/renderers.md) · [Português](../pt/renderers.md) · [Русский](../ru/renderers.md) · [简体中文](../zh-CN/renderers.md)
 
 boxrig UIは、既存のウィンドウ内へ端末を表示する構成と、アプリケーションのGPU描画先へ端末を描く構成の両方に使えます。
 ウィンドウへの配置には環境別コンポーネント、アプリケーションのFBOやtextureへの出力にはレンダラーを選びます。

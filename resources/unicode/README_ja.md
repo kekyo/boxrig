@@ -1,6 +1,6 @@
 # Unicodeの単語境界データ
 
-[English](./README.md)
+[English](./README.md) · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · 日本語 · [한국어](./README_ko.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 `18.0.0/`には、[UAX #29の既定の単語境界](https://www.unicode.org/reports/tr29/tr29-49.html)を実装・検証するための固定データを収録しています。
 coreで使うutf8procと同じUnicode 18.0.0を使います。

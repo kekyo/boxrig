@@ -1,6 +1,6 @@
 # スクロール位置とバーを扱う
 
-[English](../en/scrollbars.md)
+[English](../en/scrollbars.md) · [العربية](../ar/scrollbars.md) · [Español](../es/scrollbars.md) · [Français](../fr/scrollbars.md) · [हिन्दी](../hi/scrollbars.md) · 日本語 · [한국어](../ko/scrollbars.md) · [Português](../pt/scrollbars.md) · [Русский](../ru/scrollbars.md) · [简体中文](../zh-CN/scrollbars.md)
 
 boxrig UIでは、過去の出力をスクロールして読み、現在の出力位置へ戻れます。
 コンポーネントに付属する標準バーを使う方法と、アプリケーションのバーを接続する方法があります。

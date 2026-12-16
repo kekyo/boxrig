@@ -1,6 +1,6 @@
 # 端末内の画像表示
 
-[English](../../en/reference/graphics.md)
+[English](../../en/reference/graphics.md) · [العربية](../../ar/reference/graphics.md) · [Español](../../es/reference/graphics.md) · [Français](../../fr/reference/graphics.md) · [हिन्दी](../../hi/reference/graphics.md) · 日本語 · [한국어](../../ko/reference/graphics.md) · [Português](../../pt/reference/graphics.md) · [Русский](../../ru/reference/graphics.md) · [简体中文](../../zh-CN/reference/graphics.md)
 
 Kitty graphicsを使うと、文字と同じ端末画面へ静止画やアニメーションを表示できます。
 boxrig coreが画像データと配置を解釈し、boxrig UIが文字と重ねて描画します。

@@ -1,6 +1,6 @@
 # boxrigの基本概念
 
-[English](../en/architecture.md)
+[English](../en/architecture.md) · [العربية](../ar/architecture.md) · [Español](../es/architecture.md) · [Français](../fr/architecture.md) · [हिन्दी](../hi/architecture.md) · 日本語 · [한국어](../ko/architecture.md) · [Português](../pt/architecture.md) · [Русский](../ru/architecture.md) · [简体中文](../zh-CN/architecture.md)
 
 boxrigを使うと、既存の画面へ端末を組み込むアプリケーションや、画面を開かずに端末出力を解析するプログラムを作れます。
 用途に合わせてboxrig coreとboxrig UIを選び、シェルなどと通信する場合は通信路を接続します。

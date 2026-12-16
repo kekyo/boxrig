@@ -1,6 +1,6 @@
 # Integrating into GTK 3/4
 
-[日本語](../../ja/platforms/gtk.md)
+English · [العربية](../../ar/platforms/gtk.md) · [Español](../../es/platforms/gtk.md) · [Français](../../fr/platforms/gtk.md) · [हिन्दी](../../hi/platforms/gtk.md) · [日本語](../../ja/platforms/gtk.md) · [한국어](../../ko/platforms/gtk.md) · [Português](../../pt/platforms/gtk.md) · [Русский](../../ru/platforms/gtk.md) · [简体中文](../../zh-CN/platforms/gtk.md)
 
 The GTK version of boxrig UI provides a terminal widget for GTK applications.
 It renders terminal text and images and integrates selection, copying, and IME input into your GTK interface.

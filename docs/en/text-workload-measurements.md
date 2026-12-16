@@ -1,6 +1,6 @@
 # Text workload budgets and retained data
 
-[日本語](../ja/text-workload-measurements.md)
+English · [العربية](../ar/text-workload-measurements.md) · [Español](../es/text-workload-measurements.md) · [Français](../fr/text-workload-measurements.md) · [हिन्दी](../hi/text-workload-measurements.md) · [日本語](../ja/text-workload-measurements.md) · [한국어](../ko/text-workload-measurements.md) · [Português](../pt/text-workload-measurements.md) · [Русский](../ru/text-workload-measurements.md) · [简体中文](../zh-CN/text-workload-measurements.md)
 
 This guide explains how to inspect work and memory usage for search, occurrence monitoring, regular-expression recognition, copying, and pasting.
 The measurement driver constructs inputs with long histories or many matches and reports visited cells and bytes, allocations, and peak event-queue sizes.

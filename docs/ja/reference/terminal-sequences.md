@@ -1,6 +1,6 @@
 # 制御シーケンスと入力プロトコル
 
-[English](../../en/reference/terminal-sequences.md)
+[English](../../en/reference/terminal-sequences.md) · [العربية](../../ar/reference/terminal-sequences.md) · [Español](../../es/reference/terminal-sequences.md) · [Français](../../fr/reference/terminal-sequences.md) · [हिन्दी](../../hi/reference/terminal-sequences.md) · 日本語 · [한국어](../../ko/reference/terminal-sequences.md) · [Português](../../pt/reference/terminal-sequences.md) · [Русский](../../ru/reference/terminal-sequences.md) · [简体中文](../../zh-CN/reference/terminal-sequences.md)
 
 文字を赤くする、カーソルを動かす、画面を切り替えるといった操作を、端末へ送る制御シーケンスで指定できます。
 以下の表は、既定のcoreが解釈する制御列と、入力や問い合わせに応じて返すバイト列を示します。`BOXRIG_FEATURE_EXTENDED_VT=0`を選んだ場合はログ表示用の制御列を使えます。[ログで使える制御列](../core-features.md#ログで使える制御列)

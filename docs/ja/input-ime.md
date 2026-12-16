@@ -1,6 +1,6 @@
 # 入力とIMEを接続する
 
-[English](../en/input-ime.md)
+[English](../en/input-ime.md) · [العربية](../ar/input-ime.md) · [Español](../es/input-ime.md) · [Français](../fr/input-ime.md) · [हिन्दी](../hi/input-ime.md) · 日本語 · [한국어](../ko/input-ime.md) · [Português](../pt/input-ime.md) · [Русский](../ru/input-ime.md) · [简体中文](../zh-CN/input-ime.md)
 
 boxrig UIの標準コンポーネントを使うと、キーやマウスで端末を操作し、IMEの未確定文字や候補を表示できます。
 OSからの入力受付はコンポーネントが担当し、boxrig coreが入力を端末のモードに合う送信列へ変換します。

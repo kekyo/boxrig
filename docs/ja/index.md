@@ -1,6 +1,6 @@
 # boxrigドキュメント
 
-[English](../en/index.md)
+[English](../en/index.md) · [العربية](../ar/index.md) · [Español](../es/index.md) · [Français](../fr/index.md) · [हिन्दी](../hi/index.md) · 日本語 · [한국어](../ko/index.md) · [Português](../pt/index.md) · [Русский](../ru/index.md) · [简体中文](../zh-CN/index.md)
 
 boxrigは、アプリケーションへターミナル機能を組み込むためのC99ライブラリです。
 [README](../../README_ja.md)では、機能と表示例に続けて、UIとcoreの短い実装例を紹介しています。

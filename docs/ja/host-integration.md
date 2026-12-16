@@ -1,6 +1,6 @@
 # 端末からホストへの要求を扱う
 
-[English](../en/host-integration.md)
+[English](../en/host-integration.md) · [العربية](../ar/host-integration.md) · [Español](../es/host-integration.md) · [Français](../fr/host-integration.md) · [हिन्दी](../hi/host-integration.md) · 日本語 · [한국어](../ko/host-integration.md) · [Português](../pt/host-integration.md) · [Русский](../ru/host-integration.md) · [简体中文](../zh-CN/host-integration.md)
 
 端末内で動くプログラムが送る制御列に応じて、ウィンドウタイトルを変えたり、クリップボードやデスクトップ通知を使ったりできます。
 要求を解析するのはboxrig core、実際にOSを操作するのは端末を組み込むアプリケーションです。
