@@ -1,6 +1,6 @@
 # アプリ所有のDirect3D 11描画先へ出力する
 
-[English](../en/d3d11-renderer.md)
+[English](../en/d3d11-renderer.md) · [العربية](../ar/d3d11-renderer.md) · [Español](../es/d3d11-renderer.md) · [Français](../fr/d3d11-renderer.md) · [हिन्दी](../hi/d3d11-renderer.md) · 日本語 · [한국어](../ko/d3d11-renderer.md) · [Português](../pt/d3d11-renderer.md) · [Русский](../ru/d3d11-renderer.md) · [简体中文](../zh-CN/d3d11-renderer.md)
 
 boxrig UIで配置した文字や画像を、アプリケーションが所有するDirect3D 11のtextureへ描けます。
 別の描画と端末を合成する場合や、画面外で端末の画像を作る場合に使います。

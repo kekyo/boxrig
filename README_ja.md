@@ -4,12 +4,12 @@
 
 ![boxrig](./images/boxrig-128.png)
 
-[![Project Status: WIP – Initial development is in progress, but there has not yet been a stable, usable release suitable for the public.](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip)
+[![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ---
 
-[(English language is here)](./README.md)
+[English](./README.md) · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · 日本語 · [한국어](./README_ko.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 ## boxrigとは
 
@@ -32,6 +32,7 @@
 - IBus、fcitx 5／4、Win32 IMEによる文字入力と未確定文字表示
 - フォント、表示色、背景、透過、スクロールバーの設定
 - X11、Wayland、GTK3/4、Windows (Win32)環境に対応
+- ArduinoとESP-IDFに対応。バックエンドは [LovyanGFX](https://github.com/lovyan03/LovyanGFX) を使用
 - OpenGL (GL3, EGL)、Direct 2D/3Dアクセラレーションに対応
 
 以下の画像は、ターミナル実装コード例 `boxrig_term` で表示したものです。
@@ -57,6 +58,10 @@ Kitty graphicsによるターミナル内の画像表示:
 
 boxrigのファーストパーティプロジェクトとして、 [elder-terms](https://github.com/kekyo/elder-terms/) があります。
 様々な機能を網羅しているので、現実的にboxrigで何が出来るのかを確認したい場合は、elder-termsを試して下さい。
+
+組み込み機器に適用できる事を試す場合は、 [ESP-WROVER-KIT](https://documentation.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html) を使用したデモもあります:
+
+![ESP-WROVER-KIT](./images/boxrig-wifi-with-kitty-graphics-compact.webp)
 
 ## 実装例
 
@@ -183,6 +188,7 @@ boxrig coreでは、ターミナルの「描画」は実装者が行う必要が
 | 目的 | 使用するもの |
 | --- | --- |
 | 既存の画面へ端末を埋め込む | boxrig UIとX11、GTK 3／4、native Wayland、Win32のコンポーネント |
+| マイコンの画面に端末を表示する | [LovyanGFX向けboxrig UI](./docs/ja/platforms/lovyangfx.md)。Arduino IDE、PlatformIO、ESP-IDFで同じライブラリを使い、ビルド時に機能を選べます。 |
 | 描画方法を自分で実装する | boxrig core。必要に応じて共通UIや描画APIを追加 |
 | シェルや別プロセスと通信する | セッションとPOSIX PTY、またはWin32 PTY |
 | OpenGLやDirect3D 11を使う | 対応する任意の描画ライブラリ |

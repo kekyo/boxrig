@@ -1,0 +1,4 @@
+dependencies:
+  boxrig:
+    git: https://github.com/kekyo/boxrig-artifacts.git
+    version: "1.0.0"

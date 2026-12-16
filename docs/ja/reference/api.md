@@ -1,6 +1,6 @@
 # 公開APIの索引
 
-[English](../../en/reference/api.md)
+[English](../../en/reference/api.md) · [العربية](../../ar/reference/api.md) · [Español](../../es/reference/api.md) · [Français](../../fr/reference/api.md) · [हिन्दी](../../hi/reference/api.md) · 日本語 · [한국어](../../ko/reference/api.md) · [Português](../../pt/reference/api.md) · [Русский](../../ru/reference/api.md) · [简体中文](../../zh-CN/reference/api.md)
 
 端末出力の解釈、文字列の検索、ウィンドウへの組み込みなど、行いたい操作から公開ヘッダーを探せます。
 画面を使わない処理や独自の描画にはboxrig core、環境別の描画と入力受付にはboxrig UIを使います。

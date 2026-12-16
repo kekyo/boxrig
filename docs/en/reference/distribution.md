@@ -1,6 +1,6 @@
 # Distributing applications that use the SDK
 
-[日本語](../../ja/reference/distribution.md)
+English · [العربية](../../ar/reference/distribution.md) · [Español](../../es/reference/distribution.md) · [Français](../../fr/reference/distribution.md) · [हिन्दी](../../hi/reference/distribution.md) · [日本語](../../ja/reference/distribution.md) · [한국어](../../ko/reference/distribution.md) · [Português](../../pt/reference/distribution.md) · [Русский](../../ru/reference/distribution.md) · [简体中文](../../zh-CN/reference/distribution.md)
 
 The files needed to distribute a boxrig application depend on whether it uses core alone or adds UI and PTY support.
 This page introduces the currently available SDKs, then explains link-time and runtime dependencies, OS-specific bundled files, and licenses.

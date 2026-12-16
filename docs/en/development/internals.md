@@ -1,6 +1,6 @@
 # Investigating internal design
 
-[日本語](../../ja/development/internals.md)
+English · [العربية](../../ar/development/internals.md) · [Español](../../es/development/internals.md) · [Français](../../fr/development/internals.md) · [हिन्दी](../../hi/development/internals.md) · [日本語](../../ja/development/internals.md) · [한국어](../../ko/development/internals.md) · [Português](../../pt/development/internals.md) · [Русский](../../ru/development/internals.md) · [简体中文](../../zh-CN/development/internals.md)
 
 This document helps developers changing boxrig locate the relevant modules and dependencies.
 It explains the boundaries that keep core independent, terminal-state and rendering-resource management, and platform integration points.

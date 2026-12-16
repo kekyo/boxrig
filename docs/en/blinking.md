@@ -1,6 +1,6 @@
 # Blinking text and cursors
 
-[日本語](../ja/blinking.md)
+English · [العربية](../ar/blinking.md) · [Español](../es/blinking.md) · [Français](../fr/blinking.md) · [हिन्दी](../hi/blinking.md) · [日本語](../ja/blinking.md) · [한국어](../ko/blinking.md) · [Português](../pt/blinking.md) · [Русский](../ru/blinking.md) · [简体中文](../zh-CN/blinking.md)
 
 boxrig UI lets you enable text and cursor blinking and set their intervals independently.
 Settings belong to each view, so the same terminal can appear in a blinking view and a steady view simultaneously.

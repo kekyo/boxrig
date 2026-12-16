@@ -1,6 +1,6 @@
 # 端末に文字コード変換器を接続する
 
-[English](../en/encoding-hooks.md)
+[English](../en/encoding-hooks.md) · [العربية](../ar/encoding-hooks.md) · [Español](../es/encoding-hooks.md) · [Français](../fr/encoding-hooks.md) · [हिन्दी](../hi/encoding-hooks.md) · 日本語 · [한국어](../ko/encoding-hooks.md) · [Português](../pt/encoding-hooks.md) · [Русский](../ru/encoding-hooks.md) · [简体中文](../zh-CN/encoding-hooks.md)
 
 boxrigは、画面や検索で扱う本文と、`boxrig_terminal_send_text()`に渡す文字列にUTF-8を使います。UTF-8を使う通信相手とは、既定の設定で多言語のテキストを送受信できます。
 通信相手が別の文字コードを使うときは、その文字コードに対応した変換器を端末ごとに登録してください。

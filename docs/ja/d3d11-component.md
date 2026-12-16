@@ -1,6 +1,6 @@
 # Direct3D 11の子ウィンドウを使う
 
-[English](../en/d3d11-component.md)
+[English](../en/d3d11-component.md) · [العربية](../ar/d3d11-component.md) · [Español](../es/d3d11-component.md) · [Français](../fr/d3d11-component.md) · [हिन्दी](../hi/d3d11-component.md) · 日本語 · [한국어](../ko/d3d11-component.md) · [Português](../pt/d3d11-component.md) · [Русский](../ru/d3d11-component.md) · [简体中文](../zh-CN/d3d11-component.md)
 
 boxrig UIのDirect3D 11コンポーネントを使うと、既存のWin32ウィンドウ内へGPUで描く端末を配置できます。
 端末、モデル、入力、配置のAPIは標準Win32コンポーネントと共通です。

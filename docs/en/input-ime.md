@@ -1,6 +1,6 @@
 # Connecting input and IME
 
-[日本語](../ja/input-ime.md)
+English · [العربية](../ar/input-ime.md) · [Español](../es/input-ime.md) · [Français](../fr/input-ime.md) · [हिन्दी](../hi/input-ime.md) · [日本語](../ja/input-ime.md) · [한국어](../ko/input-ime.md) · [Português](../pt/input-ime.md) · [Русский](../ru/input-ime.md) · [简体中文](../zh-CN/input-ime.md)
 
 Standard boxrig UI components let users operate a terminal with the keyboard and mouse and display IME preedit and candidates.
 Components receive OS input, and boxrig core converts it into outgoing sequences for the terminal's current mode.

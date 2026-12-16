@@ -27,6 +27,19 @@ typedef struct boxrig_cell_style {
     bool protected_cell;
 } boxrig_cell_style;
 
+static inline bool boxrig_same_color(boxrig_color a, boxrig_color b)
+{
+    return a.kind == b.kind && a.index == b.index && a.red == b.red &&
+        a.green == b.green && a.blue == b.blue;
+}
+
+static inline bool boxrig_same_style(const boxrig_cell_style *a, const boxrig_cell_style *b)
+{
+    return a->attributes == b->attributes && a->underline_style == b->underline_style &&
+        a->protected_cell == b->protected_cell && boxrig_same_color(a->foreground, b->foreground) &&
+        boxrig_same_color(a->background, b->background) && boxrig_same_color(a->underline_color, b->underline_color);
+}
+
 /* Reuse the pointer slot without enlarging cells on 32-bit targets. */
 enum { BOXRIG_CELL_INLINE_BYTES = sizeof(char *) };
 
@@ -149,6 +162,7 @@ typedef struct boxrig_output_segment {
     uint8_t *bytes;
     size_t length;
     size_t offset;
+    size_t spare; /* Unused bytes after length, never counted as pending output. */
     size_t reservation;
     uint64_t request_id;
     uint8_t clipboard_selectors[12];
@@ -243,6 +257,12 @@ typedef struct boxrig_screen_graphics_sink {
     void (*buffer_reset)(boxrig_terminal *terminal, bool alternate);
 } boxrig_screen_graphics_sink;
 
+enum {
+    BOXRIG_SYNC_PRIMARY = 1,
+    BOXRIG_SYNC_ALTERNATE = 2,
+    BOXRIG_SYNC_BOTH = BOXRIG_SYNC_PRIMARY | BOXRIG_SYNC_ALTERNATE
+};
+
 typedef struct boxrig_screen {
     boxrig_terminal *owner;
     boxrig_screen_graphics_sink graphics_sink;
@@ -273,7 +293,7 @@ typedef struct boxrig_screen {
     bool text_identity_limit;
     /* Input changed text fragments since the last document sync. Structural
      * operations such as resize and checkpoint restore can force a full sync. */
-    bool text_sync_pending;
+    uint8_t text_sync_pending;
     boxrig_cursor_shape cursor_shape;
     bool cursor_blinking;
     boxrig_history_line *history;
@@ -471,6 +491,7 @@ void boxrig_screen_text_reset_fragment(
     boxrig_screen *screen,
     boxrig_text_fragment_metadata *fragment);
 void boxrig_screen_text_sync(boxrig_screen *screen);
+void boxrig_screen_text_sync_pending(boxrig_screen *screen);
 /* Borrows a document cell, validating the namespace and physical coordinates. */
 const boxrig_cell *boxrig_screen_text_fragment_cell(
     const boxrig_screen *screen, boxrig_text_screen text_screen,
@@ -560,6 +581,9 @@ bool boxrig_screen_translate_byte(
 boxrig_status boxrig_screen_put_codepoint(
     boxrig_screen *screen,
     int32_t codepoint);
+/* Encoded bytes must be the validated UTF-8 for this scalar. */
+boxrig_status boxrig_screen_put_encoded(
+    boxrig_screen *screen, int32_t codepoint, const uint8_t *encoded, size_t encoded_length);
 /* Consumes a printable-ASCII span within the current row when its state is
  * equivalent to separate scalar writes. Returns zero to use that path. */
 size_t boxrig_screen_put_ascii_run(
@@ -592,6 +616,8 @@ void boxrig_screen_dispatch_csi(
     size_t intermediate_count,
     uint8_t final_byte);
 void boxrig_screen_mark_all(boxrig_screen *screen);
+/* Redraw the viewport without invalidating measured logical text. */
+void boxrig_screen_damage_all(boxrig_screen *screen);
 bool boxrig_screen_query_mode(
     const boxrig_screen *screen,
     bool private_mode,

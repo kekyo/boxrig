@@ -1,6 +1,6 @@
 # Compatibility
 
-[日本語](../ja/compatibility.md)
+English · [العربية](../ar/compatibility.md) · [Español](../es/compatibility.md) · [Français](../fr/compatibility.md) · [हिन्दी](../hi/compatibility.md) · [日本語](../ja/compatibility.md) · [한국어](../ko/compatibility.md) · [Português](../pt/compatibility.md) · [Русский](../ru/compatibility.md) · [简体中文](../zh-CN/compatibility.md)
 
 This overview explains the scope and required configurations for the [features in the README](../../README.md#features).
 boxrig core interprets text and image control sequences, and boxrig UI integrates display and input.
@@ -29,6 +29,9 @@ Your application connects shell communication and OS operations such as titles a
 | Appearance | Fonts, zoom, backgrounds, transparency, color filters, cursor, and selection | [Documentation index](./index.md) |
 
 ## Platform differences
+
+[boxrig UI for LovyanGFX](./platforms/lovyangfx.md) runs on Arduino and ESP-IDF. Compact displays ASCII logs in 16 colors. VT supports UTF-8, RGB color, terminal replies and input. Character width handling is independent of built-in font coverage.
+The physical test device was an ESP-WROVER-KIT with an ILI9341. The desktop support tables below exclude the embedded editions.
 
 UI integrates with X11, GTK 3, GTK 4, native Wayland, and Win32.
 In addition to standard rendering, optional OpenGL and Windows Direct3D 11 are available.

@@ -1,6 +1,6 @@
 # boxrig coreの機能とサイズを調整する
 
-[English](../en/core-features.md)
+[English](../en/core-features.md) · [العربية](../ar/core-features.md) · [Español](../es/core-features.md) · [Français](../fr/core-features.md) · [हिन्दी](../hi/core-features.md) · 日本語 · [한국어](../ko/core-features.md) · [Português](../pt/core-features.md) · [Русский](../ru/core-features.md) · [简体中文](../zh-CN/core-features.md)
 
 boxrig coreは、アプリケーションで使う機能をコンパイル時に選べます。
 例えば、デスクトップ端末でUnicode表示と代替画面を使いながら、画像処理だけを外して配布できます。
@@ -153,6 +153,6 @@ APIで使う行と列の先頭は0です。小型セルでは`cell.text[0]`がAS
 
 ASCII・16色のセルを使う画面をリサイズすると、左上で重なるセルは残り、画面全体が次の描画の対象になります。
 アプリから全面再描画を要求するには`boxrig_terminal_invalidate()`を使います。カーソルを重ねる場合は`boxrig_terminal_get_cursor()`で位置と表示状態を取得してください。
-例えば、組み込み機器向けの描画ライブラリである [LovyanGFX](https://github.com/lovyan03/LovyanGFX/) や [LVGL](https://github.com/lvgl/lvgl/) への移植で用意するのは、この`paint`に相当する描画処理です。
+ArduinoやESP-IDFでLovyanGFXを使う場合は、[boxrig UIの`draw()`](./platforms/lovyangfx.md)がこの描画処理を担当します。[LVGL](https://github.com/lvgl/lvgl/)などを使って独自に描画する場合は、上の`paint`に相当する処理を用意してください。
 
 [文書目次](./index.md)

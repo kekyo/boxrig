@@ -1,6 +1,6 @@
 # Choose core features and compare binary size and memory use
 
-[日本語](../ja/core-features.md)
+English · [العربية](../ar/core-features.md) · [Español](../es/core-features.md) · [Français](../fr/core-features.md) · [हिन्दी](../hi/core-features.md) · [日本語](../ja/core-features.md) · [한국어](../ko/core-features.md) · [Português](../pt/core-features.md) · [Русский](../ru/core-features.md) · [简体中文](../zh-CN/core-features.md)
 
 Select the boxrig core features your application uses at compile time. For example, a desktop terminal can use Unicode text and the alternate screen while leaving out image handling.
 When choosing a configuration, compare the code and read-only data in the linked executable as well as the memory allocated for each terminal.
@@ -131,6 +131,6 @@ void draw_log(boxrig_terminal *terminal,
 
 API rows and columns start at zero. In compact cells `cell.text[0]` is the ASCII character, and `foreground.index` and `background.index` are color indices from 0 to 15. Repaint the background of erased spaces too. Cell text is borrowed until the next terminal mutation.
 
-Resizing a grid that uses compact cells preserves the intersecting cells at the top left and marks the entire screen for repainting. Use `boxrig_terminal_invalidate()` to request a full redraw and `boxrig_terminal_get_cursor()` to obtain the position and visibility when overlaying the cursor. For example, an application using LovyanGFX or LVGL on an embedded display would implement `paint` with its chosen drawing library. [LovyanGFX](https://github.com/lovyan03/LovyanGFX/) and [LVGL](https://github.com/lvgl/lvgl/).
+Resizing a grid that uses compact cells preserves the intersecting cells at the top left and marks the entire screen for repainting. Use `boxrig_terminal_invalidate()` to request a full redraw and `boxrig_terminal_get_cursor()` to obtain the position and visibility when overlaying the cursor. On Arduino or ESP-IDF with LovyanGFX, [boxrig UI's `draw()`](./platforms/lovyangfx.md) handles painting. With a custom display library such as [LVGL](https://github.com/lvgl/lvgl/), implement the equivalent of `paint` above.
 
 [Documentation index](./index.md)

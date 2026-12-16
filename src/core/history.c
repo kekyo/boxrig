@@ -156,19 +156,6 @@ static size_t take_number(const uint8_t **cursor)
     return value;
 }
 
-static bool same_color(boxrig_color a, boxrig_color b)
-{
-    return a.kind == b.kind && a.index == b.index && a.red == b.red &&
-        a.green == b.green && a.blue == b.blue;
-}
-
-static bool same_style(const boxrig_cell_style *a, const boxrig_cell_style *b)
-{
-    return a->attributes == b->attributes && a->underline_style == b->underline_style &&
-        a->protected_cell == b->protected_cell && same_color(a->foreground, b->foreground) &&
-        same_color(a->background, b->background) && same_color(a->underline_color, b->underline_color);
-}
-
 static void put_color(row_writer *writer, boxrig_color color)
 {
     put_byte(writer, (uint8_t)color.kind);
@@ -197,10 +184,10 @@ static void encode_row(row_writer *writer, const boxrig_cell *source, size_t col
     uint32_t link = 0;
     size_t end = columns;
     while (end && is_blank(&source[end - 1]) && !source[end - 1].hyperlink_handle &&
-           same_style(&style, &source[end - 1].style)) end--;
+           boxrig_same_style(&style, &source[end - 1].style)) end--;
     for (size_t col = 0; col < end;) {
         const boxrig_cell *cell = source + col++;
-        if (link != cell->hyperlink_handle || !same_style(&style, &cell->style)) {
+        if (link != cell->hyperlink_handle || !boxrig_same_style(&style, &cell->style)) {
             style = cell->style;
             link = cell->hyperlink_handle;
             writer->has_links |= link != 0;
@@ -216,7 +203,7 @@ static void encode_row(row_writer *writer, const boxrig_cell *source, size_t col
         if (is_blank(cell)) {
             size_t first = col - 1;
             while (col < end && is_blank(&source[col]) && source[col].hyperlink_handle == link &&
-                   same_style(&style, &source[col].style)) col++;
+                   boxrig_same_style(&style, &source[col].style)) col++;
             put_byte(writer, BLANK_RUN);
             put_number(writer, col - first);
             continue;

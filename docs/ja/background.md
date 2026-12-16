@@ -1,6 +1,6 @@
 # 背景の色・画像・透過を設定する
 
-[English](../en/background.md)
+[English](../en/background.md) · [العربية](../ar/background.md) · [Español](../es/background.md) · [Français](../fr/background.md) · [हिन्दी](../hi/background.md) · 日本語 · [한국어](../ko/background.md) · [Português](../pt/background.md) · [Русский](../ru/background.md) · [简体中文](../zh-CN/background.md)
 
 boxrig UIでは、端末の背後に色や画像を置き、対応する環境ではデスクトップを透過できます。
 例えば、文字を不透明なまま残して背景だけを半透明にする表示を作れます。

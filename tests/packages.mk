@@ -314,11 +314,24 @@ test: test-notification-package
 test-notification-package:
 	sh tests/notification/check_package.sh $(abspath $(BUILD_DIR)/tests/notification-package-root) "$(CC)"
 
-.PHONY: test-packages
+.PHONY: test-packages test-arduino-package test-arduino-consumers
+test: test-arduino-package
+test-arduino-package:
+	bash tests/check_arduino_package.sh
+
+# Optional toolchain test. No attached board or upload permission is required.
+test-arduino-consumers: test-arduino-package
+	bash tests/check_arduino_consumers.sh "artifacts/boxrig-$$(npx --yes screw-up format -f -e '{version}')-arduino.zip"
+
 test: test-package-scripts
 .PHONY: test-package-scripts
 test-package-scripts:
 	bash tests/check_package_scripts.sh
+
+.PHONY: test-release
+test: test-release
+test-release:
+	bash tests/check_release.sh
 
 test: test-packages
 test-packages:

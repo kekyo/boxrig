@@ -405,8 +405,244 @@ static bool test_single_width_overwrite(void)
     return true;
 }
 
+static bool test_independent_documents(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.rows = 8;
+    config.columns = 10;
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    for (size_t i = 0; i < 2; ++i) {
+        boxrig_text_workload_counters_reset();
+        size_t used;
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)"X", 1, &used) ==
+            BOXRIG_STATUS_OK && used == 1);
+        boxrig_text_workload_counters work;
+        boxrig_text_workload_counters_read(&work);
+        CHECK(work.synced_fragments <= config.rows && work.visited_cells == config.columns);
+        CHECK(check_against_full_sync(terminal));
+        if (!i) CHECK(feed_and_check(terminal, "\033[?47h"));
+    }
+    /* One feed may edit both documents, even without resetting either one. */
+    CHECK(feed_and_check(terminal, "alt\033[?47lmain\033[?47h!"));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
+static bool test_visual_updates_preserve_text(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.columns = 5;
+    config.rows = 4;
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    CHECK(feed_and_check(terminal, "abcdef"));
+    const uint64_t revision = boxrig_terminal_text_revision(terminal);
+    const char *commands[] = {"\033[3;2H", "\033[?25l", "\033]4;1;#123456\007",
+        "\033]10;#abcdef\007", "\033[?5h", "\033[?25h",
+        "\033[H\033[31mabcdef", "\033[H\033[38;2;4;5;6ma"};
+    for (size_t i = 0; i < sizeof(commands) / sizeof(*commands); ++i) {
+        boxrig_dirty dirty;
+        while (boxrig_terminal_take_dirty(terminal, &dirty)) {}
+        boxrig_text_workload_counters_reset();
+        if (i == 5) boxrig_terminal_invalidate(terminal);
+        size_t used;
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)commands[i],
+            strlen(commands[i]), &used) == BOXRIG_STATUS_OK && used == strlen(commands[i]));
+        CHECK(boxrig_terminal_take_dirty(terminal, &dirty));
+        CHECK(boxrig_terminal_text_revision(terminal) == revision);
+        boxrig_text_workload_counters work;
+        boxrig_text_workload_counters_read(&work);
+        CHECK(work.synced_fragments == 0 && work.visited_cells == 0);
+    }
+    boxrig_cell_view cell;
+    CHECK(boxrig_terminal_get_cell(terminal, 0, 0, &cell) == BOXRIG_STATUS_OK);
+    CHECK(cell.foreground.kind == BOXRIG_COLOR_RGB && cell.foreground.red == 4);
+    CHECK(check_against_full_sync(terminal));
+    /* A hard break must still split an earlier soft wrap. */
+    CHECK(feed_and_check(terminal, "\033[H\n"));
+    CHECK(boxrig_terminal_text_revision(terminal) != revision);
+    CHECK(feed_and_check(terminal, "Z\033[H\033]104\007"));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
+static bool test_rendition_without_text_mutation(void)
+{
+    const uint8_t pattern[] = "X";
+    const boxrig_text_monitor_options options = {
+        BOXRIG_TEXT_MONITOR_SCOPE_PRIMARY, BOXRIG_TEXT_MONITOR_FUTURE_ONLY,
+        pattern, 1
+    };
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    boxrig_terminal *terminal = NULL;
+    uint64_t id;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    CHECK(boxrig_terminal_register_text_monitor(terminal, &options, &id) == BOXRIG_STATUS_OK);
+    const uint8_t colors[] = "\033[38;2;0;19;255m\033[48;2;201;2;30m";
+    for (size_t split = 0; split < sizeof(colors); ++split) {
+        size_t used;
+        boxrig_text_workload_counters_reset();
+        CHECK(boxrig_terminal_feed(terminal, colors, split, &used) == BOXRIG_STATUS_OK && used == split);
+        size_t rest = sizeof(colors) - 1 - split;
+        CHECK(boxrig_terminal_feed(terminal, colors + split, rest, &used) == BOXRIG_STATUS_OK && used == rest);
+        boxrig_text_workload_counters work;
+        boxrig_text_workload_counters_read(&work);
+        CHECK(work.synced_fragments == 0 && work.visited_cells == 0);
+        CHECK(feed_and_check(terminal, "\rX\033[m"));
+        boxrig_cell_view cell;
+        CHECK(boxrig_terminal_get_cell(terminal, 0, 0, &cell) == BOXRIG_STATUS_OK);
+        CHECK(cell.foreground.red == 0 && cell.foreground.green == 19 && cell.foreground.blue == 255);
+        CHECK(cell.background.red == 201 && cell.background.green == 2 && cell.background.blue == 30);
+    }
+    boxrig_text_monitor_event event;
+    CHECK(boxrig_terminal_text_monitor_event_peek(terminal, &event));
+    CHECK(event.monitor_id == id);
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
+static bool test_graphic_boundaries(void)
+{
+    const int32_t ranges[][2] = {{0x20, 0x7e}, {0x2500, 0x259f}, {0x2800, 0x28ff}};
+    /* Compare every pair against the general stateful break rules. */
+    for (size_t i = 0; i < 3; ++i) {
+        for (int32_t a = ranges[i][0]; a <= ranges[i][1]; ++a) {
+            boxrig_unicode_cluster_analyzer first = {0};
+            CHECK(boxrig_unicode_cluster_analyzer_accept(&first, a, false, false));
+            for (size_t j = 0; j < 3; ++j) {
+                for (int32_t b = ranges[j][0]; b <= ranges[j][1]; ++b) {
+                    int32_t state = 0;
+                    boxrig_unicode_cluster_analyzer next = first;
+                    CHECK(boxrig_unicode_grapheme_break(a, b, &state));
+                    CHECK(!boxrig_unicode_cluster_analyzer_accept(&next, b, false, false));
+                }
+            }
+            CHECK(boxrig_unicode_cluster_analyzer_accept(&first, 0x301, false, false));
+        }
+    }
+    return true;
+}
+
+static bool test_styled_scalars(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.columns = 12;
+    config.rows = 3;
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    const char *input = "\033[31mA\xcc\x81\033[32m▀\033[34m⣿\033[2b";
+    for (size_t i = 0; input[i]; ++i) {
+        size_t used;
+        CHECK(boxrig_terminal_feed(terminal, (const uint8_t *)input + i, 1, &used) ==
+              BOXRIG_STATUS_OK && used == 1);
+    }
+    const char *expected[] = {"A\xcc\x81", "▀", "⣿", "⣿", "⣿"};
+    for (size_t i = 0; i < 5; ++i) {
+        boxrig_cell_view cell;
+        CHECK(boxrig_terminal_get_cell(terminal, 0, i, &cell) == BOXRIG_STATUS_OK);
+        CHECK(cell.text_length == strlen(expected[i]) && cell.column_width == 1);
+        CHECK(memcmp(cell.text, expected[i], cell.text_length) == 0);
+    }
+    CHECK(check_against_full_sync(terminal));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
+static bool test_hidden_cursor_damage(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    boxrig_dirty dirty;
+    while (boxrig_terminal_take_dirty(terminal, &dirty)) {}
+    CHECK(feed_and_check(terminal, "\033[?25l\033[4;79H\033[8;2H"));
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty));
+    CHECK(dirty.row == 0 && dirty.column == 0 && dirty.column_count == 1);
+    CHECK(!boxrig_terminal_take_dirty(terminal, &dirty));
+    CHECK(feed_and_check(terminal, "\033[8;70HA\033[8;2H"));
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty));
+    CHECK(dirty.row == 7 && dirty.column == 69 && dirty.column_count == 1);
+    CHECK(!boxrig_terminal_take_dirty(terminal, &dirty));
+    CHECK(feed_and_check(terminal, "\033[?25h"));
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty));
+    CHECK(dirty.row == 7 && dirty.column == 1 && dirty.column_count == 1);
+    CHECK(!boxrig_terminal_take_dirty(terminal, &dirty));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
+static bool test_unchanged_run_damage(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    CHECK(feed_and_check(terminal, "\033[?25l▀  A  B  "));
+    boxrig_dirty dirty;
+    while (boxrig_terminal_take_dirty(terminal, &dirty)) {}
+    CHECK(feed_and_check(terminal, "\r▀  A  C  "));
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty));
+    CHECK(dirty.column == 6 && dirty.column_count == 1);
+    CHECK(!boxrig_terminal_take_dirty(terminal, &dirty));
+    CHECK(feed_and_check(terminal, "\r▀  A  C  "));
+    CHECK(!boxrig_terminal_take_dirty(terminal, &dirty));
+    CHECK(feed_and_check(terminal, "\033[4b\033[1;3H\033[41m A"));
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty));
+    CHECK(dirty.column == 2 && dirty.column_count == 11);
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
+static bool test_render_spans(void)
+{
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.columns = 8;
+    config.rows = 3;
+    boxrig_terminal *terminal = NULL;
+    CHECK(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    const char *changes[] = {"\033[31;44;1;4:3;58;5;42mA界a\xcc\x81\033[?5h", "\033[?1049h\033[7mB", "\033[?1049l"};
+    for (size_t step = 0; step < sizeof(changes) / sizeof(*changes); ++step) {
+        CHECK(feed_and_check(terminal, changes[step]));
+        boxrig_render_cell cells[6];
+        CHECK(boxrig_terminal_get_render_cells(terminal, 0, 1, 6, cells) == BOXRIG_STATUS_OK);
+        for (size_t i = 0; i < 6; ++i) {
+            boxrig_cell_view ref;
+            CHECK(boxrig_terminal_get_cell(terminal, 0, 1 + i, &ref) == BOXRIG_STATUS_OK);
+            CHECK(cells[i].text_length == ref.text_length);
+            CHECK(!memcmp(cells[i].text, ref.text, ref.text_length));
+            CHECK(cells[i].attributes == ref.attributes);
+            CHECK(cells[i].underline_style == ref.underline_style);
+            CHECK(cells[i].underline_color.kind == ref.underline_color.kind);
+            CHECK(cells[i].underline_color.index == ref.underline_color.index);
+            CHECK(cells[i].continuation == ref.continuation && cells[i].column_width == ref.column_width);
+            CHECK(cells[i].foreground.kind == ref.foreground.kind && cells[i].foreground.index == ref.foreground.index);
+            CHECK(cells[i].background.kind == ref.background.kind && cells[i].background.index == ref.background.index);
+        }
+        CHECK(boxrig_terminal_get_render_cells(terminal, 0, 3, SIZE_MAX, cells) == BOXRIG_STATUS_INVALID_ARGUMENT);
+        CHECK(boxrig_terminal_get_render_cells(terminal, 3, 0, 1, cells) == BOXRIG_STATUS_INVALID_ARGUMENT);
+        CHECK(boxrig_terminal_get_render_cells(terminal, 0, 0, 1, NULL) == BOXRIG_STATUS_INVALID_ARGUMENT);
+    }
+    boxrig_dirty dirty;
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty) && dirty.row == 0);
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty) && dirty.row == 1);
+    CHECK(feed_and_check(terminal, "\033[HA"));
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty) && dirty.row == 0);
+    CHECK(boxrig_terminal_take_dirty(terminal, &dirty) && dirty.row == 2);
+    CHECK(!boxrig_terminal_take_dirty(terminal, &dirty));
+    boxrig_terminal_destroy(terminal);
+    return true;
+}
+
 int main(void)
 {
+    if (!test_unchanged_run_damage()) return 1;
+    if (!test_hidden_cursor_damage()) return 1;
+    if (!test_graphic_boundaries()) return 1;
+    if (!test_rendition_without_text_mutation()) return 1;
+    if (!test_independent_documents()) return 1;
+    if (!test_render_spans()) return 1;
+    if (!test_styled_scalars()) return 1;
+    if (!test_visual_updates_preserve_text()) return 1;
     if (!test_single_width_overwrite()) return 1;
     if (!test_wrapped_tail_edit(16) || !test_wrapped_tail_edit(96)) return 1;
     if (!test_image_payload_does_not_rescan_text()) {

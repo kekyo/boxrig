@@ -1,6 +1,6 @@
 # 文字とカーソルを点滅させる
 
-[English](../en/blinking.md)
+[English](../en/blinking.md) · [العربية](../ar/blinking.md) · [Español](../es/blinking.md) · [Français](../fr/blinking.md) · [हिन्दी](../hi/blinking.md) · 日本語 · [한국어](../ko/blinking.md) · [Português](../pt/blinking.md) · [Русский](../ru/blinking.md) · [简体中文](../zh-CN/blinking.md)
 
 boxrig UIでは、文字とカーソルの点滅を有効にしたり、それぞれの間隔を変えたりできます。
 設定は表示先ごとに持つため、同じ端末を点滅する画面と固定表示の画面へ同時に表示できます。

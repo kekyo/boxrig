@@ -1,6 +1,6 @@
 # Handling terminal requests to the host
 
-[日本語](../ja/host-integration.md)
+English · [العربية](../ar/host-integration.md) · [Español](../es/host-integration.md) · [Français](../fr/host-integration.md) · [हिन्दी](../hi/host-integration.md) · [日本語](../ja/host-integration.md) · [한국어](../ko/host-integration.md) · [Português](../pt/host-integration.md) · [Русский](../ru/host-integration.md) · [简体中文](../zh-CN/host-integration.md)
 
 Control sequences from programs running in the terminal can request window title changes, clipboard access, and desktop notifications.
 boxrig core parses the requests; the application embedding the terminal performs the OS operations.

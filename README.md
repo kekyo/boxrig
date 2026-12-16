@@ -4,12 +4,12 @@ A C99 library for embedding terminal functionality in your applications.
 
 ![boxrig](./images/boxrig-128.png)
 
-[![Project Status: WIP – Initial development is in progress, but there has not yet been a stable, usable release suitable for the public.](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip)
+[![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ---
 
-[(For Japanese language/日本語はこちら)](./README_ja.md)
+English · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 > Please note that this English version of the document was machine-translated and then partially edited, so it may contain inaccuracies.
 > We welcome pull requests to correct any errors in the text.
@@ -35,6 +35,7 @@ The public API is C99 and can be called from C++ or through an FFI.
 - Text input and preedit display with IBus, fcitx 5/4, and Win32 IME
 - Configurable fonts, display colors, backgrounds, transparency, and scrollbars
 - Support for X11, Wayland, GTK 3/4, and Windows (Win32)
+- Support for Arduino and ESP-IDF. The backend uses [LovyanGFX](https://github.com/lovyan03/LovyanGFX)
 - OpenGL (GL3, EGL) and Direct2D/Direct3D acceleration
 
 The following screenshots show the `boxrig_term` terminal implementation example.
@@ -58,6 +59,10 @@ Kitty graphics images by [scheme-cd-ripper cover-art](https://github.com/kekyo/s
 
 One of boxrig's first-party projects is [elder-terms](https://github.com/kekyo/elder-terms/).
 Since it covers a wide range of features, if you want to see what boxrig can actually do, give elder-terms a try.
+
+If you want to test whether this can be applied to embedded devices, there is also a demo using the  [ESP-WROVER-KIT](https://documentation.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html) :
+
+![ESP-WROVER-KIT](./images/boxrig-wifi-with-kitty-graphics-compact.webp)
 
 ## Implementation examples
 
@@ -184,6 +189,7 @@ For the complete example, see [Building a terminal from core](./docs/en/step-by-
 | Purpose | What to use |
 | --- | --- |
 | Embed a terminal in an existing display | boxrig UI and an X11, GTK 3/4, native Wayland, or Win32 component |
+| Show a terminal on a microcontroller display | [boxrig UI for LovyanGFX](./docs/en/platforms/lovyangfx.md). Use one library with Arduino IDE, PlatformIO or ESP-IDF and select features at build time. |
 | Implement rendering yourself | boxrig core, with common UI or rendering APIs as needed |
 | Communicate with a shell or another process | A session and a POSIX or Win32 PTY |
 | Use OpenGL or Direct3D 11 | The corresponding optional rendering library |
@@ -229,6 +235,13 @@ See the [third-party license guide](./packaging/licenses/README.md).
 
 ## History
 
+- 1.0.0
+  - Added [LovyanGFX terminals](./docs/en/platforms/lovyangfx.md) for microcontroller displays, with a shared source package for Arduino IDE, PlatformIO and native ESP-IDF. Choose Compact for 16-color ASCII logs or VT for interactive UTF-8 sessions.
+  - The LovyanGFX VT terminal supports custom glyphs, keyboard and mouse input, and pasting. With scrollback and selection enabled, users can browse history, highlight search matches, and copy linear or rectangular selections as UTF-8.
+  - The optional [Kitty graphics renderer for LovyanGFX VT](./docs/en/platforms/lovyangfx.md#display-images-in-vt) supports direct uploads of RGB, RGBA, and PNG images, including animation frames. Applications can limit image memory per terminal.
+  - Added an [ESP-WROVER-KIT example](./docs/en/platforms/wrover-notcurses.md) that connects to a Linux PC over USB serial or Wi-Fi. The PC runs `notcurses-demo` and the ESP32 renders its output on the LCD.
+  - Added `boxrig_terminal_get_render_cells()` to read consecutive cells from a visible row. With `boxrig_terminal_feed_until_update()`, applications can present each synchronized update separately, even when several arrive in one buffer.
+  - Sped up processing of UTF-8 text and RGB color changes in boxrig core. When the cursor is hidden, cursor movements and repeated writes to unchanged cells now cause fewer redraws.
 - 0.20.0
   - Added `boxrig_terminal_next_image_placement()` so custom renderers can enumerate visible Kitty image placements in a single pass.
   - Sped up direct uploads of uncompressed Kitty images. RGB24 and RGBA32 uploads can use SIMD decoding on supported x86, Arm, and RISC-V CPUs. The software compositor also blends and scales images faster.

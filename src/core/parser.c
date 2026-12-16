@@ -651,11 +651,12 @@ boxrig_status boxrig_parser_finish(boxrig_parser *parser)
     return status;
 }
 
-boxrig_status boxrig_parser_feed(
+boxrig_status boxrig_parser_feed_until(
     boxrig_parser *parser,
     const uint8_t *bytes,
     size_t length,
-    size_t *consumed_out)
+    size_t *consumed_out,
+    boxrig_parser_boundary *boundary)
 {
     size_t consumed = 0;
 
@@ -714,7 +715,18 @@ boxrig_status boxrig_parser_feed(
             status = BOXRIG_STATUS_OK;
         } else if (byte == 0x1b) {
             clear_sequence(parser);
-            parser->state = BOXRIG_PARSER_ESCAPE;
+            /* Enter a contiguous CSI directly. Keep the final byte separate
+             * so a blocked dispatch retries without replaying parameters. */
+            if (length - consumed >= 2 && bytes[consumed + 1] == '[') {
+                parser->state = BOXRIG_PARSER_CSI_ENTRY;
+                used = 2;
+                if (length - consumed > 2 && is_parameter_byte(bytes[consumed + 2])) {
+                    used += feed_parameters(parser, bytes + consumed + 2, length - consumed - 2,
+                        BOXRIG_PARSER_CSI_PARAMETER, BOXRIG_PARSER_CSI_IGNORE);
+                }
+            } else {
+                parser->state = BOXRIG_PARSER_ESCAPE;
+            }
             status = BOXRIG_STATUS_OK;
         } else if (is_c0(byte)) {
             status = parser->actions.execute(parser->actions.context, byte);
@@ -757,15 +769,29 @@ boxrig_status boxrig_parser_feed(
                 }
                 break;
             case BOXRIG_PARSER_ESCAPE:
-            case BOXRIG_PARSER_ESCAPE_INTERMEDIATE:
+            case BOXRIG_PARSER_ESCAPE_INTERMEDIATE: {
+                const bool reset = byte == 'c' && boundary && *boundary->held;
                 status = feed_escape_byte(parser, byte);
+                if (reset && status == BOXRIG_STATUS_OK && !*boundary->held) {
+                    boundary->ended = true;
+                    length = consumed + used;
+                }
                 break;
+            }
             case BOXRIG_PARSER_CSI_ENTRY:
             case BOXRIG_PARSER_CSI_PARAMETER:
             case BOXRIG_PARSER_CSI_INTERMEDIATE:
-            case BOXRIG_PARSER_CSI_IGNORE:
+            case BOXRIG_PARSER_CSI_IGNORE: {
+                /* Only DECRST and RIS can release a held screen here. Avoid
+                 * reading the screen on every parameter and SGR. */
+                const bool reset = byte == 'l' && boundary && *boundary->held;
                 status = feed_csi(parser, bytes + consumed, length - consumed, &used);
+                if (reset && status == BOXRIG_STATUS_OK && !*boundary->held) {
+                    boundary->ended = true;
+                    length = consumed + used;
+                }
                 break;
+            }
             case BOXRIG_PARSER_DCS_ENTRY:
             case BOXRIG_PARSER_DCS_PARAMETER:
             case BOXRIG_PARSER_DCS_INTERMEDIATE:

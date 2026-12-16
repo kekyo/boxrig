@@ -1,6 +1,6 @@
 # ビルドとインストール
 
-[English](../en/building.md)
+[English](../en/building.md) · [العربية](../ar/building.md) · [Español](../es/building.md) · [Français](../fr/building.md) · [हिन्दी](../hi/building.md) · 日本語 · [한국어](../ko/building.md) · [Português](../pt/building.md) · [Русский](../ru/building.md) · [简体中文](../zh-CN/building.md)
 
 ソースからboxrigをビルドし、アプリケーションで使うヘッダーとライブラリを用意する手順です。
 Linux上のGCCとGNU Makeを基本とし、Windows向けはMinGW-w64でクロスビルドします。
@@ -34,7 +34,7 @@ Makefileが参照する主な開発環境は次のとおりです。
 | native Wayland | Wayland client／server 1.22以降、xkbcommon 1.6以降、IBus 1.5.29以降、wayland-scanner、wayland-cursor |
 | OpenGL | OpenGLとEGLの開発パッケージ。Wayland版ではwayland-eglも使用 |
 | Windows | amd64向けとi686向けのMinGW-w64。C++で記述したサンプル部分には対応するg++も使用 |
-| Linux SDKのライセンス情報生成 | Node.js、npm、[生成ツール](../../tools/codegen/package.json)の開発依存 |
+| SDKの設定ヘッダーやライセンス情報の生成 | Node.js、npm、[生成ツール](../../tools/codegen/package.json)の開発依存 |
 | 配布用パッケージの生成 | Bash、tar、gzip、zip。Linuxの複数ターゲット向けにはPodmanとQEMU/binfmt |
 
 共通Makefileは、指定したターゲット以外の依存も設定の読み込み時に照会します。
@@ -53,7 +53,7 @@ Debian／UbuntuでMozcを使う場合は、5系には`fcitx5`と`fcitx5-mozc`、
 GTKへ入力を委譲する場合は、対応するGTK用IMEモジュールも導入してください。
 直接接続と委譲の対応範囲は[入力とIME](./input-ime.md)を参照してください。
 
-LinuxのSDKをインストールする前に、ライセンス表示を生成するツールを用意します。
+LinuxまたはWindowsのSDKをインストールする前に、設定ヘッダーなどを生成するツールを用意します。`./build_package.sh --target win32`でWindows版だけを生成する場合も、先に次のコマンドを実行してください。
 
 ```sh
 npm ci --prefix tools/codegen
@@ -158,6 +158,10 @@ Windows上で実行する条件は[対応状況](./compatibility.md)を確認し
 
 ## 配布用パッケージを生成する
 
+[ArduinoとESP-IDF向けのboxrig UI](./platforms/lovyangfx.md)だけを生成するには、Git、GNU Make、Cコンパイラー、Node.js 22.12以降、npm、npx、zipを用意し、`./build_package.sh --target arduino`を実行します。1つのZIPにcore、LovyanGFX向けUI、スケッチ例、日英の利用ガイド、utf8proc、libpng、zlibと各ライセンスを収録します。Compact、VT、Kitty graphicsの選択は利用側のビルド時に行います。
+
+展開したライブラリをホストで試すには`make test-arduino-package`を実行してください。Arduino CLIにEspressifのESP32ボード環境とLovyanGFXを導入し、PlatformIOも用意すると、`make test-arduino-consumers`で3構成をそれぞれの環境で配布ZIPからビルドできます。実機への書き込みは行いません。
+
 Linux版は、配布先とCPUごとのPodmanコンテナで生成します。
 対象は次の9種類です。Windows版は、ホストのMinGW-w64で従来どおりamd64とi686向けに生成します。
 
@@ -193,8 +197,8 @@ Windows版も生成する場合は、前述のクロスビルド環境を用意�
 リリースには`13`、`noble`、`resolute`も指定でき、それぞれ`trixie`、`24.04`、`26.04`に対応します。
 `--list-targets`を付けると、イメージやパッケージを作らずに対象一覧を確認できます。
 
-`build_package.sh`はサブモジュールを初期化し、`npm ci`で生成ツールの依存を用意します。
-出力先はリポジトリ直下の`artifacts/`です。既定ではLinux版9種類とWindows版2種類を生成します。
+`build_package.sh`は必要なサブモジュールを初期化します。Windows版だけを生成する場合を除き、`npm ci`も実行します。
+出力先はリポジトリ直下の`artifacts/`です。既定ではLinux版9種類、Windows版2種類、Arduino・ESP-IDF共通のZIP1点を生成します。
 バージョン番号は、[screw-upのformatコマンド](https://github.com/kekyo/screw-up#format-command)を`npx --yes screw-up format -f -e '{version}'`で実行して取得します。
 
 | ファイル名 | 対象 |
@@ -202,12 +206,13 @@ Windows版も生成する場合は、前述のクロスビルド環境を用意�
 | `boxrig-<version>-linux-<distro>-<release>-<arch>.tar.gz` | 指定した配布先とCPU向けのLinux SDK |
 | `boxrig-<version>-win32-amd64.zip` | 64ビットWindows |
 | `boxrig-<version>-win32-i686.zip` | 32ビットWindows |
+| `boxrig-<version>-arduino.zip` | Arduino IDE、PlatformIO、ESP-IDF共通のソースライブラリ |
 
 例えばUbuntu 24.04のx86_64版は`boxrig-0.1.0-linux-ubuntu-24.04-x86_64.tar.gz`です。
-展開先ディレクトリ名にも同じバージョン番号が入ります。
+Linux版とWindows版の展開先ディレクトリ名にも同じバージョン番号が入ります。Arduino・ESP-IDF向けのZIPは`boxrig/`に展開します。このフォルダーをESP-IDFのコンポーネントとしても使えます。
 Linux版は、ファイル名に記された配布先とCPUに合わせて選んでください。
 
-各アーカイブには、対象OSのSDK、端末デモ、emitter、英語のREADME、ライセンス文書が入ります。
+Linux版とWindows版の各アーカイブには、対象OSのSDK、端末デモ、emitter、英語のREADME、ライセンス文書が入ります。
 利用例のソースコードは同梱しません。リポジトリの[examples/](../../examples/)を参照してください。
 日本語文書は同梱せず、READMEからWeb上の日本語版を参照できます。
 Linuxの端末デモは`bin/boxrig_term_x11`、`boxrig_term_gtk3`、`boxrig_term_gtk4`、`boxrig_term_wayland`です。

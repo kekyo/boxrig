@@ -1991,8 +1991,7 @@ static int draw_glyph_items(
         for (size_t s = 0; s < item->span_count; s++) {
             const boxrig_ui_glyph_span *span = &item->spans[s];
             double natural_width = span->natural_width;
-            float allocated_width =
-                (float)(span->column_count * renderer->cell_width);
+            const double allocated_width = (double)span->column_count * renderer->cell_width;
             float horizontal_scale = !span->preserve_advance && natural_width > 0
                                          ? allocated_width * BOXRIG_OGL_GLYPH_SCALE /
                                                natural_width
@@ -2428,11 +2427,11 @@ static int draw_composition_shape(boxrig_ogl_renderer *renderer,
         const boxrig_ogl_shaped_item *item = &shape->items[i];
         for (size_t s = 0; s < item->span_count; s++) {
             const boxrig_ui_glyph_span *span = &item->spans[s];
+            const double allocated_width = (double)span->column_count * renderer->cell_width;
             float scale = !span->preserve_advance && span->natural_width > 0
-                ? (float)(span->column_count * renderer->cell_width) *
-                    BOXRIG_OGL_GLYPH_SCALE / span->natural_width : 1.0f;
+                ? allocated_width * BOXRIG_OGL_GLYPH_SCALE / span->natural_width : 1.0f;
             float inset = span->preserve_advance
-                ? (span->column_count * renderer->cell_width - span->natural_width / BOXRIG_OGL_GLYPH_SCALE) / 2 : 0;
+                ? (allocated_width - span->natural_width / BOXRIG_OGL_GLYPH_SCALE) / 2 : 0;
             int64_t pen = 0;
             size_t g;
             boxrig_gl_clip bounded = glyph_span_clip(renderer, row, column + span->visual_column,

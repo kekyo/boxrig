@@ -1,6 +1,6 @@
 # Using the bundled terminal
 
-[日本語](../ja/boxrig_term.md)
+English · [العربية](../ar/boxrig_term.md) · [Español](../es/boxrig_term.md) · [Français](../fr/boxrig_term.md) · [हिन्दी](../hi/boxrig_term.md) · [日本語](../ja/boxrig_term.md) · [한국어](../ko/boxrig_term.md) · [Português](../pt/boxrig_term.md) · [Русский](../ru/boxrig_term.md) · [简体中文](../zh-CN/boxrig_term.md)
 
 `boxrig_term` is a terminal implementation example that uses the public boxrig core and boxrig UI APIs to interact with a shell.
 Try colored text, images, selection and copying, IME, background transparency, and other features, then inspect the source to see how to integrate them into an application.

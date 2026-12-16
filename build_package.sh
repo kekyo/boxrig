@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the Linux and Windows SDKs and publish fresh archives in artifacts.
+# Build the Linux, Windows and Arduino SDKs and publish fresh archives in artifacts.
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 repository=$(pwd)
@@ -31,7 +31,7 @@ while [ "$#" -gt 0 ]; do
             cat <<'EOF'
 Usage: ./build_package.sh [options]
 
-  --target <target> all (default), linux (Podman), win32, or native (host Linux).
+  --target <target> all (default), linux (Podman), win32, arduino, or native (host Linux).
   --distro <list>   Comma-separated Linux distribution filter.
   --release <list>  Comma-separated release filter.
   --arch <list>     Comma-separated Linux CPU architecture filter.
@@ -47,7 +47,7 @@ EOF
         *) package_fail "Unknown option: $1" ;;
     esac
 done
-case "$target" in all|linux|native|win32) ;; *) package_fail "Unsupported target: $target" ;; esac
+case "$target" in all|linux|native|win32|arduino) ;; *) package_fail "Unsupported target: $target" ;; esac
 package_positive_integer JOBS "$jobs"
 selected=''
 if [[ "$target" = all || "$target" = linux ]]; then
@@ -72,10 +72,16 @@ make_command=${MAKE:-make}
 unset MAKEFLAGS MFLAGS MAKEOVERRIDES
 version=$(npx --yes screw-up format -f -e '{version}')
 package_validate_version "$version"
-git submodule update --init
+if [ "$target" = arduino ]; then
+    git submodule update --init deps/utf8proc deps/libpng deps/zlib
+else
+    git submodule update --init
+fi
 if [ "$target" != win32 ]; then
     package_require "$make_command" npm node
     npm ci --prefix tools/codegen
+fi
+if [[ "$target" != win32 && "$target" != arduino ]]; then
     "$make_command" -f tools/codegen/rules.mk package-codegen BOXRIG_VERSION="$version"
 fi
 
@@ -84,6 +90,13 @@ mkdir -p "$packages"
 stage=$(mktemp -d "$packages/.stage.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 archives=()
+if [[ "$target" = all || "$target" = arduino ]]; then
+    package_require zip
+    "$make_command" -f packaging/arduino/rules.mk arduino-library \
+        ARDUINO_DIR="$stage/boxrig" BOXRIG_VERSION="$version"
+    (cd "$stage" && zip -qr "boxrig-$version-arduino.zip" boxrig)
+    archives+=("$stage/boxrig-$version-arduino.zip")
+fi
 if [ "$target" = native ]; then
     bash packaging/build_sdk.sh linux "$version" "$stage" "$jobs"
     archives+=("$stage/boxrig-$version-linux-$(uname -m).tar.gz")
@@ -92,7 +105,7 @@ if [ -n "$selected" ]; then
     # Every target receives the same source snapshot, with no host objects,
     # Git internals, package outputs, or architecture-specific npm modules.
     snapshot="$stage/source.tar"
-    tar -cf "$snapshot" --exclude='./build' --exclude='./artifacts' \
+    tar -cf "$snapshot" --exclude='./build' --exclude='./artifacts' --exclude='./.pio' \
         --exclude='.git' --exclude='node_modules' -C "$repository" .
     tar -rf "$snapshot" -C "$repository" build/tools/codegen \
         build/generated/licenses/Wayland-protocols-NOTICES.md build/generated/include build/generated/pkgconfig

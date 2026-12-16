@@ -12,6 +12,10 @@
 
 size_t boxrig_unicode_encode(int32_t codepoint, uint8_t output[4])
 {
+    if ((uint32_t)codepoint < 0x80) {
+        output[0] = (uint8_t)codepoint;
+        return 1;
+    }
     utf8proc_ssize_t length = utf8proc_encode_char(
         (utf8proc_int32_t)codepoint,
         output);
@@ -82,6 +86,13 @@ void boxrig_unicode_cluster_analyzer_initialize(
     memset(analyzer, 0, sizeof(*analyzer));
 }
 
+static bool common_graphic(int32_t codepoint)
+{
+    return (codepoint >= 0x20 && codepoint <= 0x7e) ||
+           (codepoint >= 0x2500 && codepoint <= 0x259f) ||
+           (codepoint >= 0x2800 && codepoint <= 0x28ff);
+}
+
 bool boxrig_unicode_cluster_analyzer_accept(
     boxrig_unicode_cluster_analyzer *analyzer,
     int32_t codepoint,
@@ -91,24 +102,33 @@ bool boxrig_unicode_cluster_analyzer_accept(
     int32_t next_grapheme_state = analyzer->grapheme_state;
     int width;
 
-    if (analyzer->active && boxrig_unicode_grapheme_break(
-                                analyzer->previous,
-                                codepoint,
-                                &next_grapheme_state)) {
+    /* Adjacent printable ASCII, box, block and Braille scalars always
+     * separate. For all other pairs, including a following variation
+     * selector or combining mark, keep the stateful Unicode rules. */
+    const bool common = common_graphic(codepoint);
+    if (analyzer->active &&
+        ((common && common_graphic(analyzer->previous)) ||
+         boxrig_unicode_grapheme_break(analyzer->previous, codepoint, &next_grapheme_state))) {
         return false;
     }
-    width = boxrig_unicode_column_width(codepoint, ambiguous_is_wide);
-    /* Pictographic grapheme properties do not imply emoji presentation.
-     * Keep the scalar width for text-default symbols; VS16 promotes their
-     * cluster when emoji presentation is explicitly requested and the width
-     * policy permits it. Keycaps retain their intrinsic two-column width. */
-    if (boxrig_unicode_is_regional_indicator(codepoint) ||
-        (analyzer->active && (codepoint == 0x20e3 ||
-            (codepoint == 0xfe0f && emoji_variation_is_wide)))) {
-        width = 2;
-    }
-    if (width <= 0) {
+    /* Printable ASCII and narrow box, block and Braille characters have
+     * a fixed width. Keep the normal break state for marks that follow. */
+    if (common && (codepoint <= 0x7e || !ambiguous_is_wide)) {
         width = 1;
+    } else {
+        width = boxrig_unicode_column_width(codepoint, ambiguous_is_wide);
+        /* Pictographic grapheme properties do not imply emoji presentation.
+         * Keep the scalar width for text-default symbols; VS16 promotes their
+         * cluster when emoji presentation is explicitly requested and the width
+         * policy permits it. Keycaps retain their intrinsic two-column width. */
+        if (boxrig_unicode_is_regional_indicator(codepoint) ||
+            (analyzer->active && (codepoint == 0x20e3 ||
+                (codepoint == 0xfe0f && emoji_variation_is_wide)))) {
+            width = 2;
+        }
+        if (width <= 0) {
+            width = 1;
+        }
     }
     if (!analyzer->active || width > analyzer->column_width) {
         analyzer->column_width = (uint8_t)width;

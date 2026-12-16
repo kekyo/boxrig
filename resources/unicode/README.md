@@ -1,6 +1,6 @@
 # Unicode word-break data
 
-[日本語](./README_ja.md)
+English · [العربية](./README_ar.md) · [Español](./README_es.md) · [Français](./README_fr.md) · [हिन्दी](./README_hi.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [简体中文](./README_zh-CN.md)
 
 `18.0.0/` contains fixed input for implementing and testing the [default word boundaries in UAX #29](https://www.unicode.org/reports/tr29/tr29-49.html).
 It uses Unicode 18.0.0, matching the utf8proc version used by core.

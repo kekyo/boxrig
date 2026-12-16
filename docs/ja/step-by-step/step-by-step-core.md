@@ -1,5 +1,7 @@
 # 簡易ターミナルアプリケーションを実装する (core)
 
+[English](../../en/step-by-step/step-by-step-core.md) · [العربية](../../ar/step-by-step/step-by-step-core.md) · [Español](../../es/step-by-step/step-by-step-core.md) · [Français](../../fr/step-by-step/step-by-step-core.md) · [हिन्दी](../../hi/step-by-step/step-by-step-core.md) · 日本語 · [한국어](../../ko/step-by-step/step-by-step-core.md) · [Português](../../pt/step-by-step/step-by-step-core.md) · [Русский](../../ru/step-by-step/step-by-step-core.md) · [简体中文](../../zh-CN/step-by-step/step-by-step-core.md)
+
 boxrig coreライブラリは、ターミナルアプリケーションを実装する場合に必要となる、バイト列のパースと解釈を行います。
 boxrigには、より上位のライブラリとしてboxrig UIがあります。以下に、簡単に違いを示します:
 

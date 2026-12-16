@@ -1,6 +1,6 @@
 # Matching arbitrary UTF-8 text with regular expressions
 
-[日本語](../ja/regex.md)
+English · [العربية](../ar/regex.md) · [Español](../es/regex.md) · [Français](../fr/regex.md) · [हिन्दी](../hi/regex.md) · [日本語](../ja/regex.md) · [한국어](../ko/regex.md) · [Português](../pt/regex.md) · [Русский](../ru/regex.md) · [简体中文](../zh-CN/regex.md)
 
 `boxrig/regex.h` provides an API for matching UTF-8 text without creating a terminal or GUI.
 Link against `libboxrig.a` or the shared library `libboxrig.so`.

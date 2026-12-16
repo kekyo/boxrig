@@ -1,6 +1,8 @@
 # 最初の利用まで
 
-[English](../en/getting-started.md)
+[English](../en/getting-started.md) · [العربية](../ar/getting-started.md) · [Español](../es/getting-started.md) · [Français](../fr/getting-started.md) · [हिन्दी](../hi/getting-started.md) · 日本語 · [한국어](../ko/getting-started.md) · [Português](../pt/getting-started.md) · [Русский](../ru/getting-started.md) · [简体中文](../zh-CN/getting-started.md)
+
+ArduinoやESP-IDFでマイコンの画面に端末を表示する場合は、[LovyanGFX向けの導入手順](./platforms/lovyangfx.md)から始めてください。
 
 boxrig UIでシェルを表示する例と、boxrig coreで文字と色を読み取る例を試します。
 先に[READMEの機能と表示例](../../README_ja.md#機能)を見て、作りたいアプリケーションに近い構成を選んでください。

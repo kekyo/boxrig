@@ -1,6 +1,6 @@
 # boxrigドキュメント
 
-[English](../en/index.md)
+[English](../en/index.md) · [العربية](../ar/index.md) · [Español](../es/index.md) · [Français](../fr/index.md) · [हिन्दी](../hi/index.md) · 日本語 · [한국어](../ko/index.md) · [Português](../pt/index.md) · [Русский](../ru/index.md) · [简体中文](../zh-CN/index.md)
 
 boxrigは、アプリケーションへターミナル機能を組み込むためのC99ライブラリです。
 [README](../../README_ja.md)では、機能と表示例に続けて、UIとcoreの短い実装例を紹介しています。
@@ -55,6 +55,8 @@ boxrigは、アプリケーションへターミナル機能を組み込むた�
 | [GTK 3／4](./platforms/gtk.md) | ウィジェットの配置とフレーム処理 |
 | [native Wayland](./platforms/wayland.md) | 子surface、イベント待機、親のcommit |
 | [Win32](./platforms/win32.md) | 子ウィンドウ、メッセージ、DPI |
+| [LovyanGFXの端末](./platforms/lovyangfx.md) | ArduinoとESP-IDFでの導入、Compact版とVT版の選択、字形と入出力の設定 |
+| [ESP-WROVER-KITとnotcurses-demo](./platforms/wrover-notcurses.md) | LinuxとESP32の間でデータを双方向に中継し、端末の応答をPC版と比較 |
 | [描画方式](./renderers.md) | 標準描画、OpenGL、独自の描画先 |
 | [Direct3D 11コンポーネント](./d3d11-component.md) | GPUで描画するWin32の子ウィンドウ |
 | [Direct3D 11レンダラー](./d3d11-renderer.md) | アプリ所有のtextureへの出力 |

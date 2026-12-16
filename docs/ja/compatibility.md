@@ -1,6 +1,6 @@
 # 対応状況
 
-[English](../en/compatibility.md)
+[English](../en/compatibility.md) · [العربية](../ar/compatibility.md) · [Español](../es/compatibility.md) · [Français](../fr/compatibility.md) · [हिन्दी](../hi/compatibility.md) · 日本語 · [한국어](../ko/compatibility.md) · [Português](../pt/compatibility.md) · [Русский](../ru/compatibility.md) · [简体中文](../zh-CN/compatibility.md)
 
 [READMEの機能](../../README_ja.md#機能)について、使える範囲と必要な構成を確認するための概要です。
 文字や画像の制御列をboxrig coreで解釈し、boxrig UIで表示や入力を組み込めます。
@@ -29,6 +29,9 @@ OS、描画方式、入力メソッド、アプリケーション側の接続に
 | 見た目 | フォント、拡大、背景、透過、色補正、カーソルと選択範囲 | [文書目次](./index.md) |
 
 ## 環境別の違い
+
+[LovyanGFX向けboxrig UI](./platforms/lovyangfx.md)はArduinoとESP-IDFで使えます。Compact版はASCIIと16色のログ表示、VT版はUTF-8、RGB指定、端末応答や入力に対応します。文字の幅と、内蔵フォントで表示できる字形の範囲は別です。
+実機で検証したのはILI9341搭載のESP-WROVER-KITです。以下のデスクトップ向け機能の対応表は組み込み版には適用されません。
 
 UIはX11、GTK 3、GTK 4、native Wayland、Win32へ組み込めます。
 標準の描画に加え、任意のOpenGLとWindowsのDirect3D 11を選べます。

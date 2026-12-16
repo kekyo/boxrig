@@ -22,6 +22,10 @@ static boxrig_status convert(void *context, boxrig_encoding_channel channel,
         length = 5;
     } else if (channel != BOXRIG_ENCODING_SEND) {
         if (length && input[0] == 0x93) { state->lead = true; return BOXRIG_STATUS_OK; }
+        if (length && input[0] == 0x94) {
+            value = (const uint8_t *)"\033[?2026hA\033[?2026l\033[?2026hB\033[?2026l";
+            length = strlen((const char *)value);
+        }
         if (state->lead) {
             value = (const uint8_t *)(finish ? "�" : "日");
             length = 3;
@@ -54,6 +58,18 @@ static void stream_backpressure(void)
     codec state = {0};
     boxrig_encoding_hooks hooks = {BOXRIG_ENCODING_STREAM, &state, convert, observe};
     assert(boxrig_terminal_set_encoding_hooks(terminal, &hooks) == BOXRIG_STATUS_OK);
+
+    /* A single input byte may expand to several display updates. */
+    const uint8_t expanded[] = {0x94, 'C'};
+    bool ended;
+    size_t used;
+    assert(boxrig_terminal_feed_until_update(terminal, expanded, 2, &used, &ended) == BOXRIG_STATUS_OK);
+    assert(ended && used == 0 && state.observed_length == 17);
+    assert(boxrig_terminal_feed_until_update(terminal, expanded, 2, &used, &ended) == BOXRIG_STATUS_OK);
+    assert(ended && used == 1 && state.observed_length == 34);
+    assert(boxrig_terminal_feed_until_update(terminal, expanded + 1, 1, &used, &ended) == BOXRIG_STATUS_OK);
+    assert(!ended && used == 1 && state.observed_length == 35);
+    assert(!memcmp(state.observed, "\033[?2026hA\033[?2026l\033[?2026hB\033[?2026lC", 35));
 
     const uint8_t query[] = "\033]52;c;?\a";
     size_t consumed;

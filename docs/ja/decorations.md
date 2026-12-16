@@ -1,6 +1,6 @@
 # カーソルと選択範囲の見た目を変える
 
-[English](../en/decorations.md)
+[English](../en/decorations.md) · [العربية](../ar/decorations.md) · [Español](../es/decorations.md) · [Français](../fr/decorations.md) · [हिन्दी](../hi/decorations.md) · 日本語 · [한국어](../ko/decorations.md) · [Português](../pt/decorations.md) · [Русский](../ru/decorations.md) · [简体中文](../zh-CN/decorations.md)
 
 boxrig UIでは、カーソルを細い縦棒へ変えたり、選択範囲を色で塗ったりできます。
 形や色は表示先ごとに指定できるため、同じ端末を異なる見た目で表示することもできます。

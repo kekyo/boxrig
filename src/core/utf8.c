@@ -52,11 +52,11 @@ boxrig_status boxrig_unicode_decoder_put(
         uint8_t length;
 
         if (byte <= 0x7f) {
-            return emit(context, (int32_t)byte);
+            return emit(context, (int32_t)byte, &byte, 1);
         }
         length = expected_length(byte);
         if (length == 0) {
-            return emit(context, BOXRIG_REPLACEMENT_CHARACTER);
+            return emit(context, BOXRIG_REPLACEMENT_CHARACTER, NULL, 0);
         }
         decoder->bytes[0] = byte;
         decoder->length = 1;
@@ -65,7 +65,7 @@ boxrig_status boxrig_unicode_decoder_put(
     }
 
     if (byte < 0x80 || byte > 0xbf) {
-        boxrig_status status = emit(context, BOXRIG_REPLACEMENT_CHARACTER);
+        boxrig_status status = emit(context, BOXRIG_REPLACEMENT_CHARACTER, NULL, 0);
 
         if (status != BOXRIG_STATUS_OK) {
             return status;
@@ -90,11 +90,9 @@ boxrig_status boxrig_unicode_decoder_put(
         memcpy(candidate, decoder->bytes, decoder->length);
         candidate[decoder->length] = byte;
         result = boxrig_utf8_scalar(candidate, decoder->expected_length, &codepoint);
-        status = emit(
-            context,
-            result == decoder->expected_length
-                ? (int32_t)codepoint
-                : BOXRIG_REPLACEMENT_CHARACTER);
+        status = result == decoder->expected_length
+            ? emit(context, codepoint, candidate, result)
+            : emit(context, BOXRIG_REPLACEMENT_CHARACTER, NULL, 0);
         if (status == BOXRIG_STATUS_OK) {
             decoder->length = 0;
             decoder->expected_length = 0;
@@ -113,7 +111,7 @@ boxrig_status boxrig_unicode_decoder_flush(
     if (decoder->length == 0) {
         return BOXRIG_STATUS_OK;
     }
-    status = emit(context, BOXRIG_REPLACEMENT_CHARACTER);
+    status = emit(context, BOXRIG_REPLACEMENT_CHARACTER, NULL, 0);
     if (status == BOXRIG_STATUS_OK) {
         decoder->length = 0;
         decoder->expected_length = 0;

@@ -1,6 +1,6 @@
 # Integrating into native Wayland
 
-[日本語](../../ja/platforms/wayland.md)
+English · [العربية](../../ar/platforms/wayland.md) · [Español](../../es/platforms/wayland.md) · [Français](../../fr/platforms/wayland.md) · [हिन्दी](../../hi/platforms/wayland.md) · [日本語](../../ja/platforms/wayland.md) · [한국어](../../ko/platforms/wayland.md) · [Português](../../pt/platforms/wayland.md) · [Русский](../../ru/platforms/wayland.md) · [简体中文](../../zh-CN/platforms/wayland.md)
 
 The native Wayland version of boxrig UI displays a terminal as a child of an application-owned surface.
 It combines boxrig core's terminal contents with Wayland rendering and input handling.

@@ -1,6 +1,6 @@
 # Rendering to an application-owned Direct3D 11 target
 
-[日本語](../ja/d3d11-renderer.md)
+English · [العربية](../ar/d3d11-renderer.md) · [Español](../es/d3d11-renderer.md) · [Français](../fr/d3d11-renderer.md) · [हिन्दी](../hi/d3d11-renderer.md) · [日本語](../ja/d3d11-renderer.md) · [한국어](../ko/d3d11-renderer.md) · [Português](../pt/d3d11-renderer.md) · [Русский](../ru/d3d11-renderer.md) · [简体中文](../zh-CN/d3d11-renderer.md)
 
 You can draw text and images laid out by boxrig UI into a Direct3D 11 texture owned by your application.
 Use this to combine a terminal with other rendering or generate terminal images offscreen.
