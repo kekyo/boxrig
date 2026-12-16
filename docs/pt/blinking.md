@@ -61,7 +61,7 @@ No [exemplo de agendador compartilhado](../../examples/ui/animation_scheduler.c)
 
 ## Vida útil do relógio e tratamento em caso de falha
 
-Utiliza-se milissegundos absolutos que aumentam monotonamente com o tempo. O mesmo tempo é inativo. Retroceder é um erro. Após uma longa pausa, não são reproduzidas todas as intermitências passadas. Avança-se para a fase atual.
+Use valores absolutos em milissegundos de um relógio monotônico. Repetir o mesmo valor não tem efeito. Informar um valor anterior gera um erro. Após uma pausa longa, o cursor ou o texto avança para a fase atual da intermitência sem reproduzir os ciclos anteriores.
 
 Quando se tenta atualizar um terminal ou uma visualização conectado a um runtime compartilhado em outro runtime ou com um relógio manual, o status é `BUSY`. Uma falha na reserva durante uma alteração de configuração mantém a configuração e a reserva anteriores. Em caso de falha na reserva em execução, verifique o status do runtime e o diagnóstico dos componentes.
 

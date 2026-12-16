@@ -61,7 +61,7 @@ En el [ejemplo de scheduler compartido](../../examples/ui/animation_scheduler.c)
 
 ## Vida útil del reloj y manejo en caso de fallo
 
-Se utilizan milisegundos absolutos que aumentan de forma monótona con el tiempo. El mismo tiempo no produce efecto. Retroceder genera un error. No se reproducen todos los parpadeos pasados tras una pausa prolongada. Se avanza a la fase actual.
+Usa marcas de tiempo absolutas en milisegundos de un reloj monotónico. Si repites el mismo valor, no ocurre nada. Un valor anterior produce un error. Tras una pausa larga, el parpadeo pasa directamente a la fase actual sin reproducir los ciclos omitidos.
 
 Si se intenta actualizar un terminal o una vista conectado a un runtime compartido desde otro runtime o mediante un reloj manual, se muestra `BUSY`. Un fallo en la reserva al modificar la configuración mantiene la configuración y la reserva anteriores. En caso de fallo en una reserva en ejecución, comprueba el estado del runtime y el diagnóstico del componente.
 

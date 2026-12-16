@@ -61,7 +61,7 @@ Dans [l'exemple de scheduler partagé](../../examples/ui/animation_scheduler.c),
 
 ## Durée de vie de l'horloge et gestion en cas d'échec
 
-On utilise des millisecondes absolues croissantes de manière monotone pour l'heure. Une même heure est sans effet, et un décalage rétrograde constitue une erreur. Après une longue pause, tous les clignotements passés ne sont pas reproduits. On passe à la phase actuelle.
+Utilisez des horodatages absolus en millisecondes fournis par une horloge monotone. Répéter la même valeur n’a aucun effet. Une valeur inférieure provoque une erreur. Après une longue pause, le clignotement passe directement à la phase courante sans rejouer les cycles écoulés.
 
 Lorsqu'une tentative est faite de mettre à jour un terminal ou une vue connecté à un runtime partagé depuis un autre runtime ou depuis une horloge manuelle, l'état est `BUSY`. En cas d'échec de la réservation lors d'un changement de configuration, la configuration et la réservation précédentes sont conservées. En cas d'échec d'une réservation en cours d'exécution, veuillez vérifier l'état du runtime ainsi que le diagnostic du composant.
 

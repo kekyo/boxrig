@@ -220,7 +220,7 @@ Use o agent-rover 0.11.0 tanto no controlador quanto no dispositivo real. A seç
 windows-test.example.invalid=<access-token>
 ```
 
-O SDK procura primeiro o diretório de trabalho e, se não houver arquivos ou seções-alvo, verifica o diretório home. O diretório de trabalho do P2 executado via npm é `tests/p2/win32/`. Mais detalhes sobre as configurações de conexão estão na documentação oficial do agent-rover. [Arquivo de configuração de conexão](https://github.com/kekyo/agent-rover/blob/0.11.0/README_ja.md#接続設定ファイル) A porta padrão é 39397, e o corpo da comunicação não é criptografado. Não use redes locais ou VPNs com restrição de origem de conexão, e não inclua o token em logs ou gravações de tela. [Modo de comunicação do agent-rover](https://github.com/kekyo/agent-rover/blob/0.11.0/README_ja.md#特徴)
+O SDK procura primeiro no diretório de trabalho. Se o arquivo ou a seção necessária não estiver disponível, o SDK consulta o diretório pessoal. Ao executar o P2 com o npm, o diretório de trabalho é `tests/p2/win32/`. Consulte a [documentação oficial do arquivo de conexão do agent-rover](https://github.com/kekyo/agent-rover/blob/0.11.0/README_ja.md#接続設定ファイル). A porta padrão é 39397 e as mensagens são transmitidas sem criptografia. Use uma rede local ou VPN que restrinja a origem das conexões. Evite expor o token nos logs e nas gravações de tela. Consulte o [protocolo de comunicação do agent-rover](https://github.com/kekyo/agent-rover/blob/0.11.0/README_ja.md#特徴).
 
 Registra a compilação do SO, a GPU e o driver, a escala da tela, a fonte e o IME a serem usados, e verifica se a janela-alvo está em primeiro plano e qual é o destino real da entrada. Após concluir os preparativos, execute no diretório raiz do repositório.
 
