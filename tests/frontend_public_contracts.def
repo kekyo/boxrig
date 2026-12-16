@@ -400,6 +400,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_terminal_set_viewport_offset "
     "boxrig_terminal_get_cell "
     "boxrig_terminal_get_render_cells "
+    "boxrig_terminal_query_hyperlink_ranges "
     "boxrig_terminal_resolve_viewport_cell "
     "boxrig_terminal_get_palette_color "
     "boxrig_terminal_get_dynamic_color "

@@ -68,6 +68,7 @@ BOXRIG_0 {
         boxrig_terminal_next_animation_deadline;
         boxrig_terminal_output_consume;
         boxrig_terminal_output_peek;
+        boxrig_terminal_query_hyperlink_ranges;
         boxrig_terminal_query_recognition_hits;
         boxrig_terminal_query_text_recognizer_line_results;
         boxrig_terminal_rebase_text_range;
