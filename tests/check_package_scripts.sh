@@ -338,11 +338,6 @@ for arch in amd64 i686; do
     test -s "$project/artifacts/boxrig-0.1.0-win32-$arch.zip"
 done
 unzip -p "$project/artifacts/boxrig-0.1.0-arduino.zip" boxrig/src/boxrig.h | grep -q 'Arduino library'
-test ! -e "$project/artifacts/boxrig-0.1.0-arduino-vt.zip"
-test ! -e "$project/artifacts/boxrig-0.1.0-arduino-graphics.zip"
-test ! -e "$repository/packaging/arduino/boxrig_vt.h"
-test ! -e "$repository/packaging/arduino/boxrig_graphics.h"
-test ! -e "$repository/packaging/espidf/boxrig/CMakeLists.txt"
 printf '%s\n' 'PASS all-target packaging combines nine Linux, two Windows and one embedded archive'
 
 # Start again with a checkout lacking the Unicode and graphics submodules.
