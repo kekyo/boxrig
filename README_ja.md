@@ -188,7 +188,7 @@ boxrig coreでは、ターミナルの「描画」は実装者が行う必要が
 | 目的 | 使用するもの |
 | --- | --- |
 | 既存の画面へ端末を埋め込む | boxrig UIとX11、GTK 3／4、native Wayland、Win32のコンポーネント |
-| マイコンの画面に端末を表示する | [LovyanGFX向けboxrig UI](./docs/ja/platforms/lovyangfx.md)。Arduino IDEとPlatformIOでは用途に合うZIPを選びます。ESP-IDF用のコンポーネントもあります。 |
+| マイコンの画面に端末を表示する | [LovyanGFX向けboxrig UI](./docs/ja/platforms/lovyangfx.md)。Arduino IDE、PlatformIO、ESP-IDFで同じライブラリを使い、ビルド時に機能を選べます。 |
 | 描画方法を自分で実装する | boxrig core。必要に応じて共通UIや描画APIを追加 |
 | シェルや別プロセスと通信する | セッションとPOSIX PTY、またはWin32 PTY |
 | OpenGLやDirect3D 11を使う | 対応する任意の描画ライブラリ |

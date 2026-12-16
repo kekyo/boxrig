@@ -189,7 +189,7 @@ For the complete example, see [Building a terminal from core](./docs/en/step-by-
 | Purpose | What to use |
 | --- | --- |
 | Embed a terminal in an existing display | boxrig UI and an X11, GTK 3/4, native Wayland, or Win32 component |
-| Show a terminal on a microcontroller display | [boxrig UI for LovyanGFX](./docs/en/platforms/lovyangfx.md). Choose the ZIP for your application in Arduino IDE and PlatformIO, or use the ESP-IDF component. |
+| Show a terminal on a microcontroller display | [boxrig UI for LovyanGFX](./docs/en/platforms/lovyangfx.md). Use one library with Arduino IDE, PlatformIO or ESP-IDF and select features at build time. |
 | Implement rendering yourself | boxrig core, with common UI or rendering APIs as needed |
 | Communicate with a shell or another process | A session and a POSIX or Win32 PTY |
 | Use OpenGL or Direct3D 11 | The corresponding optional rendering library |
@@ -236,7 +236,7 @@ See the [third-party license guide](./packaging/licenses/README.md).
 ## History
 
 - 1.0.0
-  - Added [LovyanGFX terminals](./docs/en/platforms/lovyangfx.md) for microcontroller displays, with ZIP packages for Arduino IDE and PlatformIO and a native ESP-IDF component. Choose Compact for 16-color ASCII logs or VT for interactive UTF-8 sessions.
+  - Added [LovyanGFX terminals](./docs/en/platforms/lovyangfx.md) for microcontroller displays, with a shared source package for Arduino IDE, PlatformIO and native ESP-IDF. Choose Compact for 16-color ASCII logs or VT for interactive UTF-8 sessions.
   - The LovyanGFX VT terminal supports custom glyphs, keyboard and mouse input, and pasting. With scrollback and selection enabled, users can browse history, highlight search matches, and copy linear or rectangular selections as UTF-8.
   - The optional [Kitty graphics renderer for LovyanGFX VT](./docs/en/platforms/lovyangfx.md#display-images-in-vt) supports direct uploads of RGB, RGBA, and PNG images, including animation frames. Applications can limit image memory per terminal.
   - Added an [ESP-WROVER-KIT example](./docs/en/platforms/wrover-notcurses.md) that connects to a Linux PC over USB serial or Wi-Fi. The PC runs `notcurses-demo` and the ESP32 renders its output on the LCD.
