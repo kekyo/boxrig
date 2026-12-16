@@ -1,0 +1,18 @@
+# boxrig - Under MIT. One core and one matching set of public headers.
+# Use the original translation units directly, skipping the Arduino wrappers.
+set(sources src/lovyangfx/boxrig.cpp {{common}})
+if(CONFIG_BOXRIG_VT)
+    list(APPEND sources {{vt}})
+    if(CONFIG_BOXRIG_KITTY_GRAPHICS)
+        list(APPEND sources {{graphics}})
+    endif()
+else()
+    list(APPEND sources {{compact}})
+endif()
+idf_component_register(SRCS ${sources} INCLUDE_DIRS "src")
+target_compile_definitions(${COMPONENT_LIB} PUBLIC
+    BOXRIG_VT=$<BOOL:${CONFIG_BOXRIG_VT}>
+    BOXRIG_KITTY_GRAPHICS=$<BOOL:${CONFIG_BOXRIG_KITTY_GRAPHICS}>
+    BOXRIG_LGFX_SCROLLBACK=$<BOOL:${CONFIG_BOXRIG_LGFX_SCROLLBACK}>
+    BOXRIG_LGFX_SELECTION=$<BOOL:${CONFIG_BOXRIG_LGFX_SELECTION}>
+    PRIVATE UTF8PROC_STATIC PNG_STATIC)

@@ -16,6 +16,7 @@ arduino-library: $(CODEGEN_DIR)/generate-arduino-metadata.mjs
 	mkdir -p "$(ARDUINO_DIR)/src/boxrig" "$(ARDUINO_DIR)/src/lovyangfx" \
 		"$(ARDUINO_DIR)/extras/core" "$(ARDUINO_DIR)/extras/utf8proc"
 	cp LICENSE "$(ARDUINO_DIR)/"
+	cp packaging/espidf/Kconfig "$(ARDUINO_DIR)/"
 	cp docs/ja/platforms/lovyangfx.md "$(ARDUINO_DIR)/README_ja.md"
 	cp docs/en/platforms/lovyangfx.md "$(ARDUINO_DIR)/README.md"
 	cp packaging/arduino/boxrig.h packaging/arduino/utf8proc.h "$(ARDUINO_DIR)/src/"

@@ -41,6 +41,23 @@ if (profile === 'unified') {
   const template = await readFile(path, 'utf8');
   // Use the same groups as the build recipe so each file is compiled once.
   const conditions = ['1', '!BOXRIG_VT', 'BOXRIG_VT', 'BOXRIG_KITTY_GRAPHICS'];
+  const [common, compact, vtSources, graphics] = groups.map((group) =>
+    group
+      .split(' ')
+      .map((file) => 'extras/' + file)
+      .join(' ')
+  );
+  for (const file of ['CMakeLists.txt', 'idf_component.yml']) {
+    const source = 'packaging/espidf/' + file + '.in';
+    await writeFile(
+      join(output, file),
+      await renderCodeTemplate(
+        await readFile(source, 'utf8'),
+        { ...metadata, common, compact, vt: vtSources, graphics },
+        source
+      )
+    );
+  }
   for (const [index, group] of groups.entries()) {
     for (const source of group.split(' ')) {
       const target = join(output, 'src', source);
