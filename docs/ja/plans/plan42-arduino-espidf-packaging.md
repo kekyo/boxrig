@@ -1,12 +1,19 @@
-# Plan 42　boxrig 1.0.0のArduino・ESP-IDF向けソース配布を一本化する
+# Plan 42　boxrig 1.0.0のArduino・ESP-IDF向けソースを一本化し、タグから各版を自動配布する
 
 ## 目的と配布先
 
 利用者が同じboxrigの配布物を使い、プロジェクトごとに端末の機能を選べるようにする。小型のログ表示にはCompact、双方向のUnicode端末にはVTを使う。VTに画像を重ねる場合はKitty graphicsを有効にする。どの構成も公開ヘッダーは`<boxrig.h>`とし、使わない機能はマイコンのプログラムから省く。
 
-開発は引き続き[kekyo/boxrig](https://github.com/kekyo/boxrig)で行う。Arduino IDE向けの公開先には[kekyo/boxrig-arduino](https://github.com/kekyo/boxrig-arduino/)を使う。2026年12月16日時点で配布リポジトリは未作成。ESP-IDFでも同じリポジトリのタグを参照する案を採る。
+開発は引き続き[kekyo/boxrig](https://github.com/kekyo/boxrig)で行う。開発元の`main`に含まれるコミットにバージョンタグを付けてpushすると、GitHub Actionsで配布物を生成し、検査後に次の2か所へ自動で公開する。
 
-以下は開発元の`7e59e51`と、手元の1.0.0用ZIPを調べた結果に基づく計画である。統合版のビルド、Git経由の依存関係の取得、各サービスへの公開はこれから行う。設定名と利用例は実装前の案として記す。
+| 公開先 | 公開する内容 |
+| --- | --- |
+| [kekyo/boxrigのGitHub Releases](https://github.com/kekyo/boxrig/releases) | 従来のLinux版9点、Windows版2点にArduino・ESP-IDF向けの統合版ZIPを加えた計12点 |
+| 配布リポジトリ[kekyo/boxrig-artifacts](https://github.com/kekyo/boxrig-artifacts) | 統合版ZIPを展開したソース一式。開発元と同名のタグを付け、Arduino Library ManagerとESP-IDFから参照できるようにする |
+
+GitHub Releasesは開発元だけで作成する。ライブラリ名は`boxrig`のままとし、Arduinoへの初回登録とPlatformIO Registryへの公開は手順8で別に行う。
+
+以下は開発元の`7e59e51`、手元の1.0.0用パッケージ、これまでに公開した20版を調べた結果に基づく計画である。統合版のビルド、Git経由の依存関係の取得、CIによる公開はこれから行う。設定名と利用例は実装前の案として記す。
 
 | 利用環境 | 利用者がboxrigを指定する場所 | 機能を選ぶ場所 |
 | --- | --- | --- |
@@ -31,7 +38,23 @@
 
 当初は3構成のまま公開する案も検討した。[Arduino Library Manager](https://github.com/arduino/library-registry/blob/main/FAQ.md)は、登録したリポジトリのタグごとにルートの`library.properties`を読む。GitHub Releasesに添付したZIPを指定する仕組みはなく、Gitサブモジュールの中身も配布されない。開発元のルートには`library.properties`がなく、依存コードの一部はサブモジュールである。
 
-3つを別名で登録すれば、Arduino用に`boxrig-arduino`、`boxrig-arduino-vt`、`boxrig-arduino-graphics`の各リポジトリが必要になる。PlatformIOにも3件を公開することになる。構成を選ぶ時点を利用者のビルド時に移せば、機能を追加しても配布先とライブラリ名を増やさずに済む。ダウンロード量はCompact単体より増えるため、ZIPの容量とマイコンのフラッシュ・RAM使用量を分けて測る。
+3構成を別名で登録する案では、Arduino用の配布リポジトリが3つ必要になる。PlatformIOにも3件を公開することになる。構成を選ぶ時点を利用者のビルド時に移せば、機能を追加しても配布先とライブラリ名を増やさずに済む。ダウンロード量はCompact単体より増えるため、ZIPの容量とマイコンのフラッシュ・RAM使用量を分けて測る。
+
+## 開発元のGitHub Releasesに添付するファイル
+
+2026年12月16日に[公開済みのリリース一覧](https://api.github.com/repos/kekyo/boxrig/releases?per_page=100)を取得し、[0.1.0](https://github.com/kekyo/boxrig/releases/tag/0.1.0)から[0.20.0](https://github.com/kekyo/boxrig/releases/tag/0.20.0)までの20版、計220ファイルを照合した。各版ともLinux版9点とWindows版2点で、版番号を除くファイル名はすべて一致した。1.0.0からは次の12点を添付する。`<version>`には開発元のタグと一致する版番号を使う。
+
+| 対象 | ファイル名 | `<arch>`に入るCPU名 | 点数 |
+| --- | --- | --- | --- |
+| Debian 13 | `boxrig-<version>-linux-debian-trixie-<arch>.tar.gz` | `x86_64`、`i686`、`arm64`、`armv7l`、`riscv64` | 5 |
+| Ubuntu 24.04 | `boxrig-<version>-linux-ubuntu-24.04-<arch>.tar.gz` | `x86_64`、`arm64` | 2 |
+| Ubuntu 26.04 | `boxrig-<version>-linux-ubuntu-26.04-<arch>.tar.gz` | `x86_64`、`arm64` | 2 |
+| Windows | `boxrig-<version>-win32-<arch>.zip` | `amd64`、`i686` | 2 |
+| Arduino・ESP-IDF | `boxrig-<version>-arduino.zip` | 全構成共通 | 1 |
+
+従来と同じく、対象ブランチは`main`、タグは`1.0.0`のように先頭に`v`を付けない形式とする。タイトル、本文、各添付ファイルのラベルは空欄とし、リリースノートを自動生成せずに正式版として公開する。
+
+[GitHubが自動で用意するソースコード](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)のZIPとtar.gzはアップロードの対象外とする。従来の画面表示はこの2点を含めて13点、統合後は14点になる。Arduino IDEから手動で導入する場合は、添付した`boxrig-<version>-arduino.zip`を選ぶ。
 
 ## 統合版の構成
 
@@ -133,13 +156,14 @@ LovyanGFXの下限は1.3.1に保つ。`library.properties`には`depends=LovyanG
 ```yaml
 dependencies:
   boxrig:
-    git: https://github.com/kekyo/boxrig-arduino.git
+    git: https://github.com/kekyo/boxrig-artifacts.git
     version: "1.0.0"
 ```
 
-配布リポジトリ直下の`idf_component.yml`には、次の依存関係を記載する。公開ヘッダーからLovyanGFXの型を参照するため、[`require: public`](https://docs.espressif.com/projects/idf-component-manager/en/latest/reference/manifest_file.html#component-dependencies)で呼び出し側にもヘッダーを公開する。
+配布リポジトリ直下の`idf_component.yml`には、[boxrig自身の版](https://docs.espressif.com/projects/idf-component-manager/en/latest/reference/manifest_file.html#version)と依存関係を記載する。公開ヘッダーからLovyanGFXの型を参照するため、[`require: public`](https://docs.espressif.com/projects/idf-component-manager/en/latest/reference/manifest_file.html#component-dependencies)で呼び出し側にもヘッダーを公開する。
 
 ```yaml
+version: "1.0.0"
 dependencies:
   LovyanGFX:
     git: https://github.com/lovyan03/LovyanGFX.git
@@ -186,7 +210,7 @@ IDF Component ManagerはGitを参照できる。一方、[ESP Component Registry
 
 ## 実施手順と完了条件
 
-コードを変更する手順では、先に利用者の操作を再現する試験を追加する。変更前の失敗と変更後の成功を確かめ、ビルドして動作を確認できる単位でコミットする。手順1〜6は公開前に完了できる。手順7で外部に公開し、実際の配布先からの導入を確認する。
+コードを変更する手順では、先に利用者の操作を再現する試験を追加する。変更前の失敗と変更後の成功を確かめ、ビルドして動作を確認できる単位でコミットする。手順1〜6で配布物を仕上げ、手順7では外部に公開せずに自動配布を試す。手順8で初めて公開し、実際の配布先からの導入を確認する。
 
 ### 手順1　新しくクローンしたリポジトリで現行の3構成を再現する
 
@@ -232,32 +256,103 @@ IDF Component ManagerはGitを参照できる。一方、[ESP Component Registry
 
 展開したライブラリのルートで[Arduino Lint](https://arduino.github.io/arduino-lint/latest/commands/arduino-lint/)の`arduino-lint --library-manager submit`を実行する。[登録要件](https://github.com/arduino/library-registry/blob/main/FAQ.md)に従い、名前の重複は大文字と小文字を区別せずに調べる。シンボリックリンク、`.exe`、`.development`を含めない。[pio pkg pack](https://docs.platformio.org/en/latest/core/userguide/pkg/cmd_pack.html)でZIPから再梱包し、`extras/`の実装や各ライセンスを含むことを確認する。再梱包した内容でも画像対応の例をビルドする。
 
-公開用のスクリプトはパッケージの生成と切り離す。公開先に反映する内容を手順5の一時リポジトリで確認し、生成や試験の実行だけでは外部に公開しない。
+[現在の配布物の試験](../../../tests/check_arduino_package.sh)は実行のたびにZIPを生成する。CIで検査したファイルをそのまま公開するため、各試験で生成済みのZIPを指定できるようにする。パッケージの生成や試験だけでは外部に公開しない。
 
 完了条件は、各形式の名前とバージョンが一致し、登録を妨げるエラーがなく、手順2〜5の動作を正式な配布物で再現できること。[既存のMakefileの試験定義](../../../tests/packages.mk#L317-L324)では`make test-arduino-consumers`は全体試験に含まれない。`make test-arduino-package`、`make test-arduino-consumers`、`make test`の結果を記録する。警告や失敗は原因を調べて対処する。
 
-### 手順7　初回公開と導入確認
+### 手順7　GitHub Actionsでタグから配布する仕組みを作る
+
+開発元の[CodeQL](../../../.github/workflows/codeql.yml)と[Cppcheck](../../../.github/workflows/cppcheck.yml)はコードの検査を行う。配布には別のワークフローを用意する。まずタグの判定を試し、次に12点の生成と検査を確認する。最後に公開処理を組み込み、実際の公開先に書き込まずに再実行まで試す。
+
+#### 開発元のタグと`main`の履歴を照合する
+
+開発元の既存タグは`0.20.0`のように数字3組をピリオドで区切っている。[GitHub Actionsのタグ指定](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushbranchestagsbranches-ignoretags-ignore)で`on.push.tags`を使い、`kekyo/boxrig`でこの形式のタグを新規作成したときだけ配布する。[pushイベント](https://docs.github.com/en/webhooks/webhook-events-and-payloads#push)の`created`が真で、`deleted`と`forced`がともに偽であることを確認する。
+
+タグのpushだけでは、どのブランチにそのコミットが含まれるかは分からない。[actions/checkout](https://github.com/actions/checkout#fetch-all-history-for-all-tags-and-branches)に`fetch-depth: 0`を指定して全履歴を取得する。軽量タグでも注釈付きタグでも[`^{commit}`](https://git-scm.com/docs/gitrevisions)でコミットを特定し、イベントの対象と一致することを確認する。
+
+ここでいう「`main`上」とは、判定時の`origin/main`から履歴をたどって到達できることを指す。[`git merge-base --is-ancestor "$commit" refs/remotes/origin/main`](https://git-scm.com/docs/git-merge-base)が0を返せばそのコミットをビルドし、1なら配布を見送る。履歴を取得できないなど、判定できない場合はエラーにする。`main`が先に進んでいてもタグが指す版を使う。
+
+#### 同じコミットから12点を生成して検査する
+
+タグの判定とビルドは`contents: read`で実行する。既存のワークフローと同様に、使用するアクションをコミットIDで固定し、チェックアウトに`persist-credentials: false`を指定する。各ジョブで同じコミットを取得し、[`screw-up format`](https://github.com/kekyo/screw-up#format-command)の結果がタグ名と一致することを確認する。
+
+Linux版は[`./build_package.sh --list-targets`](../../../packaging/common.sh)の各行を1ジョブに割り当てる。[ビルド手順](../building.md#配布用パッケージを生成する)に沿ってPodmanを用意し、異なるCPU向けにはQEMUとbinfmtも準備する。[prereq.sh](../../../prereq.sh)と`./build_package.sh --target linux`に同じ`--distro`、`--release`、`--arch`を渡す。各ジョブで[アーカイブを展開したSDKの利用試験](../../../tests/shared/check_release_archive.sh)まで実行する。
+
+Windows版はMinGW-w64を用意し、`./build_package.sh --target win32`で2点をまとめて生成する。[現在のSDK試験](../../../tests/check_packages.sh)から生成済みのWindows版ZIPを検査する部分を分け、両方のSDKを展開して利用側のプログラムをビルドする。
+
+統合版は`./build_package.sh --target arduino`で生成する。ZIP名、`library.properties`、`library.json`、`idf_component.yml`の版を照合し、手順5のGit経由の導入試験と手順6の配布物の検査に同じZIPを使う。
+
+検査に合格したファイルは、元のコミットID、版、各ファイルのSHA-256とともに[Actionsの成果物](https://docs.github.com/en/actions/tutorials/store-and-share-data)として保存する。全ジョブの成功後、添付予定の12点が過不足なくそろったことをファイル名で確認する。`artifacts/`に残っていても、`--target native`で作ったホスト用SDK、旧構成のZIP、検査用のファイルは添付しない。
+
+#### 開発元にリリースの下書きを作る
+
+公開は、開発元の下書き作成、配布先のタグ作成、開発元の下書き公開の順に進める。版ごとの処理が重ならないよう、[ワークフローの実行順](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)を共通のグループで管理し、`queue: max`で先行する版の完了を待つ。公開処理では開発元のタグが指すコミットと各ファイルのSHA-256を再確認し、再ビルドしない。
+
+開発元の[リリースを操作するジョブ](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions)にだけ、`GITHUB_TOKEN`の`contents: write`を与える。GitHub CLIの操作先はすべて`--repo kekyo/boxrig`で明示する。[`gh release create`](https://cli.github.com/manual/gh_release_create)に`--verify-tag --draft`を指定し、既存のタグに下書きを作る。検査済みの12点を添付し、[添付ファイルの一覧](https://docs.github.com/en/rest/releases/assets)で名前、アップロードの完了、SHA-256を確認できたら配布先の更新に進む。
+
+#### 配布リポジトリにソースと同名タグを反映する
+
+[`GITHUB_TOKEN`](https://docs.github.com/en/actions/concepts/security/github_token)で書き込めるのはワークフローを置いたリポジトリに限られる。`kekyo/boxrig-artifacts`だけにGitHub Appをインストールし、配布ジョブで[書き込み用の短期トークン](https://github.com/actions/create-github-app-token)を発行する。権限は配布先の内容の読み書きに絞る。
+
+[GitHub Actionsの環境](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)に秘密鍵を保存し、バージョンタグからの配布ジョブだけに渡す。開発元では[タグのルール](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)で作成者を制限し、公開用タグの移動や削除を防ぐ。
+
+統合版ZIPの`boxrig/`の中身だけを配布先のルートに置き、前の版にしかないファイルを取り除く。配布先の`main`に履歴を残し、コミットメッセージには開発元のタグ名とコミットIDを記録する。配布用コミットに同名のタグを付け、[`git push --atomic`](https://git-scm.com/docs/git-push)で配布先の`main`とタグを一度に更新する。一方でも拒否されたら両方とも更新しない。
+
+#### 開発元の下書きを公開し、失敗した場合は続きから実行する
+
+配布先のタグから取り出したファイル一式が統合版ZIPの`boxrig/`の中身と一致したら、開発元で[`gh release edit`](https://cli.github.com/manual/gh_release_edit)の`--draft=false`を使って正式版を公開する。Gitのpushと[GitHub Releasesの公開](https://cli.github.com/manual/gh_release_create)は別の操作で、片方だけ成功する場合がある。公開済みのタグは動かさず、失敗したジョブから再開する。
+
+再実行には初回の検査を通ったファイルを使う。再ビルドすると圧縮時の日時などが変わり、同じソースでもSHA-256が変わることがある。まず同じ版の[下書きと公開済みリリース](https://docs.github.com/en/rest/releases/releases)を調べる。下書きには[不足分だけを添付](https://cli.github.com/manual/gh_release_upload)し、同名のファイルはSHA-256が一致すれば再利用する。
+
+[アップロード中に通信が失敗した場合](https://docs.github.com/en/rest/releases/assets#upload-a-release-asset)、状態が`starter`の空ファイルが残ることがある。対象の下書きに限り、添付予定の名前でこの状態のまま0バイトのファイルだけを削除して再送する。公開済みのファイルは削除しない。
+
+配布先に同名タグがあれば、記録した開発元のコミットIDと配布内容を照合する。両方とも一致すれば配布先の更新を省く。既に公開済みで全件一致する場合は、何も変更せず成功とする。内容が異なる場合は上書きせずに停止する。
+
+#### 公開前の試験と完了条件
+
+開発元と配布先を模した一時Gitリポジトリを用意する。リリース操作はテスト用の応答に切り替え、下書き、添付一覧、公開状態の変化を記録する。実際の秘密鍵や書き込み権限は使わない。
+
+| 試す操作や状態 | 期待する結果 |
+| --- | --- |
+| `main`の先端に軽量タグを付ける。別の試験では、`main`が先に進んだ状態で注釈付きタグを処理する | どちらもタグが指すコミットから12点を生成する。配布先の同名タグで統合版を取得できてから開発元のリリースが公開される |
+| 空の配布先に初版を公開し、次の版でファイルを1つ廃止する | 各タグから当時の統合版を復元できる。新版に廃止したファイルやSDKは含まれない |
+| 通常のpush、PR、未マージのコミットへのタグ付け、`v1.0.0`、`1.0.0-rc.1`、タグの移動や削除 | 公開ジョブは起動せず、どちらの公開先も変わらない |
+| 版の不一致、ビルドや検査の失敗、添付予定のファイルの欠落や重複、ジョブ間でのSHA-256の不一致 | 下書きの作成前に失敗し、配布先も変わらない |
+| 添付途中で失敗し、下書きに`starter`の空ファイルが残る | 配布先は変わらない。再実行では未完了分だけを送信し、検査済みの12点がそろう |
+| 配布先での認証失敗、タグだけの更新拒否 | リリースは下書きのままで、配布先の`main`とタグは変わらない。再実行で配布先の更新から再開できる |
+| 配布先の更新後にリリース公開だけ失敗する | 再実行で配布コミットやタグを増やさず、同じ下書きを公開できる |
+| 公開済みの版を再実行する。別の試験では同名タグや添付ファイルの中身を変えておく | 一致すれば変更なしで成功し、不一致なら上書きせずに失敗する。過去の版の再実行で配布先の`main`を戻さない |
+
+完了条件は、上記の試験に合格し、実際に生成した12点を使って手順5の導入試験と各SDKの利用試験を再現できること。CIの実行記録から、開発元のタグ、コミットID、各添付ファイルのSHA-256、配布先のコミットIDを照合できるようにする。
+
+### 手順8　初回公開と導入確認
 
 #### GitHubとESP-IDF
 
-初回リリースまでに公開リポジトリ`kekyo/boxrig-arduino`を作成する。手順6を終えたZIP内の`boxrig/`の中身をコミットし、リリース時に`1.0.0`タグをpushする。開発元のGitHub Releasesにも同じZIPを添付する。ESP-IDFの2環境でローカルの参照先を公開URLに戻し、手順5を再現する。
+初回リリースまでに公開リポジトリ`kekyo/boxrig-artifacts`を用意し、手順7の権限を設定する。配布ワークフローを含むリリース対象のコミットが開発元の`main`に入った後、そのコミットに`1.0.0`タグを付けて開発元にpushする。配布先のタグはCIが作成する。
+
+[開発元のGitHub Releases](https://github.com/kekyo/boxrig/releases)で`1.0.0`が正式版として公開され、従来と同じ形式の11点と`boxrig-1.0.0-arduino.zip`がそろっていることを確認する。公開された12点を取得してCIの記録とSHA-256を照合する。統合版ZIPを使ってArduino IDEから手動で導入する例も試す。
+
+配布先の`1.0.0`タグと公開したZIPを比較し、ルートの`library.properties`と`idf_component.yml`を含む全ファイルの一致を確認する。ESP-IDFの2環境でローカルの参照先を`https://github.com/kekyo/boxrig-artifacts.git`に戻し、手順5を再現する。
 
 #### Arduino Library Manager
 
-[arduino/library-registryの登録手順](https://github.com/arduino/library-registry#adding-a-library-to-library-manager)に従い、同リポジトリをforkする。`repositories.txt`に`https://github.com/kekyo/boxrig-arduino`の1行を追加してPRを提出し、Botの指摘に対応する。マージ後はIDEで検索して依存先と一緒に導入する。[Arduino CLI](https://docs.arduino.cc/arduino-cli/commands-reference/arduino-cli_lib_install)からも`arduino-cli lib install boxrig@1.0.0`を試す。
+配布先に`1.0.0`タグができたら、[arduino/library-registryの登録手順](https://github.com/arduino/library-registry#adding-a-library-to-library-manager)に従い、同リポジトリをforkする。`repositories.txt`に`https://github.com/kekyo/boxrig-artifacts`の1行を追加してPRを提出し、Botの指摘に対応する。マージ後はIDEで検索して依存先と一緒に導入する。[Arduino CLI](https://docs.arduino.cc/arduino-cli/commands-reference/arduino-cli_lib_install)からも`arduino-cli lib install boxrig@1.0.0`を試す。
 
 #### PlatformIO Registry
 
-公開用アカウントで[pio account login](https://docs.platformio.org/en/latest/core/userguide/account/cmd_login.html)を実行する。[PlatformIOでは一度公開した名前と版を削除後も再利用できない](https://docs.platformio.org/en/latest/core/userguide/pkg/cmd_publish.html)。公開コマンドを試験には使わない。所有者と版を照合し、`pio pkg publish artifacts/boxrig-1.0.0-arduino.zip`で公開する。コマンド中の1.0.0は今回の例で、公開処理でも生成時の版を使う。
+公開用アカウントで[pio account login](https://docs.platformio.org/en/latest/core/userguide/account/cmd_login.html)を実行する。[PlatformIOでは一度公開した名前と版を削除後も再利用できない](https://docs.platformio.org/en/latest/core/userguide/pkg/cmd_publish.html)。公開コマンドを試験には使わない。GitHub Releasesから取得して照合した統合版ZIPを`artifacts/`に置く。所有者と版を確認し、`pio pkg publish artifacts/boxrig-1.0.0-arduino.zip`で公開する。コマンド中の1.0.0は今回の例で、公開処理でも生成時の版を使う。
 
 公開後はローカルZIPの指定を外し、公開した所有者名と版を`lib_deps`に指定する。空のプロジェクトでLovyanGFXも取得してビルドできることを確かめる。
 
 #### 公開の完了条件
 
-公開の完了条件は、4つの利用環境で開発元のチェックアウトを必要とせず、公開した版から3構成を選べること。Arduinoへの初回登録は[公式の案内](https://github.com/arduino/library-registry#adding-a-library-to-library-manager)でPRのマージから反映まで最大1日が目安となる。申請中、登録済み、導入確認済みのどこまで進んだかを区別して記録する。
+開発元にタグを1回pushすれば、`kekyo/boxrig`のGitHub Releasesに12点がそろい、`kekyo/boxrig-artifacts`の同名タグから統合版ZIPと同じソースを取得できること。さらに、4つの利用環境で開発元をチェックアウトせずに、公開した版から3構成を選べることを公開の完了条件とする。
+
+Arduinoへの初回登録は[公式の案内](https://github.com/arduino/library-registry#adding-a-library-to-library-manager)でPRのマージから反映まで最大1日が目安となる。申請中、登録済み、導入確認済みのどこまで進んだかを区別して記録する。
 
 ## 次回以降のリリース
 
-ライブラリ名は維持し、新しいバージョンで配布物を再生成する。手順6のArduino Lintは`--library-manager update`に切り替える。配布リポジトリに新しい内容をコミットし、対応するタグをpushする。[Arduinoのインデックス更新](https://github.com/arduino/library-registry/blob/main/FAQ.md)は毎時タグを確認するため、更新のたびに登録PRを出す必要はない。
+Arduinoへの登録後は、手順6のArduino Lintを`--library-manager update`に切り替える。以後も開発元の`main`に含まれるコミットに新しいバージョンタグを付けてpushし、手順7のCIで配布する。[Arduinoのインデックス更新](https://github.com/arduino/library-registry/blob/main/FAQ.md)は毎時タグを確認するため、更新のたびに登録PRを出す必要はない。
 
 PlatformIOでは版ごとにZIPを公開する。ESP-IDFの利用例ではGitタグの指定を更新し、依存関係の解決結果とビルドを確かめる。検証したバージョン、使用量の比較、未確認の環境はこの計画に追記する。
