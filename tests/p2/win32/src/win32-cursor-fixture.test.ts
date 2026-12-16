@@ -43,6 +43,12 @@ it.each([
         `exitCode=${result.root.exitCode}\n${output}`
       );
       assert.equal(result.root.exitCode, 0, output);
+      if (fixture === 'blink') {
+        assert.match(
+          output,
+          /PASS scaled Win32 filled cursor and selection pixels/
+        );
+      }
       assert.match(
         output,
         fixture === 'blink'
