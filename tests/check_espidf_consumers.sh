@@ -5,7 +5,8 @@ root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 # Concurrent IDF and PlatformIO builds must not write the same bare Git index.
 export IDF_COMPONENT_CACHE_PATH="$root/cache"
-version=$(npx --yes screw-up format -f -e '{version}')
+# The ESP-IDF container has no Node.js. CI supplies the already verified tag.
+version=${3:-$(npx --yes screw-up format -f -e '{version}')}
 repository=$(pwd)
 unzip -q "$1" -d "$root"
 git init -q -b main "$root/boxrig"
@@ -15,6 +16,7 @@ git -C "$root/boxrig" tag "$version"
 revision=$(git -C "$root/boxrig" rev-parse HEAD)
 cd "$root"
 mkdir -p project/main
+echo "$version" > project/version.txt
 cat > project/CMakeLists.txt <<'CMAKE'
 cmake_minimum_required(VERSION 3.16)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
@@ -74,6 +76,7 @@ for mode in compact vt graphics; do
     cp -R project "$mode"
     cd "$mode"
     echo CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y > sdkconfig.defaults
+    echo CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y >> sdkconfig.defaults
     if [[ $mode != compact ]]; then echo CONFIG_BOXRIG_VT=y >> sdkconfig.defaults; fi
     if [[ $mode == graphics ]]; then echo CONFIG_BOXRIG_KITTY_GRAPHICS=y >> sdkconfig.defaults; fi
     case $mode in

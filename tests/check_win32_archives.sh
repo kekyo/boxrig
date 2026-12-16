@@ -16,12 +16,14 @@ for arch in amd64 i686; do
     compiler="$amd64_compiler"
     if [ "$arch" = i686 ]; then compiler="$i686_compiler"; fi
     export PKG_CONFIG_LIBDIR="$sdk/lib/pkgconfig"
+    read -ra core_flags < <(pkg-config --cflags --libs boxrig)
+    read -ra ui_flags < <(pkg-config --cflags --libs boxrig-win32)
     "$compiler" -std=c99 -Wall -Wextra -Wpedantic -Werror tests/win32/test_core_package.c \
-        $(pkg-config --cflags --libs boxrig) \
+        "${core_flags[@]}" \
         -o "$repository/build/tests/package-consumers/$arch.exe"
     for driver in selection_history selection_layout_provider; do
         "$compiler" -std=c99 -Wall -Wextra -Wpedantic -Werror \
-            "$repository/tests/test_$driver.c" $(pkg-config --cflags --libs boxrig-win32) \
+            "$repository/tests/test_$driver.c" "${ui_flags[@]}" \
             -o "$repository/build/tests/package-consumers/$arch-$driver.exe"
     done
     pkg-config --exists boxrig-win32 boxrig-render-ogl boxrig-win32-ogl \

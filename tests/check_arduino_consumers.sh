@@ -7,11 +7,13 @@ archive=$(realpath "$1")
 unzip -q "$archive" -d "$root"
 library="$root/boxrig"
 pio pkg pack -o "$root" "$archive"
-packed=("$root"/*.tar.gz)
+tarballs=("$root"/*.tar.gz)
+test "${#tarballs[@]}" -eq 1
+packed=${tarballs[0]}
 # PlatformIO's default library filters exclude extras. Test the registry tarball too.
 tar -tzf "$packed" > "$root/files"
-for license in utf8proc/LICENSE.md libpng/LICENSE zlib/LICENSE; do
-    grep -Fx "extras/$license" "$root/files"
+for license in LICENSE extras/utf8proc/LICENSE.md extras/libpng/LICENSE extras/zlib/LICENSE; do
+    grep -Fx "$license" "$root/files"
 done
 
 for sketch in BoxrigWrover BoxrigVT BoxrigGraphics BoxrigScroll Sprite; do
