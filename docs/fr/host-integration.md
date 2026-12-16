@@ -6,7 +6,7 @@ En fonction de la séquence de contrôle envoyée par un programme exécuté dan
 
 ## Réception des exigences telles que les titres
 
-La fonction `boxrig_terminal_host_item_peek()` lit la première requête. Il est possible d’obtenir le type, les flags, le payload avec sa longueur, ainsi que l’ID de requête si nécessaire. Les données empruntées restent valides jusqu’à la prochaine modification du terminal ; par conséquent, si vous les conservez de manière asynchrone, copiez les éléments nécessaires.
+La fonction `boxrig_terminal_host_item_peek()` lit la première requête. Il est possible d’obtenir le type, les flags, le payload avec sa longueur, ainsi que l’ID de requête si nécessaire. Les données empruntées restent valides jusqu’à la prochaine modification du terminal. Par conséquent, si vous les conservez de manière asynchrone, copiez les éléments nécessaires.
 
 Voici une fonction destinée aux applications qui ne fournissent pas d'interopérabilité avec le système d'exploitation et qui traitent l'élément en tête de file. Lorsqu'on lui transmet le terminal après y avoir inséré les données reçues, elle extrait la requête de la file d'attente et, si une réponse de confirmation est nécessaire, renvoie « indisponible ». Elle peut également être utilisée dans une configuration ne comprenant que le core, sans fenêtre.
 
@@ -40,9 +40,9 @@ L'ID de requête des éléments qui n'ont pas besoin d'une réponse de fin, tels
 | Entier positif | `BOXRIG_GRID_SIZE_EXPLICIT` | Nombre de lignes et de colonnes spécifiés par `cells` |
 | `0` | `BOXRIG_GRID_SIZE_DISPLAY` | Déterminer le nombre de lignes et de colonnes à partir des dimensions de l'affichage |
 
-Par exemple, `CSI 8 ; ; 132 t` demande 132 colonnes tout en conservant le nombre de lignes. La distinction entre omission et `0` suit [la spécification d'XTerm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html). La valeur explicite va de `1` à `UINT32_MAX` ; le core ne redimensionne pas l'écran ni l'historique de défilement lors de la réception. L'application doit vérifier les autorisations et les limites de ressources, puis déterminer le nombre réel de lignes et de colonnes.
+Par exemple, `CSI 8 ; ; 132 t` demande 132 colonnes tout en conservant le nombre de lignes. La distinction entre omission et `0` suit [la spécification d'XTerm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html). La valeur explicite va de `1` à `UINT32_MAX`. Le core ne redimensionne pas l'écran ni l'historique de défilement lors de la réception. L'application doit vérifier les autorisations et les limites de ressources, puis déterminer le nombre réel de lignes et de colonnes.
 
-Dans l'UI commune, vous pouvez passer le nombre de lignes et de colonnes autorisé à `boxrig_ui_view_set_preferred_grid()` de la vue disposant de l'autorité de layout. Les dimensions de la fenêtre sont ajustées à l'aide de l'action de layout et de la révision existantes, puis la grille finalisée est reflétée dans le core et le canal de communication. En cas de refus, il suffit de consommer l'élément host. L'ID de requête est `0` ; aucune appel à l'API de finition ni réponse au terminal n'est nécessaire.
+Dans l'UI commune, vous pouvez passer le nombre de lignes et de colonnes autorisé à `boxrig_ui_view_set_preferred_grid()` de la vue disposant de l'autorité de layout. Les dimensions de la fenêtre sont ajustées à l'aide de l'action de layout et de la révision existantes, puis la grille finalisée est reflétée dans le core et le canal de communication. En cas de refus, il suffit de consommer l'élément host. L'ID de requête est `0`. Aucune appel à l'API de finition ni réponse au terminal n'est nécessaire.
 Les adaptateurs hôtes X11 et Win32 standard ainsi que le terminal fourni consomment les données sans appliquer les modifications de taille provenant du destinataire de la communication. Les applications utilisant une politique personnalisée doivent traiter cet élément lors du traitement de la file d'attente hôte.
 
 Si la file d'attente de l'hôte est pleine, `feed()` renvoie `WOULD_BLOCK` comme pour une requête normale. Après avoir traité la file d'attente, réinsérez les données non consommées à partir de `consumed_out`.

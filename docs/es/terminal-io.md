@@ -8,7 +8,7 @@ Son ajustes para los saltos de línea al pulsar Enter o al pegar, los saltos de 
 
 Al recibir, se pasa la secuencia de bytes recibida del destino de comunicación a `feed()`. El envío es una operación que añade teclas, caracteres de confirmación, pegado, etc., a la cola de envío. No se vuelve a escribir la pantalla solo por haber enviado una tecla.
 
-A continuación se muestra la función que genera un terminal en el que Enter se convierte en LF, el pegado en CRLF y los CRLF recibidos se convierten en un solo salto de línea. No se utiliza la UI; se muestra la parte de configuración del procesamiento de comunicación antes de establecer la conexión. La aplicación debe conservar el terminal devuelto en caso de éxito y liberarlo con `boxrig_terminal_destroy()` después de usarlo.
+A continuación se muestra la función que genera un terminal en el que Enter se convierte en LF, el pegado en CRLF y los CRLF recibidos se convierten en un solo salto de línea. No se utiliza la UI. Se muestra la parte de configuración del procesamiento de comunicación antes de establecer la conexión. La aplicación debe conservar el terminal devuelto en caso de éxito y liberarlo con `boxrig_terminal_destroy()` después de usarlo.
 
 ```c
 #include <boxrig/terminal.h>
@@ -32,7 +32,7 @@ La configuración se copia al generarla y se mantiene incluso si se reinicia con
 | `input.enter_newline` | `BOXRIG_NEWLINE_TERMINAL` | Seguir el modo 20 del terminal, o fijar en CR/LF/CRLF |
 | `paste_newline` | `BOXRIG_NEWLINE_LF` | Convertir los LF del texto pegado a CR/LF/CRLF |
 
-En la configuración de TERMINAL de Enter, si mode 20 está desactivado, es CR; si está activado, es CRLF. La configuración fija no cambia con mode 20. El reporte de teclas de Kitty y el Enter de application keypad siguen respectivamente sus protocolos correspondientes.
+En la configuración de TERMINAL de Enter, si mode 20 está desactivado, es CR. Si está activado, es CRLF. La configuración fija no cambia con mode 20. El reporte de teclas de Kitty y el Enter de application keypad siguen respectivamente sus protocolos correspondientes.
 
 Al pegar, no se acepta la especificación de TERMINAL. La UI estándar normaliza CR y CRLF del portapapeles a LF, y core los convierte a la línea de salto del destino. Esta conversión no se realiza en las columnas de inicio y final del pegado entre corchetes. Tampoco se aplican los ajustes de pegado a `send_text()`.
 
@@ -54,11 +54,11 @@ El [ejemplo de ejecución de salto de línea](../../examples/core/newline.c) se 
 
 ## Modificar la secuencia de bytes enviada de una tecla
 
-En `input.key_mappings` se pueden especificar cadenas de bytes con longitud para las teclas arriba, abajo, izquierda y derecha, así como para los modificadores. Las tablas y las cadenas de bytes se copian al generarlas y al intercambiar configuraciones. Un valor de longitud 0 indica la configuración de no enviar esa tecla; también son válidas las cadenas que contienen NUL.
+En `input.key_mappings` se pueden especificar cadenas de bytes con longitud para las teclas arriba, abajo, izquierda y derecha, así como para los modificadores. Las tablas y las cadenas de bytes se copian al generarlas y al intercambiar configuraciones. Un valor de longitud 0 indica la configuración de no enviar esa tecla. También son válidas las cadenas que contienen NUL.
 
-Se utiliza cuando hay una coincidencia exacta con el conjunto de modificadores correspondiente; Caps Lock y Num Lock se excluyen de la comparación. Las configuraciones duplicadas son inválidas. El límite máximo es de 64 entradas, 4096 bytes cada una, lo que suma un total de 65536 bytes.
+Se utiliza cuando hay una coincidencia exacta con el conjunto de modificadores correspondiente. Caps Lock y Num Lock se excluyen de la comparación. Las configuraciones duplicadas son inválidas. El límite máximo es de 64 entradas, 4096 bytes cada una, lo que suma un total de 65536 bytes.
 
-Se aplica la secuencia de control especificada a la entrada de teclas legacy, con prioridad sobre el modo de cursor de aplicación. La secuencia resultante se envía sin añadir Alt+ESC. En la conversión por campo, se envía tal cual la secuencia de bytes registrada; en la conversión por flujo, se pasa a través del gancho de envío junto con otras secuencias de control. [Seleccionar el rango a convertir](./encoding-hooks.md#seleccionar-el-rango-a-convertir) Los eventos en los que se haya seleccionado el informe de teclas de Kitty mantendrán el formato de Kitty. Al crear [un ejemplo de configuración de teclas](../../examples/core/key_mapping.c) con `make example-key-mapping`, se puede comparar la secuencia predeterminada para la tecla Arriba con la secuencia modificada a `55 00`.
+Se aplica la secuencia de control especificada a la entrada de teclas legacy, con prioridad sobre el modo de cursor de aplicación. La secuencia resultante se envía sin añadir Alt+ESC. En la conversión por campo, se envía tal cual la secuencia de bytes registrada. En la conversión por flujo, se pasa a través del gancho de envío junto con otras secuencias de control. [Seleccionar el rango a convertir](./encoding-hooks.md#seleccionar-el-rango-a-convertir) Los eventos en los que se haya seleccionado el informe de teclas de Kitty mantendrán el formato de Kitty. Al crear [un ejemplo de configuración de teclas](../../examples/core/key_mapping.c) con `make example-key-mapping`, se puede comparar la secuencia predeterminada para la tecla Arriba con la secuencia modificada a `55 00`.
 
 ## Backspace y Delete
 
@@ -109,13 +109,13 @@ En SSH, Telnet, serie, etc., se pasa el valor únicamente cuando la capa de cone
 
 La codificación de caracteres predeterminada es UTF-8. En el decodificador estándar, los caracteres recibidos incompletos se convierten en U+FFFD al final de la entrada.
 
-Cuando utilices una codificación de caracteres distinta, registra el conversor mediante `boxrig_terminal_set_encoding_hooks()` después de generar el terminal. Con `BOXRIG_ENCODING_FIELDS` se convierten el cuerpo del texto y los títulos; las URI y los datos de imagen conservan la codificación original. Para la conversión de toda la conexión, como cuando también se representan las secuencias de control con la codificación de caracteres del interlocutor, se utiliza `BOXRIG_ENCODING_STREAM`.
+Cuando utilices una codificación de caracteres distinta, registra el conversor mediante `boxrig_terminal_set_encoding_hooks()` después de generar el terminal. Con `BOXRIG_ENCODING_FIELDS` se convierten el cuerpo del texto y los títulos. Las URI y los datos de imagen conservan la codificación original. Para la conversión de toda la conexión, como cuando también se representan las secuencias de control con la codificación de caracteres del interlocutor, se utiliza `BOXRIG_ENCODING_STREAM`.
 
 El conversor mantiene el estado de recepción, título y transmisión en el lado de la aplicación. El callback reserva el destino con `boxrig_encoding_reserve()`, luego avanza el estado y devuelve el número real de bytes escritos. Con `received` se pueden observar los bytes recibidos tras la conversión, incluida la secuencia de control. Al intercambiar durante la conexión, se procesa la entrada en cola de la sesión, se llaman `boxrig_terminal_finish_input()` y `boxrig_terminal_finish_encoding_output()`, se envía el resto de la salida y, a continuación, se vuelve a registrar. Antes de guardar el punto de control, también se cancela el registro siguiendo el mismo procedimiento.
 
 En una compilación exclusiva para UTF-8, especifique `CPPFLAGS=-DBOXRIG_FEATURE_ENCODING_HOOKS=0`. Al integrar un conversor, consulte los ejemplos de registro de C99, la entrada dividida, el estado de espera de envío y el procedimiento de conmutación durante la conexión. [Conectar un conversor de codificación de caracteres al terminal](./encoding-hooks.md)
 
-Pase UTF-8 completo a `send_text()`. No añada cadenas inválidas o incompletas; devuelva un error. Para secuencias de control convertidas o secuencias de control personalizadas, utilice `send_bytes()`. En la conversión por campo, envíe tal cual los datos de respuesta a consultas y las imágenes. En el modo por flujo, las secuencias de control generadas por el terminal también pasan por el gancho de envío.
+Pase UTF-8 completo a `send_text()`. No añada cadenas inválidas o incompletas. Devuelva un error. Para secuencias de control convertidas o secuencias de control personalizadas, utilice `send_bytes()`. En la conversión por campo, envíe tal cual los datos de respuesta a consultas y las imágenes. En el modo por flujo, las secuencias de control generadas por el terminal también pasan por el gancho de envío.
 
 El [ejemplo de codificación de caracteres](../../examples/core/encoding.c) se puede crear con `make example-encoding`. En este ejemplo, se pasa la cadena UTF-8 `日本語` byte a byte, y se comprueba el contenido de la celda y de la cola de envío.
 

@@ -116,7 +116,7 @@ UI 指南会让现有的提取器提取 Markdown 中的代码，并完成构建�
 
 ## 确认LovyanGFX的渲染与输入输出
 
-在 PC 上请执行 `make test-wrover-lcd test-lovyangfx test-lovyangfx-vt`。检查对象为：Compact 版本中的 54 个屏幕的 RGB565 校验值与滚动顺序。VT 版本中的模拟 LCD 像素与双向字节序列。实际显色、传输过程中以及闪烁间隔，请在真实设备上一并确认。
+在 PC 上请执行 `make test-wrover-lcd test-lovyangfx test-lovyangfx-vt`。检查对象为Compact 版本中的 54 个屏幕的 RGB565 校验值与滚动顺序。VT 版本中的模拟 LCD 像素与双向字节序列。实际显色、传输过程中以及闪烁间隔，请在真实设备上一并确认。
 
 在验证机上运行 `esp-wrover-kit-boxrig-check` 或 [ESP-IDF 的 `lcd`](../platforms/lovyangfx.md)，并以 115,200 bps 保存读取结果。请将前 54 条与 `tests/lovyangfx/demo.rgb565` 进行比较。LCD 视频会通过匹配画面四角来校正为 320×240 像素、每秒 30 帧。视频的终点为显示第 24 行后立即进入等待状态。Arduino 版本会自动重复，因此请在下一轮回到起始画面之前将其截断。
 

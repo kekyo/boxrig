@@ -32,7 +32,7 @@ boxrig_ui_status create_terminal_surface(boxrig_wayland_context *context,
 }
 ```
 
-Un composant possède des surfaces enfant et des sous-surfaces. Il emprunte la surface parente, le contexte et le modèle. L'API actuelle repose sur le modèle de surface enfant ; le rendu vers n'importe quelle surface existante n'est pas traité par la même API de génération.
+Un composant possède des surfaces enfant et des sous-surfaces. Il emprunte la surface parente, le contexte et le modèle. L'API actuelle repose sur le modèle de surface enfant. Le rendu vers n'importe quelle surface existante n'est pas traité par la même API de génération.
 
 ## Attente d'événements et rendu
 
@@ -70,7 +70,7 @@ L'[exemple de transfert aller-retour](../../../examples/wayland/transfer.c) se d
 
 L'AUTO par défaut privilégie l'entrée via le compositeur lorsque la politique de suggestions n'est pas CLIENT et que text-input-v3 version 2 est disponible. Dans les autres cas, il détecte automatiquement IBus ainsi que fcitx 5/4. Il est également possible de spécifier explicitement le chemin d'entrée depuis l'application. Les résultats des chaînes de caractères périphériques, de l'affichage des suggestions et du chemin d'entrée sont consultés dans le contexte et lors du diagnostic du composant.
 
-Le FD de transfert vers le presse-papiers est obtenu via `prepare_wait_sources()`, et l'état de préparation est transmis à `dispatch_wait_sources()`. Le FD est emprunté ; veuillez donc ne pas le fermer. Après Wayland ou après le dispatch du transfert, les sources d'attente sont récupérées à nouveau. Pour la connexion directe à l'IME, `prepare_ime_poll()` et `dispatch_ime_poll()` sont également utilisés.
+Le FD de transfert vers le presse-papiers est obtenu via `prepare_wait_sources()`, et l'état de préparation est transmis à `dispatch_wait_sources()`. Le FD est emprunté. Veuillez donc ne pas le fermer. Après Wayland ou après le dispatch du transfert, les sources d'attente sont récupérées à nouveau. Pour la connexion directe à l'IME, `prepare_ime_poll()` et `dispatch_ime_poll()` sont également utilisés.
 
 L'API qui interdit l'entrée envoyée d'un composant vers le terminal est `boxrig_wayland_terminal_component_set_input_enabled(component, false)`. Chaque fois que l'entrée est interdite ou réactivée, la génération d'entrée change, et les touches en attente, la confirmation de l'IME, le presse-papiers en réception et le collage non démarré sont désactivés. Les touches maintenues enfoncées malgré l'interdiction ne sont pas envoyées tant qu'elles ne sont pas relâchées.
 La sélection, la copie, le déplacement dans l'historique de défilement, les opérations locales de clavier et de souris, le rendu et les réponses aux requêtes adressées au terminal se poursuivent.

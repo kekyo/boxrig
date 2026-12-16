@@ -1,12 +1,12 @@
-# Documentation boxrig
+# Documentation de boxrig
 
 [English](../en/index.md) · [日本語](../ja/index.md)
 
-boxrig est une bibliothèque C99 destinée à intégrer des fonctionnalités de terminal dans des applications. Dans [README](../../README_fr.md), après les fonctionnalités et les exemples d'affichage, sont présentés de courts exemples d'implémentation de l'UI et du core. À partir de cette table des matières, vous pouvez passer au guide des fonctionnalités que vous souhaitez utiliser, aux procédures d'intégration selon l'environnement, ainsi qu'aux spécifications détaillées prises en charge.
+boxrig est une bibliothèque en C99 qui permet d’intégrer un terminal à une application. Le [README](../../README_fr.md) présente les fonctionnalités, des captures d’écran et de courts exemples d’utilisation de boxrig UI et de boxrig core. Ce sommaire regroupe les guides par fonctionnalité et par environnement ainsi que les spécifications prises en charge.
 
-## Première utilisation
+## Premiers pas
 
-Lorsque vous intégrez dans une fenêtre existante, utilisez boxrig UI ; lorsque vous implémentez vous-même le rendu ou pour des traitements qui n'utilisent pas l'écran, utilisez boxrig core. Après avoir vérifié le résultat d'exécution dans [Premiers pas](./getting-started.md), vous pouvez créer une petite application étape par étape.
+Utilisez boxrig UI pour intégrer un terminal à une fenêtre existante. Choisissez boxrig core pour gérer le rendu vous-même ou travailler sans écran. Après avoir vérifié le résultat des exemples du [guide de démarrage](./getting-started.md), vous pourrez créer une petite application en suivant un tutoriel.
 
 | Document | Contenu |
 | --- | --- |
@@ -16,11 +16,11 @@ Lorsque vous intégrez dans une fenêtre existante, utilisez boxrig UI ; lorsque
 | [Ajuster les fonctionnalités et la taille du core](./core-features.md) | Fonctionnalités disponibles lors du compilage, ainsi que la taille du code et l'utilisation de la mémoire selon la configuration |
 | [Concepts de base](./architecture.md) | Rôles du core, de l'UI, de la communication et de l'application |
 
-## Ajouter une fonctionnalité
+## Ajouter des fonctionnalités
 
-L'obtention et la recherche de chaînes de caractères, ainsi que la configuration de l'envoi et de la réception, peuvent également être utilisées avec boxrig core, qui ne fait pas appel à un écran. L'affichage des polices, de l'arrière-plan, de l'IME et de la sélection est géré par boxrig UI. Dans chaque guide, les fonctionnalités disponibles et les exemples de code sont présentés en premier, puis les paramètres et conditions sont expliqués.
+Même sans écran, boxrig core permet d’extraire et de rechercher du texte et de configurer l’envoi et la réception des données. boxrig UI gère les polices, l’arrière-plan, les méthodes de saisie et l’affichage de la sélection. Chaque guide présente les fonctionnalités et des exemples de code avant d’aborder la configuration et les prérequis.
 
-| Documentation | Ce que l'on comprend |
+| Document | Contenu |
 | --- | --- |
 | [Paramètres d’envoi/réception](./terminal-io.md) | Retour à la ligne, séquence d’octets à envoyer pour les touches, encodage des caractères |
 | [Utiliser un convertisseur d’encodage des caractères externe](./encoding-hooks.md) | Sélection de la plage de conversion, exemples d’enregistrement C99, journal, octets bruts, basculement pendant la connexion |
@@ -35,13 +35,13 @@ L'obtention et la recherche de chaînes de caractères, ainsi que la configurati
 | [Clignotement](./blinking.md) | Clignotement des caractères et du curseur |
 | [Barre de défilement](./scrollbars.md) | Barre standard et barre côté application |
 
-## Intégration dans une application
+## Intégrer boxrig à une application
 
-Dans le [guide pas à pas pour l'UI](./step-by-step/step-by-step-ui.md), vous créez un terminal en commençant par afficher une chaîne de caractères fixe. Si vous implémentez vous-même le rendu, veuillez utiliser le [guide pas à pas pour le core](./step-by-step/step-by-step-core.md).
+Le [tutoriel de boxrig UI](./step-by-step/step-by-step-ui.md) vous guide dans la création d’un terminal en commençant par l’affichage d’une chaîne fixe. Si vous souhaitez aussi assurer le rendu, suivez le [tutoriel de boxrig core](./step-by-step/step-by-step-core.md).
 
-[boxrig_term](./boxrig_term.md) est un exemple de code d'implémentation de terminal qui combine l'affichage, l'entrée et la communication avec le shell pour chaque environnement. Vous pouvez tester l'affichage et les opérations, et consulter dans le code la logique de connexion à l'application.
+[boxrig_term](./boxrig_term.md) est un exemple de terminal qui associe l’affichage et la saisie propres à chaque plateforme à la communication avec un shell. Essayez-le, puis consultez son code source pour voir comment intégrer ces fonctions à votre application.
 
-| Documentation | Ce que l'on comprend |
+| Document | Contenu |
 | --- | --- |
 | [Session de communication](./sessions.md) | Envoi et réception via PTY ou un canal de communication personnalisé, attente, terminaison |
 | [X11](./platforms/x11.md) | Connexion à la fenêtre parente et au cycle d'événements |
@@ -56,9 +56,9 @@ Dans le [guide pas à pas pour l'UI](./step-by-step/step-by-step-ui.md), vous cr
 
 ## Consulter les spécifications
 
-À partir de [état de prise en charge](./compatibility.md), vous pouvez consulter la prise en charge par séquence de contrôle et par environnement. [boxrig_emitter](./boxrig_emitter.md) est un outil qui génère une séquence de contrôle à des fins de vérification.
+La page [Compatibilité](./compatibility.md) détaille les séquences de contrôle et les plateformes prises en charge. L’outil [boxrig_emitter](./boxrig_emitter.md) produit des séquences de contrôle pour vos essais.
 
-| Documentation | Ce que l'on comprend |
+| Document | Contenu |
 | --- | --- |
 | [Séquence de contrôle](./reference/terminal-sequences.md) | Séquence de contrôle, requête et protocole d'entrée acceptés |
 | [Spécifications d'image](./reference/graphics.md) | Transfert, placement, taille et réponse des Kitty graphics |
@@ -67,9 +67,9 @@ Dans le [guide pas à pas pour l'UI](./step-by-step/step-by-step-ui.md), vous cr
 | [Conditions de distribution](./reference/distribution.md) | Composition du SDK, dépendances au moment de l'exécution, fichiers joints et licence |
 | [README pour le paquet de distribution](../../README_pack.md) | Comment exécuter le premier exemple à partir du SDK |
 
-## Développement et validation de boxrig
+## Développement et tests de boxrig
 
-| Documentation | Ce que l'on comprend |
+| Document | Contenu |
 | --- | --- |
 | [Procédure de test](./development/testing.md) | Vérification globale, par fonction, du SDK, de la GUI et du matériel réel |
 | [Conception interne](./development/internals.md) | Gestion des modules, de l'état, de l'ordre d'envoi et des ressources de rendu |

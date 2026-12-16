@@ -62,7 +62,7 @@ Le nombre d'images et le nombre d'octets, ainsi que le nombre de cellules, sont 
 
 ## Changement de cible de rendu et perte de périphérique
 
-Lors d'un changement de taille, on passe la nouvelle resource et la génération de cible augmentée à `set_target()`. Si une modification normale échoue, la cible de rendu précédente est conservée. Aucun changement n'est possible tant qu'un frame est en cours de traitement. Lors du changement de cible de rendu avec le même rendeur, le DPI est conservé ; si le DPI change, il est réinitialisé puis généré.
+Lors d'un changement de taille, on passe la nouvelle resource et la génération de cible augmentée à `set_target()`. Si une modification normale échoue, la cible de rendu précédente est conservée. Aucun changement n'est possible tant qu'un frame est en cours de traitement. Lors du changement de cible de rendu avec le même rendeur, le DPI est conservé. Si le DPI change, il est réinitialisé puis généré.
 
 Si la perte du diagnostic est TARGET, une nouvelle cible de rendu est préparée. Si elle est DEVICE, l'application recrée le device et le rendu. Le rendu lui-même ne réinitialise jamais le device de l'application. L'HRESULT d'origine et `device_reason` peuvent être conservés en tant que diagnostic.
 

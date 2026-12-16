@@ -4,7 +4,7 @@
 
 Operaciones como hacer que el texto sea rojo, mover el cursor o cambiar de pantalla se pueden especificar mediante una secuencia de control que se envía al terminal. La siguiente tabla muestra la secuencia de control que interpreta el core predeterminado y la secuencia de bytes que devuelve en respuesta a entradas o consultas. Si se selecciona `BOXRIG_FEATURE_EXTENDED_VT=0`, se puede utilizar la secuencia de control para la visualización de registros. [Secuencias de control disponibles en los registros](../core-features.md#secuencia-de-control-utilizable-en-los-registros)
 
-Por ejemplo, en [el ejemplo de mostrar texto en rojo en README](../../../README_es.md#añadir-un-terminal-a-una-aplicación), se utiliza la especificación de color mediante SGR. Si deseas probar la visualización con una salida breve, consulta [boxrig_emitter](../boxrig_emitter.md); si deseas configurar saltos de línea o la codificación de caracteres desde la API, consulta [configuración de envío y recepción](../terminal-io.md).
+Por ejemplo, en [el ejemplo de mostrar texto en rojo en README](../../../README_es.md#añadir-un-terminal-a-una-aplicación), se utiliza la especificación de color mediante SGR. Si deseas probar la visualización con una salida breve, consulta [boxrig_emitter](../boxrig_emitter.md). Si deseas configurar saltos de línea o la codificación de caracteres desde la API, consulta [configuración de envío y recepción](../terminal-io.md).
 
 ## Perfiles compatibles y notación
 
@@ -101,7 +101,7 @@ Consulte [Obtención, selección y búsqueda de cadenas](../text.md) para las AP
 | Especificación | Atributo/Desactivación |
 | --- | --- |
 | 0 | Inicializar todos los atributos |
-| 1, 2, 3 | Negrita, color claro, cursiva. En 22, negrita y color claro; en 23, eliminar cursiva |
+| 1, 2, 3 | Negrita, color claro, cursiva. En 22, negrita y color claro. En 23, eliminar cursiva |
 | 4, 21, 4:1〜4:5 | Subrayado de línea simple, línea doble, línea simple/línea doble/línea ondulada/línea discontinua/línea de trazos |
 | 24, 4:0 | Eliminar subrayado |
 | 5, 6 | Parpadeo lento, parpadeo rápido. En 25, eliminar ambos |
@@ -134,7 +134,7 @@ El color está en formato `#RGB` con 1 a 4 dígitos para cada componente, o en f
 
 El enlace de OSC 8 es independiente de SGR, y core no se abre automáticamente. El tamaño total reservado para URI e id es de 1 MiB por defecto, y para especificaciones que no puedan registrarse, el enlace no se activa. La operación de apertura y los permisos son responsabilidad de [Integración con host](../host-integration.md).
 
-OSC 52 acepta los destinos `c,p,q,s,0〜7`; si se omite, es `0`. La escritura se interpreta como Base64 estricto, y un contenido inválido genera una solicitud de escritura vacía. `?` es una solicitud de lectura. El límite predeterminado es de 32 KiB; si se establece en 0, queda desactivado. El host extrae la solicitud y la completa una sola vez. Mientras espera la respuesta de lectura, mantiene el orden de envío para que las entradas posteriores no sobrepasen la respuesta.
+OSC 52 acepta los destinos `c,p,q,s,0〜7`. Si se omite, es `0`. La escritura se interpreta como Base64 estricto, y un contenido inválido genera una solicitud de escritura vacía. `?` es una solicitud de lectura. El límite predeterminado es de 32 KiB. Si se establece en 0, queda desactivado. El host extrae la solicitud y la completa una sola vez. Mientras espera la respuesta de lectura, mantiene el orden de envío para que las entradas posteriores no sobrepasen la respuesta.
 
 ### Notificaciones de OSC 99
 
@@ -148,7 +148,7 @@ OSC 52 acepta los destinos `c,p,q,s,0〜7`; si se omite, es `0`. La escritura se
 | `o` | `always`, `unfocused`, `invisible` |
 | `u` | Niveles de urgencia 0, 1, 2 |
 
-Los CRLF y CR del cuerpo del texto se normalizan a LF, y se rechazan los caracteres de control distintos de LF y tabulador. En los títulos, nombres de aplicaciones y tipos no se permiten caracteres de control. Si el título está vacío, el cuerpo del texto se utiliza como título; si ambos están vacíos, no se emite notificación. Los fragmentos UTF-8 tienen un límite de 2048 bytes, y los fragmentos Base64, de 4096 bytes. Las notificaciones durante el ensamblaje tienen un valor predeterminado de 16, con un límite de 32 KiB por notificación; si ambos ajustes se ponen en 0, también se desactivan las consultas.
+Los CRLF y CR del cuerpo del texto se normalizan a LF, y se rechazan los caracteres de control distintos de LF y tabulador. En los títulos, nombres de aplicaciones y tipos no se permiten caracteres de control. Si el título está vacío, el cuerpo del texto se utiliza como título. Si ambos están vacíos, no se emite notificación. Los fragmentos UTF-8 tienen un límite de 2048 bytes, y los fragmentos Base64, de 4096 bytes. Las notificaciones durante el ensamblaje tienen un valor predeterminado de 16, con un límite de 32 KiB por notificación. Si ambos ajustes se ponen en 0, también se desactivan las consultas.
 
 La respuesta de capacidad a las consultas es `p=title,body,?:o=always,unfocused,invisible:u=0,1,2`. Esta es la capacidad de análisis del terminal, no el permiso de visualización por parte del SO. No se manejan la operación de cierre, la confirmación de persistencia, los botones, los iconos, el informe de resultados de las operaciones, el sonido ni los plazos. Se ignoran las claves de metadatos desconocidas. Consulte [Compatibilidad por entorno](./platform-support.md) para conocer las condiciones reales de notificación.
 
@@ -163,7 +163,7 @@ La respuesta de capacidad a las consultas es `p=title,body,?:o=always,unfocused,
 | `CSI > 0 q` | Devuelve DCS, `>`, barra vertical, `boxrig` y ST en ese orden |
 | `CSI Ps $ p`, formato privado | `CSI Ps ; Pm $ y`. Pm: 1 = válido, 2 = no válido, 0 = desconocido |
 | `CSI 14 t`, `CSI 16 t` | Dimensiones en píxeles físicos del área de renderizado y de la celda configurados |
-| `DCS $q selector ST` | La especificación correspondiente es `DCS 1$r state ST`; la no correspondiente es `DCS 0$r ST` |
+| `DCS $q selector ST` | La especificación correspondiente es `DCS 1$r state ST`. La no correspondiente es `DCS 0$r ST` |
 
 Los selectores de DECRQSS son `m`, `r`, `s`, `SP q` y `"q`. No responde a columnas inválidas, columnas interrumpidas a mitad de camino ni a excesos del límite superior. Si la cola de envío está llena, se puede volver a intentar sin generar una respuesta duplicada.
 
@@ -172,7 +172,7 @@ Los selectores de DECRQSS son `m`, `r`, `s`, `SP q` y `"q`. No responde a column
 `send_key()` recibe una tecla lógica, modificadores, pulsación/repetición/soltado y la cadena asociada. En el formato legacy, se utilizan las columnas de xterm para F1~F20, y los números de teclas de función de Kitty para F21~F35 y las teclas multimedia, etc. La repetición utiliza la misma columna que la pulsación, y el soltado normalmente no se envía. Para los caracteres con Alt, se antepone ESC. Los caracteres ASCII con Control se convierten a C0/DEL correspondientes, y en el caso de los caracteres con Shift se da prioridad al símbolo lógico real.
 Confirmación del IME, pegado: esta conversión de teclas no se aplica a `send_text()`.
 
-En el teclado Kitty, se consulta con `CSI ? u` y se sustituye/añade/desactiva con `CSI = flags ; 1/2/3 u`. Se guarda y configura con `CSI > flags u`, y se restaura con `CSI < count u`. Existen pilas independientes de 16 niveles para primary y alternate; al superarse el límite, se descarta el elemento más antiguo. RIS inicializa ambas.
+En el teclado Kitty, se consulta con `CSI ? u` y se sustituye/añade/desactiva con `CSI = flags ; 1/2/3 u`. Se guarda y configura con `CSI > flags u`, y se restaura con `CSI < count u`. Existen pilas independientes de 16 niveles para primary y alternate. Al superarse el límite, se descarta el elemento más antiguo. RIS inicializa ambas.
 
 | Bandera | Comportamiento |
 | --- | --- |

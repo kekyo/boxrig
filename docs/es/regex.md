@@ -68,7 +68,7 @@ En la siguiente expresión, se pueden obtener el nombre de host que contiene jap
 printf '前 https://example.みんな/' | build/boxrig-regex --captures '(?<scheme>https?)://(?<host>[\p{L}0-9.-]+)' 0 1
 ```
 
-Toda la coincidencia abarca desde la posición de byte 4 de la entrada hasta justo antes de la 29. La posición de captura se basa en el inicio de la parte coincidente; `scheme` será de 0 a 5 y `host` de 8 a 25. Esta expresión extrae candidatos para el nombre del host, y no verifica la validez del nombre de dominio completo.
+Toda la coincidencia abarca desde la posición de byte 4 de la entrada hasta justo antes de la 29. La posición de captura se basa en el inicio de la parte coincidente. `scheme` será de 0 a 5 y `host` de 8 a 25. Esta expresión extrae candidatos para el nombre del host, y no verifica la validez del nombre de dominio completo.
 
 `\d`, `\s` y `\w` siguen limitándose a ASCII. Por ejemplo, los dígitos de ancho completo coinciden con `\p{Nd}`, pero no con `\d`. Además, `\p{Zs}` incluye espacios de ancho completo, pero no incluye tabulaciones ni saltos de línea.
 
@@ -78,7 +78,7 @@ También se aplican las reglas de los límites de grafemas. En los caracteres qu
 
 `(expression)` es una captura numerada, `(?<name>expression)` es una captura nombrada. Los números se asignan desde 1 en el orden de los paréntesis abiertos, y 0 representa toda la coincidencia. En `(?:expression)` solo se agrupa, sin asignar número. El nombre es una cadena ASCII que sigue `[A-Za-z_][A-Za-z_0-9]*`, y no se pueden usar nombres iguales.
 
-Si el rango de coincidencia total es el mismo, se da prioridad a la opción de la izquierda y a la iteración glotona. Por ejemplo, al hacer coincidir `(a|aa)(a?)` con `aa`, el grupo 1 es `a`. Al hacer coincidir `(a*)(a*)b` con `aaab`, el grupo 1 es `aaa`. En la iteración vacía, se interrumpe la ruta que vuelve a visitar la misma posición de entrada y el mismo estado. Por lo tanto, al hacer coincidir `(a?)*b` con `aaab`, el grupo 1 es el último `a`; si solo fuera `b`, sería la cadena vacía.
+Si el rango de coincidencia total es el mismo, se da prioridad a la opción de la izquierda y a la iteración glotona. Por ejemplo, al hacer coincidir `(a|aa)(a?)` con `aa`, el grupo 1 es `a`. Al hacer coincidir `(a*)(a*)b` con `aaab`, el grupo 1 es `aaa`. En la iteración vacía, se interrumpe la ruta que vuelve a visitar la misma posición de entrada y el mismo estado. Por lo tanto, al hacer coincidir `(a?)*b` con `aaab`, el grupo 1 es el último `a`. Si solo fuera `b`, sería la cadena vacía.
 En un grupo repetido, permanece el valor que se añadió por último. Si en iteraciones posteriores no se pasa por el grupo, lo que queda es el valor añadido anteriormente.
 
 Al llamar a `boxrig_regex_matcher_result()` después de `MATCH`, se puede obtener un resultado inmutable. Para obtenerlo por número, se utiliza `boxrig_regex_result_get_capture()`, y para obtenerlo por nombre, se utiliza `boxrig_regex_result_get_named_capture()`. Si `participated` es false, no se ha participado. Si se ha participado con cadena vacía, el valor será true, y `start` y `end` serán iguales.
@@ -102,13 +102,13 @@ boxrig_status status = boxrig_regex_program_find_named_group(
     program, "path", &found, &group);
 ```
 
-Si el nombre está definido, `status` es `BOXRIG_STATUS_OK`, `found` es true y `group` es un número igual o superior a 1. Si no está definido, status permanece en `OK`, `found` es false y `group` es 0. En el lado de la aplicación, utilice este resultado para rechazar referencias no definidas. Se distingue entre mayúsculas y minúsculas, y las cadenas vacías o aquellas que no cumplen la gramática del nombre también se tratan como no definidas. Si el argumento es NULL, se devuelve `INVALID_ARGUMENT`; para cualquier destino distinto de NULL, found y group se establecen en false y 0.
+Si el nombre está definido, `status` es `BOXRIG_STATUS_OK`, `found` es true y `group` es un número igual o superior a 1. Si no está definido, status permanece en `OK`, `found` es false y `group` es 0. En el lado de la aplicación, utilice este resultado para rechazar referencias no definidas. Se distingue entre mayúsculas y minúsculas, y las cadenas vacías o aquellas que no cumplen la gramática del nombre también se tratan como no definidas. Si el argumento es NULL, se devuelve `INVALID_ARGUMENT`. Para cualquier destino distinto de NULL, found y group se establecen en false y 0.
 
 `path` de `(?<path>a)?b` está definido aunque no participe en la coincidencia. También se puede buscar un grupo cuyo número de iteraciones se ha establecido en 0 mediante `{0}`. Las referencias por número son válidas desde 0 hasta `boxrig_regex_program_group_count()`. El número 0 corresponde a toda la coincidencia y no tiene nombre. La búsqueda no reserva memoria ni vuelve a compilar, y tampoco modifica el contenido del programa ni el número de referencias. La serialización en caso de compartir el mismo programa es necesaria, al igual que con otras API.
 
 ## Compartir con el reconocedor de pantalla
 
-Para compartir un programa, regístrelo con `boxrig_terminal_register_compiled_text_recognizer()`. Dado que el reconocedor mantiene una referencia al programa, podrá liberar la referencia del lado que llama después del registro. El tamaño de compilación ya está determinado por el programa; al registrar, se utiliza el tamaño del escaneo, la instantánea y el resultado. La misma captura también está disponible en las API de registro existentes que reciben un patrón.
+Para compartir un programa, regístrelo con `boxrig_terminal_register_compiled_text_recognizer()`. Dado que el reconocedor mantiene una referencia al programa, podrá liberar la referencia del lado que llama después del registro. El tamaño de compilación ya está determinado por el programa. Al registrar, se utiliza el tamaño del escaneo, la instantánea y el resultado. La misma captura también está disponible en las API de registro existentes que reciben un patrón.
 
 El resultado de la pantalla se obtiene pasando el ID del reconocedor, `match_id` y `result_set_revision` a `boxrig_terminal_text_recognizer_result()`. Dado que devuelve la captura realizada durante el reconocimiento, no se vuelve a realizar la comparación al obtenerlo. Tras cambios en el texto o el diseño, la actualización de la revisión del resultado o la desactivación del reconocedor, el resultado será `STALE`. Los resultados obtenidos con anterioridad siguen siendo válidos incluso después de la actualización o de la eliminación del terminal.
 

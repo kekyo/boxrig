@@ -4,7 +4,7 @@
 
 Des opérations telles que rendre les caractères rouges, déplacer le curseur ou changer d'écran peuvent être spécifiées au moyen de séquences de contrôle envoyées au terminal. Le tableau suivant indique les séquences de contrôle interprétées par le core par défaut, ainsi que les séquences d'octets renvoyées en fonction des entrées ou des requêtes. Si `BOXRIG_FEATURE_EXTENDED_VT=0` est sélectionné, vous pouvez utiliser les séquences de contrôle destinées à l'affichage des journaux. [Séquences de contrôle utilisables dans les journaux](../core-features.md#séquence-de-contrôle-utilisable-dans-les-journaux)
 
-Par exemple, dans [l'exemple d'affichage des caractères rouges du README](../../../README_fr.md#ajouter-un-terminal-à-une-application), l'indication de couleur via SGR est utilisée. Pour tester l'affichage avec une sortie courte, consultez [boxrig_emitter](../boxrig_emitter.md) ; pour définir les sauts de ligne et l'encodage des caractères depuis l'API, consultez [Paramètres d'envoi et de réception](../terminal-io.md).
+Par exemple, dans [l'exemple d'affichage des caractères rouges du README](../../../README_fr.md#ajouter-un-terminal-à-une-application), l'indication de couleur via SGR est utilisée. Pour tester l'affichage avec une sortie courte, consultez [boxrig_emitter](../boxrig_emitter.md). Pour définir les sauts de ligne et l'encodage des caractères depuis l'API, consultez [Paramètres d'envoi et de réception](../terminal-io.md).
 
 ## Profils pris en charge et notation
 
@@ -101,7 +101,7 @@ Pour les API traitant de l'historique de défilement, de la sélection et de la 
 | Spécification | Attribut/Désactivation |
 | --- | --- |
 | 0 | Initialiser toutes les propriétés |
-| 1, 2, 3 | Gras, couleur claire, italique. À 22, désactiver le gras et la couleur claire ; à 23, désactiver l'italique |
+| 1, 2, 3 | Gras, couleur claire, italique. À 22, désactiver le gras et la couleur claire. À 23, désactiver l'italique |
 | 4, 21, 4:1〜4:5 | Trait simple, trait double, soulignement en trait simple/trait double/trait ondulé/trait pointillé/trait interrompu |
 | 24, 4:0 | Désactiver le soulignement |
 | 5, 6 | Clignotement lent, clignotement rapide. À 25, désactiver les deux |
@@ -132,9 +132,9 @@ OSC se termine par BEL ou ST. DCS, APC, PM et SOS se terminent par ST et le BEL 
 
 La couleur est au format `#RGB` avec 1 à 4 chiffres pour chaque composante, ou au format `rgb:R/G/B`. Elle ne correspond pas à des noms de couleur. Pour la requête `?`, elle renvoie `rgb:rrrr/gggg/bbbb`.
 
-Le lien OSC 8 est indépendant du SGR, et le core ne s'ouvre pas automatiquement. La capacité totale de stockage des URI et des IDs est de 1 MiB par défaut ; pour les spécifications qui ne peuvent pas être enregistrées, le lien n'est pas activé. L'opération d'ouverture et les autorisations relèvent de [l'intégration avec l'hôte](../host-integration.md).
+Le lien OSC 8 est indépendant du SGR, et le core ne s'ouvre pas automatiquement. La capacité totale de stockage des URI et des IDs est de 1 MiB par défaut. Pour les spécifications qui ne peuvent pas être enregistrées, le lien n'est pas activé. L'opération d'ouverture et les autorisations relèvent de [l'intégration avec l'hôte](../host-integration.md).
 
-OSC 52 accepte les cibles `c,p,q,s,0〜7` ; en l'absence de spécification, c'est `0`. L'écriture est lue comme un Base64 strict, et un contenu invalide donne lieu à une requête d'écriture vide. `?` est une requête de lecture. La limite par défaut est de 32 KiB ; si la valeur est réglée sur 0, elle est désactivée. L'hôte extrait la requête puis l'exécute une seule fois. Pendant l'attente de la réponse de lecture, il conserve l'ordre d'envoi afin que les entrées ultérieures ne devancent pas la réponse.
+OSC 52 accepte les cibles `c,p,q,s,0〜7`. En l'absence de spécification, c'est `0`. L'écriture est lue comme un Base64 strict, et un contenu invalide donne lieu à une requête d'écriture vide. `?` est une requête de lecture. La limite par défaut est de 32 KiB. Si la valeur est réglée sur 0, elle est désactivée. L'hôte extrait la requête puis l'exécute une seule fois. Pendant l'attente de la réponse de lecture, il conserve l'ordre d'envoi afin que les entrées ultérieures ne devancent pas la réponse.
 
 ### Notifications OSC 99
 
@@ -148,7 +148,7 @@ OSC 52 accepte les cibles `c,p,q,s,0〜7` ; en l'absence de spécification, c'es
 | `o` | `always`, `unfocused`, `invisible` |
 | `u` | Niveaux d'urgence 0, 1, 2 |
 
-Les CRLF et CR du texte principal sont alignés sur LF, et les caractères de contrôle autres que LF et les tabulations sont rejetés. Les caractères de contrôle ne sont pas autorisés dans les titres, les noms d'applications et les types. Si le titre est vide, le texte principal est utilisé comme titre ; si les deux sont vides, aucune notification n'est émise. Les fragments UTF-8 sont limités à 2 048 octets, et les fragments Base64 à 4 096 octets. Les notifications pendant l'assemblage sont par défaut au nombre de 16, avec une limite de 32 KiB par notification ; si les deux paramètres sont réglés sur 0, les requêtes sont également désactivées.
+Les CRLF et CR du texte principal sont alignés sur LF, et les caractères de contrôle autres que LF et les tabulations sont rejetés. Les caractères de contrôle ne sont pas autorisés dans les titres, les noms d'applications et les types. Si le titre est vide, le texte principal est utilisé comme titre. Si les deux sont vides, aucune notification n'est émise. Les fragments UTF-8 sont limités à 2 048 octets, et les fragments Base64 à 4 096 octets. Les notifications pendant l'assemblage sont par défaut au nombre de 16, avec une limite de 32 KiB par notification. Si les deux paramètres sont réglés sur 0, les requêtes sont également désactivées.
 
 La réponse de capacité aux demandes est `p=title,body,?:o=always,unfocused,invisible:u=0,1,2`. Il s'agit de la capacité d'analyse du terminal, et non d'une autorisation d'affichage côté système d'exploitation. Elle ne prend pas en charge les opérations de fermeture, la confirmation de persistance, les boutons, les icônes, le rapport des résultats des opérations, le son et les délais. Les clés de métadonnées inconnues sont ignorées. Pour les conditions réelles de notification, veuillez consulter [Prise en charge par environnement](./platform-support.md).
 
@@ -172,7 +172,7 @@ Les sélecteurs de DECRQSS sont `m`, `r`, `s`, `SP q` et `"q`. Les colonnes non 
 `send_key()` reçoit une touche logique, des modificateurs, un appui/maintenance/libération ainsi que la chaîne de caractères associée. Dans le format legacy, les colonnes d'xterm sont utilisées pour F1 à F20, et les numéros de touches fonctionnelles de Kitty pour F21 à F35 ainsi que pour les touches multimédia, etc. La maintenance utilise la même colonne que l'appui, et la libération n'est généralement pas envoyée. Pour les caractères avec Alt, ESC est placé en préfixe. Les caractères ASCII avec Control sont convertis en C0/DEL correspondants, et pour ceux avec Shift, le symbole logique réel est privilégié.
 Confirmation de l'IME, collage : cette conversion de touches n'est pas appliquée à `send_text()`.
 
-Dans le clavier Kitty, on interroge avec `CSI ? u`, et on remplace/ajoute/désactive avec `CSI = flags ; 1/2/3 u`. On enregistre et applique la configuration avec `CSI > flags u`, et on la restaure avec `CSI < count u`. Il existe des piles indépendantes de 16 niveaux pour primary et alternate ; en cas de dépassement, le plus ancien élément est éliminé. RIS initialise les deux.
+Dans le clavier Kitty, on interroge avec `CSI ? u`, et on remplace/ajoute/désactive avec `CSI = flags ; 1/2/3 u`. On enregistre et applique la configuration avec `CSI > flags u`, et on la restaure avec `CSI < count u`. Il existe des piles indépendantes de 16 niveaux pour primary et alternate. En cas de dépassement, le plus ancien élément est éliminé. RIS initialise les deux.
 
 | Flag | Comportement |
 | --- | --- |
@@ -190,7 +190,7 @@ L'ajout d'un événement est atomique. Si la valeur est `WOULD_BLOCK`, l'événe
 
 ## terminfo et restrictions
 
-Le terminal fourni a par défaut `TERM=xterm-256color` ; vous pouvez également choisir `BOXRIG_TERM=xterm`. Aucun terminfo propriétaire n'est distribué. Ne jugez pas la prise en charge de toutes les extensions d'xterm uniquement d'après ce nom.
+Le terminal fourni a par défaut `TERM=xterm-256color`. Vous pouvez également choisir `BOXRIG_TERM=xterm`. Aucun terminfo propriétaire n'est distribué. Ne jugez pas la prise en charge de toutes les extensions d'xterm uniquement d'après ce nom.
 
 Une séquence CSI peut contenir jusqu’à 32 paramètres et 4 octets intermédiaires. En cas de dépassement, le reste de la séquence est ignoré jusqu’à l’octet final inclus. La taille limite des chaînes de contrôle est de 1 MiB par défaut. Si une chaîne dépasse cette limite, le terminal ignore la suite jusqu’au terminateur. Il n’affiche pas les séquences DCS, APC, PM ou SOS inconnues, ni les images sixel ou iTerm2. Consultez [terminal.h](../../../include/boxrig/terminal.h) pour les constantes de capacité et les états, et les [tests de core](../../../tests/test_terminal.c) pour les conditions d’acceptation.
 

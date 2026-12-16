@@ -32,7 +32,7 @@ Les paramètres sont copiés lors de la génération et restent conservés même
 | `input.enter_newline` | `BOXRIG_NEWLINE_TERMINAL` | Suivre le mode 20 du terminal, ou fixer sur CR/LF/CRLF |
 | `paste_newline` | `BOXRIG_NEWLINE_LF` | Convertir les LF du texte collé en CR/LF/CRLF |
 
-Dans les paramètres TERMINAL d'Enter, si mode 20 est désactivé, c'est CR ; s'il est activé, c'est CRLF. Les paramètres fixes ne changent pas avec mode 20. La signalisation de touche de Kitty ainsi qu'Enter de l'application keypad suivent respectivement leurs protocoles respectifs.
+Dans les paramètres TERMINAL d'Enter, si mode 20 est désactivé, c'est CR. S'il est activé, c'est CRLF. Les paramètres fixes ne changent pas avec mode 20. La signalisation de touche de Kitty ainsi qu'Enter de l'application keypad suivent respectivement leurs protocoles respectifs.
 
 La collation ne prend pas en charge la spécification TERMINAL. L'UI standard normalise les CR et CRLF présents dans le presse-papiers en LF, et le core les convertit en la séquence de sauts de ligne de destination. Cette conversion n'est pas appliquée aux colonnes de début et de fin de la collation entre crochets. Les paramètres de collation ne s'appliquent pas non plus à `send_text()`.
 
@@ -54,11 +54,11 @@ L'exemple d'exécution [de saut de ligne](../../examples/core/newline.c) peut ê
 
 ## Modifier la séquence d’octets à envoyer pour la touche
 
-Dans `input.key_mappings`, vous pouvez spécifier des séquences d'octets de longueur définie pour les touches haut, bas, gauche et droite ainsi que pour les modificateurs. Les tableaux et les séquences d'octets sont copiés lors de la génération et lors de l'échange de configurations. Une longueur de 0 correspond à une configuration ne transmettant pas cette touche ; les séquences contenant NUL sont également valides.
+Dans `input.key_mappings`, vous pouvez spécifier des séquences d'octets de longueur définie pour les touches haut, bas, gauche et droite ainsi que pour les modificateurs. Les tableaux et les séquences d'octets sont copiés lors de la génération et lors de l'échange de configurations. Une longueur de 0 correspond à une configuration ne transmettant pas cette touche. Les séquences contenant NUL sont également valides.
 
-À utiliser lorsqu'il y a une correspondance exacte avec un ensemble de modificateurs correspondant ; Caps Lock et Num Lock sont exclus de la comparaison. Les paramètres redondants sont invalides. La limite est de 64 éléments, 4096 octets chacun, soit un total de 65536 octets.
+À utiliser lorsqu'il y a une correspondance exacte avec un ensemble de modificateurs correspondant. Caps Lock et Num Lock sont exclus de la comparaison. Les paramètres redondants sont invalides. La limite est de 64 éléments, 4096 octets chacun, soit un total de 65536 octets.
 
-Appliquez la séquence de contrôle spécifiée à la saisie de clés legacy, en lui donnant la priorité sur le mode curseur d’application. La séquence finale est envoyée sans ajouter Alt+ESC. Pour la conversion au niveau du champ, la séquence de bytes enregistrée est envoyée telle quelle ; au niveau du flux, elle est transmise via le hook d’envoi avec les autres séquences de contrôle. [Sélectionner la plage à convertir](./encoding-hooks.md#sélectionner-la-zone-à-convertir) Les événements ayant sélectionné le rapport de clés de Kitty conservent le format Kitty. Si vous créez [un exemple de configuration de clés](../../examples/core/key_mapping.c) avec `make example-key-mapping`, vous pouvez comparer la séquence par défaut de la touche Haut avec la séquence modifiée vers `55 00`.
+Appliquez la séquence de contrôle spécifiée à la saisie de clés legacy, en lui donnant la priorité sur le mode curseur d’application. La séquence finale est envoyée sans ajouter Alt+ESC. Pour la conversion au niveau du champ, la séquence de bytes enregistrée est envoyée telle quelle. Au niveau du flux, elle est transmise via le hook d’envoi avec les autres séquences de contrôle. [Sélectionner la plage à convertir](./encoding-hooks.md#sélectionner-la-zone-à-convertir) Les événements ayant sélectionné le rapport de clés de Kitty conservent le format Kitty. Si vous créez [un exemple de configuration de clés](../../examples/core/key_mapping.c) avec `make example-key-mapping`, vous pouvez comparer la séquence par défaut de la touche Haut avec la séquence modifiée vers `55 00`.
 
 ## Retour arrière et Suppr
 
@@ -95,8 +95,8 @@ Dans [exemple de configuration des touches](../../examples/core/key_mapping.c), 
 
 ## Utiliser le caractère d'effacement du TTY
 
-`BOXRIG_ERASE_TTY` est un paramètre qui utilise le caractère d'effacement actuel obtenu depuis le canal de communication. L'état d'obtention est représenté par `boxrig_tty_erase.available` et la valeur par `byte`. Comme le noyau ne consulte pas le système d'exploitation, l'hôte qui possède le canal de communication doit le transmettre via `boxrig_terminal_set_tty_erase()`. L'état transmis en dernier peut être obtenu avec `boxrig_terminal_get_tty_erase()`.
-L'état initial n'est pas déterminé ; on revient à Auto pour la touche concernée.
+`BOXRIG_ERASE_TTY` est un paramètre qui utilise le caractère d'effacement actuel obtenu depuis le canal de communication. L'état d'obtention est représenté par `boxrig_tty_erase.available` et la valeur par `byte`. Comme le noyau ne consulte pas le système d'exploitation, l'hôte qui possèdu canal de communication doit le transmettre via `boxrig_terminal_set_tty_erase()`. L'état transmis en dernier peut être obtenu avec `boxrig_terminal_get_tty_erase()`.
+L'état initial n'est pas déterminé. On revient à Auto pour la touche concernée.
 
 En POSIX, veuillez utiliser `boxrig_posix_get_tty_erase(fd, &erase)`. Appelez-le juste avant d'envoyer la touche cible, et transmettez le résultat au core que ce soit en cas de succès ou d'échec. Cette API récupère la `VERASE` actuelle avec [tcgetattr()](https://pubs.opengroup.org/onlinepubs/9799919799/functions/tcgetattr.html). En cas d'échec, elle revient à une valeur non obtenue, et la raison peut être vérifiée via la valeur de retour et `errno`. Comme la valeur au démarrage n'est pas figée, `stty erase` effectué ultérieurement par le processus enfant se reflétera également sur la touche suivante.
 Ce traitement est également intégré aux pilotes GTK3, GTK4, X11 et Wayland fournis.
@@ -109,7 +109,7 @@ Pour SSH, Telnet, série, etc., la valeur n'est transmise que lorsque la couche 
 
 L'encodage des caractères par défaut est UTF-8. Avec le décodeur standard, les caractères reçus incomplets deviennent U+FFFD à la fin de l'entrée.
 
-Lorsque vous utilisez un autre encodage des caractères, veuillez enregistrer le convertisseur avec `boxrig_terminal_set_encoding_hooks()` après la génération du terminal. La conversion avec `BOXRIG_ENCODING_FIELDS` s'applique au corps du texte et aux titres ; les URI et les données d'image conservent leur encodage d'origine. Pour la conversion de l'ensemble de la connexion, comme lorsque la séquence de contrôle doit également être représentée dans l'encodage des caractères de l'interlocuteur, utilisez `BOXRIG_ENCODING_STREAM`.
+Lorsque vous utilisez un autre encodage des caractères, veuillez enregistrer le convertisseur avec `boxrig_terminal_set_encoding_hooks()` après la génération du terminal. La conversion avec `BOXRIG_ENCODING_FIELDS` s'applique au corps du texte et aux titres. Les URI et les données d'image conservent leur encodage d'origine. Pour la conversion de l'ensemble de la connexion, comme lorsque la séquence de contrôle doit également être représentée dans l'encodage des caractères de l'interlocuteur, utilisez `BOXRIG_ENCODING_STREAM`.
 
 Le convertisseur conserve l'état de réception, de titre et d'envoi du côté de l'application. Le callback réserve la destination avec `boxrig_encoding_reserve()`, puis fait avancer l'état, et renvoie le nombre réel de octets écrits. Avec `received`, il est possible d'observer les octets reçus après conversion, y compris la séquence de contrôle. Lors d'un échange pendant la connexion, il traite les entrées en attente de la session, appelle `boxrig_terminal_finish_input()` et `boxrig_terminal_finish_encoding_output()`, envoie le reste de la sortie, puis se réinscrit. Avant la sauvegarde du point de contrôle, il se désinscrit également selon la même procédure.
 
@@ -123,7 +123,7 @@ Transmettez un UTF-8 complet à `send_text()`. Si la chaîne de caractères est 
 
 `WOULD_BLOCK` de l'envoi correspond à un état où une nouvelle tentative est possible si de l'espace est libéré dans la file d'envoi. `LIMIT_EXCEEDED` dépasse la limite pour une seule opération. Le calcul se fait sur la longueur après conversion des sauts de ligne et de l'encodage des caractères, et seule une partie d'une opération n'est jamais ajoutée.
 
-En réception, vérifiez le nombre d'octets consommés par `feed()` et conservez le reste. Les caractères inachevés et les séquences de contrôle sont reportés à la prochaine invocation. Une fois la réception terminée, appelez `finish_input()` et traitez le dernier caractère inachevé. Le simple fait de le supprimer n'ajoute pas le caractère final à l'écran.
+En réception, vérifiez le nombre d'octets consommés par `feed()` et conservez le reste. Les caractères inachevés et les séquences de contrôle sont reportés à la prochaine invocation. Une fois la réception terminée, appelez `finish_input()` et traitez le dernier caractère inachevé. Le simple fait du supprimer n'ajoute pas le caractère final à l'écran.
 
 Lorsque vous utilisez la [session](./sessions.md), après la fermeture du canal de communication, poursuivez la réception restante et le traitement de terminaison, puis notifiez `peer_closed`.
 

@@ -2,7 +2,7 @@
 
 [English](../en/renderers.md) · [日本語](../ja/renderers.md)
 
-boxrig UI se puede utilizar tanto en la configuración que muestra el terminal dentro de una ventana existente como en la configuración que dibuja el terminal en el destino de renderizado GPU de la aplicación. Para el posicionamiento en la ventana se elige un componente específico del entorno; para la salida a FBO o texture de la aplicación, se elige un renderizador. boxrig core, que conserva los caracteres y atributos del terminal, es común en ambas configuraciones.
+boxrig UI se puede utilizar tanto en la configuración que muestra el terminal dentro de una ventana existente como en la configuración que dibuja el terminal en el destino de renderizado GPU de la aplicación. Para el posicionamiento en la ventana se elige un componente específico del entorno. Para la salida a FBO o texture de la aplicación, se elige un renderizador. boxrig core, que conserva los caracteres y atributos del terminal, es común en ambas configuraciones.
 
 Si vas a implementar todo el renderizado por tu cuenta, también existe una forma de obtener celdas desde core. Consulta el [README](../../README_es.md#interpretar-la-salida-del-terminal-sin-pantalla) para el ejemplo mínimo y el [step-by-step para core](./step-by-step/step-by-step-core.md) para los pasos de implementación.
 
@@ -78,7 +78,7 @@ boxrig_renderer_status draw_frame(boxrig_renderer_lifecycle *lifecycle,
 }
 ```
 
-En las aplicaciones que se muestran en una ventana, tras prepare se determina si el proceso de visualización ha tenido éxito o no; en caso de éxito, se llama a accept, y si se cancela, se llama a abort. Hasta que se llame a accept, se mantiene el área que requiere un nuevo renderizado. Desde prepare hasta accept o abort, mantén la vista y los recursos de renderizado.
+En las aplicaciones que se muestran en una ventana, tras prepare se determina si el proceso de visualización ha tenido éxito o no. En caso de éxito, se llama a accept, y si se cancela, se llama a abort. Hasta que se llame a accept, se mantiene el área que requiere un nuevo renderizado. Desde prepare hasta accept o abort, mantén la vista y los recursos de renderizado.
 
 El renderizador por sí solo no realiza el intercambio, la lectura de píxeles ni la espera bloqueante hasta la finalización. En una configuración en la que la visualización y la espera se delegan a un componente, se sigue la actividad de dicho componente y el contrato de eventos.
 

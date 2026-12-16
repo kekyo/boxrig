@@ -2,7 +2,7 @@
 
 [English](../en/search-capability-prototype.md) · [日本語](../ja/search-capability-prototype.md)
 
-Se registran los resultados de evaluación y la decisión de aceptación o rechazo respecto al prototipo que añade conversión entre mayúsculas y minúsculas y normalización Unicode a la búsqueda de cadenas. Primero se indica la decisión de aceptación o rechazo y, a continuación, se explican los fundamentos en el siguiente orden: conversión, correspondencia con la posición original del carácter, volumen de procesamiento y expresión regular. Para las API de búsqueda y reconocimiento disponibles actualmente, consulte la [Guía de cadenas](./text.md).
+Esta página presenta los resultados de la evaluación de un prototipo de búsqueda con conversión entre mayúsculas y minúsculas y normalización Unicode. Primero explica qué funciones se adoptaron. A continuación detalla las conversiones, la correspondencia con las posiciones originales, el volumen de procesamiento y las expresiones regulares. Para usar las API actuales de búsqueda y reconocimiento, consulta la [guía de texto](./text.md).
 
 ## Objetivo de la evaluación y aprobación/rechazo
 
@@ -62,6 +62,6 @@ La función de reconocimiento actual utiliza el NFA de Thompson propio de boxrig
 
 `make test` incluye la funcionalidad de prototipo, la verificación y todas las comprobaciones de escalares. Las conexiones individuales se pueden verificar en [Makefile](../../Makefile) y [pruebas de prototipo](../../tests/test_search_transform_prototype.c). No es necesario vincular el prototipo a producción para probarlo.
 
-Para las condiciones externas de las expresiones regulares, consulte [Límites de PCRE2](https://www.pcre.org/current/doc/html/pcre2limits.html) y [límites de compilación y recursos](https://www.pcre.org/current/doc/html/pcre2build.html); para la carga de procesamiento del reconocedor adoptado, consulte [Medición del procesamiento de caracteres](./text-workload-measurements.md).
+Para las condiciones externas de las expresiones regulares, consulte [Límites de PCRE2](https://www.pcre.org/current/doc/html/pcre2limits.html) y [límites de compilación y recursos](https://www.pcre.org/current/doc/html/pcre2build.html). Para la carga de procesamiento del reconocedor adoptado, consulte [Medición del procesamiento de caracteres](./text-workload-measurements.md).
 
 [Índice de documentación](./index.md)

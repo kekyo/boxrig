@@ -8,7 +8,7 @@ En los componentes estándar, el runtime de animación compartido en el mismo bu
 
 ## Activar el parpadeo
 
-A continuación se muestra la función que cambia el tiempo de visualización del cursor a 600 ms y el tiempo de ocultación a 400 ms. Se pasa la vista de la UI ya conectada al runtime de animación, y se continúa con el procesamiento normal de eventos y fotogramas. Para la preparación del runtime, consulta [Conexión a componentes estándar](#conectar-a-componentes-estándar); si avanzas el reloj de forma propia, consulta [Conexión al procesamiento de espera](#conectar-a-un-proceso-de-espera-personalizado).
+A continuación se muestra la función que cambia el tiempo de visualización del cursor a 600 ms y el tiempo de ocultación a 400 ms. Se pasa la vista de la UI ya conectada al runtime de animación, y se continúa con el procesamiento normal de eventos y fotogramas. Para la preparación del runtime, consulta [Conexión a componentes estándar](#conectar-a-componentes-estándar). Si avanzas el reloj de forma propia, consulta [Conexión al procesamiento de espera](#conectar-a-un-proceso-de-espera-personalizado).
 
 ```c
 #include <boxrig/ui.h>
@@ -26,7 +26,7 @@ Si el terminal y style especifican un cursor en parpadeo, la visualización y la
 
 ## Comportamiento en intervalos y al tener el foco
 
-De forma predeterminada, el parpadeo de los caracteres y del cursor está activado. Para slow y el cursor, son 500 ms cada uno; para rapid, 150 ms cada uno. Cada tiempo debe ser un número positivo, y la suma de los valores de cada par debe caber en `uint64_t`.
+De forma predeterminada, el parpadeo de los caracteres y del cursor está activado. Para slow y el cursor, son 500 ms cada uno. Para rapid, 150 ms cada uno. Cada tiempo debe ser un número positivo, y la suma de los valores de cada par debe caber en `uint64_t`.
 
 El cursor regresa a la fase de visualización al moverse, al realizar entrada local y al recuperar el foco. Al perder el foco, fija la visualización. El parpadeo de los caracteres continúa de forma independiente del foco y se detiene al ocultar la vista. Al volver a mostrarla, se reanuda desde la fase de visualización.
 
@@ -61,7 +61,7 @@ En el [ejemplo de scheduler compartido](../../examples/ui/animation_scheduler.c)
 
 ## Vida útil del reloj y manejo en caso de fallo
 
-Se utilizan milisegundos absolutos que aumentan de forma monótona con el tiempo. El mismo tiempo no produce efecto; retroceder genera un error. No se reproducen todos los parpadeos pasados tras una pausa prolongada; se avanza a la fase actual.
+Se utilizan milisegundos absolutos que aumentan de forma monótona con el tiempo. El mismo tiempo no produce efecto. Retroceder genera un error. No se reproducen todos los parpadeos pasados tras una pausa prolongada. Se avanza a la fase actual.
 
 Si se intenta actualizar un terminal o una vista conectado a un runtime compartido desde otro runtime o mediante un reloj manual, se muestra `BUSY`. Un fallo en la reserva al modificar la configuración mantiene la configuración y la reserva anteriores. En caso de fallo en una reserva en ejecución, comprueba el estado del runtime y el diagnóstico del componente.
 

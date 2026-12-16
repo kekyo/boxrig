@@ -8,7 +8,7 @@ Dans les composants standard, le runtime d'animation partagé au sein du même c
 
 ## Activer le clignotement
 
-La fonction suivante modifie la durée d'affichage du curseur à 600 ms et la durée de non-affichage à 400 ms. Elle transmet la vue UI déjà connectée au runtime d'animation, puis poursuit le traitement normal des événements et des frames. Pour la préparation du runtime, consultez [Connexion aux composants standard](#se-connecter-aux-composants-standard) ; pour faire avancer vous-même l'horloge, consultez [Connexion au traitement d'attente](#se-connecter-au-traitement-dattente-personnalisé).
+La fonction suivante modifie la durée d'affichage du curseur à 600 ms et la durée de non-affichage à 400 ms. Elle transmet la vue UI déjà connectée au runtime d'animation, puis poursuit le traitement normal des événements et des frames. Pour la préparation du runtime, consultez [Connexion aux composants standard](#se-connecter-aux-composants-standard). Pour faire avancer vous-même l'horloge, consultez [Connexion au traitement d'attente](#se-connecter-au-traitement-dattente-personnalisé).
 
 ```c
 #include <boxrig/ui.h>
@@ -26,7 +26,7 @@ Lorsque le terminal et le style spécifient un curseur en clignotement, l'affich
 
 ## Intervalle et comportement lors du focus
 
-Par défaut, le clignotement des caractères et du curseur est activé. Pour slow et le curseur, cela correspond à 500 ms chacun ; pour rapid, à 150 ms chacun. Chaque durée doit être un nombre positif, et la somme des éléments du couple doit rester inférieure à `uint64_t`.
+Par défaut, le clignotement des caractères et du curseur est activé. Pour slow et le curseur, cela correspond à 500 ms chacun. Pour rapid, à 150 ms chacun. Chaque durée doit être un nombre positif, et la somme des éléments du couple doit rester inférieure à `uint64_t`.
 
 Le curseur retourne à la phase d'affichage lorsqu'il est déplacé, lors de l'entrée locale ou lors du retour du focus. Lorsqu'il perd le focus, il fixe l'affichage. Le clignotement des caractères se poursuit indépendamment du focus et s'arrête lorsque la vue est masquée. Lorsqu'il est réaffiché, il reprend à partir de la phase d'affichage.
 
@@ -61,7 +61,7 @@ Dans [l'exemple de scheduler partagé](../../examples/ui/animation_scheduler.c),
 
 ## Durée de vie de l'horloge et gestion en cas d'échec
 
-On utilise des millisecondes absolues croissantes de manière monotone pour l'heure. Une même heure est sans effet, et un décalage rétrograde constitue une erreur. Après une longue pause, tous les clignotements passés ne sont pas reproduits ; on passe à la phase actuelle.
+On utilise des millisecondes absolues croissantes de manière monotone pour l'heure. Une même heure est sans effet, et un décalage rétrograde constitue une erreur. Après une longue pause, tous les clignotements passés ne sont pas reproduits. On passe à la phase actuelle.
 
 Lorsqu'une tentative est faite de mettre à jour un terminal ou une vue connecté à un runtime partagé depuis un autre runtime ou depuis une horloge manuelle, l'état est `BUSY`. En cas d'échec de la réservation lors d'un changement de configuration, la configuration et la réservation précédentes sont conservées. En cas d'échec d'une réservation en cours d'exécution, veuillez vérifier l'état du runtime ainsi que le diagnostic du composant.
 

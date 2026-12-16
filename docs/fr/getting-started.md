@@ -61,7 +61,7 @@ Le résultat de l'exécution est le suivant.
 H color=1
 ```
 
-Cet exemple affiche `Hello` contenant une spécification de texte en rouge sur le terminal, puis lit la cellule en haut à gauche. La séquence de contrôle elle-même n'apparaît pas dans la cellule ; elle peut être obtenue sous la forme du caractère `H` et du numéro de couleur de la palette `1`.
+Cet exemple affiche `Hello` contenant une spécification de texte en rouge sur le terminal, puis lit la cellule en haut à gauche. La séquence de contrôle elle-même n'apparaît pas dans la cellule. Elle peut être obtenue sous la forme du caractère `H` et du numéro de couleur de la palette `1`.
 
 ## Vérifier le résultat de l'exécution
 

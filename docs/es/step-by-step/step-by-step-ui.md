@@ -4,8 +4,8 @@
 
 Al utilizar la biblioteca boxrig UI, puede implementar una aplicación de terminal añadiendo solo una pequeña cantidad de código. boxrig cuenta con boxrig core como biblioteca que realiza un procesamiento de datos de nivel más bajo. A continuación, se muestran brevemente las diferencias
 
-- boxrig core: Es una biblioteca que realiza el análisis y la interpretación de cadenas de bytes. Es extremadamente neutral y no tiene dependencias externas. Gracias a este alto grado de independencia, también puede reutilizarse con dispositivos y entornos que boxrig no admite de forma estándar. Sin embargo, no realiza en absoluto operaciones sobre dispositivos de visualización o entradas específicos, ni sobre el texto que pasa a través de ellos; dichas operaciones deben implementarse por el usuario.
-- boxrig UI: es una biblioteca reutilizable que utiliza boxrig core para realizar el renderizado y la recepción de entrada mediante dispositivos de entrada/salida específicos. Se ha publicado una API que permite controlar widgets X11 y controles Win32 con una implementación mínima, y está diseñada para integrarse fácilmente en tu aplicación.
+- boxrig core es una biblioteca que realiza el análisis y la interpretación de cadenas de bytes. Es extremadamente neutral y no tiene dependencias externas. Gracias a este alto grado de independencia, también puede reutilizarse con dispositivos y entornos que boxrig no admite de forma estándar. Sin embargo, no realiza en absoluto operaciones sobre dispositivos de visualización o entradas específicos, ni sobre el texto que pasa a través de ellos. Dichas operaciones deben implementarse por el usuario.
+- boxrig UI es una biblioteca reutilizable que utiliza boxrig core para realizar el renderizado y la recepción de entrada mediante dispositivos de entrada/salida específicos. Se ha publicado una API que permite controlar widgets X11 y controles Win32 con una implementación mínima, y está diseñada para integrarse fácilmente en tu aplicación.
 
 Esta guía es material de aprendizaje para implementar de forma gradual una aplicación de terminal que funcione en un entorno X11 a partir de la API pública de boxrig UI. También se incluye un resumen para su uso en Wayland, OpenGL, Win32 (GDI), Direct 2D/3D, etc.
 
@@ -19,7 +19,7 @@ El público objetivo son desarrolladores que comprenden el lenguaje C (C99).
 
 boxrig UI, en colaboración con boxrig core, realiza el renderizado de los caracteres interpretados por boxrig core y de sus decoraciones, y expone un modelo abstracto y componentes para introducir en boxrig core, entre otros, las entradas de teclado recibidas del sistema de ventanas.
 
-En la guía para boxrig core, se mostró el procedimiento para obtener una por una las celdas, que son las unidades de visualización de los caracteres, y realizar su renderizado; sin embargo, en boxrig UI no es necesario implementar ese proceso por uno mismo.
+En la guía para boxrig core, se mostró el procedimiento para obtener una por una las celdas, que son las unidades de visualización de los caracteres, y realizar su renderizado. Sin embargo, en boxrig UI no es necesario implementar ese proceso por uno mismo.
 
 En primer lugar, comprenda el papel de las siguientes tres estructuras
 
@@ -81,7 +81,7 @@ boxrig_ui_model_synchronize(model);
 boxrig_x11_terminal_component_frame(component, &frame);
 ```
 
-`boxrig_ui_model_synchronize()` distribuye los cambios que se producen en el terminal a la vista conectada al modelo de UI. `boxrig_x11_terminal_component_frame()` realiza el renderizado a partir de dichos cambios. Ambas son funciones que se invocan desde el lado de la aplicación; el renderizado no se produce automáticamente solo con la inserción de datos.
+`boxrig_ui_model_synchronize()` distribuye los cambios que se producen en el terminal a la vista conectada al modelo de UI. `boxrig_x11_terminal_component_frame()` realiza el renderizado a partir de dichos cambios. Ambas son funciones que se invocan desde el lado de la aplicación. El renderizado no se produce automáticamente solo con la inserción de datos.
 
 > La razón por la que no se trata de componentes que funcionan con solo colocarlos, como los widgets y los controles, es dejar espacio para personalizarlos según las necesidades de renderizado del lado de la aplicación anfitriona. No obstante, el esfuerzo necesario para ello está diseñado para ser mínimo.
 
@@ -603,7 +603,7 @@ El papel de `boxrig_ui_animation_poll_dispatch()` es actualizar las visualizacio
 
 `boxrig_ui_animation_poll_prepare_wait()` refleja el límite de tiempo del runtime en la espera normal. Si no hay objetivo, se trata de una espera indefinida. El usuario no necesita calcular el período ni la siguiente hora de parpadeo. Dado que actualizar manualmente el reloj del mismo terminal hace que se establezca en `BUSY`, en este ejemplo no se llama a la API de actualización de hora.
 
-Como se indica en [Explicación de la cola de eventos de Xlib](https://www.x.org/releases/X11R7.6/doc/libX11/specs/libX11/libX11.html#Event_Queue_Management), los eventos también se mantienen internamente en Xlib. Si solo se espera el descriptor de archivo de la conexión, se podrían perder eventos que ya se han recibido; por ello, antes de esperar también se verifica con `XPending()`. Además, de acuerdo con [Explicación de poll](https://man7.org/linux/man-pages/man2/poll.2.html), al producirse un tiempo de espera, el adapter también se dispatcha en el siguiente bucle.
+Como se indica en [Explicación de la cola de eventos de Xlib](https://www.x.org/releases/X11R7.6/doc/libX11/specs/libX11/libX11.html#Event_Queue_Management), los eventos también se mantienen internamente en Xlib. Si solo se espera el descriptor de archivo de la conexión, se podrían perder eventos que ya se han recibido. Por ello, antes de esperar también se verifica con `XPending()`. Además, de acuerdo con [Explicación de poll](https://man7.org/linux/man-pages/man2/poll.2.html), al producirse un tiempo de espera, el adapter también se dispatcha en el siguiente bucle.
 
 Al compilar y ejecutar, y al dar foco a la ventana, el parpadeo del cursor continúa sin necesidad de realizar otras operaciones.
 
@@ -641,7 +641,7 @@ static int allocate_component(
 }
 ```
 
-El ancho incluye también la barra de desplazamiento del componente. Incluso cuando se active la barra de desplazamiento, no restes ese ancho en el lado de la aplicación; transmite directamente el ancho del contenedor padre.
+El ancho incluye también la barra de desplazamiento del componente. Incluso cuando se active la barra de desplazamiento, no restes ese ancho en el lado de la aplicación. Transmite directamente el ancho del contenedor padre.
 
 Se añade `StructureNotifyMask` al proceso de selección de eventos de la ventana padre
 
@@ -975,7 +975,7 @@ Incluso cuando se notifica el cierre de un PTY, se lee primero los datos de rece
 
 ### Agregar procesamiento de finalización
 
-En el proceso de finalización, se detiene la recepción de eventos del componente antes de desecharlo; tras desechar la sesión, se finaliza el proceso hijo y se recupera. Por favor, modifique lo siguiente entre el proceso de descarte del componente y el proceso de descarte del modelo de UI
+En el proceso de finalización, se detiene la recepción de eventos del componente antes de desecharlo. Tras desechar la sesión, se finaliza el proceso hijo y se recupera. Por favor, modifique lo siguiente entre el proceso de descarte del componente y el proceso de descarte del modelo de UI
 
 ```c
 if (component != NULL) {
@@ -1161,7 +1161,7 @@ make editable_document
 ./editable_document --reject
 ```
 
-En caso de éxito, se muestra `前か語後 revision=2 cursor=9 pty=0`; en caso de denegación, se muestra `前かな後 revision=1 cursor=9 pty=0`. Una solicitud aplicada dos veces en la misma generación de entrada se convierte en `BOXRIG_UI_STALE`, y el cuerpo del texto no se modifica dos veces. Aquí se publica todo el cuerpo del texto. En documentos grandes, se publica una ventana finita que incluye el cursor y el anchor, y en `context_offset` se especifica la posición absoluta en bytes del inicio de la ventana.
+En caso de éxito, se muestra `前か語後 revision=2 cursor=9 pty=0`. En caso de denegación, se muestra `前かな後 revision=1 cursor=9 pty=0`. Una solicitud aplicada dos veces en la misma generación de entrada se convierte en `BOXRIG_UI_STALE`, y el cuerpo del texto no se modifica dos veces. Aquí se publica todo el cuerpo del texto. En documentos grandes, se publica una ventana finita que incluye el cursor y el anchor, y en `context_offset` se especifica la posición absoluta en bytes del inicio de la ventana.
 
 ### Conexión y propiedad de los widgets
 
@@ -1189,7 +1189,7 @@ Si solo se utiliza `publish_context()`, se proporciona el contexto y, al registr
 
 Win32 proporciona el contexto mediante `IMR_DOCUMENTFEED` y gestiona la retransformación de una selección explícita mediante una solicitud asíncrona existente. Se extrae la solicitud con `take_replacement()` y el resultado de su aplicación al cuerpo del texto se devuelve una sola vez con `complete_replacement()`. Solo registrar un propietario síncrono no hace que la confirmación normal del IME de Win32 cambie a entrada de documento. Los caracteres de confirmación normales se envían a PTY como de costumbre.
 
-El límite predeterminado del contexto es de 64 KiB, y el de selección y sustitución es de 4 KiB. Si al publicar se supera el límite, se produce un fallo y se mantiene el documento anterior. La ventana que se pasa a Wayland y a XIM tiene un tamaño máximo de 4000 bytes; si no se puede reservar un rango que incluya tanto el cursor como el anchor, no se admite. GTK y Wayland no envían contextos que contengan NUL, y XIM devuelve "no se admite" para el rango solicitado que contenga NUL o caracteres que no puedan representarse con la configuración regional. Consulta la [tabla de compatibilidad](../compatibility.md#cadena-periférica-del-ime-y-edición-sincronizada) para las versiones de IME verificadas, las restricciones de la posición de selección y el comportamiento en caso de no ser compatible.
+El límite predeterminado del contexto es de 64 KiB, y el de selección y sustitución es de 4 KiB. Si al publicar se supera el límite, se produce un fallo y se mantiene el documento anterior. La ventana que se pasa a Wayland y a XIM tiene un tamaño máximo de 4000 bytes. Si no se puede reservar un rango que incluya tanto el cursor como el anchor, no se admite. GTK y Wayland no envían contextos que contengan NUL, y XIM devuelve "no se admite" para el rango solicitado que contenga NUL o caracteres que no puedan representarse con la configuración regional. Consulta la [tabla de compatibilidad](../compatibility.md#cadena-periférica-del-ime-y-edición-sincronizada) para las versiones de IME verificadas, las restricciones de la posición de selección y el comportamiento en caso de no ser compatible.
 
 ## Mejoras adicionales
 
@@ -1203,13 +1203,13 @@ Si se desean añadir más funcionalidades, las siguientes son opciones
 | Título de ventana o portapapeles | Se utiliza `boxrig_x11_host_adapter` para el procesamiento del elemento host. Se especifica a quién pertenecen la ventana padre y los datos seleccionados, y se configuran las operaciones permitidas. |
 | Cambio de fuente | Se utiliza `boxrig_x11_terminal_component_set_font_specification()`. Si también se permite cambiar el tamaño del contenedor padre, se completa `CONTENT_SIZE` hasta la asignación real. |
 | Manejo del proceso hijo al finalizar | Se añade una política de realizar de forma gradual la solicitud de finalización y la recuperación, en lugar de forzar el cierre. |
-| Otros sistemas de ventanas | Se utiliza la boxrig UI para Win32, GTK y Wayland. La conexión entre el modelo de UI y el terminal es común; difieren la forma de pasar eventos y el método de disposición. |
+| Otros sistemas de ventanas | Se utiliza la boxrig UI para Win32, GTK y Wayland. La conexión entre el modelo de UI y el terminal es común. Difieren la forma de pasar eventos y el método de disposición. |
 
 Para obtener detalles sobre la API pública, consulte el [encabezado común de boxrig UI](../../../include/boxrig/ui/view.h) y el [encabezado del componente X11](../../../include/boxrig/x11/component.h). Una implementación que conecta más funciones se encuentra en el [ejemplo de aplicación de terminal](../../../examples/boxrig_term/).
 
 ---
 
-## Apéndice: terminal simple completado
+## Apéndice. terminal simple completado
 
 La versión completa de esta guía es [simple_ui_term.c](../../ja/step-by-step/simple_ui_term.c), común con la versión en japonés. El tamaño inicial es de 80 caracteres x 25 líneas y, si no se especifica ningún argumento, se inicia `/bin/sh -i`. En la versión completa, para facilitar la prueba del funcionamiento, también se permite especificar otro comando mediante argumentos.
 
@@ -1230,7 +1230,7 @@ El [Makefile](../../ja/step-by-step/Makefile) en el mismo directorio que el cód
 
 ---
 
-## Apéndice: Soporte para otras plataformas
+## Apéndice. Soporte para otras plataformas
 
 ### Wayland
 
@@ -1238,7 +1238,7 @@ En Wayland nativo, la aplicación gestiona el `wl_display` de la conexión, la c
 
 Después de enviar una cola dedicada, se llama a `boxrig_wayland_context_dispatch()` y se sincroniza el modelo para avanzar el `frame()` del componente. El tamaño se pasa a `allocate()` en coordenadas lógicas de la superficie, y el destino de renderizado correspondiente al factor de escala lo prepara el componente. Los cambios de posicionamiento que requieren un commit padre se reciben mediante `take_host_action()`, y tras el commit del padre se comunica la finalización con `complete_parent_commit()`. Mientras se libera el destino de renderizado o se espera el callback de frame, se vuelve a la espera de eventos.
 
-Al finalizar, se detiene el registro en espera y el callback; a continuación, se destruyen los componentes y el context en ese orden, y luego se liberan la surface padre, la cola y el display. El procesamiento del terminal y del modelo es común al del cuerpo principal. Para ejemplos de generación y conexiones en espera, consulta [native Wayland](../platforms/wayland.md).
+Al finalizar, se detiene el registro en espera y el callback. A continuación, se destruyen los componentes y el context en ese orden, y luego se liberan la surface padre, la cola y el display. El procesamiento del terminal y del modelo es común al del cuerpo principal. Para ejemplos de generación y conexiones en espera, consulta [native Wayland](../platforms/wayland.md).
 
 ### OpenGL
 
@@ -1297,12 +1297,12 @@ status = boxrig_gtk3_terminal_widget_set_render_policy(
 Al aceptarse una solicitud, `pending` se establece en true y, una vez completado el renderizado de toda la superficie del destino de cambio, se establece en false. Incluso mientras se espera, continúe con `frame()` y el procesamiento de eventos de GTK. `active_backend` se actualiza solo después de que el renderizado del destino de cambio haya tenido éxito. Si la preparación falla, mantenga la ruta anterior desde la que se puede continuar y registre el fallo en `status` y `reason`. El mismo tratamiento se aplica al cambio de GL a Cairo.
 Al volver a seleccionar una política GL fallida, se intentará la inicialización. No se volverá a intentar automáticamente en el procesamiento de fotogramas normal. Si solo se cambia el método de renderizado, se mantendrán el modelo de terminal, la vista, la posición del historial de desplazamiento, la selección, la síntesis de IME y las dimensiones efectivas de la celda.
 
-El renderizado GL requiere OpenGL ES 3.0 o superior, o OpenGL de escritorio 3.3 core o superior. En GTK 3, se solicita con prioridad ES y, si no está disponible, se prueba GL de escritorio. La API real también depende del [contexto compartido de GDK](https://gitlab.gnome.org/GNOME/gtk/-/blob/3.24.41/gdk/x11/gdkglcontext-x11.c). El destino de renderizado puede ser RGBA de 8 bits cada canal, sRGB8 alpha8 o RGB8 opaco; no se pueden usar múltiples muestras. La ruta opaca de GTK 3 es RGB8 sin alfa. Para la visualización con transparencia se requiere un destino de renderizado con alfa.
+El renderizado GL requiere OpenGL ES 3.0 o superior, o OpenGL de escritorio 3.3 core o superior. En GTK 3, se solicita con prioridad ES y, si no está disponible, se prueba GL de escritorio. La API real también depende del [contexto compartido de GDK](https://gitlab.gnome.org/GNOME/gtk/-/blob/3.24.41/gdk/x11/gdkglcontext-x11.c). El destino de renderizado puede ser RGBA de 8 bits cada canal, sRGB8 alpha8 o RGB8 opaco. No se pueden usar múltiples muestras. La ruta opaca de GTK 3 es RGB8 sin alfa. Para la visualización con transparencia se requiere un destino de renderizado con alfa.
 La política de requisitos y la ruta efectiva se distinguen mediante [la configuración de renderizado común de GTK](../../../include/boxrig/gtk/rendering.h). En GTK 4, [se permiten ambas API en GtkGLArea](https://docs.gtk.org/gtk4/method.GLArea.set_allowed_apis.html), y GTK elige la API según el entorno de ejecución. La API del contexto GL verificada por última vez puede determinarse mediante `is_gles` del estado de renderizado, y `graphics-api` en el ejemplo muestra `OpenGL` o `OpenGL ES`. GTK gestiona el contexto GL y la composición final, y boxrig renderiza el terminal en el destino de renderizado prestado.
 El usuario debe manipular los widgets en el hilo de propiedad de GTK y mantener el modelo de terminal activo hasta que se eliminen los widgets. Los recursos GL que poseen los widgets se liberan mediante switch o unrealize, y al volver a renderizarlos se vuelven a construir a partir del contenido del terminal. El usuario no necesita eliminar el contexto GL ni el destino de renderizado de GTK, ni intercambiar buffers por su cuenta. `GSK_RENDERER` de GTK 4 es la configuración del método de composición propio de GTK. El método de renderizado de boxrig se elige mediante `render_policy`.
 Incluso si se intercambian las texturas del lado de GTK, las partes no modificadas del terminal se transfieren desde el búfer de retención de boxrig.
 
-La integración de OpenGL en la biblioteca GTK tiene `GTK_OPENGL=1` como valor predeterminado. Los artefactos exclusivos para Cairo se pueden generar con `make GTK_OPENGL=0 install-gtk3 install-gtk4 PREFIX=...`. Incluso con esta configuración, se pueden utilizar las API de política de renderizado; en modo preferente a GL, se vuelve a Cairo, y la generación con GL obligatorio devuelve `UNAVAILABLE`. El motivo del diagnóstico es `NOT_BUILT`. Aparte de las dependencias propias de GTK, no se requieren los encabezados de GL de boxrig ni libepoxy.
+La integración de OpenGL en la biblioteca GTK tiene `GTK_OPENGL=1` como valor predeterminado. Los artefactos exclusivos para Cairo se pueden generar con `make GTK_OPENGL=0 install-gtk3 install-gtk4 PREFIX=...`. Incluso con esta configuración, se pueden utilizar las API de política de renderizado. En modo preferente a GL, se vuelve a Cairo, y la generación con GL obligatorio devuelve `UNAVAILABLE`. El motivo del diagnóstico es `NOT_BUILT`. Aparte de las dependencias propias de GTK, no se requieren los encabezados de GL de boxrig ni libepoxy.
 En las configuraciones compatibles con OpenGL, se requiere libepoxy durante el enlace estático. La restauración de Cairo en tiempo de ejecución no garantiza el arranque en caso de que la biblioteca a la que se enlaza no exista.
 
 ### Win32 (GDI)
@@ -1319,7 +1319,7 @@ Cuando se compone sobre una texture propiedad de la aplicación, se utiliza el r
 
 ---
 
-## Apéndice: Uso del renderizador
+## Apéndice. Uso del renderizador
 
 El componente gestiona de forma conjunta el posicionamiento en la ventana, la entrada, la fuente, el destino de renderizado y la finalización de la visualización. Cuando se compone el terminal en un FBO o texture propiedad de la aplicación, se utiliza únicamente el renderizador.
 

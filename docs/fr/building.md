@@ -4,7 +4,7 @@
 
 Il s'agit de la procédure consistant à compiler boxrig à partir du code source et à préparer les en-têtes ainsi que les bibliothèques à utiliser dans l'application. Elle repose fondamentalement sur GCC et GNU Make sous Linux, tandis que pour Windows, la compilation croisée est effectuée avec MinGW-w64.
 
-Lorsque vous interprétez la sortie du terminal sans utiliser l'écran, ou lorsque vous implémentez vous-même le rendu, vous utilisez boxrig core. Pour l'intégrer dans une fenêtre existante, ajoutez boxrig UI ainsi que les bibliothèques de l'environnement cible. Une configuration permettant de communiquer avec un shell nécessite en outre les bibliothèques de session et de PTY. Pour choisir, consultez [Configuration des bibliothèques](../../README_fr.md#choix-des-bibliothèques) ; pour le programme à tester après création, consultez [Premiers pas](./getting-started.md).
+Lorsque vous interprétez la sortie du terminal sans utiliser l'écran, ou lorsque vous implémentez vous-même le rendu, vous utilisez boxrig core. Pour l'intégrer dans une fenêtre existante, ajoutez boxrig UI ainsi que les bibliothèques de l'environnement cible. Une configuration permettant de communiquer avec un shell nécessite en outre les bibliothèques de session et de PTY. Pour choisir, consultez [Configuration des bibliothèques](../../README_fr.md#choix-des-bibliothèques). Pour le programme à tester après création, consultez [Premiers pas](./getting-started.md).
 
 ## Préparer le code source et les dépendances
 
@@ -74,7 +74,7 @@ make install-shared-base BUILD_DIR=/tmp/boxrig-build PREFIX="$HOME/.local"
 pkg-config --cflags --libs boxrig-ui boxrig-posix
 ```
 
-Le répertoire de destination est `BUILD_DIR/shared/`. Si cette spécification est omise, le répertoire sera `build/shared/`. Comme des objets PIC destinés à la version partagée sont utilisés, le répertoire de sortie diffère d'un compilage statique normal. Le répertoire d'installation contiendra à la fois la version partagée et la version statique ; le SONAME de la version partagée est par exemple `libboxrig.so.0`. Dans le répertoire de distribution, veuillez inclure le `.so.0` de la bibliothèque utilisée ainsi que la bibliothèque boxrig qui en est une dépendance.
+Le répertoire de destination est `BUILD_DIR/shared/`. Si cette spécification est omise, le répertoire sera `build/shared/`. Comme des objets PIC destinés à la version partagée sont utilisés, le répertoire de sortie diffère d'un compilage statique normal. Le répertoire d'installation contiendra à la fois la version partagée et la version statique. Le SONAME de la version partagée est par exemple `libboxrig.so.0`. Dans le répertoire de distribution, veuillez inclure le `.so.0` de la bibliothèque utilisée ainsi que la bibliothèque boxrig qui en est une dépendance.
 Il est possible de charger les dépendances du même répertoire, mais il faut configurer l'application pour rechercher ce répertoire. Utilisez le chemin de recherche de la bibliothèque standard, le RUNPATH de l'application, ou `LD_LIBRARY_PATH`.
 
 Spécifiez des chemins absolus ne contenant aucun espace pour `PREFIX`, `LIBDIR`, `INCLUDEDIR` et `PKGCONFIGDIR`. Vous pouvez utiliser `DESTDIR` pour le staging. Les informations pkg-config générées étant des chemins relatifs par rapport au répertoire d'installation, elles restent utilisables même si l'ensemble du SDK est déplacé. Si vous les placez dans un emplacement personnalisé, ajoutez ce `lib/pkgconfig` à `PKG_CONFIG_PATH`.
@@ -108,7 +108,7 @@ Lorsque vous n'utilisez qu'une partie des configurations, spécifiez la cible su
 | OpenGL et X11, Wayland | `shared-opengl` | `install-shared-opengl` |
 | Notifications et effets d'arrière-plan et X11, Wayland | `shared-effects` | `install-shared-effects` |
 
-Les widgets GTK permettent également de choisir une configuration utilisant uniquement Cairo avec `GTK_OPENGL=0`. La version du `.pc` généré peut être spécifiée avec `BOXRIG_VERSION` ; dans les paquets distribués, elle correspondra à la version obtenue par `screw-up`. Le nom de pkg-config est identique au nom de la bibliothèque ci-dessus. Pour le lien partagé, utilisez `pkg-config --cflags --libs` ; pour obtenir également les dépendances nécessaires au lien statique, ajoutez `--static`.
+Les widgets GTK permettent également de choisir une configuration utilisant uniquement Cairo avec `GTK_OPENGL=0`. La version du `.pc` généré peut être spécifiée avec `BOXRIG_VERSION`. Dans les paquets distribués, elle correspondra à la version obtenue par `screw-up`. Le nom de pkg-config est identique au nom de la bibliothèque ci-dessus. Pour le lien partagé, utilisez `pkg-config --cflags --libs`. Pour obtenir également les dépendances nécessaires au lien statique, ajoutez `--static`.
 
 ## Compiler en mode croisé pour Windows
 
@@ -164,10 +164,10 @@ Plusieurs filtres peuvent être spécifiés pour chaque filtre, séparés par de
 Par exemple, la version x86_64 d'Ubuntu 24.04 est `boxrig-0.1.0-linux-ubuntu-24.04-x86_64.tar.gz`. Le même numéro de version figure également dans les noms des répertoires de décompression pour les versions Linux et Windows. Le ZIP destiné à Arduino et ESP-IDF est décompressé dans `boxrig/`. Ce dossier peut également être utilisé comme composant d'ESP-IDF.
 Pour la version Linux, veuillez choisir en fonction du répertoire de distribution et du processeur indiqués dans le nom du fichier.
 
-Chaque archive de la version Linux et de la version Windows contient le SDK de l'OS cible, le démon terminal, l'emitter, le README en anglais et les documents de licence. Le code source des exemples d'utilisation n'est pas inclus. Veuillez consulter [examples/](../../examples/) du dépôt. Les documents en japonais ne sont pas inclus ; vous pouvez consulter la version japonaise en ligne depuis le README. Les démons terminaux Linux sont `bin/boxrig_term_x11`, `boxrig_term_gtk3`, `boxrig_term_gtk4` et `boxrig_term_wayland`.
+Chaque archive de la version Linux et de la version Windows contient le SDK de l'OS cible, le démon terminal, l'emitter, le README en anglais et les documents de licence. Le code source des exemples d'utilisation n'est pas inclus. Veuillez consulter [examples/](../../examples/) du dépôt. Les documents en japonais ne sont pas inclus. Vous pouvez consulter la version japonaise en ligne depuis le README. Les démons terminaux Linux sont `bin/boxrig_term_x11`, `boxrig_term_gtk3`, `boxrig_term_gtk4` et `boxrig_term_wayland`.
 La version Windows inclut `bin/boxrig_term.exe` ainsi que le lanceur.
 
-Chaque cible est traitée successivement. `--jobs` indique le nombre de processus parallèles de Make au sein d'une cible ; la valeur par défaut est la variable d'environnement `JOBS`, et si elle n'est pas spécifiée, c'est le nombre de cœurs CPU de l'hôte. Ce n'est qu'après le succès de toutes les cibles sélectionnées que l'archive du même nom est remplacée. Si l'image destinée au conteneur n'a pas encore été créée, les commandes nécessaires de `prereq.sh` sont affichées, puis l'exécution se termine.
+Chaque cible est traitée successivement. `--jobs` indique le nombre de processus parallèles de Make au sein d'une cible. La valeur par défaut est la variable d'environnement `JOBS`, et si elle n'est pas spécifiée, c'est le nombre de cœurs CPU de l'hôte. Ce n'est qu'après le succès de toutes les cibles sélectionnées que l'archive du même nom est remplacée. Si l'image destinée au conteneur n'a pas encore été créée, les commandes nécessaires de `prereq.sh` sont affichées, puis l'exécution se termine.
 
 Lorsque vous ne générez que la version Windows, utilisez `./build_package.sh --target win32`. Lorsque vous générez la version Linux dans l'environnement de développement hôte, utilisez `./build_package.sh --target native`. Dans ce cas, le nom est `boxrig-<version>-linux-<arch>.tar.gz`, où `<arch>` est le résultat de `uname -m`.
 

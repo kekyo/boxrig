@@ -2,11 +2,11 @@
 
 [English](../en/index.md) · [日本語](../ja/index.md)
 
-boxrig 是一个用于将终端功能嵌入应用程序的 C99 库。[README](../../README_zh-CN.md) 在介绍功能和显示示例之后，还介绍了 UI 与 core 的简短实现示例。从本目录出发，您可以继续查看所需功能的指南、针对不同环境的嵌入步骤以及详细的对应规范。
+boxrig 是一个用于在应用程序中嵌入终端功能的 C99 库。[README](../../README_zh-CN.md) 用截图展示了主要功能，并给出使用 UI 和 core 的简短示例。本目录按功能和运行环境列出集成指南及具体的支持范围。
 
-## 首次使用
+## 第一次使用
 
-若要嵌入到现有窗口中，请使用 boxrig UI。若要自行实现渲染，或进行不使用画面的处理，则使用 boxrig core。请通过 [快速入门](./getting-started.md) 确认运行结果，之后即可逐步创建小型应用程序。
+将终端嵌入现有窗口时，请使用 boxrig UI。如果您打算自行渲染或只处理终端数据，请使用 boxrig core。按照[快速入门](./getting-started.md)运行示例后，可以跟随分步教程创建一个小型应用程序。
 
 | 文档 | 内容 |
 | --- | --- |
@@ -18,9 +18,9 @@ boxrig 是一个用于将终端功能嵌入应用程序的 C99 库。[README](..
 
 ## 添加功能
 
-字符串的获取/搜索以及收发设置，即使在不使用界面的 boxrig core 中也可使用。字体、背景、IME、选区的显示由 boxrig UI 处理。各指南均先展示可使用的功能与代码示例，随后再说明设置与条件。
+即使没有显示界面，boxrig core 也能获取和搜索文本，并配置数据收发。字体、背景、输入法和选区显示由 boxrig UI 负责。每篇指南先介绍功能和示例，再说明配置和使用条件。
 
-| 文档 | 可知内容 |
+| 文档 | 内容 |
 | --- | --- |
 | [收发设置](./terminal-io.md) | 换行、按键的发送的字节序列、字符编码 |
 | [使用外部字符编码转换器](./encoding-hooks.md) | 转换范围的选择、C99的注册示例、日志、原始字节、连接中的切换 |
@@ -35,13 +35,13 @@ boxrig 是一个用于将终端功能嵌入应用程序的 C99 库。[README](..
 | [闪烁](./blinking.md) | 文字与光标的闪烁 |
 | [滚动条](./scrollbars.md) | 标准滚动条与应用端滚动条 |
 
-## 集成到应用程序中
+## 集成到应用程序
 
-[面向 UI 的逐步指南](./step-by-step/step-by-step-ui.md) 中，将从显示固定字符串开始构建终端。若要自行实现渲染，请使用 [面向 core 的逐步指南](./step-by-step/step-by-step-core.md)。
+[UI 分步教程](./step-by-step/step-by-step-ui.md)从显示一段固定文本开始，带您逐步构建终端。要自行实现渲染，请参阅 [core 分步教程](./step-by-step/step-by-step-core.md)。
 
-[boxrig_term](./boxrig_term.md) 是一个将各环境的显示、输入以及与 Shell 的通信相结合的终端实现代码示例。您可以尝试显示和操作，并从源代码中查看连接到应用程序的处理过程。
+[boxrig_term](./boxrig_term.md) 是一个终端示例，将各平台的渲染和输入功能与 shell 通信结合起来。您可以运行示例，体验显示效果和操作方式，再阅读源代码，了解如何接入自己的应用程序。
 
-| 文档 | 可知内容 |
+| 文档 | 内容 |
 | --- | --- |
 | [通信会话](./sessions.md) | PTY 或自定义通信通道的收发、等待、终止 |
 | [X11](./platforms/x11.md) | 与父窗口及事件循环的连接 |
@@ -54,11 +54,11 @@ boxrig 是一个用于将终端功能嵌入应用程序的 C99 库。[README](..
 | [Direct3D 11 组件](./d3d11-component.md) | 在 GPU 上渲染的 Win32 子窗口 |
 | [Direct3D 11 渲染器](./d3d11-renderer.md) | 输出到应用拥有的 texture |
 
-## 查看规格
+## 查阅规范
 
-通过[兼容性](./compatibility.md)，可以查询控制序列与环境的对应关系。[boxrig_emitter](./boxrig_emitter.md)是一个用于输出用于确认的控制序列的工具。
+[兼容性](./compatibility.md)列出各平台的支持情况和可用的控制序列。[boxrig_emitter](./boxrig_emitter.md) 可以输出用于测试的控制序列。
 
-| 文档 | 可知内容 |
+| 文档 | 内容 |
 | --- | --- |
 | [控制序列](./reference/terminal-sequences.md) | 接受的控制序列、查询、输入协议 |
 | [图像规格](./reference/graphics.md) | Kitty graphics的传输、布局、容量、响应 |
@@ -67,9 +67,9 @@ boxrig 是一个用于将终端功能嵌入应用程序的 C99 库。[README](..
 | [分发条件](./reference/distribution.md) | SDK的构成、运行时依赖、随附文件与许可证 |
 | [分发包专用README](../../README_pack.md) | 如何从SDK运行第一个示例 |
 
-## boxrig 的开发与验证
+## 开发与测试 boxrig
 
-| 文档 | 可知内容 |
+| 文档 | 内容 |
 | --- | --- |
 | [测试步骤](./development/testing.md) | 整体、按功能、SDK、GUI 与实机的确认 |
 | [内部设计](./development/internals.md) | 模块、状态、发送顺序、渲染资源的管理 |

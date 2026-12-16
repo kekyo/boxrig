@@ -2,9 +2,9 @@
 
 [English](../en/renderers.md) · [日本語](../ja/renderers.md)
 
-boxrig UI peut être utilisé dans les deux configurations : l'affichage du terminal à l'intérieur d'une fenêtre existante, et le rendu du terminal vers la cible de rendu GPU d'une application. Pour le placement dans une fenêtre, on sélectionne un composant adapté à l'environnement ; pour la sortie vers le FBO ou la texture de l'application, on sélectionne un rendeur. boxrig core, qui conserve les caractères et les attributs du terminal, est commun aux deux configurations.
+boxrig UI peut être utilisé dans les deux configurations : l'affichage du terminal à l'intérieur d'une fenêtre existante, et le rendu du terminal vers la cible de rendu GPU d'une application. Pour le placement dans une fenêtre, on sélectionne un composant adapté à l'environnement. Pour la sortie vers le FBO ou la texture de l'application, on sélectionne un rendeur. boxrig core, qui conserve les caractères et les attributs du terminal, est commun aux deux configurations.
 
-Si vous devez implémenter vous-même l'intégralité du rendu, il est également possible d'obtenir des cellules depuis le core. Pour cet exemple minimal, consultez le [README](../../README_fr.md#interpréter-la-sortie-dun-terminal-sans-écran) ; pour les étapes d'implémentation, consultez le [guide pas à pas pour le core](./step-by-step/step-by-step-core.md).
+Si vous devez implémenter vous-même l'intégralité du rendu, il est également possible d'obtenir des cellules depuis le core. Pour cet exemple minimal, consultez le [README](../../README_fr.md#interpréter-la-sortie-dun-terminal-sans-écran). Pour les étapes d'implémentation, consultez le [guide pas à pas pour le core](./step-by-step/step-by-step-core.md).
 
 ## Composants standard et API de rendu
 
@@ -86,7 +86,7 @@ Le rendeur seul n'effectue ni swap, ni lecture des pixels, ni attente bloquante 
 
 En cas de modification de la taille, préparez une nouvelle cible de rendu et transmettez-la avec la nouvelle génération. Ne traitez pas les frames de l'ancienne génération vers la nouvelle cible de rendu. L'état en cas d'échec de la modification est vérifié via la valeur de retour et le diagnostic.
 
-Si le contexte lui-même est perdu, le rendu n'est pas poursuivi à l'aide des anciennes informations d'identification ; les ressources et le lifecycle sont plutôt reconfigurés. Étant donné que le modèle et le terminal peuvent être conservés indépendamment de la cible de rendu, il est possible de recréer la partie d'affichage sans perdre le contenu de la communication.
+Si le contexte lui-même est perdu, le rendu n'est pas poursuivi à l'aide des anciennes informations d'identification. Les ressources et le lifecycle sont plutôt reconfigurés. Étant donné que le modèle et le terminal peuvent être conservés indépendamment de la cible de rendu, il est possible de recréer la partie d'affichage sans perdre le contenu de la communication.
 
 ## Guide sur Direct3D 11 et les implémentations propriétaires
 

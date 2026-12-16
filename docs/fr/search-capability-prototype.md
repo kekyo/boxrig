@@ -62,6 +62,6 @@ La fonctionnalité de reconnaissance actuelle utilise le Thompson NFA propre à 
 
 `make test` inclut les fonctionnalités de prototype, les garanties et les vérifications de tous les scalaires. Les connexions individuelles peuvent être vérifiées dans le [Makefile](../../Makefile) et les [tests de prototype](../../tests/test_search_transform_prototype.c). Il n'est pas nécessaire de lier le prototype à l'environnement de production pour l'essayer.
 
-Pour les conditions externes des expressions régulières, veuillez vous référer aux [limites de PCRE2](https://www.pcre.org/current/doc/html/pcre2limits.html) et aux [limites de build et de ressources](https://www.pcre.org/current/doc/html/pcre2build.html) ; pour la charge de traitement du reconnaiseur adopté, veuillez vous référer à la [mesure du traitement des caractères](./text-workload-measurements.md).
+Pour les conditions externes des expressions régulières, veuillez vous référer aux [limites de PCRE2](https://www.pcre.org/current/doc/html/pcre2limits.html) et aux [limites de build et de ressources](https://www.pcre.org/current/doc/html/pcre2build.html). Pour la charge de traitement du reconnaiseur adopté, veuillez vous référer à la [mesure du traitement des caractères](./text-workload-measurements.md).
 
 [Table des matières du document](./index.md)

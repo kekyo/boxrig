@@ -2,7 +2,7 @@
 
 [English](../en/scrollbars.md) · [日本語](../ja/scrollbars.md)
 
-Dans boxrig UI, vous pouvez faire défiler et lire les sorties antérieures, puis revenir à la position actuelle de la sortie. Il existe deux méthodes : utiliser la barre standard associée au composant, ou connecter la barre de l'application. La plage de l'historique de défilement et la position actuelle sont gérées par boxrig core, et peuvent être récupérées et modifiées depuis l'UI.
+Dans boxrig UI, vous pouvez faire défiler les sorties précédentes et revenir à la position actuelle. Utilisez la barre de défilement du composant ou raccordez celle de votre application. boxrig core gère les limites de l’historique et la position courante. Vous pouvez les consulter et modifier la position depuis l’interface.
 
 ## Gestion de la position de défilement
 
@@ -35,7 +35,7 @@ Les 5 premiers éléments se trouvent dans `state.model`. Les vues du même mod�
 
 ## Modifier la capacité de l'historique de défilement
 
-La limite maximale de l'historique de défilement à conserver sur l'écran principal est exprimée en lignes physiques. Elle peut être modifiée en cours d'exécution à l'aide de `boxrig_terminal_set_scrollback_capacity()`, et sa valeur actuelle est obtenue avec `boxrig_terminal_scrollback_capacity()`. Lorsqu'on l'augmente, l'historique existant est conservé ; lorsqu'on la diminue, les lignes les plus anciennes sont immédiatement supprimées. Spécifier 0 efface l'historique. La valeur maximale autorisée est `BOXRIG_SCROLLBACK_CAPACITY_MAX`. En cas d'échec dû à un dépassement de la limite ou à un manque de mémoire, la capacité, l'historique, la position d'affichage, etc., ne sont pas modifiés.
+La limite maximale de l'historique de défilement à conserver sur l'écran principal est exprimée en lignes physiques. Elle peut être modifiée en cours d'exécution à l'aide de `boxrig_terminal_set_scrollback_capacity()`, et sa valeur actuelle est obtenue avec `boxrig_terminal_scrollback_capacity()`. Lorsqu'on l'augmente, l'historique existant est conservé. Lorsqu'on la diminue, les lignes les plus anciennes sont immédiatement supprimées. Spécifier 0 efface l'historique. La valeur maximale autorisée est `BOXRIG_SCROLLBACK_CAPACITY_MAX`. En cas d'échec dû à un dépassement de la limite ou à un manque de mémoire, la capacité, l'historique, la position d'affichage, etc., ne sont pas modifiés.
 Si vous modifiez directement le core, veuillez synchroniser le modèle UI en cours d'utilisation avant de poursuivre le traitement des frames.
 
 ## Sélectionner le mode de compression de l'historique de défilement
@@ -60,7 +60,7 @@ Vous le configurez avec `set_scrollbar_visibility()` pour chaque composant, et v
 
 Sous X11 et Win32, vous pouvez choisir la barre enfant native ou la barre à l'intérieur de l'aire de rendu via `scrollbar_presentation` dans les paramètres de génération. Lors de la génération avec NONE, la barre standard n'est pas ajoutée simplement en modifiant la politique d'affichage. La valeur par défaut sous Wayland est la barre à l'intérieur de l'aire de rendu.
 
-Dans GTK, avant d'ajouter le widget terminal à son parent, on génère le conteneur standard avec `create_scroll_container()`. L'application reprend la référence flottante retournée et place le conteneur. N'écrasez pas de manière personnalisée la politique d'affichage côté GTK après création ; utilisez les paramètres de boxrig.
+Dans GTK, avant d'ajouter le widget terminal à son parent, on génère le conteneur standard avec `create_scroll_container()`. L'application reprend la référence flottante retournée et place le conteneur. N'écrasez pas de manière personnalisée la politique d'affichage côté GTK après création. Utilisez les paramètres de boxrig.
 
 ## Connecter la barre côté application
 

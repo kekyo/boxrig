@@ -65,7 +65,7 @@ Con las celdas compactas puedes prescindir de utf8proc, libpng y zlib. Solo pued
 
 ## Tamaño del código y uso de memoria por configuración
 
-La siguiente tabla muestra valores medidos al enlazar en tiempo de compilación un controlador en C que maneja el mismo registro en Linux x86-64, GCC 13.3.0 y `-O2`. Cada terminal se configuró con 80 columnas × 24 filas y 0 filas de historial de desplazamiento. El código y los datos de solo lectura corresponden al tamaño de las secciones del ELF tras el enlace; el montón representa el número de bytes solicitados que se reservan justo después de generar el terminal.
+La siguiente tabla muestra valores medidos al enlazar en tiempo de compilación un controlador en C que maneja el mismo registro en Linux x86-64, GCC 13.3.0 y `-O2`. Cada terminal se configuró con 80 columnas × 24 filas y 0 filas de historial de desplazamiento. El código y los datos de solo lectura corresponden al tamaño de las secciones del ELF tras el enlace. El montón representa el número de bytes solicitados que se reservan justo después de generar el terminal.
 
 | Configuración | Código (`.text`) | Constantes (`.rodata`) | Memoria dinámica inicial |
 | --- | ---: | ---: | ---: |
@@ -84,7 +84,7 @@ En `EXTENDED_VT=0`, se manejan el retorno de carro (CR), el salto de línea (LF)
 
 | Uso | Especificación |
 | --- | --- |
-| Color del carácter y color de fondo | `CSI … m`. Primer plano `30–37`, `90–97`, fondo `40–47`, `100–107`. Con `39` y `49` se restablece cada color a su valor predeterminado; con `0` se restablecen ambos. |
+| Color del carácter y color de fondo | `CSI … m`. Primer plano `30–37`, `90–97`, fondo `40–47`, `100–107`. Con `39` y `49` se restablece cada color a su valor predeterminado. Con `0` se restablecen ambos. |
 | Eliminación de líneas | `CSI 0 K` desde el cursor hasta el final de la línea, `CSI 1 K` desde el inicio de la línea hasta el cursor, `CSI 2 K` toda la línea. |
 | Especificación de posición con `LOG_CURSOR=1` | `CSI n A/B/C/D` para movimiento relativo, `CSI n G` para especificación de columna, `CSI row ; column H/f` para especificación de fila y columna. Las filas y columnas se cuentan a partir de 1. |
 | Mostrar y eliminar con `LOG_CURSOR=1` | Mostrar o ocultar el cursor con `CSI ? 25 h/l`. Eliminar desde el cursor hasta el final de la pantalla, desde el inicio de la pantalla hasta el cursor y toda la pantalla con `CSI 0/1/2 J` |

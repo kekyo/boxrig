@@ -66,7 +66,7 @@ La búsqueda de coincidencia exacta no cuenta con un índice adicional y contin�
 
 El reconocedor también incluye en el presupuesto la búsqueda al final de línea y los procesos preparatorios de UTF-8, y reutiliza el dominio de estados del NFA. `recognizer_unbudgeted_prepare_steps` es una métrica que comprueba si se han omitido pasos preparatorios en el presupuesto. En `recognizer-retained-matches` también se verifica que se conserven los identificadores de las coincidencias de las líneas que no se actualizaron.
 
-Al copiar, se crea un snapshot que contiene los datos del rango necesario; al pegar, se envían divididos en transacciones existentes. Que `work_units` sea 0 bajo esta condición no significa que no se haya realizado copia ni envío. Por favor, lea por separado las unidades consumidas por el proceso de reanudación de la búsqueda, y el número de bytes y el número de fragmentos de la copia y el pegado.
+Al copiar, se crea un snapshot que contiene los datos del rango necesario. Al pegar, se envían divididos en transacciones existentes. Que `work_units` sea 0 bajo esta condición no significa que no se haya realizado copia ni envío. Por favor, lea por separado las unidades consumidas por el proceso de reanudación de la búsqueda, y el número de bytes y el número de fragmentos de la copia y el pegado.
 
 El tamaño reservado se cuenta mediante el wrapper del enlazador. En las condiciones de medición que se inician después de haber construido los datos iniciales, el tamaño reservado de dichos datos no se incluye en `allocation_peak_bytes`. Dado que RSS también incluye los datos iniciales, ambos tienen un rango de medición diferente.
 
@@ -74,6 +74,6 @@ El tamaño reservado se cuenta mediante el wrapper del enlazador. En las condici
 
 Con esta medición se puede verificar el volumen de procesamiento, el volumen retenido y la coherencia de los resultados con la entrada especificada y la configuración de capacidad. RSS también depende del SO y del allocator. No lo interpretes como tiempo de operación general ni como comparación de velocidad con otros terminales.
 
-Para especificar el presupuesto y la capacidad, así como para obtener los resultados, consulta la [Guía de cadenas](./text.md); para el método de gestión actual, consulta el [Diseño interno](./development/internals.md). La diferencia entre el prototipo de conversión Unicode y las funciones públicas se explica en la [Evaluación del prototipo de conversión de búsqueda](./search-capability-prototype.md).
+Para especificar el presupuesto y la capacidad, así como para obtener los resultados, consulta la [Guía de cadenas](./text.md). Para el método de gestión actual, consulta el [Diseño interno](./development/internals.md). La diferencia entre el prototipo de conversión Unicode y las funciones públicas se explica en la [Evaluación del prototipo de conversión de búsqueda](./search-capability-prototype.md).
 
 [Índice de documentación](./index.md)

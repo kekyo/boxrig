@@ -18,7 +18,7 @@ Para cada campo, devuelva el UTF-8 que pueda imprimirse en el cuerpo de la panta
 
 A nivel de flujo, se descodifica antes de que el terminal interprete la secuencia de control. Por ejemplo, el resultado de descodificar `1B 00 5B 00` recibido en UTF-16LE es `ESC [`, que representa el inicio de la secuencia de control.
 
-El manejo de los caracteres descodificados está determinado por el formato de celda elegido por la aplicación. Por ejemplo, si se escribe `é` en una celda Unicode, se conserva tal cual; su visualización en celdas ASCII o de 16 colores es un `?` en una columna. [Cómo elegir el formato de celda y el control del terminal](./core-features.md#elegir-la-estructura-a-partir-de-las-funcionalidades-necesarias)
+El manejo de los caracteres descodificados está determinado por el formato de celda elegido por la aplicación. Por ejemplo, si se escribe `é` en una celda Unicode, se conserva tal cual. Su visualización en celdas ASCII o de 16 colores es un `?` en una columna. [Cómo elegir el formato de celda y el control del terminal](./core-features.md#elegir-la-estructura-a-partir-de-las-funcionalidades-necesarias)
 
 ## Registrar un conversor en C99
 
@@ -81,7 +81,7 @@ Cuando `convert` finaliza correctamente, se considera que ha aceptado toda la en
 | Resultado de la llamada | Procesamiento en el lado de la aplicación |
 | --- | --- |
 | `feed()` consume solo una parte de la entrada | Avanza solo los `consumed_out` bytes, procesa las solicitudes pendientes de envío y las solicitudes del host, y vuelve a pasar los bytes de recepción restantes |
-| El envío o el procesamiento de finalización devuelve `BOXRIG_STATUS_WOULD_BLOCK` | Se extraen con `boxrig_terminal_output_peek()` y se escriben en el canal de comunicación; se consumen con `boxrig_terminal_output_consume()` la cantidad de bytes aceptados. Si hay solicitudes del host pendientes, se responde a ellas y se vuelve a intentar la misma operación |
+| El envío o el procesamiento de finalización devuelve `BOXRIG_STATUS_WOULD_BLOCK` | Se extraen con `boxrig_terminal_output_peek()` y se escriben en el canal de comunicación. Se consumen con `boxrig_terminal_output_consume()` la cantidad de bytes aceptados. Si hay solicitudes del host pendientes, se responde a ellas y se vuelve a intentar la misma operación |
 | `BOXRIG_STATUS_LIMIT_EXCEEDED` al enviar | Una reserva individual supera el límite establecido. Divide la cadena a enviar en partes por límites de caracteres, o ajusta `output_capacity` durante la generación |
 
 El registro de recepción bruto se registra una sola vez en el momento en que se lee a través del canal de comunicación. Para los registros transformados y los macros de recepción, se puede utilizar cualquier `hooks.received`. El analizador notifica secuencialmente los bytes recibidos, incluida la secuencia de control, por lo que no se producen duplicados en los intentos de retransmisión. La recepción binaria, como la de X/Y/ZMODEM, se identifica en el canal de comunicación y se pasa al proceso de transferencia. Al enviar, con cualquiera de los dos métodos de conversión, `boxrig_terminal_send_bytes()` añade directamente los bytes especificados a la cola de envío.
@@ -97,7 +97,7 @@ Antes de guardar el punto de control, también desregistra mediante este procedi
 
 ## Migrar conexiones existentes
 
-Las aplicaciones que anteriormente utilizaban `boxrig_terminal_config.encoding` y `BOXRIG_ENCODING_SHIFT_JIS` deben preparar y registrar un conversor adecuado para la conexión. Si se traslada a un hook una aplicación que ya realiza la conversión en la capa de conexión, al recibir datos, pase directamente a `feed()` los bytes recibidos desde el canal de comunicación; al enviar datos, escriba tal cual los bytes obtenidos de la cola. El límite de velocidad de pegado se calcula en función del número de bytes escritos en el canal de comunicación tras la conversión.
+Las aplicaciones que anteriormente utilizaban `boxrig_terminal_config.encoding` y `BOXRIG_ENCODING_SHIFT_JIS` deben preparar y registrar un conversor adecuado para la conexión. Si se traslada a un hook una aplicación que ya realiza la conversión en la capa de conexión, al recibir datos, pase directamente a `feed()` los bytes recibidos desde el canal de comunicación. Al enviar datos, escriba tal cual los bytes obtenidos de la cola. El límite de velocidad de pegado se calcula en función del número de bytes escritos en el canal de comunicación tras la conversión.
 
 Hay un ejemplo de combinación en C++ que registra realmente `TerminalTextStream` de elder-terms. Al recibir `日` y el byte inicial incompleto en CP932, y al cambiar a UTF-8 para recibir `語`, lo que queda en la pantalla y en el registro tras la conversión es `日�語`. En el registro bruto permanecen los bytes recibidos originales. En este ejemplo también se pueden comprobar la recepción fragmentada en ISO-2022-JP, la respuesta a consultas en UTF-16LE, el pegado enviado en bloques de 2 bytes, y el envío de todos los valores de byte de 0 a 255. [Ejemplo de conexión del lado de boxrig](../../tests/test_elder_terms_encoding.cpp), [Conversor de elder-terms](https://github.com/kekyo/elder-terms/blob/254bddc8816b38f2e74a8baa22c971492053fcf1/elder-terms-terminal/src/terminal-sessions/terminal-text-stream.cpp)
 

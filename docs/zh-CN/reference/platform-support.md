@@ -2,7 +2,7 @@
 
 [English](../../en/reference/platform-support.md) · [日本語](../../ja/reference/platform-support.md)
 
-仅使用 boxrig core 解析终端输出的配置、通过 boxrig UI 进行显示的配置、以及通过 PTY 运行 shell 的配置，各自都有不同的环境条件。在此表中，可根据所采用的配置查询所需的操作系统以及渲染与输入功能。功能的整体概览请参阅 [兼容性](../compatibility.md)，集成步骤请参阅 [按环境划分的指南](../index.md#集成到应用程序中)。
+仅使用 boxrig core 解析终端输出的配置、通过 boxrig UI 进行显示的配置、以及通过 PTY 运行 shell 的配置，各自都有不同的环境条件。在此表中，可根据所采用的配置查询所需的操作系统以及渲染与输入功能。功能的整体概览请参阅 [兼容性](../compatibility.md)，集成步骤请参阅 [按环境划分的指南](../index.md#集成到应用程序)。
 
 我们将代码上的使用条件与确认该功能的方法分开说明。是否实际能够使用显示和输入，还取决于连接端的功能、操作系统以及驱动程序。
 
@@ -90,7 +90,7 @@ GTK 的自动选择会优先考虑非空的 `GTK_IM_MODULE`。GTK 4 Wayland 的�
 
 ### 通知与剪贴板
 
-全部 5 种环境所附带的终端会将 OSC 99 传递给通知 provider。Linux 使用 GLib/GIO 的异步 freedesktop Notifications，Win32 则使用 Shell 的通知区域。默认为拒绝，即使已允许，也存在限制：初始最多 5 条，之后每 2 秒补充 1 条，最多累计 5 条。若在 1 秒内重新发送相同非空 ID 且内容相同的已成功通知，则不会向操作系统重复发送。若可见状态不明，则按正在显示处理。
+全部 5 种环境所附带的终端会将 OSC 99 传递给通知 provider。Linux 使用 GLib/GIO 的异步 freedesktop Notifications，Win32 则使用 Shell 的通知区域。默认为拒绝，即使已允许，也存在限制，初始最多 5 条，之后每 2 秒补充 1 条，最多累计 5 条。若在 1 秒内重新发送相同非空 ID 且内容相同的已成功通知，则不会向操作系统重复发送。若可见状态不明，则按正在显示处理。
 
 Win32 通知的标题最大为 63 个 UTF-16 code unit，正文为 255 个。超出时，不会分割代理对，而是予以省略。根据操作系统设置，也可能不显示。请参阅 [NOTIFYICONDATA](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-notifyicondataw) 和 [freedesktop Notifications](https://specifications.freedesktop.org/notification-spec/latest/)。
 

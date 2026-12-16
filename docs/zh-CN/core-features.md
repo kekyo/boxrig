@@ -52,7 +52,7 @@ make install-core BUILD_DIR=build/text-terminal \
 
 在 Unicode 配置中，可以单独选择各项功能。例如，即使设置 `HISTORY_DEFLATE=0`，如果在生成时为 `scrollback_capacity` 指定行数，也可以在不进行压缩的情况下保留回滚历史。即使移除了监控与识别，常规字符串搜索仍然有效。如果同时移除图像、回滚历史压缩和检查点，也就不再依赖 zlib 了。
 
-例如，使用以下命令，即可创建一个 core：它保留 Unicode 字符、列宽和外部转换钩子，同时将控制序列限定用于日志。这是下一节表格中所比较的配置之一。
+例如，使用以下命令，即可创建一个 core，它保留 Unicode 字符、列宽和外部转换钩子，同时将控制序列限定用于日志。这是下一节表格中所比较的配置之一。
 
 ```sh
 flags='-DBOXRIG_FEATURE_EXTENDED_VT=0 -DBOXRIG_FEATURE_KITTY_GRAPHICS=0'

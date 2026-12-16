@@ -10,11 +10,11 @@ La fenêtre parente et la boucle de messages sont fournies par l'application. Lo
 
 Le SDK est généré séparément pour amd64 et i686. La version standard utilise `make install-win32-amd64 PREFIX=...`, tandis que la version 32 bits utilise une cible dont la terminaison est `i686`. Assurez-vous que les architectures de l'application à lier et du SDK soient compatibles.
 
-Les exigences système diffèrent pour core, UI et PTY. Le fait que UI fonctionne ne signifie pas que le ConPTY fourni avec le système d'exploitation est utilisable. Pour la génération et le lien du SDK, consultez le [guide de compilation](../building.md) ; pour la connexion de la console virtuelle, consultez la [session](../sessions.md).
+Les exigences système diffèrent pour core, UI et PTY. Le fait que UI fonctionne ne signifie pas que le ConPTY fourni avec le système d'exploitation est utilisable. Pour la génération et le lien du SDK, consultez le [guide de compilation](../building.md). Pour la connexion de la console virtuelle, consultez la [session](../sessions.md).
 
 ## Placer dans la fenêtre parente
 
-Voici un exemple de fonction permettant de créer une fenêtre enfant terminal à l'intérieur d'une fenêtre parente existante. Vous transmettez la fenêtre parente créée sur le même thread UI, ainsi que le modèle UI qui référence le terminal. Il s'agit d'un extrait de la partie de génération ; veuillez donc relier l'agencement et le traitement des frames de messages conformément aux explications qui suivent.
+Voici un exemple de fonction permettant de créer une fenêtre enfant terminal à l'intérieur d'une fenêtre parente existante. Vous transmettez la fenêtre parente créée sur le même thread UI, ainsi que le modèle UI qui référence le terminal. Il s'agit d'un extrait de la partie de génération. Veuillez donc relier l'agencement et le traitement des frames de messages conformément aux explications qui suivent.
 
 ```c
 #include <boxrig/win32.h>
@@ -43,7 +43,7 @@ Selon le mode de rendu, `activity_handle()` renvoie un handle. `dispatch_activit
 
 L'entrée peut être désactivée avec `boxrig_win32_terminal_component_set_input_enabled(component, false)`. Cela arrête les touches non envoyées au terminal, la confirmation de l'IME et le collage depuis le presse-papiers. La sélection, la copie, la navigation dans l'historique de défilement, le rendu et le routeur d'entrée de l'application restent disponibles.
 
-`get_input_state()` permet d'obtenir l'état de génération d'entrée : `ENABLED`, `STOPPING` ou `DISABLED`. Tant qu'il n'est pas possible d'insérer la fin d'une opération de collage déjà lancée dans le buffer d'envoi, la requête d'interdiction renvoie `BUSY` et passe à `STOPPING`. Réessayez avec `frame()` ; une fois l'état passé à `DISABLED`, reprenez avec `true`. Si la requête est effectuée au milieu d'un callback d'entrée, `BUSY` est également renvoyé, mais dans ce cas, l'état ne change pas.
+`get_input_state()` permet d'obtenir l'état de génération d'entrée : `ENABLED`, `STOPPING` ou `DISABLED`. Tant qu'il n'est pas possible d'insérer la fin d'une opération de collage déjà lancée dans le buffer d'envoi, la requête d'interdiction renvoie `BUSY` et passe à `STOPPING`. Réessayez avec `frame()`. Une fois l'état passé à `DISABLED`, reprenez avec `true`. Si la requête est effectuée au milieu d'un callback d'entrée, `BUSY` est également renvoyé, mais dans ce cas, l'état ne change pas.
 Les octets insérés dans le core avant l'interdiction sont conservés, et le core répond également aux requêtes du terminal. Veuillez vérifier du côté de l'application que l'évacuation vers la destination de transmission est terminée.
 
 Les touches qui traversent une période d’interdiction puis une reprise ne sont pas envoyées au terminal tant qu’elles ne sont pas relâchées. L’ancien `WM_CHAR` est supprimé jusqu’à la nouvelle pression après la reprise, et la confirmation de l’IME n’est pas acceptée jusqu’au début d’une nouvelle conversion ou d’une nouvelle reconversion. Appliquez également la génération d’entrée en cours de conservation aux messages natifs mis en attente par l’application ainsi qu’aux callbacks de composition appelés directement. Pendant l’interdiction, le contexte IMM est temporairement retiré de la fenêtre, puis rétabli lors de la reprise et de la libération.
@@ -83,7 +83,7 @@ Même en changeant de mode, le terminal et le modèle peuvent être conservés. 
 
 Le paramètre qui applique un alpha à l'arrière-plan du terminal et le paramètre qui rend le niveau supérieur transparent vers le bureau sont distincts. Une configuration de la fenêtre parente adaptée au mode de rendu est nécessaire, et les composants ne modifient pas le style de la fenêtre parente.
 
-Un exemple de rendu standard se trouve dans [host_opacity.c](../../../examples/win32/host_opacity.c), et un exemple de Direct3D 11 se trouve dans [guide dédié](../d3d11-component.md#transparence-et-modification-de-la-taille). Ne considérez pas qu'une opération est réussie uniquement sur la base de la valeur définie ; récupérez l'état réel de transparence.
+Un exemple de rendu standard se trouve dans [host_opacity.c](../../../examples/win32/host_opacity.c), et un exemple de Direct3D 11 se trouve dans [guide dédié](../d3d11-component.md#transparence-et-modification-de-la-taille). Ne considérez pas qu'une opération est réussie uniquement sur la base de la valeur définie. Récupérez l'état réel de transparence.
 
 ## Vérification du déverrouillage et des destinations de distribution
 

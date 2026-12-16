@@ -14,7 +14,7 @@ Dans boxrig UI, il est possible de placer des couleurs ou des images derrière l
 
 ## Définir la couleur d'arrière-plan
 
-La fonction suivante définit une couleur rouge semi-transparente pour la vue UI créée. Lorsqu'elle est appelée dans une configuration où l'arrière-plan côté terminal bénéficie de transparence, et que le traitement normal des frames se poursuit, le rouge se superpose derrière les caractères. Pour la création de la vue, consultez [Guide pas à pas pour l'UI](./step-by-step/step-by-step-ui.md) ; pour les conditions de transparence, consultez [Transparence de l'arrière-plan du terminal](#appliquer-la-transparence-à-larrière-plan-du-terminal).
+La fonction suivante définit une couleur rouge semi-transparente pour la vue UI créée. Lorsqu'elle est appelée dans une configuration où l'arrière-plan côté terminal bénéficie de transparence, et que le traitement normal des frames se poursuit, le rouge se superpose derrière les caractères. Pour la création de la vue, consultez [Guide pas à pas pour l'UI](./step-by-step/step-by-step-ui.md). Pour les conditions de transparence, consultez [Transparence de l'arrière-plan du terminal](#appliquer-la-transparence-à-larrière-plan-du-terminal).
 
 ```c
 #include <boxrig/ui.h>
@@ -26,7 +26,7 @@ boxrig_ui_status set_red_background(boxrig_ui_view *view)
 }
 ```
 
-Cette couleur est placée en dessous du terminal. La configuration permet également à l'arrière-plan du terminal d'être transparent ; veuillez vérifier la différence après le rendu. En mettant alpha à 0, il est possible de rendre invisible la couleur unie ajoutée. Comme il ne s'agit pas d'une modification de la couleur des caractères ou de la palette du terminal, ce paramètre est défini séparément de la [correction de couleur](./color-filters.md).
+Cette couleur est placée en dessous du terminal. La configuration permet également à l'arrière-plan du terminal d'être transparent. Veuillez vérifier la différence après le rendu. En mettant alpha à 0, il est possible de rendre invisible la couleur unie ajoutée. Comme il ne s'agit pas d'une modification de la couleur des caractères ou de la palette du terminal, ce paramètre est défini séparément de la [correction de couleur](./color-filters.md).
 
 ## Mode de superposition de l'arrière-plan
 
@@ -52,7 +52,7 @@ La limite supérieure par défaut de la quantité conservée est de 64 Mo, la va
 
 Avec la configuration de transparence de chaque composant, vous spécifiez l'opacité de l'arrière-plan et la plage requise. L'alpha de la surface d'affichage et la transparence du niveau supérieur vers le bureau sont des capacités distinctes. Vous pouvez également choisir de les rendre obligatoires ou de ne les utiliser que lorsqu'elles sont disponibles.
 
-Ne considérez pas qu'une opération est réussie uniquement si la valeur demandée est correcte ; vérifiez la plage valide et l'opacité à l'aide de `get_transparency()` ou d'autres fonctions similaires. La préparation de la fenêtre parente est effectuée par le propriétaire du parent. En particulier, pour la configuration du parent sous Win32, consultez le [Guide Win32](./platforms/win32.md#transparence-et-conditions-de-la-fenêtre-parente).
+Ne considérez pas qu'une opération est réussie uniquement si la valeur demandée est correcte. Vérifiez la plage valide et l'opacité à l'aide de `get_transparency()` ou d'autres fonctions similaires. La préparation de la fenêtre parente est effectuée par le propriétaire du parent. En particulier, pour la configuration du parent sous Win32, consultez le [Guide Win32](./platforms/win32.md#transparence-et-conditions-de-la-fenêtre-parente).
 
 ## Rendre opaque uniquement l'arrière-plan de la cellule spécifié
 
@@ -95,6 +95,6 @@ Le propriétaire de niveau supérieur crée un fournisseur d'effets d'arrière-p
 
 Les cibles de tout SDK sont `install-background-wayland`, `install-background-gtk3` et `install-background-gtk4`. Cette dépendance n'est pas rendue obligatoire pour les widgets GTK habituels. La configuration fait en sorte que les adapter compilés sous GTK 4.14 à 4.16 signalent qu'ils ne sont pas utilisables.
 
-La zone native X11 est exprimée en pixels d'appareil, tandis que pour Wayland et l'adaptateur GTK, elle est exprimée en coordonnées logiques. La signification d'un nombre de zones égal à 0 diffère également : pour X11 natif, cela correspond à l'ensemble de la zone ; pour GTK et Wayland, à une zone vide. Utilisez provider sur le thread UI, et libérez-le avant les ressources natives empruntées.
+X11 natif exprime les régions en pixels physiques. Wayland et l’adaptateur GTK utilisent des coordonnées logiques. Un nombre de régions égal à 0 désigne toute la surface avec X11 natif et une région vide avec GTK et Wayland. Utilisez le fournisseur dans le fil d’exécution de l’interface et libérez-le avant les ressources natives qu’il emprunte.
 
 [API d'arrière-plan](../../include/boxrig/ui/view.h), [état des effets d'arrière-plan](../../include/boxrig/ui/background_effect.h), [configuration de la démo](./boxrig_term.md), [sommaire de la documentation](./index.md)

@@ -23,7 +23,7 @@ La obtención y búsqueda de cadenas, así como la conversión a una columna de 
 
 ## Diferencias por entorno
 
-[boxrig UI para LovyanGFX](./platforms/lovyangfx.md) se puede utilizar con Arduino y ESP-IDF. La versión Compact admite visualización de registros en ASCII y con 16 colores; la versión VT admite UTF-8, especificación de RGB, así como respuestas del terminal e entrada. El ancho de los caracteres y el rango de glifos que se pueden mostrar con la fuente incorporada son independientes. El dispositivo físico en el que se realizó la verificación fue un ESP-WROVER-KIT equipado con ILI9341. La tabla de compatibilidad de las siguientes funciones para escritorio no se aplica a la versión embebida.
+[boxrig UI para LovyanGFX](./platforms/lovyangfx.md) se puede utilizar con Arduino y ESP-IDF. La versión Compact admite visualización de registros en ASCII y con 16 colores. La versión VT admite UTF-8, especificación de RGB, así como respuestas del terminal e entrada. El ancho de los caracteres y el rango de glifos que se pueden mostrar con la fuente incorporada son independientes. El dispositivo físico en el que se realizó la verificación fue un ESP-WROVER-KIT equipado con ILI9341. La tabla de compatibilidad de las siguientes funciones para escritorio no se aplica a la versión embebida.
 
 La UI se puede integrar en X11, GTK 3, GTK 4, Wayland nativo y Win32. Además del renderizado estándar, se puede elegir OpenGL arbitrario y Direct3D 11 para Windows. Si solo se utiliza el core, no se necesitan ventanas ni bibliotecas de renderizado.
 
@@ -41,7 +41,7 @@ En [Entrada e IME](./input-ime.md) se describen los pasos de conexión, y en [Co
 
 La parte básica de la comunicación con core, el renderizado de caracteres, el renderizado en GPU y la versión de Windows necesaria varían según ConPTY. Dado que es posible enlazar core para sistemas operativos antiguos, no asuma que todo el demo del terminal también funcionará.
 
-La parte básica i686 del SDK se basa en Windows 2000, y la de amd64 en Windows XP x64. La UI estándar requiere DirectWrite, y D3D11 requiere Direct2D 1.1, entre otros; el ConPTY incluido con el SO está disponible a partir de Windows 10 1809. Para conocer las versiones detalladas y el alcance de la verificación, consulta [Condiciones por capas de Windows](./reference/platform-support.md#condición-por-capas-de-windows).
+La parte básica i686 del SDK se basa en Windows 2000, y la de amd64 en Windows XP x64. La UI estándar requiere DirectWrite, y D3D11 requiere Direct2D 1.1, entre otros. El ConPTY incluido con el SO está disponible a partir de Windows 10 1809. Para conocer las versiones detalladas y el alcance de la verificación, consulta [Condiciones por capas de Windows](./reference/platform-support.md#condición-por-capas-de-windows).
 
 <a id="osc-99-desktop-notification"></a>
 

@@ -53,7 +53,7 @@ pio run -e esp-wrover-kit-notcurses-wifi -t upload --upload-port "$port"
 pio device monitor --port "$port" --baud 115200
 ```
 
-Appuyez sur EN puis relâchez-le ; lorsque l'affichage `Send SSID and password on two lines.` apparaît, envoyez le nom du réseau (SSID) et le mot de passe, un par ligne. Terminez par LF ou CRLF. L'ESP32 ne renvoie pas le contenu saisi et [conserve les paramètres de connexion en RAM](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/network/esp_wifi.html). Lors d'un redémarrage, veuillez saisir à nouveau.
+Appuyez sur EN puis relâchez-le. Lorsque l'affichage `Send SSID and password on two lines.` apparaît, envoyez le nom du réseau (SSID) et le mot de passe, un par ligne. Terminez par LF ou CRLF. L'ESP32 ne renvoie pas le contenu saisi et [conserve les paramètres de connexion en RAM](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/api-reference/network/esp_wifi.html). Lors d'un redémarrage, veuillez saisir à nouveau.
 
 Lors de la connexion, les arguments de démarrage de relais s'affichent sur USB. Dans un autre shell, remplacez l'adresse de l'exemple suivant par l'adresse IPv4 affichée. Vérifiez la réponse avec la première commande, puis exécutez la démo dans l'ordre par défaut avec la commande suivante.
 
@@ -63,7 +63,7 @@ make check-wrover-tcp HOST="$board"
 build/examples/wrover-relay --tcp "$board" 8023 -- notcurses-demo
 ```
 
-Un seul appareil peut être connecté simultanément. La sortie de la démo et les réponses du terminal passent par TCP ; l'USB est utilisé pour la configuration et le diagnostic. Par défaut, l'ordinateur ne limite pas l'intervalle d'envoi. Dans les exemples suivants destinés au série, en remplaçant `"$port"` par `--tcp "$board" 8023`, l'enregistrement et la lecture sont également possibles via Wi-Fi. `--rtscts` est réservé au série.
+Un seul appareil peut être connecté simultanément. La sortie de la démo et les réponses du terminal passent par TCP. L'USB est utilisé pour la configuration et le diagnostic. Par défaut, l'ordinateur ne limite pas l'intervalle d'envoi. Dans les exemples suivants destinés au série, en remplaçant `"$port"` par `--tcp "$board" 8023`, l'enregistrement et la lecture sont également possibles via Wi-Fi. `--rtscts` est réservé au série.
 
 ## Afficher l'image Kitty via Wi-Fi
 
@@ -249,7 +249,7 @@ Le tableau suivant concerne la version Wi-Fi destinée aux mesures et présente 
 
 Pour notcurses-demo 3.0.7, `-c -d 0.1` a été spécifié. Sur les 25 scènes au total, les réponses du terminal de 7 217 octets coïncident avec celles de la version PC, et 78 212 867 octets ont été utilisés pour le transfert et le contrôle des images. Comme il existe également des [scènes où le nombre d'images transmises vidéo varie en fonction de la vitesse d'exécution](https://github.com/dankamongmen/notcurses/blob/v3.0.7/src/demo/xray.c#L1-L10), il n'est pas possible de comparer les vitesses de rendu uniquement à partir de la durée de la démo.
 
-Lors des tests en plein écran, une image non compressée de 320×240 pixels, avec une bande verticale en mouvement, a été transmise sans temps d'attente. Lors d'une enregistrement à 30 fps, 16 images ont été examinées successivement ; la médiane de l'intervalle de rendu était de 0,80 seconde, et la moyenne était d'environ 1,25 image par seconde. Cela inclut le transfert via Wi-Fi, le décodage et le rendu sur l'écran LCD. Le volume de transfert varie lors du changement d'images enregistrées ou lors de la superposition d'images plus petites.
+Lors des tests en plein écran, une image non compressée de 320×240 pixels, avec une bande verticale en mouvement, a été transmise sans temps d'attente. Lors d'une enregistrement à 30 fps, 16 images ont été examinées successivement. La médiane de l'intervalle de rendu était de 0,80 seconde, et la moyenne était d'environ 1,25 image par seconde. Cela inclut le transfert via Wi-Fi, le décodage et le rendu sur l'écran LCD. Le volume de transfert varie lors du changement d'images enregistrées ou lors de la superposition d'images plus petites.
 
 ### Lorsque la limite maximale de la file d'attente est réduite
 

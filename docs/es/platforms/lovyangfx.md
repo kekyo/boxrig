@@ -2,7 +2,7 @@
 
 [English](../../en/platforms/lovyangfx.md) · [日本語](../../ja/platforms/lovyangfx.md)
 
-boxrig UI muestra el terminal en la pantalla de [LovyanGFX](https://github.com/lovyan03/LovyanGFX/tree/1.3.1) inicializada por la aplicación. Se puede utilizar la misma API de renderizado en Arduino y ESP-IDF. Para la visualización de registros, elija la versión Compact; para un terminal que se comunique bidireccionalmente con la aplicación, elija la versión VT.
+boxrig UI muestra el terminal en la pantalla de [LovyanGFX](https://github.com/lovyan03/LovyanGFX/tree/1.3.1) inicializada por la aplicación. Se puede utilizar la misma API de renderizado en Arduino y ESP-IDF. Para la visualización de registros, elija la versión Compact. Para un terminal que se comunique bidireccionalmente con la aplicación, elija la versión VT.
 
 | Uso | Versión Compacta | Versión VT |
 | --- | --- | --- |
@@ -28,11 +28,11 @@ En la máquina de prueba, el GPIO21, que se utiliza para alternar entre los dato
 ## Ejecutar el ejemplo en Arduino IDE
 
 1. Prepare el entorno de desarrollo para la placa objetivo en el gestor de placas.
-2. Tras registrarla en el gestor de bibliotecas, busca `boxrig` e instálala junto con LovyanGFX, de la que depende. Si la incorporas manualmente, asegúrate de tener LovyanGFX 1.3.1 o posterior, obtén `boxrig-<version>-arduino.zip` desde [las versiones de boxrig](https://github.com/kekyo/boxrig/releases) y selecciona "Sketch" → "Incluir biblioteca" → "Instalar biblioteca en formato .ZIP".
+2. Tras registrarla en el gestor de bibliotecas, busca `boxrig` e instálala junto con LovyanGFX, de la que depende. Si la incorporas manualmente, asegúrate de tener LovyanGFX 1.3.1 o posterior, obtén `boxrig-<version>-arduino.zip` desde [las versiones de boxrig](https://github.com/kekyo/boxrig/releases) y selecciona "Sketch" → "Incluir biblioteca" → "Instalar biblioteca en formato.ZIP".
 3. Desde «Archivo» → «Ejemplos de bocetos», abre cualquiera de `BoxrigWrover`, `BoxrigVT` o `BoxrigGraphics`, comprueba la configuración de la pantalla y escribe.
 4. `BoxrigGraphics`, al iniciarse, muestra un paisaje y animaciones. En los otros 2 ejemplos, se configura el monitor serie a 115,200 bps, con CR y LF como terminadores de línea, y se envía `Hello boxrig`. Aparecen caracteres en la posición del cursor del LCD. En la pantalla de inicio de `BoxrigVT` también se muestran `é` y `字`, a los que se ha añadido un glifo.
 
-En ESP32, se escriben los argumentos del compilador en `build_opt.h`, que se encuentra en la misma carpeta que el sketch. No es necesario configurar Compact. Si solo se usa VT, se utiliza la primera línea; si también se muestran imágenes, se utilizan ambas líneas. Cada ejemplo de sketch incluye la configuración necesaria.
+En ESP32, se escriben los argumentos del compilador en `build_opt.h`, que se encuentra en la misma carpeta que el sketch. No es necesario configurar Compact. Si solo se usa VT, se utiliza la primera línea. Si también se muestran imágenes, se utilizan ambas líneas. Cada ejemplo de sketch incluye la configuración necesaria.
 
 ```text
 -DBOXRIG_VT=1
@@ -57,7 +57,7 @@ build_flags =
     -DBOXRIG_KITTY_GRAPHICS=1
 ```
 
-Si se utiliza ZIP, guárdelo como `boxrig.zip` directamente en la raíz del proyecto y cambie `lib_deps = file://boxrig.zip`. En Compact, omita `build_flags`; en VT que no utilice imágenes, especifique únicamente `-DBOXRIG_VT=1`. Al usar un ejemplo de esquema, copie `.ino` y los encabezados a `src/` y ejecute `pio run -e console -t upload`.
+Si se utiliza ZIP, guárdelo como `boxrig.zip` directamente en la raíz del proyecto y cambie `lib_deps = file://boxrig.zip`. En Compact, omita `build_flags`. En VT que no utilice imágenes, especifique únicamente `-DBOXRIG_VT=1`. Al usar un ejemplo de esquema, copie `.ino` y los encabezados a `src/` y ejecute `pio run -e console -t upload`.
 
 ## Uso desde ESP-IDF
 
@@ -133,14 +133,14 @@ Por ejemplo, al actualizar la primera y la tercera celda, si `mergeGap = 0`, se 
 | `BOXRIG_STATUS_LIMIT_EXCEEDED` | El tamaño especificado supera el límite máximo que se puede manejar. |
 | `BOXRIG_STATUS_BUSY` | Ya se ha creado un terminal. |
 
-En la versión Compacta de 40 caracteres por 18 líneas, la celda y la caché de renderizado son de 1.440 bytes cada una. En el búfer de línea RGB565, se utilizan caracteres × ancho de celda × altura de celda × 2 bytes por cada uno. Para la versión Compacta de 40 caracteres, son 8.320 bytes; para la versión VT estándar de 80 caracteres, son 5.120 bytes. Además, se requieren información de gestión del terminal y memoria de LovyanGFX. Si no hay suficiente memoria, especifique `config.dma = false` o reduzca el número de caracteres.
+En la versión Compacta de 40 caracteres por 18 líneas, la celda y la caché de renderizado son de 1.440 bytes cada una. En el búfer de línea RGB565, se utilizan caracteres × ancho de celda × altura de celda × 2 bytes por cada uno. Para la versión Compacta de 40 caracteres, son 8.320 bytes. Para la versión VT estándar de 80 caracteres, son 5.120 bytes. Además, se requieren información de gestión del terminal y memoria de LovyanGFX. Si no hay suficiente memoria, especifique `config.dma = false` o reduzca el número de caracteres.
 
 En la versión VT, se pueden ajustar los siguientes límites mediante `BoxrigConfig::limits`. La cantidad que se reserva realmente varía según la entrada.
 
 | Término | Valor predeterminado | Uso |
 | --- | ---: | --- |
 | `scrollbackRows` | 0 filas | historial de desplazamiento de la pantalla normal |
-| `controlStringBytes` | 4,096 bytes; la versión con soporte de imágenes: 5,122 bytes | 1 cadena de control |
+| `controlStringBytes` | 4,096 bytes. La versión con soporte de imágenes: 5,122 bytes | 1 cadena de control |
 | `outputBytes` | 16,384 bytes | suma de las respuestas del terminal y los eventos de entrada |
 | `hyperlinkBytes` | 4,096 bytes | suma del destino del enlace y el identificador |
 | `hostItems`, `hostPayloadBytes` | 16 elementos, 4,096 bytes | eventos y solicitudes que se pasan a la aplicación |
@@ -255,7 +255,7 @@ Inicia la selección con `vt.beginSelection(row, column)` y mueve el punto final
 
 Si se pasa `boxrig_text_search_result` obtenido en la búsqueda de cadenas del core a `vt.selectMatch(result)`, se seleccionará el rango de coincidencia. La posición de visualización no cambia. Se puede deshacer con `vt.clearSelection()`. Si se modifican la posición de visualización o la selección, llame a `vt.draw()`. La selección se deshará cuando cambie el contenido de la línea seleccionada, cuando esta desaparezca del historial de desplazamiento, o cuando se cambie entre la pantalla normal y la pantalla alternativa.
 
-La cadena obtenida con `vt.copySelection(&copy)` sigue siendo válida incluso después de deshacer la selección. En la selección normal, se unen los saltos de línea automáticos; en la selección rectangular, se conservan los espacios y cada línea se separa con LF. La aplicación puede elegir el destino de la copia. El siguiente ejemplo es el código para la salida en serie.
+La cadena obtenida con `vt.copySelection(&copy)` sigue siendo válida incluso después de deshacer la selección. En la selección normal, se unen los saltos de línea automáticos. En la selección rectangular, se conservan los espacios y cada línea se separa con LF. La aplicación puede elegir el destino de la copia. El siguiente ejemplo es el código para la salida en serie.
 
 ```cpp
 boxrig_text_snapshot *copy = nullptr;
@@ -285,7 +285,7 @@ A `advanceTime(ms)` se le pasan milisegundos que aumentan de forma monótona a p
 
 `BoxrigVT/SampleGlyphs.h` contiene ejemplos de dibujo de `e` con acento agudo, `é` y el carácter `字` de ancho de dos dígitos. Especifique `config.glyph = sample_glyph` antes de `begin()`. Si es necesario, pase los datos de la aplicación a `glyphContext` y manténgalos válidos hasta `end()`.
 
-A la función se le pasan, mediante `boxrig_render_cell`, una columna UTF-8 que contiene caracteres de combinación, el número de bytes, el número de caracteres que ocupa y los atributos de los caracteres. La disposición de los píxeles es en orden de filas desde la esquina superior izquierda, con 1 byte por píxel. El ancho es el ancho de la celda multiplicado por el número de caracteres. Entre las áreas inicializadas con cero por la UI, establece en 1 los píxeles de los caracteres y devuelve `true`. Si devuelve `false`, dibuja con la fuente incorporada la posición del signo al inicio de la cadena pasada; si no está incluida, la reemplaza por `?`. Incluso si se amplía o reduce el glifo incorporado para adaptarlo al tamaño de la celda, el número de caracteres que ocupa no cambia.
+A la función se le pasan, mediante `boxrig_render_cell`, una columna UTF-8 que contiene caracteres de combinación, el número de bytes, el número de caracteres que ocupa y los atributos de los caracteres. La disposición de los píxeles es en orden de filas desde la esquina superior izquierda, con 1 byte por píxel. El ancho es el ancho de la celda multiplicado por el número de caracteres. Entre las áreas inicializadas con cero por la UI, establece en 1 los píxeles de los caracteres y devuelve `true`. Si devuelve `false`, dibuja con la fuente incorporada la posición del signo al inicio de la cadena pasada. Si no está incluida, la reemplaza por `?`. Incluso si se amplía o reduce el glifo incorporado para adaptarlo al tamaño de la celda, el número de caracteres que ocupa no cambia.
 
 La cadena y el área de píxeles solo se pueden consultar durante la ejecución de la función. La liberación la realiza la UI. No modifique el terminal desde dentro de la función.
 
@@ -311,7 +311,7 @@ tap.action = BOXRIG_MOUSE_RELEASE;
 vt.sendPointer(12, 24, tap);
 ```
 
-Durante la transmisión real, comprueba cada valor de retorno; si es `BOXRIG_STATUS_WOULD_BLOCK`, envía la salida y luego vuelve a intentar la misma operación. Separa cada fragmento para pegar mediante los límites de caracteres UTF-8. Para los informes de foco y ratón se requiere una solicitud del destino de conexión.
+Durante la transmisión real, comprueba cada valor de retorno. Si es `BOXRIG_STATUS_WOULD_BLOCK`, envía la salida y luego vuelve a intentar la misma operación. Separa cada fragmento para pegar mediante los límites de caracteres UTF-8. Para los informes de foco y ratón se requiere una solicitud del destino de conexión.
 
 `sendPointer()` resta la posición de inicio de la visualización de las coordenadas de píxel tras la rotación y la divide por el tamaño de la celda para obtener la columna y la fila. Si está fuera del rango, devuelve `BOXRIG_STATUS_INVALID_ARGUMENT`. Si ya se conocen las coordenadas de píxel y de celda dentro del terminal, páselas a `sendMouse()`.
 

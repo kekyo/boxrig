@@ -116,7 +116,7 @@ El parpadeo, la confirmación y cancelación del IME, el desplazamiento de las o
 
 ## Comprobar el renderizado y las entradas/salidas de LovyanGFX
 
-En PC, ejecute `make test-wrover-lcd test-lovyangfx test-lovyangfx-vt`. Los objetos de verificación son, en la versión Compact, los valores de coincidencia y el orden de desplazamiento de 54 pantallas RGB565; en la versión VT, los píxeles de la LCD simulada y las secuencias de bytes bidireccionales. Por favor, verifique también en el dispositivo real la reproducción real del color, el proceso de transferencia y el intervalo de parpadeo.
+En PC, ejecute `make test-wrover-lcd test-lovyangfx test-lovyangfx-vt`. Los objetos de verificación son, en la versión Compact, los valores de coincidencia y el orden de desplazamiento de 54 pantallas RGB565. En la versión VT, los píxeles de la LCD simulada y las secuencias de bytes bidireccionales. Por favor, verifique también en el dispositivo real la reproducción real del color, el proceso de transferencia y el intervalo de parpadeo.
 
 Ejecuta `esp-wrover-kit-boxrig-check` o [el `lcd` de ESP-IDF](../platforms/lovyangfx.md) en la máquina de verificación, y guarda los resultados de lectura a 115,200 bps. Compara los primeros 54 registros con `tests/lovyangfx/demo.rgb565`. El vídeo del LCD se corrige para que tenga 320×240 píxeles alineando las cuatro esquinas de la pantalla, a 30 fotogramas por segundo. El punto final del vídeo es el estado de espera justo después de mostrar la línea 24. La versión para Arduino se repite automáticamente, así que córtala antes de que vuelva a la pantalla inicial en la siguiente iteración.
 
@@ -133,7 +133,7 @@ bash tests/lovyangfx/blink.sh "$HOST"
 ffmpeg -v error -i blink.mp4 -pix_fmt rgb24 -f rawvideo - | make -s check-wrover-blink-video
 ```
 
-Comience la prueba de actualización sincrónica mostrando el cuadrado de la izquierda con `prepare`. Ejecute `exercise` aproximadamente 1 segundo después de comenzar la grabación, y grabe un total de 5 segundos. El cuadrado central enviado durante la actualización no será visible; al finalizar la actualización, aparecerá el cuadrado de la derecha. La siguiente actualización es una prueba en la que se interrumpe sin enviar la instrucción de finalización. Cuando se supere el tiempo de espera del terminal, volverá al cuadrado de la izquierda.
+Comience la prueba de actualización sincrónica mostrando el cuadrado de la izquierda con `prepare`. Ejecute `exercise` aproximadamente 1 segundo después de comenzar la grabación, y grabe un total de 5 segundos. El cuadrado central enviado durante la actualización no será visible. Al finalizar la actualización, aparecerá el cuadrado de la derecha. La siguiente actualización es una prueba en la que se interrumpe sin enviar la instrucción de finalización. Cuando se supere el tiempo de espera del terminal, volverá al cuadrado de la izquierda.
 
 ```sh
 bash tests/lovyangfx/sync.sh "$HOST" prepare

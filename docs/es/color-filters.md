@@ -43,7 +43,7 @@ La entrada incluye el color original resuelto, el origen del color, los atributo
 
 Cuando se desea atenuar únicamente un rango específico de caracteres, se pueden especificar `COLOR_TAG` y `color_tag` de la anotación de texto. Dado que el mismo valor se pasa a `annotation_color_tag` de la entrada de corrección de la celda, es posible realizar el ajuste manteniendo el color de primer plano original y la inversión. La etiqueta también se incluye en la entrada de la caché de colores, y para objetos de renderizado distintos de la celda vale 0. Para añadir únicamente subrayado y conservar líneas dobles especificadas por el terminal, se utilizan conjuntamente `UNDERLINE_STYLE` y `UNDERLINE_FALLBACK`. El subrayado de la anotación se aplica únicamente a los caracteres que no tienen subrayado original. En un renderizador personalizado, se puede obtener el mismo resultado con `boxrig_ui_annotation_underline_style()`.
 
-Si la configuración es que el subrayado siga el color de primer plano, se resolverá de acuerdo con el color de primer plano devuelto. En la corrección del cursor o del marco, también se puede consultar el color de la celda subyacente ya corregido. La fase del parpadeo no se pasa a la función de corrección; si solo varía la fase, se reutiliza el color ya corregido.
+Si la configuración es que el subrayado siga el color de primer plano, se resolverá de acuerdo con el color de primer plano devuelto. En la corrección del cursor o del marco, también se puede consultar el color de la celda subyacente ya corregido. La fase del parpadeo no se pasa a la función de corrección. Si solo varía la fase, se reutiliza el color ya corregido.
 
 ## Actualización y liberación de la configuración
 

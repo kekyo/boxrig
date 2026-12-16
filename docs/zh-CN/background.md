@@ -2,7 +2,7 @@
 
 [English](../en/background.md) · [日本語](../ja/background.md)
 
-在 boxrig UI 中，可以将颜色或图像置于终端后方，并在支持的环境中实现桌面透明效果。例如，可以创建一种显示方式：让文字保持不透明，仅将背景设为半透明。此外，也提供有向操作系统请求磨砂玻璃效果的设置。
+在 boxrig UI 中，可以将颜色或图像置于终端后方，并在支持的环境中实现桌面透明效果。例如，可以让文字保持不透明，仅将背景设为半透明。此外，也提供有向操作系统请求磨砂玻璃效果的设置。
 
 | 想要显示的内容 | 使用的设置 |
 | --- | --- |
@@ -95,6 +95,6 @@ boxrig_ui_status status = boxrig_ui_view_set_cell_background_mode(
 
 任意 SDK 的目标为 `install-background-wayland`、`install-background-gtk3`、`install-background-gtk4`。并未将该依赖设为 GTK 常规控件的必需项。在 GTK 4.14〜4.16 下构建的 adapter 会报告不可用的配置。
 
-native X11 的区域为设备像素，Wayland 和 GTK adapter 则为逻辑坐标。区域数为 0 的含义也有所不同：在 native X11 中表示整体，在 GTK 和 Wayland 中表示空区域。provider 应在 UI 线程中使用，并请在借用的原生资源之前将其释放。
+native X11 的区域为设备像素，Wayland 和 GTK adapter 则为逻辑坐标。区域数为 0 的含义也有所不同，在 native X11 中表示整体，在 GTK 和 Wayland 中表示空区域。provider 应在 UI 线程中使用，并请在借用的原生资源之前将其释放。
 
 [背景API](../../include/boxrig/ui/view.h)、[背景效果的状态](../../include/boxrig/ui/background_effect.h)、[演示的设置](./boxrig_term.md)、[文档目录](./index.md)

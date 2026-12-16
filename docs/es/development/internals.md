@@ -2,7 +2,7 @@
 
 [English](../../en/development/internals.md) · [日本語](../../ja/development/internals.md)
 
-Este documento es material para que los desarrolladores que modifiquen boxrig investiguen el módulo objeto de modificación y sus dependencias. Explica los límites que preservan la independencia del core, la gestión del estado del terminal y los recursos de renderizado, así como los puntos de conexión de las implementaciones por entorno. Para los roles y la propiedad que debe comprender la aplicación que lo utilice, consulte [Conceptos básicos](../architecture.md); para la API pública, consulte [Índice de API](../reference/api.md).
+Este documento es material para que los desarrolladores que modifiquen boxrig investiguen el módulo objeto de modificación y sus dependencias. Explica los límites que preservan la independencia del core, la gestión del estado del terminal y los recursos de renderizado, así como los puntos de conexión de las implementaciones por entorno. Para los roles y la propiedad que debe comprender la aplicación que lo utilice, consulte [Conceptos básicos](../architecture.md). Para la API pública, consulte [Índice de API](../reference/api.md).
 
 ## Módulo y dirección de dependencia
 
@@ -20,11 +20,11 @@ utf8proc para el procesamiento de Unicode, libpng para imágenes PNG y zlib se i
 
 ## Análisis y estado del terminal
 
-[parser.c](../../../src/core/parser.c) es una máquina de estados para secuencias de bytes; [screen.c](../../../src/core/screen.c) se encarga de la pantalla, el cursor, los atributos, el margen y la edición. Dado que mantiene UTF-8 y los estados intermedios de la secuencia de control, se obtiene el mismo resultado incluso si se divide la entrada en cualquier posición.
+[parser.c](../../../src/core/parser.c) es una máquina de estados para secuencias de bytes. [screen.c](../../../src/core/screen.c) se encarga de la pantalla, el cursor, los atributos, el margen y la edición. Dado que mantiene UTF-8 y los estados intermedios de la secuencia de control, se obtiene el mismo resultado incluso si se divide la entrada en cualquier posición.
 
-Al generar el terminal, se especifican los ajustes de capacidad y ancho de caracteres, y se devuelven como resultado el exceso del límite, el consumo parcial y la espera de envío. El tamaño del historial de desplazamiento puede modificarse incluso después de la generación, y se distingue de los ajustes definidos en el momento de la generación, como el ancho de caracteres. OSC/DCS/APC se tratan como procesos con límite y terminación; tras leer las especificaciones desconocidas o inválidas, se vuelve al análisis normal.
+Al generar el terminal, se especifican los ajustes de capacidad y ancho de caracteres, y se devuelven como resultado el exceso del límite, el consumo parcial y la espera de envío. El tamaño del historial de desplazamiento puede modificarse incluso después de la generación, y se distingue de los ajustes definidos en el momento de la generación, como el ancho de caracteres. OSC/DCS/APC se tratan como procesos con límite y terminación. Tras leer las especificaciones desconocidas o inválidas, se vuelve al análisis normal.
 
-La división de clústeres de caracteres y el ancho de columna original son responsabilidad de core; el tipo de fuente, el glifo, el ajuste, la visualización bidireccional y el ancho de píxel son responsabilidad de UI y renderer. Los textos de preedición del IME también utilizan la API pública de medición de caracteres y intercambian el estado solo después de que la conversión a UTF-8 y la reserva hayan tenido éxito por completo.
+La división de clústeres de caracteres y el ancho de columna original son responsabilidad de core. El tipo de fuente, el glifo, el ajuste, la visualización bidireccional y el ancho de píxel son responsabilidad de UI y renderer. Los textos de preedición del IME también utilizan la API pública de medición de caracteres y intercambian el estado solo después de que la conversión a UTF-8 y la reserva hayan tenido éxito por completo.
 
 ## Gestión de cadenas, imágenes e información de renderizado nuevamente
 
@@ -38,7 +38,7 @@ El descifrado y el registro de imágenes se tratan como una transacción, y no s
 
 ## Orden de entrada, solicitud al host y envío
 
-Los adaptadores por entorno generan teclas lógicas comunes, punteros y entrada de IME a partir de los eventos del SO. Determinan a dónde enviar atajos, selecciones, enlaces y entrada a procesos hijos, y no reenvían dos veces la misma operación. Los eventos de envío se añaden de forma atómica; si es WOULD_BLOCK, se puede volver a intentar la misma operación.
+Los adaptadores por entorno generan teclas lógicas comunes, punteros y entrada de IME a partir de los eventos del SO. Determinan a dónde enviar atajos, selecciones, enlaces y entrada a procesos hijos, y no reenvían dos veces la misma operación. Los eventos de envío se añaden de forma atómica. Si es WOULD_BLOCK, se puede volver a intentar la misma operación.
 
 Las solicitudes del host no invocan la API del SO durante el feed, sino que se extraen de la cola tipada. La espera de respuesta de OSC 52 cuenta con un límite para mantener el orden de envío, y las entradas de teclado posteriores no se anteponen. Se comprueba el orden de ID de solicitud, consume y finalización, y se completa una sola vez.
 
@@ -50,14 +50,14 @@ El modelo sincroniza los cambios de core y cada vista mantiene su propio estado 
 
 El procesamiento de fotogramas distingue entre cambios de modelo, posicionamiento, recursos de renderizado y presentación. Si se puede conservar la pantalla finalizada, solo se vuelve a ejecutar present y no se vuelve a rasterizar el texto. Se separan las candidaturas de generación de las generaciones confirmadas, para que un estado incompleto no se confirme debido a fallos o a un retry.
 
-El contexto GL, el dispositivo D3D y la vida útil y generación del destino de salida son condiciones de caducidad de los recursos de renderizado. No se emite una orden de liberación hacia un contexto perdido; en su lugar, se recrean los recursos necesarios al restablecerlo. No se confunde la pérdida del dispositivo con la espera temporal de envío o con la falta de asignación.
+El contexto GL, el dispositivo D3D y la vida útil y generación del destino de salida son condiciones de caducidad de los recursos de renderizado. No se emite una orden de liberación hacia un contexto perdido. En su lugar, se recrean los recursos necesarios al restablecerlo. No se confunde la pérdida del dispositivo con la espera temporal de envío o con la falta de asignación.
 
 ## Punto de conexión de implementaciones por entorno
 
 | Implementación | Lo que posee y puntos de conexión |
 | --- | --- |
 | Componente X11/Win32 | Subventana o destino de préstamo, adaptador de entrada, renderer. La aplicación posee el padre, el bucle de eventos y el proceso |
-| Widget GTK | Disposición de GTK y conexión al frame. Al destruirse, se detiene el callback; la aplicación libera posteriormente el modelo y el terminal que se presta |
+| Widget GTK | Disposición de GTK y conexión al frame. Al destruirse, se detiene el callback. La aplicación libera posteriormente el modelo y el terminal que se presta |
 | Wayland nativo | Subsurface asíncrono y buffer de renderizado. La lectura/flush del display, el rol de padre y el commit son responsabilidad de la aplicación |
 | Sesión POSIX | Devolver a la aplicación las condiciones de espera para fd no bloqueantes |
 | Sesión Win32 | Conectar el tubo ConPTY síncrono a un procesamiento de lectura/escritura dedicado. El hilo de la aplicación que realiza el dispatch es el que modifica el estado del terminal |
@@ -68,7 +68,7 @@ Al destruirse, se detiene la referencia al callback nativo, al portapapeles, al 
 
 ## Documentación a verificar durante los cambios
 
-Si se modifica la API pública, consulte el encabezado correspondiente en el [Índice de API](../reference/api.md) y comparelo con la implementación actual y las pruebas de funcionalidad. Para las restricciones de la conversión de búsqueda y las diferencias con las funciones públicas, consulte la [Evaluación de prototipo](../search-capability-prototype.md); para los métodos de verificación tras el cambio, consulte el [Procedimiento de prueba](./testing.md).
+Si se modifica la API pública, consulte el encabezado correspondiente en el [Índice de API](../reference/api.md) y comparelo con la implementación actual y las pruebas de funcionalidad. Para las restricciones de la conversión de búsqueda y las diferencias con las funciones públicas, consulte la [Evaluación de prototipo](../search-capability-prototype.md). Para los métodos de verificación tras el cambio, consulte el [Procedimiento de prueba](./testing.md).
 
 Ajuste la descripción del encabezado público, los ejemplos de uso de la documentación y el comportamiento esperado de las pruebas a la API modificada.
 

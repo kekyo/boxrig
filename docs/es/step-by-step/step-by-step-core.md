@@ -4,8 +4,8 @@
 
 La biblioteca boxrig core realiza el análisis y la interpretación de secuencias de bytes, necesarios al implementar aplicaciones de terminal. boxrig cuenta con boxrig UI como biblioteca de nivel superior. A continuación, se muestran brevemente las diferencias
 
-- boxrig core: Es una biblioteca que realiza el análisis y la interpretación de cadenas de bytes. Es extremadamente neutral y no tiene dependencias externas. Gracias a este alto grado de independencia, también puede reutilizarse con dispositivos y entornos que boxrig no admite de forma estándar. Sin embargo, no realiza en absoluto operaciones sobre dispositivos de visualización o entradas específicos, ni sobre el texto que se transmite a través de ellos; dichas operaciones deben implementarse por el usuario.
-- boxrig UI: es una biblioteca reutilizable que utiliza boxrig core para realizar el renderizado y la recepción de entrada mediante dispositivos de entrada/salida específicos. Se ha publicado una API que permite controlar widgets X11 y controles Win32 con una implementación mínima, y está diseñada para integrarse fácilmente en tu aplicación.
+- boxrig core es una biblioteca que realiza el análisis y la interpretación de cadenas de bytes. Es extremadamente neutral y no tiene dependencias externas. Gracias a este alto grado de independencia, también puede reutilizarse con dispositivos y entornos que boxrig no admite de forma estándar. Sin embargo, no realiza en absoluto operaciones sobre dispositivos de visualización o entradas específicos, ni sobre el texto que se transmite a través de ellos. Dichas operaciones deben implementarse por el usuario.
+- boxrig UI es una biblioteca reutilizable que utiliza boxrig core para realizar el renderizado y la recepción de entrada mediante dispositivos de entrada/salida específicos. Se ha publicado una API que permite controlar widgets X11 y controles Win32 con una implementación mínima, y está diseñada para integrarse fácilmente en tu aplicación.
 
 Esta guía es material de aprendizaje para implementar de forma gradual una aplicación de terminal que funcione en un entorno X11 a partir de la API pública de boxrig core. Como se muestra anteriormente, al utilizar directamente boxrig core se requieren operaciones de nivel muy bajo, por lo que no es adecuado para desarrolladores comunes. Si deseas incorporar funcionalidades de terminal a una aplicación, te recomendamos consultar primero la [guía para boxrig UI](./step-by-step-ui.md).
 
@@ -59,7 +59,7 @@ boxrig_status boxrig_terminal_feed(
 
 - `bytes` y `length` indican los datos de entrada que deben proporcionarse. `boxrig_terminal_feed()` es síncrono. La entrada se puede dividir en cualquier límite de bytes. Si el valor de retorno es `BOXRIG_STATUS_WOULD_BLOCK`, será necesario volver a intentar los mismos bytes desde la posición no consumida a la que apunta `consumed_out` en la siguiente llamada.
 
-> boxrig necesita manejar simultáneamente los datos recibidos (salida estándar desde un proceso hijo), los datos de interacción (entrada de teclas, etc.) y los datos enviados (entrada estándar del proceso hijo); por lo tanto, tenga cuidado de no confundirlos.
+> boxrig necesita manejar simultáneamente los datos recibidos (salida estándar desde un proceso hijo), los datos de interacción (entrada de teclas, etc.) y los datos enviados (entrada estándar del proceso hijo). Por lo tanto, tenga cuidado de no confundirlos.
 
 La inserción de datos de interacción se realiza mediante funciones como `boxrig_terminal_send_*()`. A continuación se muestra `boxrig_terminal_send_key()`, que se utiliza para insertar datos de entrada de teclado
 
@@ -110,7 +110,7 @@ También contiene diversos tipos de información de atributos, pero basta con co
 
 Ya está listo para usar boxrig. La primera versión consiste en renderizar y mostrar en el terminal la cadena especificada "Hello boxrig!".
 
-Esta es una implementación de una aplicación X11 muy simple que ni siquiera inicia un proceso hijo, ni realiza transmisiones ni recepciones, y que no acepta ninguna interacción; sin embargo, con esto se podrá comprender el flujo general.
+Esta es una implementación de una aplicación X11 muy simple que ni siquiera inicia un proceso hijo, ni realiza transmisiones ni recepciones, y que no acepta ninguna interacción. Sin embargo, con esto se podrá comprender el flujo general.
 
 Guarde el siguiente código como `simple_core_term.c`.
 
@@ -335,7 +335,7 @@ clean:
 
 ## Renderizado eficiente de celdas
 
-En la primera versión, la visualización se realizaba mediante una estrategia muy simple: enumerar todas las celdas y renderizarlas en la pantalla del terminal.
+En la primera versión se recorrían todas las celdas para dibujarlas en la pantalla del terminal.
 
 Esto es suficiente como método de visualización del terminal, pero incluso si solo se modifica un único carácter en el terminal, en un formato de 80 columnas y 25 líneas se renderizarán 2000 celdas cada vez, lo que genera una alta carga de renderizado. En los usos típicos del terminal, se supone que cada carácter que escribe el usuario se refleja en la visualización en cada ocasión, por lo que la experiencia de escritura se vuelve muy deficiente.
 
@@ -656,7 +656,7 @@ static int flush_terminal_output(boxrig_terminal *terminal)
 
 Agregue este encabezado y estas funciones antes de `main()`. El valor de retorno de `write()` es el número de bytes escritos, y se consume de la cola de salida esa cantidad. Si queda algo, en el siguiente bucle vuelva a llamar a `boxrig_terminal_output_peek()` y envíelo.
 
-`EINTR`, que indica una interrupción por señal, se reintenta; los demás fallos de escritura se devuelven al llamante. Para más detalles, consulte la [descripción de `write()` en las man-pages de Linux](https://man7.org/linux/man-pages/man2/write.2.html).
+`EINTR`, que indica una interrupción por señal, se reintenta. Los demás fallos de escritura se devuelven al llamante. Para más detalles, consulte la [descripción de `write()` en las man-pages de Linux](https://man7.org/linux/man-pages/man2/write.2.html).
 
 Después de que finalicen las ramas de Expose, KeyPress, MappingNotify y ClientMessage del bucle de eventos, añada el siguiente procesamiento al final de `while (running)`
 
@@ -751,7 +751,7 @@ static int process_host_items(
 Agregue esta función antes de `main()`.
 
 - `XBell(display, 0)` hace sonar una campana con el volumen estándar configurado en el servidor X. Para más detalles, consulte la [descripción de `XBell()` en la referencia de Xlib](https://www.x.org/releases/current/doc/libX11/libX11/libX11.html).
-- Aquí solo se implementa la campana; los demás tipos se consumen e ignoran. Para las solicitudes que requieren una notificación de finalización, se notifica la finalización indicando que no se ha soportado.
+- Aquí solo se implementa la campana. Los demás tipos se consumen e ignoran. Para las solicitudes que requieren una notificación de finalización, se notifica la finalización indicando que no se ha soportado.
 
 Para verificar el funcionamiento, se reemplaza la cadena recibida por `main()` de la siguiente manera
 
@@ -796,7 +796,7 @@ void boxrig_terminal_size(
     size_t *columns_out);
 ```
 
-boxrig puede aplicar reglas de desplazamiento del cursor muy detalladas debido a códigos especiales, secuencias de escape, etc. Para que el desplazamiento del cursor funcione correctamente, es necesario conocer siempre el tamaño del terminal; por ello, es preferible hacer que funcione basándose en la información de boxrig.
+boxrig puede aplicar reglas de desplazamiento del cursor muy detalladas debido a códigos especiales, secuencias de escape, etc. Para que el desplazamiento del cursor funcione correctamente, es necesario conocer siempre el tamaño del terminal. Por ello, es preferible hacer que funcione basándose en la información de boxrig.
 
 Es recomendable realizar el renderizado del cursor justo antes del último `XFlush()`, una vez finalizada la iteración de procesamiento de la zona dirty de `draw_terminal()`. De este modo, se puede evitar el problema de que el cursor se borre durante el renderizado de las celdas
 
@@ -830,7 +830,7 @@ La versión actual de boxrig incluye en el área dirty las celdas antes y despu�
 
 Incluso cuando se refleje el movimiento del cursor, se debe introducir los datos recibidos en `boxrig_terminal_feed()` y luego llamar a `draw_terminal()`. No es necesario interpretar los códigos de control en el lado de la aplicación ni calcular directamente la posición del cursor.
 
-A continuación, haremos que la creación de la ventana también se realice basándose en el tamaño actual del terminal. Por favor, sustituya la siguiente parte de `main()`: `window = XCreateSimpleWindow(...)` por la siguiente
+A continuación, crearemos la ventana a partir del tamaño actual del terminal. En `main()`, sustituye la parte que contiene `window = XCreateSimpleWindow(...)` por el código siguiente.
 
 ```c
 {
@@ -992,7 +992,7 @@ else if (event.type == ConfigureNotify &&
 }
 ```
 
-No se adoptan las notificaciones en ventanas separadas ni las notificaciones que no tengan dimensiones positivas; el renderizado se realiza después de que el cambio en el core haya tenido éxito. Dado que `ConfigureNotify` también se genera al mover la ventana, también resulta útil que, si el número de celdas es el mismo, se pueda omitir el reajuste. Para obtener detalles sobre las dimensiones internas y el contenido de las notificaciones, consulte [«ConfigureNotify Events» de la referencia de Xlib](https://www.x.org/releases/current/doc/libX11/libX11/libX11.html).
+No se adoptan las notificaciones en ventanas separadas ni las notificaciones que no tengan dimensiones positivas. El renderizado se realiza después de que el cambio en el core haya tenido éxito. Dado que `ConfigureNotify` también se genera al mover la ventana, también resulta útil que, si el número de celdas es el mismo, se pueda omitir el reajuste. Para obtener detalles sobre las dimensiones internas y el contenido de las notificaciones, consulte [«ConfigureNotify Events» de la referencia de Xlib](https://www.x.org/releases/current/doc/libX11/libX11/libX11.html).
 
 Al ampliar o reducir la ventana ejecutada, el salto de línea y la posición del cursor deberían adaptarse al nuevo número de líneas y de caracteres.
 
@@ -1161,7 +1161,7 @@ while (running) {
 
 `ready` comunica a la sesión, en el siguiente bucle, que la lectura y escritura se han vuelto posibles tras la espera inmediatamente anterior. Solo se espera la escritura cuando hay datos en la cola de salida. Si los datos recibidos se bloquean en el core, se vuelve a intentar después de que se libere espacio mediante el consumo o envío de elementos del host. Si no hay espacio disponible, se espera la notificación de que el PTY está listo para escritura, y se repite la misma entrada para evitar ocupar la CPU. Dado que la sesión también establece un límite al volumen de datos recibidos que procesa a la vez, puede manejar eventos X11 incluso cuando hay salida continua de procesos hijos.
 
-Además, si quedan eventos dentro de Xlib, no se espera; si `XPending()` es 0, no se llama a `XNextEvent()`. Para obtener más detalles sobre la espera y la cola de eventos, consulte la [descripción de `poll()` en las man-pages de Linux](https://man7.org/linux/man-pages/man2/poll.2.html) y [«Event Queue Management» en la referencia de Xlib](https://www.x.org/releases/current/doc/libX11/libX11/libX11.html).
+Además, si quedan eventos dentro de Xlib, no se espera. Si `XPending()` es 0, no se llama a `XNextEvent()`. Para obtener más detalles sobre la espera y la cola de eventos, consulte la [descripción de `poll()` en las man-pages de Linux](https://man7.org/linux/man-pages/man2/poll.2.html) y [«Event Queue Management» en la referencia de Xlib](https://www.x.org/releases/current/doc/libX11/libX11/libX11.html).
 
 Inmediatamente después de `cleanup:`, se añade el siguiente proceso de liberación
 
@@ -1280,20 +1280,20 @@ Si te propones abordar mejoras adicionales, existen desafíos como los que se in
 | Funcionalidad | Resumen de la implementación |
 | :--- | :--- |
 | Visualización de caracteres Unicode | Sustituye el proceso de renderizar únicamente un carácter ASCII por un renderizador que maneje cadenas UTF-8 con longitud. También maneja caracteres combinados, caracteres de ancho completo y sustituciones de fuente, y teniendo en cuenta `column_width` y `continuation`, evita el renderizado duplicado del mismo carácter. |
-| Color y decoración de caracteres | Refleja en el renderizado `foreground`, `background`, `attributes`, etc., de la celda. Los colores por índice se resuelven mediante la API de obtención de paleta, y los colores predeterminados mediante la API de obtención de color dinámico; primero se aborda de forma gradual desde el color de fondo y el color del carácter. |
+| Color y decoración de caracteres | Refleja en el renderizado `foreground`, `background`, `attributes`, etc., de la celda. Los colores por índice se resuelven mediante la API de obtención de paleta, y los colores predeterminados mediante la API de obtención de color dinámico. Primero se aborda de forma gradual desde el color de fondo y el color del carácter. |
 | Entrada de teclado e IME | Obtiene la información de los caracteres y los modificadores desde el mapa de teclas, y también maneja las teclas, la repetición y el suelo que se omitieron en el ejemplo actual. Introduce la cadena UTF-8 confirmada por el IME, y gestiona además la posición de visualización de la cadena en edición y de las opciones. |
 | Ratón y foco | Convierte los eventos de la ventana en coordenadas de celda y estado de foco, y los envía a `boxrig_terminal_send_mouse()` y `boxrig_terminal_send_focus()`. Los datos de informe de foco y ratón se generan según el modo habilitado por el proceso hijo. |
 | Desplazamiento hacia atrás | Obtiene el número de líneas conservadas mediante `boxrig_terminal_scrollback_rows()` y refleja las operaciones con la rueda o la barra de desplazamiento en `boxrig_terminal_set_viewport_offset()`. Vuelve a renderizar las celdas después de que el área de visualización haya cambiado |
 | Selección, copia y pegado | Añade la selección de cadenas mediante el ratón y la integración con el portapapeles. El pegado se realiza mediante los procedimientos de inicio, datos y finalización de `boxrig_terminal_send_paste()`. Para obtener selecciones o cadenas, también se pueden utilizar las API públicas de la [guía de boxrig UI](./step-by-step-ui.md) |
-| Elementos del host que no sean timbres | Primero se implementa el cambio de título y, posteriormente, se extiende el soporte a el portapapeles, las notificaciones, etc. La carga útil debe usarse respetando su longitud y su período de validez; las solicitudes con `request_id` distinto de 0 deben notificar su finalización una sola vez mediante `boxrig_terminal_complete_host_request()` después de ser consumidas |
-| Forma del cursor y parpadeo | Según `boxrig_cursor_view.shape`, se dibujan de forma diferenciada un bloque, una línea subrayada y una barra vertical. Cuando `blinking` esté activo, se cambia la visualización en el bucle de eventos; al eliminar el cursor, se restaura la visualización de la celda situada debajo. |
+| Elementos del host que no sean timbres | Primero se implementa el cambio de título y, posteriormente, se extiende el soporte a el portapapeles, las notificaciones, etc. La carga útil debe usarse respetando su longitud y su período de validez. Las solicitudes con `request_id` distinto de 0 deben notificar su finalización una sola vez mediante `boxrig_terminal_complete_host_request()` después de ser consumidas |
+| Forma del cursor y parpadeo | Según `boxrig_cursor_view.shape`, se dibujan de forma diferenciada un bloque, una línea subrayada y una barra vertical. Cuando `blinking` esté activo, se cambia la visualización en el bucle de eventos. Al eliminar el cursor, se restaura la visualización de la celda situada debajo. |
 | Imagen almacenada y momento del renderizado | Se almacena el resultado del renderizado por separado de la ventana, y en Expose se vuelve a mostrar la imagen almacenada. Mientras `boxrig_terminal_synchronized_output()` esté activo, se mantiene la visualización anterior sin consumir el área dirty, y se continúa procesando los datos recibidos y los elementos del host. |
 
 Además, el código de ejemplo `boxrig_term` es un ejemplo implementado de forma integral utilizando boxrig core, y implementa funcionalidades más complejas que las implementadas en esta guía. Si se consulta tras haber comprendido la guía, es probable que se profundice aún más en el entendimiento.
 
 ---
 
-## Apéndice: terminal simple completado
+## Apéndice. terminal simple completado
 
 El código fuente que implementa todos los cambios realizados hasta ahora es [simple_core_term.c](../../ja/step-by-step/simple_core_term.c). Se puede compilar con [Makefile](../../ja/step-by-step/Makefile), que se encuentra en el mismo directorio que el código fuente.
 

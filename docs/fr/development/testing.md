@@ -118,7 +118,7 @@ Le clignotement, la confirmation et l'annulation de l'IME, le déplacement des s
 
 Sur PC, exécutez `make test-wrover-lcd test-lovyangfx test-lovyangfx-vt`. Les éléments à vérifier sont, pour la version Compact, les valeurs de correspondance et l'ordre de défilement de 54 écrans en RGB565, et pour la version VT, les pixels de l'écran LCD simulé ainsi que les séquences de bytes bidirectionnelles. Veuillez également vérifier sur le matériel réel la couleur réelle affichée, le déroulement du transfert et l'intervalle de clignotement.
 
-Exécutez `esp-wrover-kit-boxrig-check` ou [l'`lcd` d'ESP-IDF](../platforms/lovyangfx.md) sur la machine de validation, et enregistrez les résultats de lecture à 115 200 bps. Comparez les 54 premiers éléments avec `tests/lovyangfx/demo.rgb565`. La vidéo de l'LCD est corrigée pour obtenir 320×240 pixels avec les quatre coins de l'écran alignés, à 30 images par seconde. Le point final de la vidéo correspond à l'état d'attente immédiatement après l'affichage de la 24e ligne. La version Arduino se répète automatiquement ; coupez donc avant de revenir à l'écran initial lors du prochain cycle.
+Exécutez `esp-wrover-kit-boxrig-check` ou [l'`lcd` d'ESP-IDF](../platforms/lovyangfx.md) sur la machine de validation, et enregistrez les résultats de lecture à 115 200 bps. Comparez les 54 premiers éléments avec `tests/lovyangfx/demo.rgb565`. La vidéo de l'LCD est corrigée pour obtenir 320×240 pixels avec les quatre coins de l'écran alignés, à 30 images par seconde. Le point final de la vidéo correspond à l'état d'attente immédiatement après l'affichage de la 24e ligne. La version Arduino se répète automatiquement. Coupez donc avant de revenir à l'écran initial lors du prochain cycle.
 
 ```sh
 ffmpeg -v error -i scroll.mp4 -pix_fmt rgb24 -f rawvideo - | build/wrover-lcd/video-check
@@ -133,7 +133,7 @@ bash tests/lovyangfx/blink.sh "$HOST"
 ffmpeg -v error -i blink.mp4 -pix_fmt rgb24 -f rawvideo - | make -s check-wrover-blink-video
 ```
 
-Pour le test de mise à jour synchrone, commencez par afficher le carré de gauche avec `prepare`. Environ 1 seconde après le début de l'enregistrement, exécutez `exercise` et enregistrez une durée totale de 5 secondes. Le carré central envoyé pendant la mise à jour ne sera pas visible ; le carré de droite apparaîtra à la fin de la mise à jour. La mise à jour suivante est un test de déconnexion sans envoyer d'instruction de fin. Lorsque le délai d'attente du terminal est écoulé, vous retournerez au carré de gauche.
+Pour le test de mise à jour synchrone, commencez par afficher le carré de gauche avec `prepare`. Environ 1 seconde après le début de l'enregistrement, exécutez `exercise` et enregistrez une durée totale de 5 secondes. Le carré central envoyé pendant la mise à jour ne sera pas visible. Le carré de droite apparaîtra à la fin de la mise à jour. La mise à jour suivante est un test de déconnexion sans envoyer d'instruction de fin. Lorsque le délai d'attente du terminal est écoulé, vous retournerez au carré de gauche.
 
 ```sh
 bash tests/lovyangfx/sync.sh "$HOST" prepare
@@ -205,7 +205,7 @@ Avec la [version Wi-Fi normale](../platforms/wrover-notcurses.md), j'ai reprodui
 | Avant modification | 398.970 | 399.790 | 399.211 | 399.211 | 311.058 kB/s |
 | Après modification | 351.510 | 368.014 | 347.839 | 351.510 | 353.270 kB/s |
 
-Réduction de 47,701 secondes (11,9 %) par rapport à la médiane, et augmentation de 13,6 % de la vitesse effective. La vitesse effective est égale au nombre d'octets entrés divisé par le temps nécessaire. Elle inclut la communication TCP, le traitement du terminal et le rendu sur l'écran LCD. L'écart entre la valeur minimale et maximale après modification est de 20,175 secondes ; la mesure incluant la communication présente encore une certaine dispersion.
+Réduction de 47,701 secondes (11,9 %) par rapport à la médiane, et augmentation de 13,6 % de la vitesse effective. La vitesse effective est égale au nombre d'octets entrés divisé par le temps nécessaire. Elle inclut la communication TCP, le traitement du terminal et le rendu sur l'écran LCD. L'écart entre la valeur minimale et maximale après modification est de 20,175 secondes. La mesure incluant la communication présente encore une certaine dispersion.
 
 Lors des six exécutions, la réponse de 7 186 octets en cours de lecture était identique à celle de la version PC, et le curseur se trouvait à la 30e ligne, au 1er caractère après la lecture. Lors de l'exécution du corps du démon après la modification, les 25 parties au total ont également été entièrement parcourues. Étant donné que le volume de données généré par le démon varie à chaque exécution, veuillez utiliser le même enregistrement pour comparer les vitesses.
 
@@ -220,7 +220,7 @@ Utilisez agent-rover 0.11.0 tant sur le contrôleur que sur l'appareil physique.
 windows-test.example.invalid=<access-token>
 ```
 
-Le SDK recherche d'abord le répertoire de travail ; s'il ne trouve ni fichier ni section cible, il examine le répertoire personnel. Le répertoire de travail de P2 exécuté via npm est `tests/p2/win32/`. Les détails des paramètres de connexion se trouvent dans la documentation officielle d'agent-rover. [Fichier de configuration de connexion](https://github.com/kekyo/agent-rover/blob/0.11.0/README_ja.md#接続設定ファイル) Le port par défaut est 39397, et le corps des communications n'est pas chiffré. N'utilisez pas de réseau local ou de VPN avec restriction des sources de connexion, et n'incluez pas de token dans les journaux ni dans les enregistrements d'écran. [Mode de communication d'agent-rover](https://github.com/kekyo/agent-rover/blob/0.11.0/README_ja.md#特徴)
+Le SDK recherche d'abord le répertoire de travail. S'il ne trouve ni fichier ni section cible, il examine le répertoire personnel. Le répertoire de travail de P2 exécuté via npm est `tests/p2/win32/`. Les détails des paramètres de connexion se trouvent dans la documentation officielle d'agent-rover. [Fichier de configuration de connexion](https://github.com/kekyo/agent-rover/blob/0.11.0/README_ja.md#接続設定ファイル) Le port par défaut est 39397, et le corps des communications n'est pas chiffré. N'utilisez pas de réseau local ou de VPN avec restriction des sources de connexion, et n'incluez pas de token dans les journaux ni dans les enregistrements d'écran. [Mode de communication d'agent-rover](https://github.com/kekyo/agent-rover/blob/0.11.0/README_ja.md#特徴)
 
 Enregistrez la configuration du système d'exploitation, le GPU et le pilote, le facteur d'agrandissement de l'écran, ainsi que la police et l'IME utilisés, puis vérifiez que la fenêtre cible est en premier plan et quel est le véritable destinataire des saisies. Une fois les préparatifs terminés, exécutez depuis le répertoire racine du dépôt.
 
@@ -232,7 +232,7 @@ Si le matériel réel est en cours d'utilisation, l'application attend la connex
 
 ## Enregistrer les échecs et les tâches non exécutées
 
-Le résultat conserve le commit cible, la commande, l’environnement, le code de sortie, les journaux, ainsi que PASS/FAIL/SKIP et la raison. La première échec ainsi que la réussite de la réexécution sont tous deux conservés ; on ne considérera pas qu’un comportement instable a été éliminé par la réexécution seule.
+Le résultat conserve le commit cible, la commande, l’environnement, le code de sortie, les journaux, ainsi que PASS/FAIL/SKIP et la raison. La première échec ainsi que la réussite de la réexécution sont tous deux conservés. On ne considérera pas qu’un comportement instable a été éliminé par la réexécution seule.
 
 Nous examinons séparément les diagnostics attendus pour les avertissements du compilateur, les avertissements d’environnement en temps d’exécution et l’injection de défaillances. Nous vérifions si l’échec provient d’une modification du plan ou d’un problème de l’implémentation existante ou de l’environnement d’exécution, et nous revenons au plan si nécessaire. Le succès d’un test simulant l’environnement ne nous permet pas d’inférer un succès avec des services externes non connectés ou sur un système d’exploitation non utilisé.
 

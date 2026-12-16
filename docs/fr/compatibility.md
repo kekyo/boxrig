@@ -55,7 +55,7 @@ La demande de capacité d'analyse des notifications ne représente pas l'autoris
 
 Les images de sixel et d'iTerm2 ne sont pas prises en charge pour l'impression. GTK 3/4 propose, en plus du role du terminal, une publication du texte par défaut désactivée. Lorsqu'elle est activée, il est possible d'obtenir auprès des technologies d'assistance le texte affiché, le curseur, la sélection, les attributs des caractères et les notifications de modification. GTK 4 ne fournit ni l'obtention des coordonnées du texte, ni les modifications de curseur et de sélection provenant des technologies d'assistance. Pour la méthode de configuration et la portée, consultez [GTK](./platforms/gtk.md#récupérer-le-texte-à-partir-des-technologies-de-support).
 
-La reconnaissance d'expressions régulières est soumise à des contraintes de syntaxe et de charge de traitement ; pour les recherches par correspondance exacte, il n'existe pas d'options de recherche telles que le cas folding Unicode ni la normalisation. Les [versions bêta de conversion de recherche](./search-capability-prototype.md) antérieures ne sont pas considérées comme des fonctionnalités publiques.
+La reconnaissance d'expressions régulières est soumise à des contraintes de syntaxe et de charge de traitement. Pour les recherches par correspondance exacte, il n'existe pas d'options de recherche telles que le cas folding Unicode ni la normalisation. Les [versions bêta de conversion de recherche](./search-capability-prototype.md) antérieures ne sont pas considérées comme des fonctionnalités publiques.
 
 ## Guide vers les spécifications détaillées
 

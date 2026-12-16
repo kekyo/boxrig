@@ -87,6 +87,6 @@ Sous Win32, l'application fournit la fenêtre parente et la boucle de messages. 
 
 Même lorsqu'on gère un état de terminal commun, la prise en charge de l'IME, du presse-papiers, de la transparence, etc., varie selon l'environnement. Veuillez vérifier la combinaison des composants utilisés et des fonctionnalités requises dans [État de prise en charge](./compatibility.md).
 
-Si vous souhaitez apprendre les implémentations dans l'ordre, veuillez vous rendre à [guide pas à pas pour l'UI](./step-by-step/step-by-step-ui.md) ; si vous souhaitez effectuer un rendu personnalisé, veuillez vous rendre à [guide pas à pas pour le core](./step-by-step/step-by-step-core.md).
+Si vous souhaitez apprendre les implémentations dans l'ordre, veuillez vous rendre à [guide pas à pas pour l'UI](./step-by-step/step-by-step-ui.md). Si vous souhaitez effectuer un rendu personnalisé, veuillez vous rendre à [guide pas à pas pour le core](./step-by-step/step-by-step-core.md).
 
 [Retour au sommaire de la documentation](./index.md)

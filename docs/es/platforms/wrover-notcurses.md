@@ -63,7 +63,7 @@ make check-wrover-tcp HOST="$board"
 build/examples/wrover-relay --tcp "$board" 8023 -- notcurses-demo
 ```
 
-Solo se puede conectar un dispositivo a la vez. La salida de la demostración y las respuestas del terminal se transmiten a través de TCP; USB se utiliza para la configuración y el diagnóstico. Por defecto, el PC no limita el intervalo de transmisión. En los ejemplos posteriores para serie, si reemplazas `"$port"` por `--tcp "$board" 8023`, podrás realizar grabación y reproducción incluso mediante Wi-Fi. `--rtscts` es exclusivo para serie.
+Solo se puede conectar un dispositivo a la vez. La salida de la demostración y las respuestas del terminal se transmiten a través de TCP. USB se utiliza para la configuración y el diagnóstico. Por defecto, el PC no limita el intervalo de transmisión. En los ejemplos posteriores para serie, si reemplazas `"$port"` por `--tcp "$board" 8023`, podrás realizar grabación y reproducción incluso mediante Wi-Fi. `--rtscts` es exclusivo para serie.
 
 ## Mostrar la imagen de Kitty por Wi-Fi
 
@@ -83,7 +83,7 @@ build/examples/wrover-relay --tcp "$board" 8023 -- notcurses-demo -c -d 0.1 b
 
 En la lista de resultados de ejecución, en los casos en que se muestre `SKIPPED`, la demostración omite el renderizado. Por ejemplo, la [versión DFSG de notcurses 3.0.7](https://github.com/dankamongmen/notcurses/blob/v3.0.7/src/demo/demo.c#L67-L100) desactiva 6 escenas, como `eagle`, por motivos de distribución.
 
-El ESP32 es el encargado de decodificar las imágenes y dibujarlas en la LCD. El límite máximo para el almacenamiento y la decodificación de imágenes es de 1 MiB cada uno; se pueden registrar 8 imágenes y se pueden asignar 16 posiciones. La demostración representa el movimiento enviando repetidamente imágenes fijas. Un ejemplo de uso de la función de animación de Kitty es `BoxrigGraphics`.
+El ESP32 es el encargado de decodificar las imágenes y dibujarlas en la LCD. El límite máximo para el almacenamiento y la decodificación de imágenes es de 1 MiB cada uno. Se pueden registrar 8 imágenes y se pueden asignar 16 posiciones. La demostración representa el movimiento enviando repetidamente imágenes fijas. Un ejemplo de uso de la función de animación de Kitty es `BoxrigGraphics`.
 
 La visualización en ESP-WROVER-KIT es una demostración técnica. Se trata de una única imagen RGBA de 320×240 píxeles, que ocupa aproximadamente 400 KiB durante la transferencia. También se puede probar mediante UART con `esp-wrover-kit-graphics-uart`. Utilice el [procedimiento sin control de flujo](#si-no-se-conecta-jp14) con JP14 desconectado. A 2 Mbps, enviar una sola imagen tarda aproximadamente 2 segundos, y también se limita la cantidad de datos enviados para evitar el desbordamiento de recepción.
 
@@ -95,9 +95,9 @@ La velocidad de comunicación es de 2 Mbps. Configure los datos en 8 bits, sin p
 
 En ESP-WROVER-KIT v4.1, además de la transmisión y recepción, se pueden utilizar las líneas de señal RTS y CTS. Mientras la recepción del ESP32 no pueda seguir el ritmo, la transmisión desde el PC se detiene y, cuando haya capacidad disponible, se reanuda. Esta es la control de flujo por hardware.
 
-Apague la alimentación de la placa y desconecte el cable USB; luego, instale los dos puenteadores en la misma orientación que en la [foto de JP14](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/_images/esp-wrover-kit-v4.1-jp14.jpg). Deje sin modificar el puenteador de transmisión y recepción de JP2. Tal como se muestra en el [diagrama de circuito](https://dl.espressif.com/dl/schematics/ESP-WROVER-KIT_V4_1.pdf), el CTS del ESP32 es GPIO13 y el RTS es GPIO15. Dado que [comparte terminales con JTAG](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html#allocation-of-esp32-pins), JTAG no puede utilizarse al mismo tiempo.
+Apague la alimentación de la placa y desconecte el cable USB. Luego, instale los dos puenteadores en la misma orientación que en la [foto de JP14](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/_images/esp-wrover-kit-v4.1-jp14.jpg). Deje sin modificar el puenteador de transmisión y recepción de JP2. Tal como se muestra en el [diagrama de circuito](https://dl.espressif.com/dl/schematics/ESP-WROVER-KIT_V4_1.pdf), el CTS del ESP32 es GPIO13 y el RTS es GPIO15. Dado que [comparte terminales con JTAG](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp-wrover-kit/user_guide.html#allocation-of-esp32-pins), JTAG no puede utilizarse al mismo tiempo.
 
-Conecta el cable USB y enciende el dispositivo. Dado que RTS también se utiliza para [reinicio automático](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html), en esta configuración se entra en el modo de escritura mediante un botón. Mantén pulsado BOOT, pulsa EN y suéltalo; después de 1 segundo, suelta BOOT.
+Conecta el cable USB y enciende el dispositivo. Dado que RTS también se utiliza para [reinicio automático](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html), en esta configuración se entra en el modo de escritura mediante un botón. Mantén pulsado BOOT, pulsa EN y suéltalo. Después de 1 segundo, suelta BOOT.
 
 ```sh
 pio run -e esp-wrover-kit-notcurses-rtscts -t upload --upload-port "$port"
@@ -249,7 +249,7 @@ La siguiente tabla corresponde a la versión Wi-Fi para medición y muestra los 
 
 En notcurses-demo 3.0.7 se especificó `-c -d 0.1`. En los 25 escenarios en total, las respuestas del terminal de 7,217 bytes coincidieron con las de la versión para PC, y se utilizaron 78,212,867 bytes para la transferencia y el control de imágenes. Como también hay [escenarios en los que el número de imágenes enviadas en video varía según la velocidad de ejecución](https://github.com/dankamongmen/notcurses/blob/v3.0.7/src/demo/xray.c#L1-L10), no es posible comparar la velocidad de renderizado únicamente con el tiempo de duración de la demo.
 
-En la prueba a pantalla completa, se envió una imagen sin comprimir de 320×240 píxeles con una franja vertical en movimiento sin tiempo de espera. Con una grabación a 30 fps, se revisaron 16 imágenes en orden; la mediana del intervalo entre visualizaciones fue de 0,80 segundos, y el promedio fue de aproximadamente 1,25 imágenes por segundo. Esto incluye la transferencia por Wi-Fi, la decodificación y el renderizado en la LCD. El volumen de transferencia varía cuando se cambia entre imágenes registradas o cuando se superponen imágenes pequeñas.
+En la prueba a pantalla completa, se envió una imagen sin comprimir de 320×240 píxeles con una franja vertical en movimiento sin tiempo de espera. Con una grabación a 30 fps, se revisaron 16 imágenes en orden. La mediana del intervalo entre visualizaciones fue de 0,80 segundos, y el promedio fue de aproximadamente 1,25 imágenes por segundo. Esto incluye la transferencia por Wi-Fi, la decodificación y el renderizado en la LCD. El volumen de transferencia varía cuando se cambia entre imágenes registradas o cuando se superponen imágenes pequeñas.
 
 ### Cuando se reduce el límite máximo de la cola
 
@@ -285,7 +285,7 @@ pio device monitor --port "$port" --baud 115200
 build/examples/wrover-relay --tcp "$board" 8023 -- notcurses-demo -c g
 ```
 
-En USB se muestran el nombre de identificación de la tarjeta, el ancho de transferencia, el límite de configuración y la frecuencia elegida por el controlador (`selected_khz`). Hay dos tipos de mediciones que se realizan de forma alternada con la recepción TCP. Primero, 1.024 lecturas consecutivas de 4 KiB cada una; después, 4.096 lecturas de 8 bytes cada una desde posiciones diferentes. Cuando todo el contenido leído coincida, se muestran la velocidad efectiva de cada método, los tiempos de espera promedio y máximo, y `SD PASS errors=0`. Si la entrada es breve, ejecuta la demostración a continuación. Para volver a medir, es necesario reiniciar.
+En USB se muestran el nombre de identificación de la tarjeta, el ancho de transferencia, el límite de configuración y la frecuencia elegida por el controlador (`selected_khz`). Hay dos tipos de mediciones que se realizan de forma alternada con la recepción TCP. Primero, 1.024 lecturas consecutivas de 4 KiB cada una. Después, 4.096 lecturas de 8 bytes cada una desde posiciones diferentes. Cuando todo el contenido leído coincida, se muestran la velocidad efectiva de cada método, los tiempos de espera promedio y máximo, y `SD PASS errors=0`. Si la entrada es breve, ejecuta la demostración a continuación. Para volver a medir, es necesario reiniciar.
 
 Tras el éxito a 20 MHz, en la tarjeta compatible se puede realizar la misma medición sustituyendo el nombre del entorno por `esp-wrover-kit-notcurses-wifi-sd40`. Incluso si se establece el límite en 40 MHz, la frecuencia de reloj seleccionada dependerá de la tarjeta. La demostración abre el archivo de medición en modo solo lectura y no formatea la tarjeta.
 

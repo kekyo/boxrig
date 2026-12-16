@@ -31,7 +31,7 @@ make install-core BUILD_DIR=build/text-terminal \
 
 La bibliothèque statique et les en-têtes seront placés dans `build/text-sdk`. Si vous ne souhaitez créer que la bibliothèque, exécutez `make core` avec les mêmes `BUILD_DIR` et `CPPFLAGS`.
 
-Dans le fichier source `<boxrig/config.h>`, les valeurs par défaut sont définies avec `#ifndef`. Les valeurs utilisables avec `CPPFLAGS` sont les littéraux entiers `0` et `1`. Le SDK distribué contient un en-tête qui fixe les valeurs lors du compiler ; l'utilisateur doit donc utiliser les bibliothèques du même SDK que cet en-tête. La détermination des fonctionnalités s'effectue à l'aide de valeurs, comme dans `#if BOXRIG_FEATURE_ENCODING_HOOKS`. Une rédefinition contradictoire avec le SDK entraîne une erreur de compilation. [En-tête de configuration](../../include/boxrig/config.h)
+Dans le fichier source `<boxrig/config.h>`, les valeurs par défaut sont définies avec `#ifndef`. Les valeurs utilisables avec `CPPFLAGS` sont les littéraux entiers `0` et `1`. Le SDK distribué contient un en-tête qui fixe les valeurs lors du compiler. L'utilisateur doit donc utiliser les bibliothèques du même SDK que cet en-tête. La détermination des fonctionnalités s'effectue à l'aide de valeurs, comme dans `#if BOXRIG_FEATURE_ENCODING_HOOKS`. Une rédefinition contradictoire avec le SDK entraîne une erreur de compilation. [En-tête de configuration](../../include/boxrig/config.h)
 
 ## Définition des fonctionnalités et valeurs par défaut
 

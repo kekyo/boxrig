@@ -2,7 +2,7 @@
 
 [English](../../en/reference/distribution.md) · [日本語](../../ja/reference/distribution.md)
 
-El paquete de distribución de una aplicación que incorpora boxrig varía según se utilice únicamente el core o se añadan la UI y PTY. En esta página, tras mostrar los SDK disponibles actualmente, se explican las dependencias en el momento del enlace y en el momento de la ejecución, los archivos incluidos por sistema operativo y la licencia. Para los pasos para crear un SDK, consulta [Compilación e instalación](../building.md); para el primer ejemplo de uso, consulta [README para SDK](../../../README_pack.md).
+El paquete de distribución de una aplicación que incorpora boxrig varía según se utilice únicamente el core o se añadan la UI y PTY. En esta página, tras mostrar los SDK disponibles actualmente, se explican las dependencias en el momento del enlace y en el momento de la ejecución, los archivos incluidos por sistema operativo y la licencia. Para los pasos para crear un SDK, consulta [Compilación e instalación](../building.md). Para el primer ejemplo de uso, consulta [README para SDK](../../../README_pack.md).
 
 ## SDK y módulos actualmente disponibles
 
@@ -12,7 +12,7 @@ El SDK es un formato que permite instalar encabezados, bibliotecas, definiciones
 | --- | --- |
 | Solo core estático | `install-core`. Vincular directamente usando el encabezado de configuración incluido y `libboxrig.a`. [Crear un SDK especificando funciones](../core-features.md#crear-un-sdk-especificando-funcionalidades) |
 | Bibliotecas base 4 de la versión compartida para Linux | `install-shared-base`. `boxrig`, `boxrig-ui`, `boxrig-session`, `boxrig-posix` |
-| GTK de la versión compartida para Linux | `install-shared-gtk3`/`install-shared-gtk4`; para ambas versiones, `install-shared`. `boxrig-gtk3`/`boxrig-gtk4` y las 4 bibliotecas básicas |
+| GTK de la versión compartida para Linux | `install-shared-gtk3`/`install-shared-gtk4`. Para ambas versiones, `install-shared`. `boxrig-gtk3`/`boxrig-gtk4` y las 4 bibliotecas básicas |
 | GTK 3/4 | `install-gtk3`/`install-gtk4`, `boxrig-gtk3`/`boxrig-gtk4` |
 | Wayland nativo | `install-wayland`, `boxrig-wayland` |
 | Renderizador OpenGL común | `install-render-ogl`, `boxrig-render-ogl` |
@@ -59,7 +59,7 @@ El valor predeterminado es `BOXRIG_WIN32_PTY_RUNTIME_SYSTEM`, que carga dinámic
 | --- | --- |
 | SYSTEM | Usar la versión incluida con el SO |
 | PACKAGED_PREFERRED | Priorizar la versión incluida en el directorio especificado. En condiciones en las que los archivos o funciones objetivo no estén disponibles, volver a la versión incluida con el SO |
-| PACKAGED_REQUIRED | Usar únicamente la versión incluida; en caso de fallo, no volver a la versión incluida con el SO |
+| PACKAGED_REQUIRED | Usar únicamente la versión incluida. En caso de fallo, no volver a la versión incluida con el SO |
 
 PREFERRED no es una configuración que oculte todos los fallos. No realiza cambios para fallos como problemas de permisos o falta de recursos, ni para reiniciar un proceso hijo ya iniciado. La información sobre los candidatos a host que se muestra en el diagnóstico también se distingue de la prueba de que el proceso se ha iniciado realmente. Consulte [pty.h](../../../include/boxrig/win32/pty.h) para la definición de la configuración.
 
@@ -70,7 +70,7 @@ Cualquier `make conpty-runtime-assets` obtiene ConPTY 1.24.260710001 fijado en e
 
 boxrig está bajo la [Licencia MIT](../../../LICENSE). Las condiciones del código y los datos de terceros se mantienen en sus respectivos textos originales. En `share/licenses/boxrig/` del SDK se incluyen documentación sobre utf8proc, libpng, zlib, Unicode, Wayland por configuración, cardio, MinGW-w64, GCC, etc.
 
-La URL de origen y el hash se encuentran en [sources.json](../../../packaging/licenses/sources.json); la descripción para cada configuración está en [documentación de licencias de terceros](../../../packaging/licenses/README_es.md). La [GCC Runtime Library Exception](https://www.gnu.org/licenses/gcc-exception-3.1.html) también está relacionada con la biblioteca de tiempo de ejecución de GCC. Si se distribuye con una cadena de herramientas de otra versión, compruébela contra el texto original de dicha versión.
+La URL de origen y el hash se encuentran en [sources.json](../../../packaging/licenses/sources.json). La descripción para cada configuración está en [documentación de licencias de terceros](../../../packaging/licenses/README_es.md). La [GCC Runtime Library Exception](https://www.gnu.org/licenses/gcc-exception-3.1.html) también está relacionada con la biblioteca de tiempo de ejecución de GCC. Si se distribuye con una cadena de herramientas de otra versión, compruébela contra el texto original de dicha versión.
 
 ## Función de distribución no proporcionada
 

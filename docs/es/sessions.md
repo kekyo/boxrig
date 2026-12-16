@@ -2,7 +2,7 @@
 
 [English](../en/sessions.md) · [日本語](../ja/sessions.md)
 
-Para mostrar la salida del shell y operar pulsando teclas, se conecta el shell con el terminal mediante un canal de comunicación. Al usar la API de sesión, se puede pasar a boxrig core los datos recibidos desde PTY o desde un canal de comunicación propio, y enviar de vuelta al otro extremo las entradas de teclas y las respuestas del terminal. Para la visualización en pantalla se combina con boxrig UI; si solo se utiliza la comunicación, se obtienen los resultados del core desde la aplicación.
+Para mostrar la salida del shell y operar pulsando teclas, se conecta el shell con el terminal mediante un canal de comunicación. Al usar la API de sesión, se puede pasar a boxrig core los datos recibidos desde PTY o desde un canal de comunicación propio, y enviar de vuelta al otro extremo las entradas de teclas y las respuestas del terminal. Para la visualización en pantalla se combina con boxrig UI. Si solo se utiliza la comunicación, se obtienen los resultados del core desde la aplicación.
 
 ## Procesamiento a cargo de la sesión
 
@@ -54,12 +54,12 @@ En el momento en que `boxrig_posix_pty_spawn()` devuelva `0`, lo que queda confi
 | `SUCCEEDED` | Finaliza la supervisión del diagnóstico de inicio. La supervisión posterior del funcionamiento y del cierre se realiza por separado |
 | `FAILED` | Maneja el fallo mediante `stage` y `error_number`, y completa la recuperación del hijo |
 
-El FD de diagnóstico es propiedad de PTY y mantiene el mismo FD hasta su eliminación. No realice lecturas directas, ni llame a close, ni modifique los flags; una vez que el estado esté determinado, cancele el registro de espera. Para determinar el éxito, utilice el cierre de [un pipe con close-on-exec especificado](https://www.man7.org/linux/man-pages/man2/pipe.2.html). El éxito del inicio no garantiza que la aplicación esté lista ni que siga funcionando posteriormente.
+El FD de diagnóstico es propiedad de PTY y mantiene el mismo FD hasta su eliminación. No realice lecturas directas, ni llame a close, ni modifique los flags. Una vez que el estado esté determinado, cancele el registro de espera. Para determinar el éxito, utilice el cierre de [un pipe con close-on-exec especificado](https://www.man7.org/linux/man-pages/man2/pipe.2.html). El éxito del inicio no garantiza que la aplicación esté lista ni que siga funcionando posteriormente.
 
 Si también deseas recibir en una estructura el fallo en la preparación del lado del proceso padre, utiliza `boxrig_posix_pty_spawn_with_diagnostic()`. Si el valor de retorno es `-1`, se deja el motivo en `errno` y en el diagnóstico del llamante, y no se devuelven el PTY ni el proceso hijo. Si es `0`, el diagnóstico inicial es `PENDING`, y se pueden obtener los resultados posteriores a partir del PTY devuelto. La preparación del lado del proceso padre es un proceso sincrónico. También se preparan, antes de fork, el área necesaria para las variables de entorno y la búsqueda de PATH.
 El TERM del hijo se establece sin modificar el TERM del padre, y el procesamiento de la búsqueda de PATH y de los scripts ejecutables sin shebang equivale a `execvp()`. Si se modifican las variables de entorno del proceso en otro hilo, serialice esta llamada de inicio y el proceso de modificación.
 
-Los comandos inexistentes devuelven `FAILED`, `EXEC` o `ENOENT`; los comandos que finalizan con 127 tras el inicio devuelven `SUCCEEDED`. En ambos casos, el valor de retorno del hijo es 127, por lo que no es posible distinguirlos únicamente por el valor de retorno. La recuperación del hijo se centraliza en una de las dos opciones: `boxrig_posix_pty_wait()` o `waitpid()` de la aplicación. El diagnóstico final se puede obtener incluso después de recuperar el hijo; al desechar el PTY, se cierran tanto el master como el FD de diagnóstico.
+Si el comando no existe, el diagnóstico contiene `FAILED`, `EXEC` y `ENOENT`. Si se inicia correctamente y luego termina con el código 127, el diagnóstico es `SUCCEEDED`. El proceso hijo devuelve 127 en ambos casos, por lo que el código de salida por sí solo no permite distinguirlos. Usa un único mecanismo para recoger el estado del hijo, ya sea `boxrig_posix_pty_wait()` o `waitpid()` en la aplicación. El diagnóstico final sigue disponible después. Al destruir el PTY se cierran el extremo maestro y el descriptor del diagnóstico.
 
 ## Conectar a PTY de Win32
 
@@ -69,7 +69,7 @@ La sesión Win32 dispone de una función dedicada, `boxrig_win32_pty_session_dis
 
 La selección de ConPTY entre la versión incluida con el SO y la versión empaquetada es la configuración de PTY. Para el diagnóstico, se conservan el método seleccionado, la etapa de intento y el motivo del fallo. No intente inferir si la generación se realizó con éxito únicamente a partir de la versión de Windows.
 
-El diagnóstico de inicio y el resultado de finalización se conservan por separado. El diagnóstico devuelto por `boxrig_win32_pty_spawn_with_config()` incluye la etapa de fallo, el error de Win32, el HRESULT devuelto por ConPTY y el progreso de fallback. El éxito solo indica que `CreateProcessW()` tuvo éxito; no garantiza que la aplicación esté disponible ni que siga ejecutándose posteriormente.
+El diagnóstico de inicio y el resultado de finalización se conservan por separado. El diagnóstico devuelto por `boxrig_win32_pty_spawn_with_config()` incluye la etapa de fallo, el error de Win32, el HRESULT devuelto por ConPTY y el progreso de fallback. El éxito solo indica que `CreateProcessW()` tuvo éxito. No garantiza que la aplicación esté disponible ni que siga ejecutándose posteriormente.
 Consulte también [el contrato de los resultados generados por Microsoft](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw).
 
 Para monitorear el final, se utiliza el HANDLE tomado en préstamo obtenido con `boxrig_win32_pty_process_handle()`. Después de verificar signaled mediante `from_win32_handle()` de Cardio, etc., obtenga el código de salida con `GetExitCodeProcess()`. Un final normal 127 no indica un fallo en el inicio. Un código de salida 259 también es el resultado real de finalización si signaled es verdadero.
@@ -79,7 +79,7 @@ Los controladores que verifican por separado el inicio y el cierre se encuentran
 
 ## Iniciar y detener desde la GUI
 
-[Controlador de inicio de C++20](../../examples/pty_spawn/main.cpp) es un ejemplo de ejecución que opera procesos hijos mediante Start y Cancel. Se pueden verificar por separado el fallo al iniciar, el cierre del proceso hijo y la recuperación de recursos tras la cancelación. Se lee la salida del proceso hijo y se muestra el número de bytes; no se proporciona la pantalla del terminal ni la entrada interactiva.
+[Controlador de inicio de C++20](../../examples/pty_spawn/main.cpp) es un ejemplo de ejecución que opera procesos hijos mediante Start y Cancel. Se pueden verificar por separado el fallo al iniciar, el cierre del proceso hijo y la recuperación de recursos tras la cancelación. Se lee la salida del proceso hijo y se muestra el número de bytes. No se proporciona la pantalla del terminal ni la entrada interactiva.
 
 ```sh
 make example-pty-spawn

@@ -10,7 +10,7 @@ La aplicación debe proporcionar la ventana padre y el bucle de mensajes. Al eje
 
 El SDK genera amd64 e i686 por separado. La versión estándar utiliza `make install-win32-amd64 PREFIX=...`, mientras que la versión de 32 bits utiliza un objetivo con `i686` al final. Asegúrate de que las arquitecturas de la aplicación a la que enlazas y del SDK coincidan.
 
-Los requisitos del sistema operativo difieren para core, UI y PTY. Que la UI funcione no implica que se pueda utilizar el ConPTY incluido con el sistema operativo. Para la generación y el enlace del SDK, consulte la [Guía de compilación](../building.md); para la conexión de la consola simulada, consulte [Sesión](../sessions.md).
+Los requisitos del sistema operativo difieren para core, UI y PTY. Que la UI funcione no implica que se pueda utilizar el ConPTY incluido con el sistema operativo. Para la generación y el enlace del SDK, consulte la [Guía de compilación](../building.md). Para la conexión de la consola simulada, consulte [Sesión](../sessions.md).
 
 ## Colocar en la ventana padre
 
@@ -33,7 +33,7 @@ Tras la generación, se asigna un área y se activa la vista. El componente pose
 
 ## Procesamiento de mensajes y renderizado
 
-Se llama a `pretranslate_message()` desde el bucle de mensajes y se comprueba si ya ha sido procesado. Si el resultado de la entrada reenviada directamente por la aplicación es `BLOCKED`, se mantiene dicha entrada y se vuelve a intentar tras recuperar el espacio. También se registra la generación de la entrada en el momento del mantenimiento; si la generación devuelta por `get_input_state()` cambia, se descarta la entrada antigua. Los mensajes de las ventanas padre o hermanas deben ser procesados por la aplicación como de costumbre.
+Se llama a `pretranslate_message()` desde el bucle de mensajes y se comprueba si ya ha sido procesado. Si el resultado de la entrada reenviada directamente por la aplicación es `BLOCKED`, se mantiene dicha entrada y se vuelve a intentar tras recuperar el espacio. También se registra la generación de la entrada en el momento del mantenimiento. Si la generación devuelta por `get_input_state()` cambia, se descarta la entrada antigua. Los mensajes de las ventanas padre o hermanas deben ser procesados por la aplicación como de costumbre.
 
 Se procesan la sesión, la sincronización del modelo y el `frame()` de los componentes en orden. Si no hay `additional_dispatch`, se espera de forma agrupada el mensaje nativo, la actividad de PTY y la finalización del renderizado necesaria.
 
@@ -83,7 +83,7 @@ Incluso al cambiar de modo, se pueden conservar el terminal y el modelo. Despué
 
 La configuración para aplicar alpha al fondo del terminal y la configuración para hacer que el nivel superior sea transparente hacia el escritorio son distintas. Se requiere una configuración de la ventana padre adecuada al modo de renderizado, y los componentes no modifican el estilo del padre.
 
-Un ejemplo de renderizado estándar se encuentra en [host_opacity.c](../../../examples/win32/host_opacity.c) y un ejemplo de Direct3D 11 en [guía dedicada](../d3d11-component.md#transparencia-y-cambio-de-tamaño). No considere que haya tenido éxito únicamente con los valores configurados; obtenga el estado real de transparencia.
+Un ejemplo de renderizado estándar se encuentra en [host_opacity.c](../../../examples/win32/host_opacity.c) y un ejemplo de Direct3D 11 en [guía dedicada](../d3d11-component.md#transparencia-y-cambio-de-tamaño). No considere que haya tenido éxito únicamente con los valores configurados. Obtenga el estado real de transparencia.
 
 ## Verificación de la liberación y del destino de distribución
 

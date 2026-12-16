@@ -4,7 +4,7 @@
 
 Puede renderizar en una textura de Direct3D 11 propiedad de la aplicación los caracteres e imágenes colocados en boxrig UI. Se utiliza cuando se combinan otro renderizado y un terminal, o cuando se genera la imagen del terminal fuera de la pantalla. En [Ejemplo completo](../../examples/win32/d3d11_renderer.c), es posible leer de nuevo los píxeles renderizados y guardarlos en `boxrig-d3d11.ppm`.
 
-El dispositivo y el texture, así como el swapchain y Present para mostrar en la pantalla, son gestionados por la aplicación. El contenido del terminal corre a cargo de boxrig core; la disposición y el renderizado de los caracteres son responsabilidad de boxrig UI y de este renderizador.
+El dispositivo y el texture, así como el swapchain y Present para mostrar en la pantalla, son gestionados por la aplicación. El contenido del terminal corre a cargo de boxrig core. La disposición y el renderizado de los caracteres son responsabilidad de boxrig UI y de este renderizador.
 
 ## Elección entre componentes
 
@@ -62,7 +62,7 @@ Existen límites para el número de imágenes y el número de bytes, así como p
 
 ## Cambio del destino de renderizado y pérdida del dispositivo
 
-En el cambio de tamaño, se pasan al `set_target()` un nuevo resource y una generación de destino aumentada. Si el cambio normal falla, se mantiene el destino de renderizado anterior. No se puede realizar el cambio mientras haya un frame en procesamiento. Al cambiar el destino de renderizado del mismo renderizador, se mantiene el DPI; si el DPI cambia, se vuelve a configurar y se genera.
+En el cambio de tamaño, se pasan al `set_target()` un nuevo resource y una generación de destino aumentada. Si el cambio normal falla, se mantiene el destino de renderizado anterior. No se puede realizar el cambio mientras haya un frame en procesamiento. Al cambiar el destino de renderizado del mismo renderizador, se mantiene el DPI. Si el DPI cambia, se vuelve a configurar y se genera.
 
 Si la pérdida del diagnóstico es TARGET, se prepara un nuevo destino de renderizado. Si es DEVICE, la aplicación crea de nuevo el device y el renderizador. El renderizador en sí no reinicia el device de la aplicación. Se pueden conservar el HRESULT original y `device_reason` como diagnóstico.
 

@@ -18,7 +18,7 @@ Pour chaque champ, renvoyez l'UTF-8 pouvant être affiché dans le corps de l'é
 
 Au niveau du flux, la séquence de contrôle est décodée avant que le terminal ne l'interprète. Par exemple, le résultat du décodage de `1B 00 5B 00` reçu en UTF-16LE est `ESC [`, qui représente le début de la séquence de contrôle.
 
-Le traitement des caractères décodés est déterminé par le format de cellule choisi par l'application. Par exemple, si `é` est écrit dans une cellule Unicode, il est conservé tel quel ; son affichage dans une cellule ASCII ou en 16 couleurs se fait sous la forme d'une seule colonne de `?`. [Comment choisir le format de cellule et le contrôle du terminal](./core-features.md#choisir-la-configuration-parmi-les-fonctionnalités-nécessaires)
+Le traitement des caractères décodés est déterminé par le format de cellule choisi par l'application. Par exemple, si `é` est écrit dans une cellule Unicode, il est conservé tel quel. Son affichage dans une cellule ASCII ou en 16 couleurs se fait sous la forme d'une seule colonne de `?`. [Comment choisir le format de cellule et le contrôle du terminal](./core-features.md#choisir-la-configuration-parmi-les-fonctionnalités-nécessaires)
 
 ## Enregistrer un convertisseur en C99
 
@@ -70,7 +70,7 @@ boxrig_status attach_ascii(boxrig_terminal *terminal)
 #endif
 ```
 
-Une fois le terminal généré, appelez `attach_ascii(terminal)` avant les premières entrées/sorties. boxrig copiera le contenu enregistré. Pour les convertisseurs possédant un état, transmettez l'état propre à l'application à `hooks.context`, et conservez-le jusqu'à ce que l'échange ou le désenregistrement réussisse, ou jusqu'à ce que le terminal soit abandonné. Dans un SDK avec `BOXRIG_FEATURE_ENCODING_HOOKS=0`, les types et les fonctions des hooks sont omis ; l'utilisateur doit donc également les entourer de `#if`, comme dans l'exemple. [Types de l'API publique et des callbacks](../../include/boxrig/terminal.h)
+Une fois le terminal généré, appelez `attach_ascii(terminal)` avant les premières entrées/sorties. boxrig copiera le contenu enregistré. Pour les convertisseurs possédant un état, transmettez l'état propre à l'application à `hooks.context`, et conservez-le jusqu'à ce que l'échange ou le désenregistrement réussisse, ou jusqu'à ce que le terminal soit abandonné. Dans un SDK avec `BOXRIG_FEATURE_ENCODING_HOOKS=0`, les types et les fonctions des hooks sont omis. L'utilisateur doit donc également les entourer de `#if`, comme dans l'exemple. [Types de l'API publique et des callbacks](../../include/boxrig/terminal.h)
 
 ## Gestion de l'entrée par segments et de l'attente d'envoi
 

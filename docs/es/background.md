@@ -14,7 +14,7 @@ En boxrig UI, se pueden colocar colores e imágenes detrás del terminal y, en l
 
 ## Establecer el color de fondo
 
-A continuación se muestra la función que establece un rojo semitransparente en la vista de UI ya creada. Al llamarla con una configuración que transmite el fondo del terminal y continuar con el procesamiento de fotogramas normal, el rojo se superpondrá detrás de los caracteres. Para la creación de la vista, consulta [Guía paso a paso para UI](./step-by-step/step-by-step-ui.md); para las condiciones de transparencia, consulta [Transparencia del fondo del terminal](#transparencia-del-fondo-del-terminal).
+A continuación se muestra la función que establece un rojo semitransparente en la vista de UI ya creada. Al llamarla con una configuración que transmite el fondo del terminal y continuar con el procesamiento de fotogramas normal, el rojo se superpondrá detrás de los caracteres. Para la creación de la vista, consulta [Guía paso a paso para UI](./step-by-step/step-by-step-ui.md). Para las condiciones de transparencia, consulta [Transparencia del fondo del terminal](#transparencia-del-fondo-del-terminal).
 
 ```c
 #include <boxrig/ui.h>
@@ -26,7 +26,7 @@ boxrig_ui_status set_red_background(boxrig_ui_view *view)
 }
 ```
 
-Este color se coloca debajo del terminal. Está configurado para que también tenga transparencia sobre el fondo del terminal; comprueba la diferencia tras el renderizado. Al establecer alpha en 0, puedes hacer que el color sólido añadido no sea visible. Dado que no se trata de un cambio del color del texto ni de la paleta del terminal, se configura por separado de la [corrección de color](./color-filters.md).
+Este color se coloca debajo del terminal. Está configurado para que también tenga transparencia sobre el fondo del terminal. Comprueba la diferencia tras el renderizado. Al establecer alpha en 0, puedes hacer que el color sólido añadido no sea visible. Dado que no se trata de un cambio del color del texto ni de la paleta del terminal, se configura por separado de la [corrección de color](./color-filters.md).
 
 ## Cómo se superponen los fondos
 
@@ -52,7 +52,7 @@ El límite superior predeterminado de la cantidad de memoria reservada es de 64 
 
 En la configuración de transparencia de cada componente, se especifica la opacidad del fondo y el rango requerido. El alfa de la superficie de visualización y la transparencia desde el nivel superior hasta el escritorio son capacidades distintas. También se puede elegir si se hace obligatoria o si solo se utiliza cuando está disponible.
 
-No considere que haya habido éxito únicamente con el valor solicitado; verifique el rango válido y la opacidad mediante `get_transparency()` u otras funciones similares. La preparación de la ventana padre la realiza el propietario del padre. En particular, para la configuración del padre en Win32, consulte la [Guía de Win32](./platforms/win32.md#transparencia-y-condiciones-de-la-ventana-padre).
+No considere que haya habido éxito únicamente con el valor solicitado. Verifique el rango válido y la opacidad mediante `get_transparency()` u otras funciones similares. La preparación de la ventana padre la realiza el propietario del padre. En particular, para la configuración del padre en Win32, consulte la [Guía de Win32](./platforms/win32.md#transparencia-y-condiciones-de-la-ventana-padre).
 
 ## Ocultar solo el fondo de la celda especificado
 
@@ -77,7 +77,7 @@ El propietario de nivel superior crea un proveedor de efectos de fondo por entor
 | Requisito | Resultado |
 | --- | --- |
 | `NONE` | Cancelar la solicitud del host |
-| `PREFER` | Solicitar si es compatible; si no lo es, continuar con la transparencia normal |
+| `PREFER` | Solicitar si es compatible. Si no lo es, continuar con la transparencia normal |
 | `REQUIRE` | `UNAVAILABLE` si no es compatible. `BUSY` durante la exploración de Wayland. En caso de fallo, mantener la solicitud anterior |
 
 `accepted` de `get_state()` indica que el SO o el protocolo ha aceptado la solicitud. No es una prueba de que los píxeles reales estén desenfocados. En Wayland, tras el ajuste también se requiere el surface commit del propietario.

@@ -2,7 +2,7 @@
 
 [English](../en/scrollbars.md) · [日本語](../ja/scrollbars.md)
 
-En boxrig UI, puedes desplazarte para leer la salida anterior y volver a la posición actual de la salida. Existen dos formas: utilizar la barra estándar que acompaña al componente y conectar la barra de la aplicación. boxrig core gestiona el rango del historial y la posición actual, y estos pueden obtenerse y modificarse desde la UI.
+En boxrig UI puedes desplazarte por la salida anterior y volver a la posición actual. Usa la barra de desplazamiento del componente o conecta la de tu aplicación. boxrig core gestiona los límites y la posición del historial. Puedes consultarlos y modificar la posición desde la interfaz.
 
 ## Manejo de la posición de desplazamiento
 
@@ -35,7 +35,7 @@ Los primeros 5 elementos se encuentran dentro de `state.model`. Las vistas del m
 
 ## Cambiar el tamaño del historial de desplazamiento
 
-El límite máximo del historial de desplazamiento que se guarda en la pantalla principal se mide en líneas físicas. Puede modificarse durante la ejecución mediante `boxrig_terminal_set_scrollback_capacity()`, y el valor actual se obtiene con `boxrig_terminal_scrollback_capacity()`. Al aumentarlo, se conserva el historial existente; al disminuirlo, se descarta inmediatamente desde la línea más antigua. Si se especifica 0, se elimina el historial. El valor máximo permitido es `BOXRIG_SCROLLBACK_CAPACITY_MAX`. Si se produce un fallo por superar el límite o por falta de memoria, la capacidad, el historial, la posición de visualización, etc., no se modifican.
+El límite máximo del historial de desplazamiento que se guarda en la pantalla principal se mide en líneas físicas. Puede modificarse durante la ejecución mediante `boxrig_terminal_set_scrollback_capacity()`, y el valor actual se obtiene con `boxrig_terminal_scrollback_capacity()`. Al aumentarlo, se conserva el historial existente. Al disminuirlo, se descarta inmediatamente desde la línea más antigua. Si se especifica 0, se elimina el historial. El valor máximo permitido es `BOXRIG_SCROLLBACK_CAPACITY_MAX`. Si se produce un fallo por superar el límite o por falta de memoria, la capacidad, el historial, la posición de visualización, etc., no se modifican.
 Si modificas directamente el core, sincroniza el modelo de UI que estés utilizando antes de continuar con el procesamiento de fotogramas.
 
 ## Seleccionar el método de compresión del historial de desplazamiento
@@ -60,7 +60,7 @@ Se configura mediante `set_scrollbar_visibility()` de cada componente, y se obti
 
 En X11 y Win32, con la opción `scrollbar_presentation` de la configuración de generación, puede elegir entre la barra secundaria nativa o la barra dentro del área de renderizado. Al generar con NONE, la barra estándar no se añade solo con un cambio en la política de visualización. El valor predeterminado en Wayland es la barra dentro del área de renderizado.
 
-En GTK, antes de añadir el widget de terminal a su contenedor padre, se genera el contenedor estándar con `create_scroll_container()`. La aplicación debe hacerse cargo de la referencia flotante devuelta y colocar el contenedor. No sobrescriba de forma propia la política de visualización del lado de GTK tras la creación; utilice la configuración de boxrig.
+En GTK, antes de añadir el widget de terminal a su contenedor padre, se genera el contenedor estándar con `create_scroll_container()`. La aplicación debe hacerse cargo de la referencia flotante devuelta y colocar el contenedor. No sobrescriba de forma propia la política de visualización del lado de GTK tras la creación. Utilice la configuración de boxrig.
 
 ## Conectar la barra del lado de la aplicación
 

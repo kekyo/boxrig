@@ -4,7 +4,7 @@
 
 Este es el procedimiento para compilar boxrig a partir del código fuente y preparar los encabezados y las bibliotecas que se utilizarán en la aplicación. Se basa en GCC y GNU Make en Linux, y para Windows se realiza una compilación cruzada con MinGW-w64.
 
-Se utiliza boxrig core cuando se interpreta la salida del terminal sin usar la pantalla, o cuando se implementa el renderizado por uno mismo. Cuando se integra en una ventana existente, se añaden boxrig UI y las bibliotecas del entorno objetivo. En una configuración que se comunica con un shell, se necesitan además las bibliotecas de sesión y de PTY. Para saber cómo elegir, consulta [Configuración de las bibliotecas](../../README_es.md#estructura-de-la-biblioteca); para el programa que se prueba tras la creación, consulta [Primeros pasos](./getting-started.md).
+Se utiliza boxrig core cuando se interpreta la salida del terminal sin usar la pantalla, o cuando se implementa el renderizado por uno mismo. Cuando se integra en una ventana existente, se añaden boxrig UI y las bibliotecas del entorno objetivo. En una configuración que se comunica con un shell, se necesitan además las bibliotecas de sesión y de PTY. Para saber cómo elegir, consulta [Configuración de las bibliotecas](../../README_es.md#estructura-de-la-biblioteca). Para el programa que se prueba tras la creación, consulta [Primeros pasos](./getting-started.md).
 
 ## Preparar el código fuente y las dependencias
 
@@ -74,7 +74,7 @@ make install-shared-base BUILD_DIR=/tmp/boxrig-build PREFIX="$HOME/.local"
 pkg-config --cflags --libs boxrig-ui boxrig-posix
 ```
 
-La ubicación de destino es `BUILD_DIR/shared/`. Si se omite el especificador, será `build/shared/`. Dado que se utilizan objetos PIC para la versión compartida, la ubicación de salida difiere de la de un compilado estático normal. En la ubicación de instalación se incluirán tanto la versión compartida como la estática; el SONAME de la versión compartida es `libboxrig.so.0`, entre otros. En la ubicación de distribución, incluya el `.so.0` de la biblioteca que utilice, así como la biblioteca boxrig que sea dependencia de este.
+La ubicación de destino es `BUILD_DIR/shared/`. Si se omite el especificador, será `build/shared/`. Dado que se utilizan objetos PIC para la versión compartida, la ubicación de salida difiere de la de un compilado estático normal. En la ubicación de instalación se incluirán tanto la versión compartida como la estática. El SONAME de la versión compartida es `libboxrig.so.0`, entre otros. En la ubicación de distribución, incluya el `.so.0` de la biblioteca que utilice, así como la biblioteca boxrig que sea dependencia de este.
 Se pueden cargar las dependencias de la misma carpeta, pero se requiere una configuración que haga que la aplicación busque dicha carpeta. Se utiliza la ruta de búsqueda de la biblioteca estándar, el RUNPATH de la aplicación o `LD_LIBRARY_PATH`.
 
 Para `PREFIX`, `LIBDIR`, `INCLUDEDIR` y `PKGCONFIGDIR`, especifique rutas absolutas que no contengan espacios en blanco. Para el entorno de staging, puede utilizar `DESTDIR`. La información de pkg-config generada es una ruta relativa desde el directorio de instalación, por lo que seguirá estando disponible incluso si mueve todo el SDK. Si la coloca en una ubicación personalizada, añada ese `lib/pkgconfig` a `PKG_CONFIG_PATH`.
@@ -108,7 +108,7 @@ Si solo se utilizan algunas configuraciones, se especifica el siguiente objetivo
 | OpenGL y X11, Wayland | `shared-opengl` | `install-shared-opengl` |
 | Notificaciones, efectos de fondo y X11, Wayland | `shared-effects` | `install-shared-effects` |
 
-Con `GTK_OPENGL=0` también se puede seleccionar una configuración con solo Cairo para los widgets GTK. La versión del `.pc` que se genera se puede especificar con `BOXRIG_VERSION`; en los paquetes de distribución, será la versión obtenida por `screw-up`. El nombre de pkg-config es el mismo que el nombre de la biblioteca anterior. Para el enlace compartido se utiliza `pkg-config --cflags --libs`; si también se desean obtener las dependencias necesarias para el enlace estático, se añade `--static`.
+Con `GTK_OPENGL=0` también se puede seleccionar una configuración con solo Cairo para los widgets GTK. La versión del `.pc` que se genera se puede especificar con `BOXRIG_VERSION`. En los paquetes de distribución, será la versión obtenida por `screw-up`. El nombre de pkg-config es el mismo que el nombre de la biblioteca anterior. Para el enlace compartido se utiliza `pkg-config --cflags --libs`. Si también se desean obtener las dependencias necesarias para el enlace estático, se añade `--static`.
 
 ## Compilar de forma cruzada para Windows
 
@@ -164,10 +164,10 @@ Se pueden especificar varios filtros por separado, separados por comas. `amd64` 
 Por ejemplo, la versión x86_64 de Ubuntu 24.04 es `boxrig-0.1.0-linux-ubuntu-24.04-x86_64.tar.gz`. El nombre del directorio de descompresión tanto para la versión de Linux como para la de Windows también incluye el mismo número de versión. El ZIP para Arduino y ESP-IDF se descomprime en `boxrig/`. Esta carpeta también se puede utilizar como componente de ESP-IDF.
 Para la versión de Linux, elija según la ubicación de distribución y el procesador indicados en el nombre del archivo.
 
-Cada archivo de compresión de las versiones para Linux y Windows incluye el SDK del SO objetivo, la demo del terminal, el emisor, el README en inglés y el documento de licencia. El código fuente de los ejemplos de uso no se incluye. Consulta [examples/](../../examples/) del repositorio. Los documentos en japonés no se incluyen; desde el README se puede acceder a la versión en japonés en la web. Las demo del terminal para Linux son `bin/boxrig_term_x11`, `boxrig_term_gtk3`, `boxrig_term_gtk4` y `boxrig_term_wayland`.
+Cada archivo de compresión de las versiones para Linux y Windows incluye el SDK del SO objetivo, la demo del terminal, el emisor, el README en inglés y el documento de licencia. El código fuente de los ejemplos de uso no se incluye. Consulta [examples/](../../examples/) del repositorio. Los documentos en japonés no se incluyen. Desde el README se puede acceder a la versión en japonés en la web. Las demo del terminal para Linux son `bin/boxrig_term_x11`, `boxrig_term_gtk3`, `boxrig_term_gtk4` y `boxrig_term_wayland`.
 La versión para Windows incluye `bin/boxrig_term.exe` y el launcher.
 
-Se procesan los objetivos en orden. `--jobs` es el número de procesos en paralelo de Make dentro de un único objetivo; el valor predeterminado es la variable de entorno `JOBS` y, si no se especifica, el número de núcleos de CPU del host. Solo después de que todos los objetivos seleccionados hayan tenido éxito se reemplaza el archivo comprimido con el mismo nombre. Si la imagen para el contenedor aún no se ha creado, se muestran los comandos necesarios de `prereq.sh` y se finaliza.
+Se procesan los objetivos en orden. `--jobs` es el número de procesos en paralelo de Make dentro de un único objetivo. El valor predeterminado es la variable de entorno `JOBS` y, si no se especifica, el número de núcleos de CPU del host. Solo después de que todos los objetivos seleccionados hayan tenido éxito se reemplaza el archivo comprimido con el mismo nombre. Si la imagen para el contenedor aún no se ha creado, se muestran los comandos necesarios de `prereq.sh` y se finaliza.
 
 Si solo se va a generar la versión para Windows, se utiliza `./build_package.sh --target win32`. Si se va a generar la versión para Linux en el entorno de desarrollo del host, se utiliza `./build_package.sh --target native`. En este caso, el nombre es `boxrig-<version>-linux-<arch>.tar.gz`, donde `<arch>` es el resultado de `uname -m`.
 
@@ -221,7 +221,7 @@ PKG_CONFIG_LIBDIR="$PWD/build/sdk-win64/lib/pkgconfig" \
 
 Los ejemplos de uso para la instalación mediante `make install-*` varían según el módulo. En `share/boxrig/examples/` se colocan ejemplos ejecutables para Win32, encabezados para la barra de desplazamiento externa en cada entorno, etc. No se instalan todas las demostraciones.
 
-Al enlazar estáticamente la interfaz de usuario de Win32, no se requieren DLL adicionales provenientes de boxrig. Tampoco se necesitan DLL ni EXE adicionales para ConPTY incluido con el SO; sin embargo, si se selecciona una DLL de boxrig arbitraria, se incluirá dicha DLL. Cuando se utilice explícitamente la versión de ConPTY incluida, se requieren la DLL para la arquitectura objetivo, el host compatible con el SO y la indicación de la licencia. Consulte el [archivo de distribución de ConPTY](../../deps/conpty/README.md).
+Al enlazar estáticamente la interfaz de usuario de Win32, no se requieren DLL adicionales provenientes de boxrig. Tampoco se necesitan DLL ni EXE adicionales para ConPTY incluido con el SO. Sin embargo, si se selecciona una DLL de boxrig arbitraria, se incluirá dicha DLL. Cuando se utilice explícitamente la versión de ConPTY incluida, se requieren la DLL para la arquitectura objetivo, el host compatible con el SO y la indicación de la licencia. Consulte el [archivo de distribución de ConPTY](../../deps/conpty/README.md).
 
 ## Seleccionar función arbitraria
 

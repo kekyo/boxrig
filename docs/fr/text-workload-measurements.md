@@ -16,7 +16,7 @@ Exécutez cela depuis le répertoire racine du dépôt. Pour l'environnement de 
 make measure-text-workloads
 ```
 
-Lancez chaque workload dans un processus distinct, et écrivez les lignes commençant par `MEASURE text workload=...` vers la sortie standard. Seul le compiler de mesure définit `BOXRIG_MEASURE_TEXT_WORKLOADS` ; la bibliothèque normale n'inclut ni counter ni de branche de mesure. La configuration de compilation par défaut est `-O2 -g`, et ASan/UBSan ne sont pas activés. La création des entrées et le traitement de mesure sont consultables dans [measure_text_workloads.c](../../tests/measure_text_workloads.c), tandis que le compiler et les objets d'exécution peuvent être vérifiés dans [Makefile](../../Makefile).
+Lancez chaque workload dans un processus distinct, et écrivez les lignes commençant par `MEASURE text workload=...` vers la sortie standard. Seul le compiler de mesure définit `BOXRIG_MEASURE_TEXT_WORKLOADS`. La bibliothèque normale n'inclut ni counter ni de branche de mesure. La configuration de compilation par défaut est `-O2 -g`, et ASan/UBSan ne sont pas activés. La création des entrées et le traitement de mesure sont consultables dans [measure_text_workloads.c](../../tests/measure_text_workloads.c), tandis que le compiler et les objets d'exécution peuvent être vérifiés dans [Makefile](../../Makefile).
 
 La condition de mise à jour tout en conservant de nombreuses correspondances existantes peut être exécutée individuellement après le compiler.
 
@@ -66,7 +66,7 @@ La recherche en correspondance exacte ne dispose pas d'index supplémentaire et 
 
 Le reconnaiseur intègre également dans le budget la recherche à la fin de ligne et les prétraitements UTF-8, et réutilise l'espace d'états de l'NFA. `recognizer_unbudgeted_prepare_steps` est un indicateur permettant de vérifier qu'aucun prétraitement n'a été omis du budget. `recognizer-retained-matches` vérifie également que les identifiants des correspondances des lignes qui n'ont pas été mises à jour sont conservés.
 
-Lors de la copie, un snapshot contenant les données nécessaires est créé ; lors de la colle, celles-ci sont envoyées par morceaux vers une transaction existante. Même si `work_units` de cette condition vaut 0, cela ne signifie pas qu'aucune copie ni aucun envoi n'a eu lieu. Veuillez lire séparément les unités consommées par le traitement de reprise de la recherche, d'une part, et le nombre d'octets ou de fragments de la copie et de la colle, d'autre part.
+Lors de la copie, un snapshot contenant les données nécessaires est créé. Lors de la colle, celles-ci sont envoyées par morceaux vers une transaction existante. Même si `work_units` de cette condition vaut 0, cela ne signifie pas qu'aucune copie ni aucun envoi n'a eu lieu. Veuillez lire séparément les unités consommées par le traitement de reprise de la recherche, d'une part, et le nombre d'octets ou de fragments de la copie et de la colle, d'autre part.
 
 La quantité allouée est comptée par l'encapsulant du lienseur. Dans les conditions de mesure qui commencent après la construction des données initiales, la quantité allouée de ces données n'est pas incluse dans `allocation_peak_bytes`. Comme le RSS inclut également les données initiales, les deux ont des plages de mesure différentes.
 
@@ -74,6 +74,6 @@ La quantité allouée est comptée par l'encapsulant du lienseur. Dans les condi
 
 Cette mesure permet de vérifier le volume de traitement, la quantité conservée et la cohérence des résultats pour l'entrée spécifiée et la configuration de capacité. RSS dépend également du système d'exploitation et de l'allocator. Ne l'interprétez pas comme un temps d'opération général ni comme une comparaison de vitesse avec d'autres terminaux.
 
-Pour la spécification du budget et de la capacité, ainsi que pour la récupération des résultats, veuillez consulter [la documentation sur les chaînes de caractères](./text.md) ; pour la méthode de gestion actuelle, veuillez consulter [la conception interne](./development/internals.md). La différence entre la version bêta de la conversion Unicode et les fonctionnalités publiées est expliquée dans [l'évaluation de la version bêta de la conversion de recherche](./search-capability-prototype.md).
+Pour la spécification du budget et de la capacité, ainsi que pour la récupération des résultats, veuillez consulter [la documentation sur les chaînes de caractères](./text.md). Pour la méthode de gestion actuelle, veuillez consulter [la conception interne](./development/internals.md). La différence entre la version bêta de la conversion Unicode et les fonctionnalités publiées est expliquée dans [l'évaluation de la version bêta de la conversion de recherche](./search-capability-prototype.md).
 
 [Table des matières du document](./index.md)

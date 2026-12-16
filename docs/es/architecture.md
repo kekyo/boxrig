@@ -87,6 +87,6 @@ En Win32, la aplicación debe proporcionar la ventana padre y el bucle de mensaj
 
 Aunque se manejen estados de terminal comunes, el alcance de compatibilidad de IME, el portapapeles, la transparencia, etc., varía según el entorno. En [Estado de compatibilidad](./compatibility.md), compruebe la combinación de componentes que utiliza y de las funciones necesarias.
 
-Si deseas aprender las implementaciones de forma secuencial, dirígete al [paso a paso para la UI](./step-by-step/step-by-step-ui.md); si vas a realizar un renderizado personalizado, continúa con el [paso a paso para el core](./step-by-step/step-by-step-core.md).
+Si deseas aprender las implementaciones de forma secuencial, dirígete al [paso a paso para la UI](./step-by-step/step-by-step-ui.md). Si vas a realizar un renderizado personalizado, continúa con el [paso a paso para el core](./step-by-step/step-by-step-core.md).
 
 [Volver al índice de la documentación](./index.md)

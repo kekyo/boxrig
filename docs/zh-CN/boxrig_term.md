@@ -87,7 +87,7 @@ wine ./build/boxrig_term/win32/amd64/boxrig_term.exe
 
 在 GTK3 版、X11 版和原生 Wayland 版中，拖动普通窗口边框时，终端的宽度和高度会以单元格为单位进行变化。在最大化或平铺布局时，则会使用窗口管理器分配的宽度和高度。
 
-已在部分 Wayland 环境中确认到如下现象：松开鼠标按钮时，GTK3 版窗口会恢复为拖拽过程中的大小。该问题可在 Ubuntu 24.04 的 GTK3 软件包 `3.24.41-4ubuntu1.3` 与 Weston 13.0.0 的组合下复现。[GTK3 在 Wayland 下的大小恢复处理](https://github.com/GNOME/gtk/blob/11ba24a1f643447d98c09cf71dfe5be305d94733/gdk/wayland/gdkwindow-wayland.c#L1693-L1731)
+已在部分 Wayland 环境中确认到如下现象，松开鼠标按钮时，GTK3 版窗口会恢复为拖拽过程中的大小。该问题可在 Ubuntu 24.04 的 GTK3 软件包 `3.24.41-4ubuntu1.3` 与 Weston 13.0.0 的组合下复现。[GTK3 在 Wayland 下的大小恢复处理](https://github.com/GNOME/gtk/blob/11ba24a1f643447d98c09cf71dfe5be305d94733/gdk/wayland/gdkwindow-wayland.c#L1693-L1731)
 
 默认的 `auto` 在输出的所有行都容纳在显示区域内的期间，会将内容靠上对齐。一旦因换行或换页而无法容纳，就会将最后一行对齐到底部。当窗口被拉宽使所有行都容纳进去时，或刚清除屏幕之后，会恢复为靠上对齐。
 

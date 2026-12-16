@@ -2,7 +2,7 @@
 
 [English](../../en/reference/distribution.md) · [日本語](../../ja/reference/distribution.md)
 
-Le paquet de distribution d'une application intégrant boxrig varie selon que l'on n'utilise que le core, ou que l'on y ajoute l'UI ou lesPTY. Sur cette page, après avoir présenté les SDK actuellement disponibles, nous expliquons les dépendances au moment du lien et au moment de l'exécution, les éléments inclus selon le système d'exploitation, ainsi que la licence. Pour la procédure de création d'un SDK, consultez [Compilation et installation](../building.md) ; pour le premier exemple d'utilisation, consultez [README pour le SDK](../../../README_pack.md).
+Le paquet de distribution d'une application intégrant boxrig varie selon que l'on n'utilise que le core, ou que l'on y ajoute l'UI ou lesPTY. Sur cette page, après avoir présenté les SDK actuellement disponibles, nous expliquons les dépendances au moment du lien et au moment de l'exécution, les éléments inclus selon le système d'exploitation, ainsi que la licence. Pour la procédure de création d'un SDK, consultez [Compilation et installation](../building.md). Pour le premier exemple d'utilisation, consultez [README pour le SDK](../../../README_pack.md).
 
 ## SDK et modules actuellement fournis
 
@@ -12,7 +12,7 @@ Le SDK est conçu pour être installé dans un préfixe arbitraire, comprenant l
 | --- | --- |
 | Core statique uniquement | `install-core`. Lier directement en utilisant l'en-tête de configuration fourni et `libboxrig.a`. [Créer un SDK en spécifiant des fonctionnalités](../core-features.md#créer-un-sdk-en-spécifiant-des-fonctionnalités) |
 | Bibliothèques de base 4 de la version partagée Linux | `install-shared-base`. `boxrig`, `boxrig-ui`, `boxrig-session`, `boxrig-posix` |
-| GTK pour la version partagée Linux | `install-shared-gtk3`/`install-shared-gtk4` ; pour les deux versions, `install-shared`. `boxrig-gtk3`/`boxrig-gtk4` et les 4 bibliothèques de base |
+| GTK pour la version partagée Linux | `install-shared-gtk3`/`install-shared-gtk4`. Pour les deux versions, `install-shared`. `boxrig-gtk3`/`boxrig-gtk4` et les 4 bibliothèques de base |
 | GTK 3/4 | `install-gtk3`/`install-gtk4`，`boxrig-gtk3`/`boxrig-gtk4` |
 | Wayland natif | `install-wayland`，`boxrig-wayland` |
 | Renderur OpenGL commun | `install-render-ogl`, `boxrig-render-ogl` |
@@ -27,7 +27,7 @@ L'objectif install traditionnel fournit une bibliothèque statique. Les objectif
 
 Les en-têtes se trouvent dans `include/boxrig/`, la bibliothèque et les fichiers `.pc` dans `lib/` et `lib/pkgconfig/`, les exemples d'utilisation dans `share/boxrig/examples/`, et les documents de licence dans `share/licenses/boxrig/`. Les exemples d'utilisation inclus varient selon le module.
 
-`.pc` permet de déterminer le préfixe à partir de sa propre position, ce qui autorise un déplacement par répertoire. Les six `.pc` de la version partagée Linux permettent de spécifier la version avec `BOXRIG_VERSION` ; dans les paquets de distribution, ils correspondent à la version distribuée. Les autres `.pc` ont la valeur `0.0.0`. Pour les liens destinés à Windows, ne configurez `PKG_CONFIG_LIBDIR` que pour le SDK cible, et n’ajoutez pas les `.pc` du Linux hôte.
+`.pc` permet de déterminer le préfixe à partir de sa propre position, ce qui autorise un déplacement par répertoire. Les six `.pc` de la version partagée Linux permettent de spécifier la version avec `BOXRIG_VERSION`. Dans les paquets de distribution, ils correspondent à la version distribuée. Les autres `.pc` ont la valeur `0.0.0`. Pour les liens destinés à Windows, ne configurez `PKG_CONFIG_LIBDIR` que pour le SDK cible, et n’ajoutez pas les `.pc` du Linux hôte.
 Les dépendances supplémentaires à lier statiquement sont obtenues avec `pkg-config --static --libs`.
 
 Même si vous liez une bibliothèque statique, les bibliothèques partagées du système telles que GTK, Pango et Cairo ne sont pas intégrées dans le fichier exécutable. Les dépendances en temps d'exécution nécessaires varient en fonction de la configuration choisie.
@@ -59,7 +59,7 @@ La valeur par défaut est `BOXRIG_WIN32_PTY_RUNTIME_SYSTEM`, qui charge dynamiqu
 | --- | --- |
 | SYSTEM | Utiliser la version incluse avec le système d'exploitation |
 | PACKAGED_PREFERRED | Privilégier la version incluse dans le répertoire spécifié. Revenir à la version incluse avec le système d'exploitation si les fichiers ou fonctionnalités cibles ne sont pas disponibles |
-| PACKAGED_REQUIRED | N'utiliser que la version incluse ; en cas d'échec, ne pas revenir à la version incluse avec le système d'exploitation |
+| PACKAGED_REQUIRED | N'utiliser que la version incluse. En cas d'échec, ne pas revenir à la version incluse avec le système d'exploitation |
 
 PREFERRED n'est pas une configuration qui masque tous les échecs. Elle n'effectue pas de basculement pour les échecs liés aux droits d'accès, au manque de ressources, etc., ni pour relancer un processus enfant déjà lancé. Les informations relatives aux hôtes candidats affichées dans le diagnostic sont également distinguées de la preuve que le processus a bien été démarré. Pour la définition de la configuration, consultez [pty.h](../../../include/boxrig/win32/pty.h).
 
@@ -70,7 +70,7 @@ Tout `make conpty-runtime-assets` obtient ConPTY 1.24.260710001 fixé dans le Ma
 
 boxrig est sous la [licence MIT](../../../LICENSE). Les conditions relatives au code et aux données tiers restent telles quelles dans leur texte d'origine. Le répertoire `share/licenses/boxrig/` du SDK contient des documents relatifs à utf8proc, libpng, zlib, Unicode, Wayland par configuration, cardio, MinGW-w64, GCC, etc.
 
-L'URL de provenance et le hash se trouvent dans [sources.json](../../../packaging/licenses/sources.json) ; la description pour chaque configuration se trouve dans [documents de licence tiers](../../../packaging/licenses/README_fr.md). L'[Exception de la bibliothèque de runtime GCC](https://www.gnu.org/licenses/gcc-exception-3.1.html) concerne également le runtime GCC. Si vous distribuez avec une chaîne d'outils d'une autre version, veuillez la comparer au texte original de cette version.
+L'URL de provenance et le hash se trouvent dans [sources.json](../../../packaging/licenses/sources.json). La description pour chaque configuration se trouve dans [documents de licence tiers](../../../packaging/licenses/README_fr.md). L'[Exception de la bibliothèque de runtime GCC](https://www.gnu.org/licenses/gcc-exception-3.1.html) concerne également le runtime GCC. Si vous distribuez avec une chaîne d'outils d'une autre version, veuillez la comparer au texte original de cette version.
 
 ## Fonction de distribution non fournie
 

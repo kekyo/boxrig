@@ -2,9 +2,9 @@
 
 [English](../../en/reference/api.md) · [日本語](../../ja/reference/api.md)
 
-Vous pouvez rechercher les en-têtes publics en fonction des opérations que vous souhaitez effectuer, telles que l'interprétation de la sortie du terminal, la recherche de chaînes de caractères ou l'intégration dans une fenêtre. Pour les traitements ne faisant pas appel à l'écran ou pour un rendu personnalisé, utilisez boxrig core ; pour le rendu et la réception des entrées spécifiques à chaque environnement, utilisez boxrig UI. L'API publique est en C99 et peut également être appelée depuis C++.
+Vous pouvez rechercher les en-têtes publics en fonction des opérations que vous souhaitez effectuer, telles que l'interprétation de la sortie du terminal, la recherche de chaînes de caractères ou l'intégration dans une fenêtre. Pour les traitements ne faisant pas appel à l'écran ou pour un rendu personnalisé, utilisez boxrig core. Pour le rendu et la réception des entrées spécifiques à chaque environnement, utilisez boxrig UI. L'API publique est en C99 et peut également être appelée depuis C++.
 
-Pour le code et les résultats minimaux, veuillez consulter [l'exemple d'implémentation du README](../../../README_fr.md#exemples-dintégration) ; pour les relations entre objets, veuillez consulter [les concepts de base](../architecture.md). Ci-dessous se trouve un index par usage. Les conditions de chaque API peuvent être consultées dans les commentaires en en-tête des pages liées.
+Pour le code et les résultats minimaux, veuillez consulter [l'exemple d'implémentation du README](../../../README_fr.md#exemples-dintégration). Pour les relations entre objets, veuillez consulter [les concepts de base](../architecture.md). Ci-dessous se trouve un index par usage. Les conditions de chaque API peuvent être consultées dans les commentaires en en-tête des pages liées.
 
 ## Communication avec le core
 
@@ -21,7 +21,7 @@ Pour le code et les résultats minimaux, veuillez consulter [l'exemple d'implém
 
 Lors de l'affichage du texte principal d'un terminal, il est possible d'obtenir la position de fin du texte principal d'une ligne logique à l'aide de `boxrig_text_fragment_view.projected_end_column`, retournée par `boxrig_terminal_get_text_fragment()`. Cette valeur correspond au numéro de colonne de la ligne logique, inclut l'espace final affiché sous forme de caractère, et n'inclut pas les cellules effacées. Pour chaque ligne physique séparée par la saut de ligne automatique, la même position de fin du texte principal de la ligne logique est retournée.
 
-Sur une ligne logique disposant d’un espace libre après le texte, lorsque vous sélectionnez par défaut la cellule immédiatement suivant le texte, vous pouvez sélectionner le saut de ligne entre cette cellule et la ligne logique suivante. Si vous sélectionnez jusqu’au saut de ligne, LF (`\n`) est inséré dans la copie ; si vous ne sélectionnez que le saut de ligne, seul LF est inséré. Le remplissage et le contour de la sélection ne s’étendent pas aux cellules inutilisées situées après le texte. La zone d’une sélection rectangulaire est traitée indépendamment de cette règle de sélection par défaut.
+Sur une ligne logique disposant d’un espace libre après le texte, lorsque vous sélectionnez par défaut la cellule immédiatement suivant le texte, vous pouvez sélectionner le saut de ligne entre cette cellule et la ligne logique suivante. Si vous sélectionnez jusqu’au saut de ligne, LF (`\n`) est inséré dans la copie. Si vous ne sélectionnez que le saut de ligne, seul LF est inséré. Le remplissage et le contour de la sélection ne s’étendent pas aux cellules inutilisées situées après le texte. La zone d’une sélection rectangulaire est traitée indépendamment de cette règle de sélection par défaut.
 
 ## Interface utilisateur et saisie
 
@@ -58,7 +58,7 @@ Les notifications sont connectées via [notification.h](../../../include/boxrig/
 
 Les définitions publiques se trouvent dans `include/boxrig/`. Les commentaires de chaque en-tête décrivent les arguments, la valeur de retour, la durée de prêt et l'état en cas d'échec. Il n'est pas nécessaire de référencer les en-têtes internes depuis une application.
 
-`boxrig_status` du core est traité comme suit. Les API par environnement disposent de types de résultat et de diagnostics dédiés ; ne procédez donc pas à une conversion en supposant que les valeurs numériques sont identiques.
+`boxrig_status` du core est traité comme suit. Les API par environnement disposent de types de résultat et de diagnostics dédiés. Ne procédez donc pas à une conversion en supposant que les valeurs numériques sont identiques.
 
 | État | Gestion par l'appelant |
 | --- | --- |

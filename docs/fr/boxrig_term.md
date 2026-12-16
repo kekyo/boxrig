@@ -10,9 +10,9 @@ Cette page explique comment lancer un exemple d'implémentation et tester l'affi
 
 ## Objectif et préparation de la démonstration
 
-Dans `boxrig_term`, le contenu du terminal est géré par le core, tandis que le rendu et la réception des entrées sont assurés par l'UI ; le démarrage du shell, la communication et la boucle d'événements sont connectés côté application. Si vous souhaitez vérifier les rôles à partir d'un code court, consultez [l'exemple d'implémentation du README](../../README_fr.md#exemples-dintégration) ; si vous souhaitez créer un terminal étape par étape, consultez [la procédure pas à pas destinée à l'UI](./step-by-step/step-by-step-ui.md). L'ensemble de l'implémentation peut être suivi à partir des applications [X11](../../examples/boxrig_term/x11/application.c), [GTK 3](../../examples/boxrig_term/gtk3/application.c), [GTK 4](../../examples/boxrig_term/gtk4/application.c), [Wayland](../../examples/boxrig_term/wayland/application.c) et [Win32](../../examples/boxrig_term/win32/application.c).
+Dans `boxrig_term`, le contenu du terminal est géré par le core, tandis que le rendu et la réception des entrées sont assurés par l'UI. Le démarrage du shell, la communication et la boucle d'événements sont connectés côté application. Si vous souhaitez vérifier les rôles à partir d'un code court, consultez [l'exemple d'implémentation du README](../../README_fr.md#exemples-dintégration). Si vous souhaitez créer un terminal étape par étape, consultez [la procédure pas à pas destinée à l'UI](./step-by-step/step-by-step-ui.md). L'ensemble de l'implémentation peut être suivi à partir des applications [X11](../../examples/boxrig_term/x11/application.c), [GTK 3](../../examples/boxrig_term/gtk3/application.c), [GTK 4](../../examples/boxrig_term/gtk4/application.c), [Wayland](../../examples/boxrig_term/wayland/application.c) et [Win32](../../examples/boxrig_term/win32/application.c).
 
-Suivez les [procédures de compilation](./building.md) : sous Linux, exécutez `make native` ; sous Windows, exécutez `make win32`. Veuillez préparer les bibliothèques GUI et l'environnement d'exécution nécessaires. La démo de terminal ne peut pas être effectuée en ne compilant que le core.
+Suivez les [procédures de compilation](./building.md) : sous Linux, exécutez `make native`. Sous Windows, exécutez `make win32`. Veuillez préparer les bibliothèques GUI et l'environnement d'exécution nécessaires. La démo de terminal ne peut pas être effectuée en ne compilant que le core.
 
 Pour vérifier en maintenant le contenu d'affichage constant, vous pouvez lancer [boxrig_emitter](./boxrig_emitter.md) en tant que processus enfant. Pour apprendre pas à pas l'utilisation de la bibliothèque, veuillez consulter [UI step-by-step](./step-by-step/step-by-step-ui.md).
 
@@ -27,14 +27,14 @@ Depuis le répertoire racine du dépôt, exécutez la commande de l'environnemen
 ./build/boxrig_term/wayland/boxrig_term
 ```
 
-Sur Linux, `SHELL` est utilisé comme processus enfant ; s'il n'est pas défini, `/bin/sh` est utilisé. Lorsque vous spécifiez le programme à exécuter, placez-le après `--`.
+Sur Linux, `SHELL` est utilisé comme processus enfant. S'il n'est pas défini, `/bin/sh` est utilisé. Lorsque vous spécifiez le programme à exécuter, placez-le après `--`.
 
 ```sh
 ./build/boxrig_term/x11/boxrig_term -- /bin/sh -l
 ```
 
 
-La version native Wayland nécessite un composant Wayland en cours d'exécution. Avec `BOXRIG_WAYLAND_DECORATION=auto`, le choix se fait dans l'ordre suivant : decoration server disponible, libdecor, puis sans décoration. `server` et `client` échouent si le mode spécifié n'est pas utilisable, et `none` ne crée aucune décoration. libdecor est une dépendance optionnelle du compiler.
+La version native de Wayland nécessite un compositeur Wayland en cours d’exécution. Avec `BOXRIG_WAYLAND_DECORATION=auto`, boxrig privilégie les décorations du serveur, puis libdecor. Si les deux sont indisponibles, la fenêtre reste sans décoration. Avec `server` ou `client`, l’opération échoue si la méthode demandée est indisponible. Le mode `none` désactive les décorations. La dépendance à libdecor est facultative à la compilation.
 
 Sous Windows, exécutez `build\boxrig_term\win32\amd64\boxrig_term.exe` ou `i686\boxrig_term.exe` de l'ABI cible. `boxrig_term_launcher.exe` situé dans le même répertoire est également nécessaire. Le processus enfant par défaut est l'invite de commandes. Si vous essayez avec Wine depuis Linux, vous pouvez l'exécuter comme suit, mais veuillez séparer cela de la vérification du rendu et de ConPTY sous Windows réel.
 
@@ -58,7 +58,7 @@ wine ./build/boxrig_term/win32/amd64/boxrig_term.exe
 | Maj + molette | Faire défiler l’historique du terminal |
 | Ctrl + molette | Agrandir / réduire les caractères |
 
-Plusieurs clics avec la touche Ctrl constituent également une sélection de caractères rectangulaire. La destination définie au début de la sélection est conservée jusqu'à la fin, et même si la touche modifiatrice change en cours de route, aucune transmission redondante n'est envoyée au PTY. La copie rectangulaire sépare les lignes affichées par LF et, par défaut, supprime les cellules vides s'étendant jusqu'au bord droit de la ligne ainsi que les espaces à un octet. Lorsqu'il y a des caractères à droite de la sélection, les espaces situés juste avant eux sont conservés. Avec `BOXRIG_BLOCK_COPY_TRIM_TRAILING_SPACES=0`, les espaces sont conservés ; avec `1`, ils sont supprimés.
+Plusieurs clics avec la touche Ctrl constituent également une sélection de caractères rectangulaire. La destination définie au début de la sélection est conservée jusqu'à la fin, et même si la touche modifiatrice change en cours de route, aucune transmission redondante n'est envoyée au PTY. La copie rectangulaire sépare les lignes affichées par LF et, par défaut, supprime les cellules vides s'étendant jusqu'au bord droit de la ligne ainsi que les espaces à un octet. Lorsqu'il y a des caractères à droite de la sélection, les espaces situés juste avant eux sont conservés. Avec `BOXRIG_BLOCK_COPY_TRIM_TRAILING_SPACES=0`, les espaces sont conservés. Avec `1`, ils sont supprimés.
 Si cette variable d'environnement est spécifiée, il est possible de basculer même pendant l'exécution avec Ctrl+Shift+F5. Il est possible de recopier depuis le même sélectionnement. Les lignes devenues vides sont conservées, et les LF entre les lignes sont préservés. Aucun LF superflu n'est ajouté à la fin. Pour le traitement des espaces wide, des caractères de liaison, etc., veuillez consulter [Sélection et copie](./text.md#sélection-et-copie). Sous Linux, PRIMARY est également mis à jour à la fin du sélectionnement. Sous Win32, le presse-papiers système n'est pas réécrit par le seul fait de terminer le sélectionnement.
 
 Dans alternate screen, la barre d'historique de défilement est désactivée. En l'absence de suivi de la souris et lorsque le mode 1007 est activé, la molette verticale peut être utilisée comme les touches Haut et Bas vers le processus enfant. Pour les limites de copie et de collage ainsi que les différences d'environnement, veuillez consulter le [tableau de correspondance](./reference/platform-support.md).
@@ -67,22 +67,22 @@ Un clic gauche sans touche de modification ouvre les liens OSC 8 et les liens HT
 
 ## Modifier la police et l'affichage
 
-Avec Ctrl＋`+`/`-`, agrandissez ou réduisez les caractères, et avec Ctrl＋`0`, revenez aux valeurs par défaut. Par défaut, le curseur est un rectangle clignotant. Lorsque vous exécutez `printf '\033[5 q'` depuis le shell, une barre verticale clignotante s'affiche ; avec `printf '\033[1 q'`, il devient un rectangle. Un espace juste avant `q` est requis.
+Avec Ctrl＋`+`/`-`, agrandissez ou réduisez les caractères, et avec Ctrl＋`0`, revenez aux valeurs par défaut. Par défaut, le curseur est un rectangle clignotant. Lorsque vous exécutez `printf '\033[5 q'` depuis le shell, une barre verticale clignotante s'affiche. Avec `printf '\033[1 q'`, il devient un rectangle. Un espace juste avant `q` est requis.
 
 | Variable d'environnement | Ce à tester | Basculement lorsqu'elle est active |
 | --- | --- | --- |
 | `BOXRIG_SCROLLBAR=always/auto/never` | Afficher la barre en permanence / lorsqu'il existe un historique de défilement / la masquer | Ctrl+Shift+F9 |
-| `BOXRIG_GRID_ALIGNMENT=auto/top` | Aligner automatiquement les lignes du terminal sous Linux ou les centrer en haut (valeur par défaut : `auto`) | Spécifié au démarrage |
+| `BOXRIG_GRID_ALIGNMENT=auto/top` | Aligner automatiquement les lignes du terminal sous Linux ou les centrer en haut (par défaut, `auto`) | Spécifié au démarrage |
 | `BOXRIG_SELECTION_STYLE_DEMO=1` | Décoration de la sélection | Ctrl+Shift+F10 |
 | `BOXRIG_CURSOR_STYLE_DEMO=1` | Décoration du curseur | Ctrl+Shift+F11 |
 | `BOXRIG_CURSOR_STYLE_DEMO=2` | Boîtes de 3 formes colorées selon le focus | Ctrl+Shift+F11 |
-| `BOXRIG_FONT_ANTIALIAS=system/grayscale` | Dessiner les contours des caractères selon la norme système ou en niveaux de gris (valeur par défaut : `system`) | — |
-| `BOXRIG_BOX_DRAWING=legacy/conservative/bulk` | Rendu des bordures avec Cairo (valeur par défaut : `conservative`) | — |
+| `BOXRIG_FONT_ANTIALIAS=system/grayscale` | Dessiner les contours des caractères selon la norme système ou en niveaux de gris (par défaut, `system`) | — |
+| `BOXRIG_BOX_DRAWING=legacy/conservative/bulk` | Rendu des bordures avec Cairo (par défaut, `conservative`) | — |
 | `BOXRIG_COLOR_GLYPHS=0/1` | Affichage monochrome ou en couleur des émojis, etc. sous Linux | Ctrl+Shift+F11 |
 | `BOXRIG_COLOR_FILTER_DEMO=1` | Correction des couleurs d'affichage | Ctrl+Shift+F12 |
 | `BOXRIG_AMBIGUOUS_WIDTH=narrow/wide/font` | Afficher les caractères à largeur ambiguë en 1 colonne / 2 colonnes / selon la police | Spécifier au démarrage |
 
-En l'absence de spécification, la barre est toujours affichée et la police colorée est activée. La valeur par défaut pour les caractères à largeur ambiguë est une seule colonne, `narrow`. Pour fixer à deux colonnes, spécifiez `wide` ; pour rendre la largeur dépendante de la police, spécifiez `font`. En mode dépendant de la police, la largeur d'espacement est arrondie à l'entier supérieur pour le nombre de colonnes, et le glyphe est centré avec sa largeur d'origine. Par exemple, pour 2,1 cellules, cela correspondra à 3 colonnes. La touche de commutation destinée à la démo n'est disponible que lorsque la variable d'environnement correspondante est définie.
+En l'absence de spécification, la barre est toujours affichée et la police colorée est activée. La valeur par défaut pour les caractères à largeur ambiguë est une seule colonne, `narrow`. Pour fixer à deux colonnes, spécifiez `wide`. Pour rendre la largeur dépendante de la police, spécifiez `font`. En mode dépendant de la police, la largeur d'espacement est arrondie à l'entier supérieur pour le nombre de colonnes, et le glyphe est centré avec sa largeur d'origine. Par exemple, pour 2,1 cellules, cela correspondra à 3 colonnes. La touche de commutation destinée à la démo n'est disponible que lorsque la variable d'environnement correspondante est définie.
 Veuillez tester séparément les deux démos utilisant F11.
 
 Dans les versions GTK3, X11 et Wayland native, lorsque vous faites glisser le bord d'une fenêtre normale, la largeur et la hauteur du terminal changent par incréments de cellule. En mode plein écran ou en mode carrelage, la largeur et la hauteur attribuées par le gestionnaire de fenêtres sont utilisées.
@@ -116,7 +116,7 @@ Lors de la configuration via l'API, veuillez consulter [Police](./fonts-and-layo
 
 Un `GTK_IM_MODULE` non vide a la priorité sur la sélection automatique côté GTK. Pour sélectionner uniquement GTK, utilisez `BOXRIG_GTK_IME=gtk`. `wayland`, spécifié pour Wayland natif, a également la priorité sur la désignation des candidats au sein du terminal.
 
-La fonction de suggestions dans le terminal est une fonctionnalité qui rend directement les informations de suggestions d'IBus/fcitx 5/4. Il n'est pas possible d'obtenir la même liste de suggestions via le chemin standard GTK/Wayland. Le chemin X11 de GTK 4 confie le traitement des coordonnées des suggestions au module GTK ; par conséquent, même si l'on spécifie `ibus`, `fcitx5` ou `fcitx4`, on ne passe pas en connexion directe. Les suggestions sont sélectionnées au clavier, et le clic dans la zone des suggestions n'est pas envoyé au PTY.
+La fonction de suggestions dans le terminal est une fonctionnalité qui rend directement les informations de suggestions d'IBus/fcitx 5/4. Il n'est pas possible d'obtenir la même liste de suggestions via le chemin standard GTK/Wayland. Le chemin X11 de GTK 4 confie le traitement des coordonnées des suggestions au module GTK. Par conséquent, même si l'on spécifie `ibus`, `fcitx5` ou `fcitx4`, on ne passe pas en connexion directe. Les suggestions sont sélectionnées au clavier, et le clic dans la zone des suggestions n'est pas envoyé au PTY.
 Lorsque le focus est perdu, les suggestions sont supprimées, et même en le récupérant, les anciennes suggestions ne sont pas réaffichées. AUTO par défaut sélectionne directement la destination de connexion à partir des paramètres et des services en cours d'exécution. GTK conserve le module fcitx déjà sélectionné. La route effective peut être vérifiée via les diagnostics `ime-route`, `direct-backend`, `direct-selection`, `candidate-owner` et `candidate-reason`.
 Même lorsqu'on demande CLIENT avec fcitx 5/4, le propriétaire du candidat reste NONE jusqu'à ce qu'une notification de candidats valide soit reçue. Les candidats internes au terminal de la série 4 sont un panneau de chaîne de caractères regroupant les textes en cours de composition et les candidats. Le nombre de candidats individuels n'étant pas notifié, `candidate-count=0` reste affiché pendant l'affichage. Pour les contraintes relatives à l'affichage du panneau et aux services compatibles avec la série 4, veuillez consulter [Entrée et IME](./input-ime.md#sélectionner-le-chemin-dentrée).
 
@@ -133,7 +133,7 @@ La démo normale ne fournit pas de document d'édition propriétaire de l'applic
 | Wayland natif | `auto`, `wayland`, `opengl` | Si OpenGL est UNAVAILABLE au moment de la génération, utiliser le rendu standard |
 | Win32 | `auto`, `win32`, `opengl`, `d3d11` | Essayer les ES/GL, puis utiliser le rendu standard. Dépend également du compiler et des paramètres de diagnostic |
 
-L'indication de `opengl` est une spécification obligatoire ; si elle n'est pas utilisable, le démarrage échouera. Wayland natif ne bascule pas automatiquement en raison d'une erreur de contexte en cours d'exécution. La valeur par défaut de la bibliothèque de widgets GTK elle-même est Cairo, ce qui diffère de auto dans cette démo. Sous GTK, avec `BOXRIG_RENDERER_DEMO=1`, vous pouvez également tester la priorité Cairo/OpenGL/OpenGL obligatoire via Ctrl+Shift+F6/F7/F8.
+L'indication de `opengl` est une spécification obligatoire. Si elle n'est pas utilisable, le démarrage échouera. Wayland natif ne bascule pas automatiquement en raison d'une erreur de contexte en cours d'exécution. La valeur par défaut de la bibliothèque de widgets GTK elle-même est Cairo, ce qui diffère de auto dans cette démo. Sous GTK, avec `BOXRIG_RENDERER_DEMO=1`, vous pouvez également tester la priorité Cairo/OpenGL/OpenGL obligatoire via Ctrl+Shift+F6/F7/F8.
 
 Voici un exemple X11 qui rend l'arrière-plan du terminal transparent et place un rouge translucide derrière celui-ci. OpenGL ainsi qu'un environnement de fenêtrage capable de combiner la transparence sont requis.
 
@@ -142,11 +142,11 @@ BOXRIG_BACKGROUND_OPACITY=0 BOXRIG_BACKGROUND_RGBA=255,0,0,128 \
     ./build/boxrig_term/x11/boxrig_term --renderer=opengl
 ```
 
-L'opacité d'arrière-plan va de 0 à 100 %, et les valeurs RGBA vont chacune de 0 à 255. `BOXRIG_BACKGROUND_IMAGE=cover/contain/stretch` est une configuration permettant d'essayer le motif damier intégré ; elle ne reçoit pas le nom du fichier d'image.
+L'opacité d'arrière-plan va de 0 à 100 %, et les valeurs RGBA vont chacune de 0 à 255. `BOXRIG_BACKGROUND_IMAGE=cover/contain/stretch` est une configuration permettant d'essayer le motif damier intégré. Elle ne reçoit pas le nom du fichier d'image.
 
-Appuyez sur Ctrl＋`<` pour diminuer de 10 %, et sur Ctrl＋`>` pour augmenter de 10 %. Ctrl＋Shift＋O commute entre 100 % et la valeur semi-transparente précédente ; la valeur initiale est de 80 %. Comme `<` et `>` sont des opérateurs logiques, sur un tableau ordinaire, vous appuyez également sur Shift.
+Appuyez sur Ctrl＋`<` pour diminuer de 10 %, et sur Ctrl＋`>` pour augmenter de 10 %. Ctrl＋Shift＋O commute entre 100 % et la valeur semi-transparente précédente. La valeur initiale est de 80 %. Comme `<` et `>` sont des opérateurs logiques, sur un tableau ordinaire, vous appuyez également sur Shift.
 
-L'effet d'arrière-plan est `BOXRIG_BACKGROUND_EFFECT=none/prefer/require`. La valeur par défaut est none ; prefer permet de continuer même si l'effet n'est pas disponible ; require entraîne un échec si l'effet n'est pas disponible. Pour tester un provider GTK arbitraire, utilisez `gtk3/boxrig_term_effects` ou `gtk4/boxrig_term_effects` créés avec `make gtk-background-effects`.
+L'effet d'arrière-plan est `BOXRIG_BACKGROUND_EFFECT=none/prefer/require`. La valeur par défaut est none. Prefer permet de continuer même si l'effet n'est pas disponible. Require entraîne un échec si l'effet n'est pas disponible. Pour tester un provider GTK arbitraire, utilisez `gtk3/boxrig_term_effects` ou `gtk4/boxrig_term_effects` créés avec `make gtk-background-effects`.
 Veuillez consulter [Contexte](./background.md) pour les conditions relatives au binaire standard et au système d'exploitation.
 
 `BOXRIG_TRANSPARENCY_MODE=background/window/opaque` de Win32 permet de choisir uniquement l'arrière-plan, l'ensemble de la fenêtre ou l'opacité. La valeur par défaut pour la transparence totale est `BOXRIG_WINDOW_OPACITY=1..100`, avec une valeur par défaut de 100. Lorsque la transparence d'arrière-plan n'est pas disponible, on revient par défaut à la transparence totale. `BOXRIG_TRANSPARENCY_FALLBACK=opaque` interdit cette alternative.
@@ -166,13 +166,13 @@ Veuillez consulter [Contexte](./background.md) pour les conditions relatives au 
 
 On transmet au processus enfant `COLORTERM=truecolor`, qui indique la prise en charge de la couleur 24 bits. Le même résultat est obtenu si `COLORTERM` du parent n’est pas défini, est vide ou prend une autre valeur. `NO_COLOR` et `FORCE_COLOR`, utilisés pour choisir l’affichage des couleurs, sont hérités tels quels.
 
-Pour les notifications Linux, nous utilisons le service de notifications de la session D-Bus ; pour Windows, nous utilisons la fonctionnalité de notifications du shell. Pour les limitations de fréquence ainsi que les différences d'environnement liées à OSC 52, veuillez consulter [Intégration avec l'hôte](./host-integration.md) et [Prise en charge par environnement](./reference/platform-support.md).
+Pour les notifications Linux, nous utilisons le service de notifications de la session D-Bus. Pour Windows, nous utilisons la fonctionnalité de notifications du shell. Pour les limitations de fréquence ainsi que les différences d'environnement liées à OSC 52, veuillez consulter [Intégration avec l'hôte](./host-integration.md) et [Prise en charge par environnement](./reference/platform-support.md).
 
 ## Diagnostic et arrêt
 
 Le mode spécifié et le mode réel sont vérifiés lors du diagnostic au démarrage. Le seul nom de spécification `auto` ne permet pas de déterminer si le rendu GPU a été choisi. Les conditions GPU, IME et ConPTY sont résumées dans le [tableau de correspondance](./reference/platform-support.md).
 
-Lors de la fermeture de la fenêtre, la communication est terminée et le processus enfant est récupéré. Sous POSIX, un traitement de terminaison incluant SIGHUP est effectué ; sous Win32, un traitement de terminaison incluant launcher est effectué. Même lorsque Ctrl+C est traité comme une terminaison du shell avec ConPTY de Wine, un autre shell qui perdrait son état n'est pas automatiquement regénéré. Le comportement lors de la terminaison peut être vérifié dans [l'exemple de test Win32](../../tests/win32/test_win32_sample.c).
+Lors de la fermeture de la fenêtre, la communication est terminée et le processus enfant est récupéré. Sous POSIX, un traitement de terminaison incluant SIGHUP est effectué. Sous Win32, un traitement de terminaison incluant launcher est effectué. Même lorsque Ctrl+C est traité comme une terminaison du shell avec ConPTY de Wine, un autre shell qui perdrait son état n'est pas automatiquement regénéré. Le comportement lors de la terminaison peut être vérifié dans [l'exemple de test Win32](../../tests/win32/test_win32_sample.c).
 
 Pour la réémission des colonnes VT par ConPTY, veuillez consulter [la discussion en amont](https://github.com/microsoft/terminal/issues/1985).
 
