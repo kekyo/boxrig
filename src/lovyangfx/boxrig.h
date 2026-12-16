@@ -18,6 +18,7 @@
 #if !BOXRIG_FEATURE_COMPACT_CELLS
 // The options change class and configuration layouts. Give each optional
 // build distinct symbols so sketch-only defines fail at link time.
+inline namespace boxrig_lgfx_vt {
 #if BOXRIG_LGFX_KITTY_GRAPHICS
 inline namespace boxrig_lgfx_graphics {
 #endif
@@ -401,6 +402,9 @@ private:
 }
 #endif
 #if BOXRIG_LGFX_KITTY_GRAPHICS
+}
+#endif
+#if !BOXRIG_FEATURE_COMPACT_CELLS
 }
 #endif
 #endif

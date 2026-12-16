@@ -1,17 +1,17 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { renderCodeTemplate } from './funcity-template.js';
 
-const [output, version, profile = 'compact'] = process.argv.slice(2);
+const [output, version, profile = 'compact', ...groups] = process.argv.slice(2);
 if (
   !output ||
-  !['compact', 'vt', 'graphics'].includes(profile) ||
+  !['compact', 'vt', 'graphics', 'unified'].includes(profile) ||
   !version ||
   !/^[0-9]+\.[0-9]+\.[0-9]+[a-zA-Z0-9.+-]*$/u.test(version)
 )
   throw new Error('Invalid package version');
 
-const vt = profile !== 'compact';
+const vt = profile === 'vt' || profile === 'graphics';
 const metadata = {
   version,
   name: vt ? 'boxrig-' + profile : 'boxrig',
@@ -34,4 +34,28 @@ for (const file of ['library.properties', 'library.json']) {
     join(output, file),
     await renderCodeTemplate(template, metadata, source)
   );
+}
+
+if (profile === 'unified') {
+  const path = 'packaging/arduino/source.c.in';
+  const template = await readFile(path, 'utf8');
+  // Use the same groups as the build recipe so each file is compiled once.
+  const conditions = ['1', '!BOXRIG_VT', 'BOXRIG_VT'];
+  for (const [index, group] of groups.entries()) {
+    for (const source of group.split(' ')) {
+      const target = join(output, 'src', source);
+      await mkdir(dirname(target), { recursive: true });
+      await writeFile(
+        target,
+        await renderCodeTemplate(
+          template,
+          {
+            source,
+            condition: conditions[index],
+          },
+          path
+        )
+      );
+    }
+  }
 }

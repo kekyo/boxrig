@@ -66,6 +66,7 @@ static void test_console()
     lgfx::LGFXBase display(320, 240);
     Boxrig terminal;
     assert(terminal.begin(display) == BOXRIG_STATUS_OK);
+    assert(terminal.columns() == 40 && terminal.rows() == 18);
     terminal.print("\033[?25l\033[91;44mW\033[0m\r\nA日B\r\nA?B");
     assert(terminal.draw() == BOXRIG_STATUS_OK);
     size_t ink = 0;
