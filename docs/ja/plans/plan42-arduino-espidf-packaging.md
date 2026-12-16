@@ -13,7 +13,7 @@
 
 GitHub Releasesは開発元だけで作成する。ライブラリ名は`boxrig`のままとし、Arduinoへの初回登録とPlatformIO Registryへの公開は手順8で別に行う。
 
-以下は開発元の`7e59e51`、手元の1.0.0用パッケージ、これまでに公開した20版を調べた結果に基づく計画である。統合版のビルド、Git経由の依存関係の取得、CIによる公開はこれから行う。設定名と利用例は実装前の案として記す。
+この計画でいう「現行」は、調査時の開発元の`7e59e51`、手元の1.0.0用パッケージ、公開済みの20版を指す。実装後の利用方法は[LovyanGFX向けの手順](../platforms/lovyangfx.md)、公開前の検証結果は末尾に記す。
 
 | 利用環境 | 利用者がboxrigを指定する場所 | 機能を選ぶ場所 |
 | --- | --- | --- |
@@ -32,9 +32,9 @@ GitHub Releasesは開発元だけで作成する。ライブラリ名は`boxrig`
 | `boxrig-vt` | `boxrig-1.0.0-arduino-vt.zip` 368,752バイト | `boxrig_vt.h` | Unicode VT用の処理、4×8画素のフォント、utf8proc |
 | `boxrig-graphics` | `boxrig-1.0.0-arduino-graphics.zip` 1,094,597バイト | `boxrig_graphics.h` | VT版に画像処理、libpng、zlibを追加 |
 
-[Arduino用の生成規則](../../../packaging/arduino/rules.mk)でソースとフォントを選び、[設定の生成処理](../../../tools/codegen/src/generate-config.ts)で各機能の値を配布時に固定している。異なる値を指定すると、配布した`boxrig/config.h`でコンパイルエラーになる。[画像対応版の設定](../../../packaging/arduino/graphics_options.h)でも画像の合成を常に有効にしている。現在の配布物では利用者がコンパイラにマクロを渡すだけで構成を切り替えることはできない。
+[Arduino用の生成規則](https://github.com/kekyo/boxrig/blob/7e59e513b26fc3cea52194a81878be4bfa9ffb9b/packaging/arduino/rules.mk)でソースとフォントを選び、[設定の生成処理](https://github.com/kekyo/boxrig/blob/7e59e513b26fc3cea52194a81878be4bfa9ffb9b/tools/codegen/src/generate-config.ts)で各機能の値を配布時に固定している。異なる値を指定すると、配布した`boxrig/config.h`でコンパイルエラーになる。[画像対応版の設定](https://github.com/kekyo/boxrig/blob/7e59e513b26fc3cea52194a81878be4bfa9ffb9b/packaging/arduino/graphics_options.h)でも画像の合成を常に有効にしている。現在の配布物では利用者がコンパイラにマクロを渡すだけで構成を切り替えることはできない。
 
-[現在の利用手順](../platforms/lovyangfx.md)では、Arduino IDEから選んだZIPを読み込む。PlatformIOでは同じZIPを`file://boxrig.zip`で参照する。各ZIPに[library.properties](../../../packaging/arduino/library.properties.in)と[library.json](../../../packaging/arduino/library.json.in)があり、どちらも描画ライブラリのLovyanGFX 1.3.1以上に依存している。
+[現在の利用手順](https://github.com/kekyo/boxrig/blob/7e59e513b26fc3cea52194a81878be4bfa9ffb9b/docs/ja/platforms/lovyangfx.md)では、Arduino IDEから選んだZIPを読み込む。PlatformIOでは同じZIPを`file://boxrig.zip`で参照する。各ZIPに[library.properties](https://github.com/kekyo/boxrig/blob/7e59e513b26fc3cea52194a81878be4bfa9ffb9b/packaging/arduino/library.properties.in)と[library.json](https://github.com/kekyo/boxrig/blob/7e59e513b26fc3cea52194a81878be4bfa9ffb9b/packaging/arduino/library.json.in)があり、どちらも描画ライブラリのLovyanGFX 1.3.1以上に依存している。
 
 当初は3構成のまま公開する案も検討した。[Arduino Library Manager](https://github.com/arduino/library-registry/blob/main/FAQ.md)は、登録したリポジトリのタグごとにルートの`library.properties`を読む。GitHub Releasesに添付したZIPを指定する仕組みはなく、Gitサブモジュールの中身も配布されない。開発元のルートには`library.properties`がなく、依存コードの一部はサブモジュールである。
 
@@ -100,7 +100,7 @@ GitHub Releasesは開発元だけで作成する。ライブラリ名は`boxrig`
 
 [Arduinoのライブラリ仕様](https://docs.arduino.cc/arduino-cli/library-specification/)では、`src/`以下のソースを再帰的にコンパイルする。[compact.c](../../../src/core/compact.c)と[terminal.c](../../../src/core/terminal.c)は、どちらも`boxrig_terminal_create`などを定義する。両方を無条件でビルドすると実装が重複する。
 
-[utf8procの既存の取り込み方](../../../packaging/arduino/utf8proc.c)を応用する。構成によって使い分ける実装を`src/`の外に置き、共通設定を読んでから対応する実装を1つだけ取り込む短いソースを生成する。既存の生成処理に合わせて`funcity`を使い、外部ライブラリのソースは変更しない。ESP-IDFではCMakeから必要な実装を直接選べる。同じ実装を2度コンパイルしないようにする。
+[utf8procの既存の取り込み方](https://github.com/kekyo/boxrig/blob/7e59e513b26fc3cea52194a81878be4bfa9ffb9b/packaging/arduino/utf8proc.c)を応用する。構成によって使い分ける実装を`src/`の外に置き、共通設定を読んでから対応する実装を1つだけ取り込む短いソースを生成する。既存の生成処理に合わせて`funcity`を使い、外部ライブラリのソースは変更しない。ESP-IDFではCMakeから必要な実装を直接選べる。同じ実装を2度コンパイルしないようにする。
 
 [Arduinoのビルド手順](https://docs.arduino.cc/arduino-cli/sketch-build-process/)では、スケッチから生成したC++ファイルとライブラリの各C・C++ファイルを別々にコンパイルする。`.ino`だけに書いた`#define`は、ほかのファイルには伝わらない。[Boxrig、BoxrigConfig、BoxrigLimits](../../../src/lovyangfx/boxrig.h)や[boxrig_terminal](../../../src/core/terminal_internal.h)のメモリー配置は機能によって変わる。
 
@@ -147,7 +147,7 @@ LovyanGFXの下限は1.3.1に保つ。`library.properties`には`depends=LovyanG
 
 ### ESP-IDF単独で使う
 
-現行の[ESP-IDF用コンポーネント](../../../packaging/espidf/boxrig/CMakeLists.txt)は既にArduinoなしで動作する。[公開ヘッダー](../../../src/lovyangfx/boxrig.h)では`Arduino.h`と`Print`の継承をArduino環境に限っている。[LCDの動作例](../../../examples/esp_wrover_idf/main/main.cpp)でも、Arduinoが有効ならビルドを中止する。描画先にはどの環境でも利用者が初期化したLovyanGFXの画面を渡す。
+現行の[ESP-IDF用コンポーネント](https://github.com/kekyo/boxrig/blob/7e59e513b26fc3cea52194a81878be4bfa9ffb9b/packaging/espidf/boxrig/CMakeLists.txt)は既にArduinoなしで動作する。[公開ヘッダー](../../../src/lovyangfx/boxrig.h)では`Arduino.h`と`Print`の継承をArduino環境に限っている。[LCDの動作例](https://github.com/kekyo/boxrig/blob/7e59e513b26fc3cea52194a81878be4bfa9ffb9b/examples/esp_wrover_idf/main/main.cpp)でも、Arduinoが有効ならビルドを中止する。描画先にはどの環境でも利用者が初期化したLovyanGFXの画面を渡す。
 
 現在はCMakeから3階層上にある開発元のソースを参照する。利用者は`EXTRA_COMPONENT_DIRS`でboxrigとLovyanGFXの場所を指定し、`project.cmake`の読み込み前に機能を選ぶ。統合版では配布物の中でソースの参照を完結させる。
 
@@ -184,7 +184,7 @@ CONFIG_BOXRIG_KITTY_GRAPHICS=y
 
 ### PlatformIOでESP-IDFを使う
 
-現行の[PlatformIOの設定](../../../examples/esp_wrover_idf/platformio.ini)では`lib_deps`でLovyanGFXを取得し、`lib_ignore`で二重のビルドを防ぐ。[プロジェクトのCMake定義](../../../examples/esp_wrover_idf/CMakeLists.txt)には`.pio/libdeps/`以下のパスも記載している。
+現行の[PlatformIOの設定](https://github.com/kekyo/boxrig/blob/7e59e513b26fc3cea52194a81878be4bfa9ffb9b/examples/esp_wrover_idf/platformio.ini)では`lib_deps`でLovyanGFXを取得し、`lib_ignore`で二重のビルドを防ぐ。[プロジェクトのCMake定義](https://github.com/kekyo/boxrig/blob/7e59e513b26fc3cea52194a81878be4bfa9ffb9b/examples/esp_wrover_idf/CMakeLists.txt)には`.pio/libdeps/`以下のパスも記載している。
 
 配布物を使う例では[PlatformIOのESP-IDF環境](https://docs.platformio.org/en/latest/frameworks/espidf.html)でソースフォルダーを`main`に指定する。ESP-IDF単独の場合と同じマニフェストを使い、LovyanGFXの取得をComponent Managerに任せる。PlatformIOの`library.json`はArduino用とする。
 
@@ -214,7 +214,7 @@ IDF Component ManagerはGitを参照できる。一方、[ESP Component Registry
 
 ### 手順1　新しくクローンしたリポジトリで現行の3構成を再現する
 
-[Arduino単独の生成処理](../../../build_package.sh#L73-L79)で初期化するサブモジュールは現在`deps/utf8proc`だけだが、[画像版の生成](../../../packaging/arduino/rules.mk#L43-L48)には`deps/libpng`と`deps/zlib`も必要になる。[スクリプトの試験](../../../tests/check_package_scripts.sh)を見直し、サブモジュールをまだ取得していない状態で`./build_package.sh --target arduino`を試す。
+[Arduino単独の生成処理](https://github.com/kekyo/boxrig/blob/7e59e513b26fc3cea52194a81878be4bfa9ffb9b/build_package.sh#L73-L79)で初期化するサブモジュールは現在`deps/utf8proc`だけだが、[画像版の生成](https://github.com/kekyo/boxrig/blob/7e59e513b26fc3cea52194a81878be4bfa9ffb9b/packaging/arduino/rules.mk#L43-L48)には`deps/libpng`と`deps/zlib`も必要になる。[スクリプトの試験](../../../tests/check_package_scripts.sh)を見直し、サブモジュールをまだ取得していない状態で`./build_package.sh --target arduino`を試す。
 
 完了条件は、Linux版やWindows版を先に作らずに3構成を生成でき、[展開した配布物だけを使う試験](../../../tests/check_arduino_package.sh)でログ表示、VT応答、PNGの描画を確認できること。統合後との比較用に、各構成で同じボードとツールチェーンを使ったときのフラッシュと静的RAMの使用量を記録する。
 
@@ -329,7 +329,13 @@ Windows版はMinGW-w64を用意し、`./build_package.sh --target win32`で2点�
 
 #### GitHubとESP-IDF
 
-初回リリースまでに公開リポジトリ`kekyo/boxrig-artifacts`を用意し、手順7の権限を設定する。配布ワークフローを含むリリース対象のコミットが開発元の`main`に入った後、そのコミットに`1.0.0`タグを付けて開発元にpushする。配布先のタグはCIが作成する。
+[配布ワークフロー](../../../.github/workflows/release.yml)を初めて実行する前に、次の設定を行う。
+
+1. 公開リポジトリ`kekyo/boxrig-artifacts`を空の状態で用意する。配布用のGitHub Appに`Contents`の読み書きを許可し、このリポジトリだけにインストールする。
+2. 開発元の`kekyo/boxrig`でActionsの環境`boxrig-artifacts`を作成する。環境変数`BOXRIG_ARTIFACTS_APP_CLIENT_ID`にAppのクライアントIDを、環境のシークレット`BOXRIG_ARTIFACTS_APP_PRIVATE_KEY`に秘密鍵の全文を設定する。
+3. 環境へのデプロイをバージョンタグに限り、開発元のタグの作成者、変更と削除を手順7のルールで制限する。配布先ではAppから`main`とタグへの書き込みを許可する。
+
+リリース対象のコミットが開発元の`main`に入った後、そのコミットに`1.0.0`タグを付けて開発元にpushする。配布先のタグはCIが作成する。公開途中で失敗した場合は、原因を解消してからActionsの「Re-run failed jobs」で失敗したジョブから再開する。成功済みのビルドで作ったファイルを再利用するため、タグの付け直しや全ジョブの再実行は避ける。
 
 [開発元のGitHub Releases](https://github.com/kekyo/boxrig/releases)で`1.0.0`が正式版として公開され、従来と同じ形式の11点と`boxrig-1.0.0-arduino.zip`がそろっていることを確認する。公開された12点を取得してCIの記録とSHA-256を照合する。統合版ZIPを使ってArduino IDEから手動で導入する例も試す。
 
@@ -353,6 +359,46 @@ Arduinoへの初回登録は[公式の案内](https://github.com/arduino/library
 
 ## 次回以降のリリース
 
-Arduinoへの登録後は、手順6のArduino Lintを`--library-manager update`に切り替える。以後も開発元の`main`に含まれるコミットに新しいバージョンタグを付けてpushし、手順7のCIで配布する。[Arduinoのインデックス更新](https://github.com/arduino/library-registry/blob/main/FAQ.md)は毎時タグを確認するため、更新のたびに登録PRを出す必要はない。
+Arduinoへの登録後は、開発元のActionsのリポジトリ変数`BOXRIG_ARDUINO_REGISTERED`を`true`に設定する。これでArduino Lintが`--library-manager submit`から`--library-manager update`に切り替わる。以後も開発元の`main`に含まれるコミットに新しいバージョンタグを付けてpushし、手順7のCIで配布する。[Arduinoのインデックス更新](https://github.com/arduino/library-registry/blob/main/FAQ.md)は毎時タグを確認するため、更新のたびに登録PRを出す必要はない。
 
 PlatformIOでは版ごとにZIPを公開する。ESP-IDFの利用例ではGitタグの指定を更新し、依存関係の解決結果とビルドを確かめる。検証したバージョン、使用量の比較、未確認の環境はこの計画に追記する。
+
+## 公開前の検証結果
+
+### 統合前後の使用量
+
+PlatformIO Core 6.2.0、Arduino ESP32 2.0.17、LovyanGFX 1.3.1でESP-WROVER-KIT向けに同じスケッチをビルドした。旧版では構成ごとのZIP、統合版では1つのZIPから機能を選んだ。フラッシュと静的RAMの使用量はどの例も変わらなかった。数値の単位はバイト。
+
+| スケッチ | フラッシュ（旧版） | フラッシュ（統合版） | 静的RAM（旧版） | 静的RAM（統合版） |
+| --- | ---: | ---: | ---: | ---: |
+| `BoxrigWrover` | 361,521 | 361,521 | 23,416 | 23,416 |
+| `BoxrigVT` | 709,289 | 709,289 | 23,496 | 23,496 |
+| `BoxrigGraphics` | 810,317 | 810,317 | 23,504 | 23,504 |
+
+試験用タグから生成した統合版ZIPは1,130,123バイトだった。`make test-arduino-package`では、各構成の画面サイズ、VT応答、PNGとzlibの復号結果、スクロールバックと選択を確認した。利用者とライブラリの設定が異なるとビルドに失敗することも確認した。
+
+### 組み込み環境での導入
+
+`make test-arduino-consumers`で4つのスケッチをArduino CLI 1.6.0とPlatformIOでビルドした。Arduino CLIではEspressifのESP32ボードパッケージ3.3.7を使い、ZIPをインストールした環境でも`BoxrigGraphics`をビルドできた。同じスケッチで`build_opt.h`を変更し、Compact、VT、画像対応、Compactの順で切り替えても前の設定は残らなかった。メモリー上の描画例はArduino CLIでESP32-S3向け、PlatformIOでESP8266向けにビルドした。
+
+Arduino Lint 1.3.0の登録前の検査はエラー、警告ともに0件だった。PlatformIOでは`pio pkg pack`で再梱包したファイルからも画像対応版をビルドできた。`architectures=*`と`platforms: "*"`は従来どおりとし、公開用の連絡先には開発元のコミットで使われている`k@kekyo.net`を設定した。
+
+ESP-IDF 6.0の公式コンテナとPlatformIOのESP-IDF環境で、同じZIPを展開した一時Gitリポジトリから3構成をビルドした。アプリケーションが指定した依存先はboxrigだけで、LovyanGFX 1.3.1も取得できた。再ビルド後も`dependencies.lock`は変わらなかった。既存の`lcd`、`uart`、`wifi`、`graphics-wifi`の4構成もビルドできた。
+
+### 配布処理
+
+隔離したクローンで`7732efb`に試験用の注釈付きタグを付け、Linux版9点、Windows版2点、統合版ZIP1点を生成した。Linux版は9点とも展開先を移してSDKの利用試験に合格した。Windows版は単独ビルドの前に`npm ci --prefix tools/codegen`が必要だったため、CIにこの準備を加えた。`make test-packages`でWindowsの両構成の利用側プログラムをコンパイルし、Wineで実行できた。既存の20リリースと照合したところ、従来の11点は版番号を除いてファイル名がすべて一致した。
+
+`make test-release`では、Gitの一時リポジトリとGitHub CLIのテスト用応答を使い、タグの判定、添付ファイルの照合、送信失敗後の再開、配布先でのタグ拒否と公開済みの版の再実行を確認した。ワークフローはGitHubの`@actions/workflow-parser` 0.3.62で検査した。actionlint 1.7.12が未対応の`queue: max`は、GitHubのパーサーと[公式の設定例](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)で確認した。
+
+実際に生成した12点を使って、下書き作成から公開までをローカルでもう一度試した。各ファイルのSHA-256を照合し、配布先のタグから取り出した全ファイルとZIPの`boxrig/`以下が一致することを確認した。同じ版を再実行しても、リリースへの書き込みや配布コミットの追加はなかった。
+
+[GitHub CLI 2.103.3の公開処理](https://github.com/cli/cli/blob/v2.103.3/pkg/cmd/release/edit/edit.go#L115-L124)では、`gh release edit`の`--verify-tag`は`--tag`の指定があるときにタグを照合する。公開時には両方のオプションを渡す。公開直前にタグが削除された場合も試し、下書きのまま停止することを確認した。
+
+### 全体テスト
+
+`make test`で実行したWin32の点滅試験は、Wine上で[絵文字に重なるカーソルの濃さ](../../../tests/blink_renderer_fixture.c#L625)が判定条件を満たさなかった。変更前の`7e59e51`でも同じ画素の測定値は456で、合格条件の400未満に達しなかった。そこで[既存のWindows実機試験](../../../tests/p2/win32/src/win32-cursor-fixture.test.ts)を使い、Windows 11でamd64とi686の点滅、アニメーションを実行した。4件とも成功した。
+
+点滅試験の残りの項目は最初の実行で成功していたため、`make -j1 -k -o test-native-blink test`でほかの試験を実行し、終了コード0を確認した。ログの`SKIP`は33件で、Wine上のConPTYやDirect3D 11、GPUを使った画面の記録、OpenGL ES、別途指定する新しいGTKの試験が該当する。公開直前にタグが消える場合の検査を加えた後、`make test-release`と12点を使ったローカルの公開試験も再実行し、両方とも成功した。
+
+ESP32やESP8266への書き込み、Arduino IDEの画面操作、GitHub Actionsでの本番公開と公開先からの導入、各レジストリへの登録は今回の試験に含めていない。
