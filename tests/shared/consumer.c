@@ -62,6 +62,16 @@ int main(void)
         assert(cells[1].text_length == 1 && cells[1].text[0] == ' ');
     }
     assert(offset == sizeof(updates) - 1);
+    const uint8_t linked[] = "\r\033]8;id=a;https://a\007XX\033]8;;\007";
+    assert(boxrig_terminal_feed(terminal, linked, sizeof(linked) - 1,
+        &consumed) == BOXRIG_STATUS_OK && consumed == sizeof(linked) - 1);
+    boxrig_hyperlink_range link;
+    size_t link_count = 0;
+    assert(boxrig_terminal_query_hyperlink_ranges(terminal, 0, &link, 1,
+        &link_count) == BOXRIG_STATUS_OK && link_count == 1);
+    assert(link.range.start.column == 0 && link.range.end.column == 2);
+    assert(link.hyperlink_uri_length == 9 && link.hyperlink_uri[8] == 'a');
+    assert(link.hyperlink_id_length == 1 && link.hyperlink_id[0] == 'a');
     boxrig_ui_model *model = NULL;
     boxrig_ui_view *view = NULL;
     boxrig_ui_view_config view_config = boxrig_ui_view_config_default();
