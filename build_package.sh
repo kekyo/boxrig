@@ -73,7 +73,7 @@ unset MAKEFLAGS MFLAGS MAKEOVERRIDES
 version=$(npx --yes screw-up format -f -e '{version}')
 package_validate_version "$version"
 if [ "$target" = arduino ]; then
-    git submodule update --init deps/utf8proc
+    git submodule update --init deps/utf8proc deps/libpng deps/zlib
 else
     git submodule update --init
 fi
@@ -96,14 +96,6 @@ if [[ "$target" = all || "$target" = arduino ]]; then
         ARDUINO_DIR="$stage/boxrig" BOXRIG_VERSION="$version"
     (cd "$stage" && zip -qr "boxrig-$version-arduino.zip" boxrig)
     archives+=("$stage/boxrig-$version-arduino.zip")
-    "$make_command" -f packaging/arduino/rules.mk arduino-library PROFILE=vt \
-        ARDUINO_DIR="$stage/boxrig-vt" BOXRIG_VERSION="$version"
-    (cd "$stage" && zip -qr "boxrig-$version-arduino-vt.zip" boxrig-vt)
-    archives+=("$stage/boxrig-$version-arduino-vt.zip")
-    "$make_command" -f packaging/arduino/rules.mk arduino-library PROFILE=graphics \
-        ARDUINO_DIR="$stage/boxrig-graphics" BOXRIG_VERSION="$version"
-    (cd "$stage" && zip -qr "boxrig-$version-arduino-graphics.zip" boxrig-graphics)
-    archives+=("$stage/boxrig-$version-arduino-graphics.zip")
 fi
 if [ "$target" = native ]; then
     bash packaging/build_sdk.sh linux "$version" "$stage" "$jobs"

@@ -8,11 +8,10 @@ boxrig UI draws a terminal on a [LovyanGFX](https://github.com/lovyan03/LovyanGF
 | Default cell | 8×13 pixels | 4×8 pixels, configurable at startup |
 | On a 320×240 display | 40 columns × 18 rows, leaving 6 pixels at the bottom | 80 columns × 30 rows |
 | I/O | Log output, cursor controls, erase | Terminal replies, keys, paste, focus, mouse |
-| Arduino ZIP | `boxrig-<version>-arduino.zip` | `boxrig-<version>-arduino-vt.zip` |
-| Arduino header | `<boxrig.h>` | `<boxrig_vt.h>` |
-| Sketch | `boxrig/examples/BoxrigWrover` | `boxrig-vt/examples/BoxrigVT`, [`BoxrigScroll`](#try-the-serial-controls) |
+| Arduino option | Default | `BOXRIG_VT=1` |
+| Sketch | `BoxrigWrover` | `BoxrigVT`, [`BoxrigScroll`](#try-the-serial-controls), `BoxrigGraphics` |
 
-To display images in VT, choose [VT with Kitty graphics](#display-images-in-vt). For Arduino IDE and PlatformIO, use `boxrig-<version>-arduino-graphics.zip` and include `<boxrig_graphics.h>`. The two configurations in the table omit image support and its dependencies.
+Use `#include <boxrig.h>` in every configuration. The library compiles with your sketch, so each project can select its own features. To display [Kitty graphics](#display-images-in-vt), enable both VT and image support.
 
 Compact displays one `?` for each non-ASCII code point. VT accounts for combining marks and wide characters. Its built-in font covers ASCII, box drawing, block elements and Braille patterns. Your application can supply additional glyphs.
 
@@ -26,14 +25,23 @@ On the test board, the LCD data/command signal [shares GPIO21 with microSD card 
 
 ## Run an example in Arduino IDE
 
-1. Install the board support package in Boards Manager and LovyanGFX 1.3.1 or later in Library Manager.
-2. Download the ZIP for your chosen configuration from [boxrig releases](https://github.com/kekyo/boxrig/releases). Select Sketch → Include Library → Add .ZIP Library. Use one configuration per sketch.
+1. Install the board support package in Boards Manager.
+2. Once the library is indexed, search for `boxrig` in Library Manager and install it with LovyanGFX. To install manually, install LovyanGFX 1.3.1 or later and download `boxrig-<version>-arduino.zip` from [boxrig releases](https://github.com/kekyo/boxrig/releases). Select Sketch → Include Library → Add .ZIP Library.
 3. Under File → Examples, open `BoxrigWrover`, `BoxrigVT` or `BoxrigGraphics`. Check the display configuration and upload.
 4. `BoxrigGraphics` displays a landscape and an animation on startup. For the other two examples, select 115,200 bps and both CR and LF in Serial Monitor, then send `Hello boxrig`. The text appears at the cursor. `BoxrigVT` also shows custom glyphs for `é` and `字` at startup.
 
+On ESP32, place compiler options in `build_opt.h` next to the sketch. Compact needs no options. Use the first line for VT and both lines for images. The examples include their own settings.
+
+```text
+-DBOXRIG_VT=1
+-DBOXRIG_KITTY_GRAPHICS=1
+```
+
+[Arduino compiles the sketch and library separately](https://docs.arduino.cc/arduino-cli/sketch-build-process/), so a `#define` inside the `.ino` file does not configure the library. [Espressif's ESP32 platform](https://github.com/espressif/arduino-esp32/blob/3.3.7/platform.txt) passes `build_opt.h` to both C and C++ compilers. On other platforms, select the same options for the entire project, for example with PlatformIO.
+
 ## Use PlatformIO
 
-Save the chosen ZIP as `boxrig.zip` in the project root and add it to the [library dependencies](https://docs.platformio.org/en/latest/projectconf/sections/env/options/library/lib_deps.html). Set `board` to your board ID. PlatformIO installs LovyanGFX as a dependency.
+Select the library in [`lib_deps`](https://docs.platformio.org/en/latest/projectconf/sections/env/options/library/lib_deps.html) and features in `build_flags`. This Arduino example uses VT with images once boxrig is available in the PlatformIO Registry. Set `board` to your board ID. PlatformIO installs LovyanGFX as a dependency.
 
 ```ini
 [env:console]
@@ -41,27 +49,43 @@ platform = espressif32
 framework = arduino
 board = esp-wrover-kit
 monitor_speed = 115200
-lib_deps = file://boxrig.zip
+lib_deps = kekyo/boxrig@^1.0.0
+build_flags =
+    -DBOXRIG_VT=1
+    -DBOXRIG_KITTY_GRAPHICS=1
 ```
 
-Copy the `.ino` file and all headers from your chosen example directory to `src/`. Run `pio run -e console -t upload`.
+To install from a ZIP, save it as `boxrig.zip` in the project root and use `lib_deps = file://boxrig.zip`. Omit `build_flags` for Compact or keep just `-DBOXRIG_VT=1` for VT without images. Copy the example's `.ino` and header files to `src/`. Run `pio run -e console -t upload`.
 
 ## Use ESP-IDF
 
-Use `packaging/espidf/boxrig` in the [repository](https://github.com/kekyo/boxrig) as an [ESP-IDF component](https://docs.espressif.com/projects/esp-idf/en/v6.0/esp32/api-guides/build-system.html). Include the [LovyanGFX component](https://github.com/lovyan03/LovyanGFX/blob/1.3.1/boards.cmake/esp-idf.cmake) as well. This configuration builds without Arduino.
+This configuration runs without Arduino. Specify the release tag in your application's `main/idf_component.yml`. [IDF Component Manager](https://docs.espressif.com/projects/idf-component-manager/en/latest/reference/manifest_file.html#component-dependencies) downloads boxrig and LovyanGFX 1.3.1 and records their commits in `dependencies.lock`.
+
+```yaml
+dependencies:
+  boxrig:
+    git: https://github.com/kekyo/boxrig-artifacts.git
+    version: "1.0.0"
+```
+
+After adding the manifest, run `idf.py reconfigure`. Compact is the default. To enable VT or images, use Component config → boxrig in `idf.py menuconfig` and run `idf.py build`. You can also set [`sdkconfig.defaults`](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/build-system.html#custom-sdkconfig-defaults) before the first build.
+
+```ini
+CONFIG_BOXRIG_VT=y
+CONFIG_BOXRIG_KITTY_GRAPHICS=y
+```
+
+With PlatformIO, set `src_dir = main` under `[platformio]` and use `framework = espidf` in the environment. Keep the same manifest and configuration files. Omit LovyanGFX from `lib_deps`.
 
 From the repository root, build the [PlatformIO project](https://docs.platformio.org/en/latest/frameworks/espidf.html) for the test board. To flash one environment, append `-t upload` to the corresponding command.
 
 ```sh
-git submodule update --init deps/utf8proc
 pio run -d examples/esp_wrover_idf -e lcd
 pio run -d examples/esp_wrover_idf -e uart
 pio run -d examples/esp_wrover_idf -e wifi
 ```
 
 `lcd` displays 54 Compact screens and prints readback results at 115,200 bps. `uart` runs VT at 2 Mbps without flow control. `wifi` reads connection settings over USB and listens on TCP port 8023. Leave both JP14 jumpers off for the two VT examples. See the [notcurses-demo guide](https://github.com/kekyo/boxrig/blob/main/docs/en/platforms/wrover-notcurses.md) for connection instructions.
-
-In your project, add both component directories to `EXTRA_COMPONENT_DIRS` as in `examples/esp_wrover_idf/CMakeLists.txt`. Compact is the default. For VT, set `set(BOXRIG_VT ON)` before including `project.cmake`. Add `REQUIRES boxrig` to the consumer's `idf_component_register` and include `<boxrig.h>` in either configuration.
 
 ## Create a terminal
 
@@ -127,7 +151,7 @@ Zero disables history, clipboard operations and notifications. Set both notifica
 
 Use [Kitty graphics](https://sw.kovidgoyal.net/kitty/graphics-protocol/) to send RGB, RGBA or PNG images directly to the terminal. VT supports uploads, display, deletion, stacking, transparency, scaling, cropping, relative placement, Unicode placeholders and animation. Direct transfers can use zlib compression. Transfers that require access to host files or shared memory are disabled.
 
-The graphics ZIP includes a standalone demo in `boxrig-graphics/examples/BoxrigGraphics`. It runs without an external font, SD card or network. Look for a cyan marker at the top right, a landscape scaled up by a factor of two in the center, and a rectangle cycling through red, green and blue at the bottom right. The ESP-WROVER-KIT serves as a technology demo. Video playback speed depends on transfer volume and hardware.
+The library includes a standalone demo in `boxrig/examples/BoxrigGraphics`. It runs without an external font, SD card or network. Look for a cyan marker at the top right, a landscape scaled up by a factor of two in the center, and a rectangle cycling through red, green and blue at the bottom right. The ESP-WROVER-KIT serves as a technology demo. Video playback speed depends on transfer volume and hardware.
 
 To try the examples from the repository, fetch the dependencies and build the desired environment.
 
@@ -138,7 +162,7 @@ pio run -e esp-wrover-kit-graphics-wifi
 pio run -d examples/esp_wrover_idf -e graphics-wifi
 ```
 
-For ESP-IDF, specify `set(BOXRIG_VT ON)` and `set(BOXRIG_LGFX_KITTY_GRAPHICS ON)` before including `project.cmake`. For a custom source build, follow the [PlatformIO configuration](https://github.com/kekyo/boxrig/blob/main/platformio.ini) and set both `BOXRIG_FEATURE_KITTY_GRAPHICS` in the core and `BOXRIG_LGFX_KITTY_GRAPHICS` in the UI to 1. The standard VT ZIP omits the image sources, so choose the graphics ZIP when installing a package.
+On Arduino select `BOXRIG_VT=1` and `BOXRIG_KITTY_GRAPHICS=1`. On ESP-IDF use `CONFIG_BOXRIG_VT=y` and `CONFIG_BOXRIG_KITTY_GRAPHICS=y`.
 
 All six image limits default to zero even in the graphics build. In that state, the terminal ignores graphics queries. To enable still images, set all four limits below to positive values. This example starts a terminal on an initialized `display` with the same limits as the Wi-Fi demo.
 
@@ -180,13 +204,12 @@ In PlatformIO add these [build flags](https://docs.platformio.org/en/latest/proj
 
 ```ini
 build_flags =
+    -DBOXRIG_VT=1
     -DBOXRIG_LGFX_SCROLLBACK=1
     -DBOXRIG_LGFX_SELECTION=1
 ```
 
-In Arduino IDE change the definitions you need from `0` to `1` in the installed `boxrig-vt/src/lovyangfx/boxrig_options.h` or `boxrig-graphics/src/lovyangfx/vt_options.h`. Rebuild both the library and the sketch. Defining an option only in the sketch causes a link error because the library and sketch disagree on the layout. Check the settings after library upgrades.
-
-In ESP-IDF set `set(BOXRIG_VT ON)` before including `project.cmake`. Add `set(BOXRIG_LGFX_SCROLLBACK ON)` or `set(BOXRIG_LGFX_SELECTION ON)` there to enable each feature.
+In Arduino IDE for ESP32, put the `-D` lines above in `build_opt.h`. In ESP-IDF, use `CONFIG_BOXRIG_VT=y` and add `CONFIG_BOXRIG_LGFX_SCROLLBACK=y` or `CONFIG_BOXRIG_LGFX_SELECTION=y` as needed.
 
 ### Set per-terminal budgets
 
@@ -317,4 +340,4 @@ The physical test board was an ESP-WROVER-KIT with an ILI9341, running LovyanGFX
 
 On that board a 55×91 `LGFX_Sprite` test also preserved pixels outside the viewport. ESP32-S3 and ESP8266 coverage is limited to compiling a Compact memory-display sketch. Verify display operation and DMA availability on your hardware.
 
-boxrig uses the MIT license. The 8×13 glyphs come from [public-domain X11 Misc Fixed](https://github.com/olikraus/Ucglib_Arduino/blob/1.5.2/src/clib/ucg_pixel_font_data.c#L9237-L9243). Both VT archives include [utf8proc](https://github.com/JuliaStrings/utf8proc) and its license. The graphics archive also includes [libpng](https://github.com/pnggroup/libpng) and [zlib](https://github.com/madler/zlib) with their licenses.
+boxrig uses the MIT license. The 8×13 glyphs come from [public-domain X11 Misc Fixed](https://github.com/olikraus/Ucglib_Arduino/blob/1.5.2/src/clib/ucg_pixel_font_data.c#L9237-L9243). The library includes [utf8proc](https://github.com/JuliaStrings/utf8proc), [libpng](https://github.com/pnggroup/libpng) and [zlib](https://github.com/madler/zlib) with their licenses.

@@ -27,7 +27,10 @@ cat > "$root/commands/git" <<'EOF'
 #!/bin/bash
 set -eu
 case "$*" in
-    "submodule update --init"|"submodule update --init deps/utf8proc")
+    "submodule update --init"|"submodule update --init deps/utf8proc deps/libpng deps/zlib")
+        mkdir -p deps/libpng deps/zlib
+        printf 'PNG data\n' > deps/libpng/png.c
+        printf 'zlib data\n' > deps/zlib/inflate.c
         mkdir -p deps/utf8proc
         printf 'Unicode data\n' > deps/utf8proc/utf8proc_data.c ;;
     *) exit 1 ;;
@@ -56,11 +59,8 @@ if [[ " $* " == *' arduino-library '* ]]; then
         esac
     done
     mkdir -p "$library/src"
-    if [[ " $* " == *' PROFILE=vt '* ]]; then
-        cp deps/utf8proc/utf8proc_data.c "$library/src/boxrig_vt.h"
-    else
-        printf 'Arduino library\n' > "$library/src/boxrig.h"
-    fi
+    printf 'Arduino library\n' > "$library/src/boxrig.h"
+    cp deps/utf8proc/utf8proc_data.c deps/libpng/png.c deps/zlib/inflate.c "$library/src/"
 elif [ -n "$destination" ]; then
     sdk="$destination$prefix"
     mkdir -p "$sdk/include/boxrig" "$sdk/lib/pkgconfig" "$sdk/bin" \
@@ -338,14 +338,14 @@ for arch in amd64 i686; do
     test -s "$project/artifacts/boxrig-0.1.0-win32-$arch.zip"
 done
 unzip -p "$project/artifacts/boxrig-0.1.0-arduino.zip" boxrig/src/boxrig.h | grep -q 'Arduino library'
-unzip -p "$project/artifacts/boxrig-0.1.0-arduino-vt.zip" boxrig-vt/src/boxrig_vt.h | grep -q 'Unicode data'
-printf '%s\n' 'PASS all-target packaging combines nine Linux, two Windows and two Arduino archives'
+printf '%s\n' 'PASS all-target packaging combines nine Linux, two Windows and one embedded archive'
 
-# Start again with a checkout lacking the Unicode submodule.
-rm -f "$project/deps/utf8proc/utf8proc_data.c" "$project/artifacts/"*-arduino*.zip
+# Start again with a checkout lacking the Unicode and graphics submodules.
+rm -rf "$project/deps" "$project/artifacts/"*-arduino*.zip
 bash "$project/build_package.sh" --target arduino
-unzip -p "$project/artifacts/boxrig-0.1.0-arduino-vt.zip" boxrig-vt/src/boxrig_vt.h | grep -q 'Unicode data'
-printf '%s\n' 'PASS standalone Arduino packaging gets the VT dependency in a fresh checkout'
+unzip -p "$project/artifacts/boxrig-0.1.0-arduino.zip" boxrig/src/utf8proc_data.c | grep -q 'Unicode data'
+unzip -p "$project/artifacts/boxrig-0.1.0-arduino.zip" boxrig/src/inflate.c | grep -q 'zlib data'
+printf '%s\n' 'PASS standalone Arduino packaging gets all dependencies in a fresh checkout'
 
 # Use an existing ELF executable; these checks do not compile a test program.
 source "$repository/packaging/common.sh"

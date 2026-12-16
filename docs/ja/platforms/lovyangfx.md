@@ -8,11 +8,10 @@ boxrig UIは、アプリケーションが初期化した[LovyanGFX](https://git
 | 標準の1セル | 8×13画素 | 4×8画素。初期化時に変更可能 |
 | 320×240画素の場合 | 40桁×18行。下端6画素は表示領域外 | 80桁×30行 |
 | 入出力 | ログの書き込み、カーソル制御、消去 | 端末応答、キー、貼り付け、フォーカス、マウス |
-| Arduino用のZIP | `boxrig-<version>-arduino.zip` | `boxrig-<version>-arduino-vt.zip` |
-| Arduino用のヘッダー | `<boxrig.h>` | `<boxrig_vt.h>` |
-| スケッチ例 | `boxrig/examples/BoxrigWrover` | `boxrig-vt/examples/BoxrigVT`、[`BoxrigScroll`](#シリアルモニターから操作を試す) |
+| Arduino用の設定 | 既定値 | `BOXRIG_VT=1` |
+| スケッチ例 | `BoxrigWrover` | `BoxrigVT`、[`BoxrigScroll`](#シリアルモニターから操作を試す)、`BoxrigGraphics` |
 
-VT端末に画像も表示する場合は、[Kitty graphics対応版](#vt版で画像を表示する)を選びます。Arduino IDEとPlatformIOでは`boxrig-<version>-arduino-graphics.zip`を使い、`<boxrig_graphics.h>`をインクルードしてください。表の2構成には画像処理とその依存ライブラリを含めていません。
+どの構成でも`#include <boxrig.h>`を使います。スケッチと一緒にソースをコンパイルするので、同じライブラリを使いながらプロジェクトごとに機能を選べます。[Kitty graphics](#vt版で画像を表示する)を使う場合はVTと画像処理を両方有効にしてください。
 
 Compact版はASCII以外の符号位置を1つずつ`?`で表示します。VT版は結合文字や全角文字の幅を解釈します。内蔵フォントにあるのはASCII、罫線、ブロック、点字パターンです。必要な字形はアプリケーションから追加できます。
 
@@ -26,14 +25,23 @@ Compact版はASCII以外の符号位置を1つずつ`?`で表示します。VT�
 
 ## Arduino IDEでサンプルを動かす
 
-1. ボードマネージャーで対象ボードの開発環境を用意し、ライブラリマネージャーでLovyanGFX 1.3.1以降をインストールします。
-2. [boxrigのリリース](https://github.com/kekyo/boxrig/releases)から選んだ構成のZIPを取得し、「スケッチ」→「ライブラリをインクルード」→「.ZIP形式のライブラリをインストール」で選びます。1つのスケッチでは1構成を使います。
+1. ボードマネージャーで対象ボードの開発環境を用意します。
+2. ライブラリマネージャーに登録後は`boxrig`を検索し、依存するLovyanGFXと一緒にインストールします。手動で導入する場合はLovyanGFX 1.3.1以降を用意し、[boxrigのリリース](https://github.com/kekyo/boxrig/releases)から`boxrig-<version>-arduino.zip`を取得して「スケッチ」→「ライブラリをインクルード」→「.ZIP形式のライブラリをインストール」で選びます。
 3. 「ファイル」→「スケッチ例」から`BoxrigWrover`、`BoxrigVT`、`BoxrigGraphics`のいずれかを開き、画面の設定を確認して書き込みます。
 4. `BoxrigGraphics`は起動すると風景とアニメーションを表示します。ほかの2例ではシリアルモニターを115,200 bps、行末をCRとLFに設定し、`Hello boxrig`を送ります。LCDのカーソル位置に文字が現れます。`BoxrigVT`の起動画面には字形を追加した`é`と`字`も表示されます。
 
+ESP32では、スケッチと同じフォルダーの`build_opt.h`にコンパイラーの引数を書きます。Compactは設定不要です。VTだけなら1行目を、画像も表示する場合は両方の行を使います。各スケッチ例には必要な設定を同梱しています。
+
+```text
+-DBOXRIG_VT=1
+-DBOXRIG_KITTY_GRAPHICS=1
+```
+
+[Arduinoではスケッチとライブラリを個別にコンパイルする](https://docs.arduino.cc/arduino-cli/sketch-build-process/)ため、`.ino`だけに書いた`#define`はライブラリに伝わりません。`build_opt.h`をCとC++の両方に適用するのは[Espressifのボード環境](https://github.com/espressif/arduino-esp32/blob/3.3.7/platform.txt)の機能です。ほかの環境では、以下のPlatformIOの設定などでプロジェクト全体に同じ値を渡してください。
+
 ## PlatformIOで使う
 
-選んだZIPをプロジェクト直下に`boxrig.zip`として保存し、[ライブラリの依存先](https://docs.platformio.org/en/latest/projectconf/sections/env/options/library/lib_deps.html)に指定します。次の例の`board`は対象ボードに合わせて変更してください。PlatformIOがLovyanGFXもインストールします。
+Arduino環境では[`lib_deps`](https://docs.platformio.org/en/latest/projectconf/sections/env/options/library/lib_deps.html)でライブラリを、`build_flags`で機能を選びます。以下はPlatformIO Registryへの公開後に画像対応のVTを使う例です。`board`は対象ボードに合わせて変更してください。PlatformIOがLovyanGFXも取得します。
 
 ```ini
 [env:console]
@@ -41,27 +49,43 @@ platform = espressif32
 framework = arduino
 board = esp-wrover-kit
 monitor_speed = 115200
-lib_deps = file://boxrig.zip
+lib_deps = kekyo/boxrig@^1.0.0
+build_flags =
+    -DBOXRIG_VT=1
+    -DBOXRIG_KITTY_GRAPHICS=1
 ```
 
-選んだスケッチ例のフォルダーから`.ino`とヘッダーをすべて`src/`にコピーし、`pio run -e console -t upload`を実行してください。
+ZIPを使う場合はプロジェクト直下に`boxrig.zip`として保存し、`lib_deps = file://boxrig.zip`に変更します。Compactでは`build_flags`を省き、画像を使わないVTでは`-DBOXRIG_VT=1`だけを指定します。スケッチ例を使うときは`.ino`とヘッダーを`src/`にコピーし、`pio run -e console -t upload`を実行してください。
 
 ## ESP-IDFから使う
 
-[リポジトリ](https://github.com/kekyo/boxrig)の`packaging/espidf/boxrig`を[ESP-IDFのコンポーネント](https://docs.espressif.com/projects/esp-idf/en/v6.0/esp32/api-guides/build-system.html)として使います。[LovyanGFXのコンポーネント](https://github.com/lovyan03/LovyanGFX/blob/1.3.1/boards.cmake/esp-idf.cmake)も用意してください。Arduinoは不要です。
+Arduinoは不要です。アプリケーションの`main/idf_component.yml`に、使いたい版のタグを指定します。[IDF Component Manager](https://docs.espressif.com/projects/idf-component-manager/en/latest/reference/manifest_file.html#component-dependencies)がboxrigとLovyanGFX 1.3.1を取得し、解決したコミットを`dependencies.lock`に記録します。
+
+```yaml
+dependencies:
+  boxrig:
+    git: https://github.com/kekyo/boxrig-artifacts.git
+    version: "1.0.0"
+```
+
+新たにマニフェストを追加した場合は`idf.py reconfigure`を実行します。既定はCompactです。`idf.py menuconfig`の「Component config」→「boxrig」でVTや画像を選び、`idf.py build`を実行してください。初回ビルド前に[`sdkconfig.defaults`](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/build-system.html#custom-sdkconfig-defaults)で指定することもできます。
+
+```ini
+CONFIG_BOXRIG_VT=y
+CONFIG_BOXRIG_KITTY_GRAPHICS=y
+```
+
+PlatformIOのESP-IDF環境では`[platformio]`で`src_dir = main`を指定し、対象の環境で`framework = espidf`を選びます。同じマニフェストと設定ファイルを使えます。`lib_deps`にLovyanGFXを追加する必要はありません。
 
 リポジトリ直下で次のコマンドを実行すると、検証機用の[PlatformIOプロジェクト](https://docs.platformio.org/en/latest/frameworks/espidf.html)をビルドできます。書き込み時は実行したい環境を1つ選んで`-t upload`を付けてください。
 
 ```sh
-git submodule update --init deps/utf8proc
 pio run -d examples/esp_wrover_idf -e lcd
 pio run -d examples/esp_wrover_idf -e uart
 pio run -d examples/esp_wrover_idf -e wifi
 ```
 
 `lcd`はCompact版で54画面を順に表示し、読み戻した結果を115,200 bpsで出力します。`uart`は2 Mbps、フロー制御なしのVT端末です。`wifi`はUSBから接続設定を受け取り、TCPの8023番ポートで待ち受けるVT端末です。検証機ではどちらもJP14を外します。通信手順は[notcurses-demoの例](https://github.com/kekyo/boxrig/blob/main/docs/ja/platforms/wrover-notcurses.md)を参照してください。
-
-自分のプロジェクトでは、`examples/esp_wrover_idf/CMakeLists.txt`を参考に、`EXTRA_COMPONENT_DIRS`に両コンポーネントの場所を追加します。VT版を使う場合は`project.cmake`を読み込む前に`set(BOXRIG_VT ON)`を指定します。既定はCompact版です。呼び出す側の`idf_component_register`に`REQUIRES boxrig`を指定し、どちらの構成でも`<boxrig.h>`をインクルードしてください。
 
 ## 端末を作成する
 
@@ -127,7 +151,7 @@ VT版では`BoxrigConfig::limits`で次の上限を調整できます。実際�
 
 [Kitty graphics](https://sw.kovidgoyal.net/kitty/graphics-protocol/)を使うと、端末にRGB、RGBA、PNG画像を送れます。画像の登録と表示、削除、重なり順、透明度、拡大縮小、切り出し、相対配置、Unicodeの代用文字を使った配置、アニメーションに対応しています。データを端末へ直接送る方式を使ってください。zlib圧縮にも対応しています。ホストのファイルや共有メモリーを参照する転送は無効です。
 
-Arduino用の画像対応版は`boxrig-graphics/examples/BoxrigGraphics`に単体デモを収録しています。外部フォント、SDカード、ネットワークは不要です。右上に水色のマーカー、中央に2倍に拡大した風景、右下に赤、緑、青と切り替わる長方形が現れます。ESP-WROVER-KITでの表示は技術デモです。動画の再生速度は転送量や機器の性能に左右されます。
+統合版の`boxrig/examples/BoxrigGraphics`に単体デモを収録しています。外部フォント、SDカード、ネットワークは不要です。右上に水色のマーカー、中央に2倍に拡大した風景、右下に赤、緑、青と切り替わる長方形が現れます。ESP-WROVER-KITでの表示は技術デモです。動画の再生速度は転送量や機器の性能に左右されます。
 
 リポジトリから試す場合は、次のコマンドで必要なライブラリを取得し、使う環境をビルドしてください。
 
@@ -138,7 +162,7 @@ pio run -e esp-wrover-kit-graphics-wifi
 pio run -d examples/esp_wrover_idf -e graphics-wifi
 ```
 
-ESP-IDFでは`project.cmake`を読み込む前に`set(BOXRIG_VT ON)`と`set(BOXRIG_LGFX_KITTY_GRAPHICS ON)`を指定します。ソースから独自にビルドする場合は、[PlatformIOの画像構成](https://github.com/kekyo/boxrig/blob/main/platformio.ini)を参考に、coreの`BOXRIG_FEATURE_KITTY_GRAPHICS`とUIの`BOXRIG_LGFX_KITTY_GRAPHICS`をともに1にします。標準のVT版ZIPには画像用のソースが入っていないため、画像対応版ZIPを選んでください。
+Arduinoでは`BOXRIG_VT=1`と`BOXRIG_KITTY_GRAPHICS=1`を指定します。ESP-IDFでは`CONFIG_BOXRIG_VT=y`と`CONFIG_BOXRIG_KITTY_GRAPHICS=y`を使います。
 
 画像対応版でも、画像に関する6項目の既定値はすべて0です。この状態では画像の照会に応答しません。静止画を有効にするには、最初の4項目にすべて正の値を指定します。次の例では初期化済みの画面`display`に、Wi-Fiデモと同じ上限で端末を作成します。
 
@@ -180,13 +204,12 @@ PlatformIOでは対象の環境に次の[ビルドフラグ](https://docs.platfo
 
 ```ini
 build_flags =
+    -DBOXRIG_VT=1
     -DBOXRIG_LGFX_SCROLLBACK=1
     -DBOXRIG_LGFX_SELECTION=1
 ```
 
-Arduino IDEでは、インストールした`boxrig-vt/src/lovyangfx/boxrig_options.h`か、画像対応版の`boxrig-graphics/src/lovyangfx/vt_options.h`で使う機能の定義を`0`から`1`に変更し、ライブラリとスケッチを再ビルドします。スケッチだけに`#define`を書くと、ライブラリと設定が合わずリンクに失敗します。ライブラリを更新したら設定を確認してください。
-
-ESP-IDFでは`project.cmake`を読み込む前に`set(BOXRIG_VT ON)`を指定し、必要に応じて`set(BOXRIG_LGFX_SCROLLBACK ON)`と`set(BOXRIG_LGFX_SELECTION ON)`を追加します。
+ESP32のArduino IDEでは、上の`-D`で始まる行を`build_opt.h`に書きます。ESP-IDFでは`CONFIG_BOXRIG_VT=y`を指定し、必要に応じて`CONFIG_BOXRIG_LGFX_SCROLLBACK=y`と`CONFIG_BOXRIG_LGFX_SELECTION=y`を追加します。
 
 ### 端末ごとに容量を決める
 
@@ -244,7 +267,7 @@ if (vt.copySelection(&copy) == BOXRIG_STATUS_OK) {
 
 ### シリアルモニターから操作を試す
 
-両機能を有効にしてVT版の`BoxrigScroll`を開きます。リポジトリの検証機用設定では`pio run -e esp-wrover-kit-scroll -t upload`で書き込めます。シリアルモニターを115,200 bpsにして、`h`、`r`、`c`の順に送ってください。検証機では先頭に戻り、行番号の`02`、`03`、`04`を四角く選択して、3行に分けて出力します。
+両機能を有効にした`BoxrigScroll`を開きます。リポジトリの検証機用設定では`pio run -e esp-wrover-kit-scroll -t upload`で書き込めます。シリアルモニターを115,200 bpsにして、`h`、`r`、`c`の順に送ってください。検証機では先頭に戻り、行番号の`02`、`03`、`04`を四角く選択して、3行に分けて出力します。
 
 `u`と`d`で1行ずつ移動し、`l`で最新の出力に戻ります。`s`は通常選択、`r`は矩形選択、`e`は現在の表示の4行目まで選択を延長、`c`はコピー、`x`は解除です。
 
@@ -326,4 +349,4 @@ config.hostObserver = [](void *context, const boxrig_host_item &item) {
 
 検証機では55×91画素の`LGFX_Sprite`でも、指定範囲の外にある画素が変わらないことを確認しました。ESP32-S3とESP8266では、Compact版でメモリー画面を使うスケッチのビルドまでを確認しています。ほかの機種での表示とDMAの利用可否は、各機種の構成で確認してください。
 
-boxrigはMITライセンスです。8×13画素の字形は[パブリックドメインのX11 Misc Fixed](https://github.com/olikraus/Ucglib_Arduino/blob/1.5.2/src/clib/ucg_pixel_font_data.c#L9237-L9243)に由来します。VT版のZIPには[utf8proc](https://github.com/JuliaStrings/utf8proc)を、画像対応版にはさらに[libpng](https://github.com/pnggroup/libpng)と[zlib](https://github.com/madler/zlib)を、それぞれのライセンスとともに収録しています。
+boxrigはMITライセンスです。8×13画素の字形は[パブリックドメインのX11 Misc Fixed](https://github.com/olikraus/Ucglib_Arduino/blob/1.5.2/src/clib/ucg_pixel_font_data.c#L9237-L9243)に由来します。統合版には[utf8proc](https://github.com/JuliaStrings/utf8proc)、[libpng](https://github.com/pnggroup/libpng)と[zlib](https://github.com/madler/zlib)を、それぞれのライセンスとともに収録しています。

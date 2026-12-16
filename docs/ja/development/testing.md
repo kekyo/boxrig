@@ -22,6 +22,21 @@ npm ci --prefix tests/p2/win32
 必要なパッケージがなければ、名前と実行できない範囲を記録して導入します。
 環境がないことをテスト成功にはしません。
 
+## 公開せずに配布手順を試す
+
+全体テストに含まれる`make test-release`には、Bash、Git、jq、zip、unzip、sha256sumが必要です。タグの判定、12点の照合、配布の失敗と再実行を一時リポジトリで試します。GitHubへの書き込み権限や秘密鍵は使いません。
+
+組み込み向けのスケッチをArduino CLIとPlatformIOで試すには、`make test-arduino-consumers`を実行してください。
+
+ESP-IDFの試験には、[ビルド手順](../building.md#配布用パッケージを生成する)に従って生成したZIPを使います。一時リポジトリにZIPを展開し、Git経由でboxrigを取り込むとLovyanGFXも取得できることを確かめます。ESP-IDFの開発環境を有効にして、次のコマンドを実行してください。
+
+```sh
+archive="artifacts/boxrig-$(npx --yes screw-up format -f -e '{version}')-arduino.zip"
+bash tests/check_espidf_consumers.sh "$archive" idf
+```
+
+PlatformIOで試すときは、末尾の`idf`を`pio`に変えてください。`examples`に変えると、ESP-WROVER-KITの4つのサンプルを同じZIPでビルドできます。
+
 ## C/C++の静的解析
 
 全体テストにはCppcheckによる静的解析が含まれます。CIと同じバージョンを使うには、Ubuntu 24.04で`sudo apt install cppcheck`を実行してください。

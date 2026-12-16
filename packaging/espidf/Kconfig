@@ -1,0 +1,29 @@
+menu "boxrig"
+
+config BOXRIG_VT
+    bool "Unicode VT terminal"
+    default n
+    help
+        Enable Unicode cells, terminal replies and the alternate screen.
+        Leave this disabled for the compact 16-color serial log.
+
+if BOXRIG_VT
+
+config BOXRIG_KITTY_GRAPHICS
+    bool "Kitty graphics"
+    default n
+    help
+        Include the image compositor, libpng and zlib. Set the runtime
+        limits in BoxrigConfig before receiving images.
+
+config BOXRIG_LGFX_SCROLLBACK
+    bool "Local scrollback and scrollbar"
+    default n
+
+config BOXRIG_LGFX_SELECTION
+    bool "Local selection and UTF-8 copy"
+    default n
+
+endif
+
+endmenu

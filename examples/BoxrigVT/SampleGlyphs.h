@@ -1,6 +1,6 @@
 /* boxrig - Under MIT. Two hand-drawn glyphs for the default 4x8 grid. */
 #pragma once
-#include <boxrig_vt.h>
+#include <boxrig.h>
 #include <string.h>
 
 static bool sample_glyph(void *, const boxrig_render_cell &cell,

@@ -118,17 +118,34 @@ test('a protocol without a copyright block fails without publishing notices', as
   });
 });
 
-test('one release version drives Arduino and PlatformIO dependency resolution', async () => {
+test('one release version drives Arduino, PlatformIO and native ESP-IDF dependencies', async () => {
   await cp(
     resolve(repository, 'packaging/arduino'),
     resolve(root, 'packaging/arduino'),
     { recursive: true }
   );
+  await cp(
+    resolve(repository, 'packaging/espidf'),
+    resolve(root, 'packaging/espidf'),
+    { recursive: true }
+  );
   const generator = 'build/tools/codegen/generate-arduino-metadata.mjs';
   const version = '1.2.3';
-  await execute(process.execPath, [generator, 'boxrig', version], {
-    cwd: root,
-  });
+  await execute(
+    process.execPath,
+    [
+      generator,
+      'boxrig',
+      version,
+      'core/parser.c',
+      'core/compact.c',
+      'core/terminal.c',
+      'core/graphics.c',
+    ],
+    {
+      cwd: root,
+    }
+  );
   const arduino = await readFile(
     resolve(root, 'boxrig/library.properties'),
     'utf8'
@@ -143,41 +160,16 @@ test('one release version drives Arduino and PlatformIO dependency resolution', 
   expect(pio.name).toBe('boxrig');
   expect(pio.version).toBe(version);
   expect(pio.dependencies['lovyan03/LovyanGFX']).toBeTruthy();
-  await execute(process.execPath, [generator, 'vt', version, 'vt'], {
-    cwd: root,
-  });
-  const properties = await readFile(
-    resolve(root, 'vt/library.properties'),
+  expect(pio.headers).toEqual(['boxrig.h']);
+  const component = await readFile(
+    resolve(root, 'boxrig/idf_component.yml'),
     'utf8'
   );
-  const manifest = JSON.parse(
-    await readFile(resolve(root, 'vt/library.json'), 'utf8')
+  expect(component).toContain('version: "' + version + '"');
+  expect(component).toContain(
+    'git: "https://github.com/lovyan03/LovyanGFX.git"'
   );
-  expect(properties).toContain('name=boxrig-vt\n');
-  expect(properties).toContain('includes=boxrig_vt.h');
-  expect(manifest.name).toBe('boxrig-vt');
-  expect(manifest.version).toBe(version);
-  expect(manifest.headers).toEqual(['boxrig_vt.h']);
-  expect(manifest.dependencies).toEqual(pio.dependencies);
-  await execute(
-    process.execPath,
-    [generator, 'graphics', version, 'graphics'],
-    {
-      cwd: root,
-    }
-  );
-  const graphics = JSON.parse(
-    await readFile(resolve(root, 'graphics/library.json'), 'utf8')
-  );
-  const includes = await readFile(
-    resolve(root, 'graphics/library.properties'),
-    'utf8'
-  );
-  expect(includes).toContain('includes=boxrig_graphics.h');
-  expect(graphics.name).toBe('boxrig-graphics');
-  expect(graphics.version).toBe(version);
-  expect(graphics.headers).toEqual(['boxrig_graphics.h']);
-  expect(graphics.dependencies).toEqual(pio.dependencies);
+  expect(component).toContain('require: public');
   await expect(
     execute(process.execPath, [generator, 'bad', '1.0.0\nname=oops'], {
       cwd: root,
