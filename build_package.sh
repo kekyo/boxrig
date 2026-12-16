@@ -73,7 +73,7 @@ unset MAKEFLAGS MFLAGS MAKEOVERRIDES
 version=$(npx --yes screw-up format -f -e '{version}')
 package_validate_version "$version"
 if [ "$target" = arduino ]; then
-    git submodule update --init deps/utf8proc
+    git submodule update --init deps/utf8proc deps/libpng deps/zlib
 else
     git submodule update --init
 fi
