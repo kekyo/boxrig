@@ -1464,37 +1464,39 @@ static boxrig_ui_status validate_text_annotation(
     return BOXRIG_UI_OK;
 }
 
-static bool text_annotation_logical_interval(
+static bool annotation_fragment(
+    const boxrig_ui_view *view,
+    size_t row,
+    boxrig_text_fragment_view *fragment)
+{
+    boxrig_text_screen screen;
+    size_t index;
+    return view_fragment_index(view, row, &screen, &index) &&
+        boxrig_terminal_get_text_fragment(view->model->terminal, screen,
+            index, fragment) == BOXRIG_STATUS_OK &&
+        fragment->logical_column_offset <= SIZE_MAX - view->column_count;
+}
+
+static inline bool text_annotation_logical_interval(
     const boxrig_ui_view *view,
     const boxrig_ui_text_annotation *annotation,
-    size_t row,
+    const boxrig_text_fragment_view *fragment,
     bool require_current,
     size_t *local_column_out,
     size_t *local_count_out)
 {
-    boxrig_text_screen screen;
-    boxrig_text_fragment_view fragment;
-    size_t fragment_index;
     size_t start;
     size_t end;
 
     /* Registration guarantees a single logical line. Its identity can be
      * compared directly with the visible fragment without searching history. */
-    if (annotation == NULL ||
-        !view_fragment_index(view, row, &screen, &fragment_index) ||
-        annotation->range.start.screen != screen ||
-        boxrig_terminal_get_text_fragment(
-            view->model->terminal,
-            screen,
-            fragment_index,
-            &fragment) != BOXRIG_STATUS_OK ||
-        !text_line_id_equal(fragment.line_id, annotation->range.start.line_id) ||
-        (require_current && fragment.line_revision !=
-             annotation->range.start.line_revision) ||
-        fragment.logical_column_offset > SIZE_MAX - view->column_count) {
+    if (annotation->range.start.screen != fragment->screen ||
+        !text_line_id_equal(fragment->line_id, annotation->range.start.line_id) ||
+        (require_current && fragment->line_revision !=
+             annotation->range.start.line_revision)) {
         return false;
     }
-    start = fragment.logical_column_offset;
+    start = fragment->logical_column_offset;
     end = start + view->column_count;
     if (annotation->range.start.column > start) {
         start = annotation->range.start.column;
@@ -1505,7 +1507,7 @@ static bool text_annotation_logical_interval(
     if (start >= end) {
         return false;
     }
-    *local_column_out = start - fragment.logical_column_offset;
+    *local_column_out = start - fragment->logical_column_offset;
     *local_count_out = end - start;
     return true;
 }
@@ -1950,42 +1952,33 @@ static void mark_logical_range_dirty(
     }
 }
 
-static void mark_text_annotation_dirty(
+static void mark_text_annotations_dirty(
     boxrig_ui_view *view,
-    const boxrig_ui_text_annotation *annotation,
+    const boxrig_ui_retained_text_annotation *annotations,
+    size_t count,
     bool require_current)
 {
-    if (view == NULL || annotation == NULL) {
+    if (count == 0) {
         return;
     }
     for (size_t row = 0; row < view->row_count; row++) {
-        size_t logical_column;
-        size_t logical_count;
+        boxrig_text_fragment_view fragment;
+
+        if (!annotation_fragment(view, row, &fragment)) {
+            continue;
+        }
 
         /* Old decorations need erasing even when their line revision changed.
          * Retired identities are covered by the model/viewport dirty instead. */
-        if (text_annotation_logical_interval(
-                view, annotation, row, require_current,
-                &logical_column, &logical_count)) {
-            mark_logical_interval_dirty(view, row, logical_column, logical_count);
+        for (size_t index = 0; index < count; index++) {
+            size_t logical_column;
+            size_t logical_count;
+            if (text_annotation_logical_interval(
+                    view, &annotations[index].value, &fragment, require_current,
+                    &logical_column, &logical_count)) {
+                mark_logical_interval_dirty(view, row, logical_column, logical_count);
+            }
         }
-    }
-}
-
-static void mark_all_text_annotation_dirty(
-    boxrig_ui_view *view,
-    bool require_current)
-{
-    size_t index;
-
-    if (view == NULL) {
-        return;
-    }
-    for (index = 0; index < view->annotation_count; index++) {
-        mark_text_annotation_dirty(
-            view,
-            &view->annotations[index].value,
-            require_current);
     }
 }
 
@@ -2755,7 +2748,8 @@ boxrig_ui_status boxrig_ui_model_synchronize(boxrig_ui_model *model)
     if (active_revision == model->active_buffer_revision &&
         text_revision != model->text_revision) {
         for (view = model->first_view; view != NULL; view = view->next_view) {
-            mark_all_text_annotation_dirty(view, false);
+            mark_text_annotations_dirty(
+                view, view->annotations, view->annotation_count, false);
             if (view->selection_active) {
                 if (view->selection.shape ==
                     BOXRIG_UI_SELECTION_RECTANGULAR) {
@@ -4444,8 +4438,8 @@ boxrig_ui_status boxrig_ui_view_replace_text_annotations(
          source_index++) {
         if (text_annotation_in_group(&view->annotations[source_index].value,
                 source_id, screen, line_id)) {
-            mark_text_annotation_dirty(view,
-                &view->annotations[source_index].value, true);
+            mark_text_annotations_dirty(view,
+                &view->annotations[source_index], 1, true);
         }
     }
     destination_index = 0u;
@@ -4472,9 +4466,7 @@ boxrig_ui_status boxrig_ui_view_replace_text_annotations(
         view->annotation_count++;
     }
     advance_annotation_generation(view);
-    for (source_index = 0u; source_index < annotation_count; source_index++) {
-        mark_text_annotation_dirty(view, &candidates[source_index].value, true);
-    }
+    mark_text_annotations_dirty(view, candidates, annotation_count, true);
     free(candidates);
     return BOXRIG_UI_OK;
 }
@@ -4503,8 +4495,8 @@ boxrig_ui_status boxrig_ui_view_clear_text_annotation_line(
             }
             destination_index++;
         } else {
-            mark_text_annotation_dirty(view,
-                &view->annotations[source_index].value, true);
+            mark_text_annotations_dirty(view,
+                &view->annotations[source_index], 1, true);
         }
     }
     if (destination_index != view->annotation_count) {
@@ -4533,8 +4525,8 @@ boxrig_ui_status boxrig_ui_view_clear_text_annotations(
             }
             destination_index++;
         } else {
-            mark_text_annotation_dirty(view,
-                &view->annotations[source_index].value, true);
+            mark_text_annotations_dirty(view,
+                &view->annotations[source_index], 1, true);
         }
     }
     if (destination_index != view->annotation_count) {
@@ -4547,6 +4539,7 @@ boxrig_ui_status boxrig_ui_view_clear_text_annotations(
 static size_t text_annotation_visual_ranges(
     const boxrig_ui_view *view,
     size_t row,
+    const boxrig_text_fragment_view *fragment,
     const boxrig_ui_text_annotation *annotation,
     boxrig_ui_text_annotation_visual_range *ranges,
     size_t first_output)
@@ -4560,7 +4553,7 @@ static size_t text_annotation_visual_ranges(
     if (!text_annotation_logical_interval(
             view,
             annotation,
-            row,
+            fragment,
             true,
             &logical_column,
             &logical_count)) {
@@ -4628,10 +4621,15 @@ boxrig_ui_status boxrig_ui_view_query_text_annotation_visual_ranges(
         return BOXRIG_UI_INVALID_ARGUMENT;
     }
     *required_count_out = 0;
+    boxrig_text_fragment_view fragment;
+    if (view->annotation_count == 0 || !annotation_fragment(view, row, &fragment)) {
+        return BOXRIG_UI_OK;
+    }
     for (index = 0; index < view->annotation_count; index++) {
         size_t item_count = text_annotation_visual_ranges(
             view,
             row,
+            &fragment,
             &view->annotations[index].value,
             NULL,
             0);
@@ -4645,11 +4643,15 @@ boxrig_ui_status boxrig_ui_view_query_text_annotation_visual_ranges(
     if (required > capacity) {
         return BOXRIG_UI_LIMIT_EXCEEDED;
     }
+    if (required == 0) {
+        return BOXRIG_UI_OK;
+    }
     required = 0;
     for (index = 0; index < view->annotation_count; index++) {
         required += text_annotation_visual_ranges(
             view,
             row,
+            &fragment,
             &view->annotations[index].value,
             ranges,
             required);

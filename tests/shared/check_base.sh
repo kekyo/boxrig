@@ -13,6 +13,19 @@ mv "$stage/opt/boxrig" "$root/relocated"
 sdk="$root/relocated"
 export PKG_CONFIG_PATH="$sdk/lib64/pkgconfig"
 mkdir -p "$sdk/bin"
+# Compare the default core SDK with the reviewed declaration inventory. Expand
+# the macro first so a multiline contract is one record regardless of wrapping.
+cc -E -P -x c '-DBOXRIG_PUBLIC_CONTRACT(kind,path,test_case,frontends,names)=kind path names' \
+    tests/frontend_public_contracts.def |
+    awk '$1 == "OPERATION" && ($2 == "\"include/boxrig/terminal.h\"" ||
+         $2 == "\"include/boxrig/regex.h\"") {
+        gsub(/"/, "")
+        for (i = 3; i <= NF; i++) print $i
+    }' | LC_ALL=C sort > "$root/declared"
+nm -D --defined-only --format=posix "$sdk/lib64/libboxrig.so.0" |
+    awk '/^boxrig_/ { sub(/@@.*/, "", $1); print $1 }' |
+    LC_ALL=C sort > "$root/exported"
+diff -u "$root/declared" "$root/exported"
 for language in c c++; do
     compiler=cc
     standard=c99

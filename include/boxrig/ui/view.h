@@ -623,7 +623,7 @@ typedef struct boxrig_ui_hit_test_result {
     boxrig_text_position position;
     /** Bitwise combination of boxrig_ui_overlay_role values at this cell. */
     uint32_t overlay_roles;
-    /** Nonzero terminal-lifetime OSC 8 identity at this cell. */
+    /** OSC 8 handle at this cell, zero if absent. Retired handles can be reused. */
     uint32_t hyperlink_handle;
     /** Borrowed untrusted UTF-8 hyperlink URI, or NULL when absent. */
     const char *hyperlink_uri;
@@ -752,7 +752,7 @@ typedef boxrig_text_snapshot_row_range boxrig_ui_selection_row_range;
 
 /** Queryable OSC 8 hyperlink hover owned by one terminal view. */
 typedef struct boxrig_ui_hyperlink_hover {
-    /** Nonzero terminal-lifetime hyperlink identity. */
+    /** Nonzero OSC 8 handle. Retired handles can be reused. */
     uint32_t handle;
     /** Logical position of the cell that established the hover. */
     boxrig_text_position position;
