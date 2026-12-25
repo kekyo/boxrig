@@ -86,6 +86,35 @@ static void test_grid(unsigned int scale)
     CFRelease(complete);
     CFRelease(changed);
     CFRelease(first);
+    /* Both the annotation's logical position and the cursor must map
+     * through the visual ordering chosen by Core Text. */
+    boxrig_ui_text_annotation annotation = {
+        .source_id = 1, .item_id = 2,
+        .style = {.field_mask = BOXRIG_UI_ANNOTATION_BACKGROUND,
+            .background = {.kind = BOXRIG_COLOR_RGB, .red = 15, .green = 117, .blue = 208}}
+    };
+    boxrig_text_screen screen = boxrig_terminal_active_text_screen(terminal);
+    assert(boxrig_terminal_get_text_position(terminal, screen, 1, 1, &annotation.range.start) == BOXRIG_STATUS_OK);
+    assert(boxrig_terminal_get_text_position(terminal, screen, 1, 2, &annotation.range.end) == BOXRIG_STATUS_OK);
+    assert(boxrig_ui_view_replace_text_annotations(view, annotation.source_id, screen,
+        annotation.range.start.line_id, annotation.range.start.line_revision, &annotation, 1) == BOXRIG_UI_OK);
+    CFDataRef annotated = render(renderer, view, false);
+    pixels = (const uint32_t *)CFDataGetBytePtr(annotated);
+    assert(pixels[h * width + w * 5] == 0xff0f75d0 && pixels[h * width + w] != 0xff0f75d0);
+    CFRelease(annotated);
+    assert(boxrig_ui_view_set_focused(view, true) == BOXRIG_UI_OK);
+    feed(terminal, "\033[2;2H\033[?25h\033[2 q");
+    CFDataRef cursor = render(renderer, view, false);
+    boxrig_rgb rgb;
+    assert(boxrig_terminal_get_dynamic_color(terminal, BOXRIG_DYNAMIC_COLOR_CURSOR, &rgb) == BOXRIG_STATUS_OK);
+    uint32_t cursor_pixel = 0xff000000u | (rgb.red << 16) | (rgb.green << 8) | rgb.blue;
+    pixels = (const uint32_t *)CFDataGetBytePtr(cursor);
+    assert(pixels[h * width + w * 5] == cursor_pixel && pixels[h * width + w] != cursor_pixel);
+    CFRelease(cursor);
+    feed(terminal, "\033[?25l");
+    CFDataRef restored = render(renderer, view, false);
+    assert(((const uint32_t *)CFDataGetBytePtr(restored))[h * width + w * 5] == 0xff0f75d0);
+    CFRelease(restored);
     boxrig_coregraphics_destroy(renderer);
     boxrig_ui_view_destroy(view);
     boxrig_ui_model_destroy(model);

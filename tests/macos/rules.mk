@@ -2,14 +2,18 @@
 MAC_COMMON_CASES := terminal parser graphics screen text_layout utf8 ui_lifecycle \
 	renderer_lifecycle session checkpoint checkpoint_screen checkpoint_graphics \
 	ui composition color image_compositor regex_captures ui_candidates editable_context \
-	terminal_input_config notification_dispatch notification_policy accessible_snapshot
+	terminal_input_config notification_dispatch notification_policy accessible_snapshot \
+	selection selection_layout_provider selection_history rectangular_copy selection_mode selection_style \
+	selection_colors animation_clock blink_phase animation_runtime animation_poll scrollbar annotation_eviction input_shortcuts
 MAC_COMMON_TESTS := $(addprefix $(BUILD_DIR)/tests/test_,$(MAC_COMMON_CASES))
 MAC_COMMON_LIBS := $(SESSION_LIBRARY) $(UI_LIBRARY) $(LIBRARY)
 MAC_TEST_FLAGS = $(CPPFLAGS) $(PROJECT_CPPFLAGS) -Isrc -Isrc/ui $(CFLAGS) $(PROJECT_CFLAGS) -UNDEBUG
 .PHONY: test-macos-common macos-common test-macos-headers
 macos-common: $(MAC_COMMON_LIBS) $(MAC_COMMON_TESTS)
 test-macos-common: macos-common test-macos-headers
-	@set -e; for t in $(MAC_COMMON_TESTS); do echo "Running $$t"; "$$t"; done
+	@set -e; for t in $(MAC_COMMON_TESTS); do echo "Running $$t"; \
+		case $$t in */test_selection) "$$t" resources/unicode/18.0.0/WordBreakTest.txt;; *) "$$t";; esac; \
+	done
 
 .PHONY: test-macos-portable-headers
 test-macos-portable-headers: headers = $(MAC_PORTABLE_HEADERS)
@@ -34,6 +38,14 @@ $(BUILD_DIR)/tests/image.o $(BUILD_DIR)/tests/pixel_rows.o: private wrap := \
 	-Dmalloc=__wrap_malloc -Dboxrig_ui_argb32_source_over=__wrap_boxrig_ui_argb32_source_over
 $(BUILD_DIR)/tests/%.o: src/ui/%.c $(UI_HEADERS) tests/macos/rules.mk $(SIMD_CPU_STAMP) | $(BUILD_DIR)/tests
 	$(CC) $(MAC_TEST_FLAGS) $(wrap) -c $< -o $@
+$(BUILD_DIR)/tests/test_selection_history: private MAC_TEST_FLAGS += -DBOXRIG_TEST_SELECTION_ALLOCATIONS
+$(BUILD_DIR)/tests/test_selection_history $(BUILD_DIR)/tests/test_selection_mode \
+		$(BUILD_DIR)/tests/test_rectangular_copy: $(BUILD_DIR)/tests/selection_view.o
+$(BUILD_DIR)/tests/selection_view.o: src/ui/view.c $(UI_HEADERS) tests/macos/rules.mk | $(BUILD_DIR)/tests
+	$(CC) $(MAC_TEST_FLAGS) -Dmalloc=__wrap_malloc -Drealloc=__wrap_realloc -c $< -o $@
+$(BUILD_DIR)/tests/test_animation_clock: $(BUILD_DIR)/tests/clock.o
+$(BUILD_DIR)/tests/clock.o: src/core/clock.c $(CORE_HEADERS) tests/macos/rules.mk | $(BUILD_DIR)/tests
+	$(CC) $(MAC_TEST_FLAGS) -Dcalloc=__wrap_calloc -c $< -o $@
 $(BUILD_DIR)/tests/test_editable_context: $(BUILD_DIR)/tests/editable.o
 $(BUILD_DIR)/tests/test_terminal_input_config: $(BUILD_DIR)/tests/core_input.o
 $(BUILD_DIR)/tests/core_input.o: src/core/input.c $(CORE_HEADERS) tests/macos/rules.mk | $(BUILD_DIR)/tests
@@ -46,7 +58,7 @@ $(BUILD_DIR)/tests/test_composition: $(BUILD_DIR)/tests/composition.o
 $(BUILD_DIR)/tests/test_color: $(BUILD_DIR)/tests/color.o
 $(BUILD_DIR)/tests/test_image_compositor: $(BUILD_DIR)/tests/image.o $(BUILD_DIR)/tests/pixel_rows.o
 $(MAC_COMMON_TESTS): $(BUILD_DIR)/tests/test_%: tests/test_%.c $(MAC_COMMON_LIBS) tests/macos/rules.mk | $(BUILD_DIR)/tests
-	$(CC) $(MAC_TEST_FLAGS) -D__real_malloc=malloc -D__real_calloc=calloc \
+	$(CC) $(MAC_TEST_FLAGS) -D__real_malloc=malloc -D__real_calloc=calloc -D__real_realloc=realloc \
 		-D__real_boxrig_terminal_complete_host_request=boxrig_terminal_complete_host_request \
 		-D__real_boxrig_ui_argb32_source_over=boxrig_ui_argb32_source_over \
 		$< $(filter %.o,$^) $(MAC_COMMON_LIBS) -o $@
