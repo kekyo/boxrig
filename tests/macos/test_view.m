@@ -63,6 +63,8 @@ int main(void)
         id<NSTextInputClient> client = (id<NSTextInputClient>)view;
         assert([view conformsToProtocol:@protocol(NSTextInputClient)]);
         NSRange none = NSMakeRange(NSNotFound, 0);
+        assert(boxrig_ui_view_set_grid_padding(view.terminalView, 4 * window.backingScaleFactor * BOXRIG_UI_FIXED_ONE) == BOXRIG_UI_OK);
+        [view setFrameSize:NSMakeSize(cell.width * 40 + 8, cell.height * 8 + 8)];
         NSString *marked = @"😀にほん";
         [client setMarkedText:marked selectedRange:NSMakeRange(2, 3) replacementRange:none];
         assert(client.hasMarkedText && client.markedRange.length == 5);
@@ -71,6 +73,13 @@ int main(void)
         NSRect spot = [client firstRectForCharacterRange:client.selectedRange actualRange:&actual];
         assert(spot.size.width > 0 && spot.size.height == view.cellSize.height);
         assert(NSIntersectsRect(window.frame, spot));
+        NSRect emoji = [client firstRectForCharacterRange:NSMakeRange(0, 2) actualRange:&actual];
+        assert(NSEqualRanges(actual, NSMakeRange(0, 2)));
+        assert(emoji.size.width == 2 * view.cellSize.width);
+        assert([client characterIndexForPoint:NSMakePoint(NSMidX(emoji), NSMidY(emoji))] == 0);
+        NSRect kana = [client firstRectForCharacterRange:NSMakeRange(2, 1) actualRange:&actual];
+        assert(NSMaxX(emoji) == NSMinX(kana));
+        assert([client characterIndexForPoint:NSMakePoint(NSMidX(kana), NSMidY(kana))] == 2);
         assert([[[client attributedSubstringForProposedRange:client.selectedRange actualRange:&actual] string]
             isEqualToString:@"にほん"]);
         expect(terminal, "");
@@ -85,6 +94,8 @@ int main(void)
         [client unmarkText];
         assert(!client.hasMarkedText);
         expect(terminal, "日本");
+        assert(boxrig_ui_view_set_grid_padding(view.terminalView, 0) == BOXRIG_UI_OK);
+        [view setFrameSize:NSMakeSize(cell.width * 40, cell.height * 8)];
         [view keyDown:key(window, @"x", NSEventModifierFlagOption)];
         expect(terminal, "\033x");
         assert([view performKeyEquivalent:key(window, @"c", NSEventModifierFlagCommand)]);
@@ -129,7 +140,18 @@ int main(void)
             context:nil eventNumber:1 clickCount:1 pressure:1];
         [view mouseDown:click];
         assert([opened isEqualToString:@"https://example.com/"]);
+        const char focus[] = "\033[?1004h";
+        assert(boxrig_terminal_feed(terminal, (const uint8_t *)focus, sizeof(focus)-1, &consumed) == BOXRIG_STATUS_OK);
+        NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+        [center postNotificationName:NSWindowDidBecomeKeyNotification object:window];
+        expect(terminal, "\033[I");
+        [client setMarkedText:@"かな" selectedRange:NSMakeRange(0, 2) replacementRange:none];
+        [center postNotificationName:NSWindowDidResignKeyNotification object:window];
+        assert(!client.hasMarkedText);
+        expect(terminal, "\033[O");
         [view invalidate];
+        [center postNotificationName:NSWindowDidBecomeKeyNotification object:window];
+        expect(terminal, "");
         [view removeFromSuperview];
         [window close];
         boxrig_ui_model_destroy(model);
