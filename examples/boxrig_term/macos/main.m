@@ -205,6 +205,11 @@ static dispatch_source_t watch(int fd, dispatch_source_type_t type, dispatch_blo
         session:_session];
     if (!_view) return NO;
     boxrig_ui_view_set_grid_alignment(_view.terminalView, config->grid_alignment);
+    _view.activateLink = ^(NSString *uri) {
+        NSURL *url = [NSURL URLWithString:uri];
+        if (url.host.length && ([url.scheme.lowercaseString isEqualToString:@"https"] ||
+            [url.scheme.lowercaseString isEqualToString:@"http"])) [NSWorkspace.sharedWorkspace openURL:url];
+    };
     _view.prepareKey = ^(const boxrig_key_event *key) {
         TerminalHost *host = weak;
         if (host) boxrig_term_posix_runtime_prepare_key(host->_runtime, key);

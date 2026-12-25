@@ -116,6 +116,19 @@ int main(void)
         }
         NSString *pasted = [NSString stringWithFormat:@"\033[200~%@\033[201~", large];
         assert([sent isEqualToData:[pasted dataUsingEncoding:NSUTF8StringEncoding]]);
+        const char link[] = "\033[H\033]8;;https://example.com/\033\\link\033]8;;\033\\";
+        assert(boxrig_terminal_feed(terminal, (const uint8_t *)link, sizeof(link)-1, &consumed) == BOXRIG_STATUS_OK);
+        image = [view copyTerminalImage];
+        assert(image != NULL);
+        CGImageRelease(image);
+        __block NSString *opened = nil;
+        view.activateLink = ^(NSString *uri) { opened = uri; };
+        NSPoint point = [view convertPoint:NSMakePoint(2, NSMaxY(view.bounds)-2) toView:nil];
+        NSEvent *click = [NSEvent mouseEventWithType:NSEventTypeLeftMouseDown location:point
+            modifierFlags:NSEventModifierFlagCommand timestamp:0 windowNumber:window.windowNumber
+            context:nil eventNumber:1 clickCount:1 pressure:1];
+        [view mouseDown:click];
+        assert([opened isEqualToString:@"https://example.com/"]);
         [view invalidate];
         [view removeFromSuperview];
         [window close];

@@ -1,12 +1,38 @@
 /* boxrig - Under MIT. */
 #import <boxrig/macos.h>
+#include "ui/accessible.h"
 #include <math.h>
 #include <time.h>
+
+@interface BoxrigInput : NSObject {
+@public
+    boxrig_key_event key;
+    NSData *bytes;
+    BOOL paste, commit;
+    boxrig_paste_phase phase;
+    size_t offset, chunk;
+}
+@end
+@implementation BoxrigInput
+@end
+
+static BOOL validRange(NSRange range, NSUInteger length)
+{
+    return range.location <= length && range.length <= length - range.location;
+}
 
 @interface BoxrigTerminalView ()
 @property(nonatomic, strong) NSTimer *blinkTimer;
 - (void)advanceAnimation:(uint64_t)generation;
+- (void)enqueueCommit:(NSData *)data;
+- (void)drainInput;
 @end
+
+static boxrig_status commit_text(const char *text, size_t length, void *context)
+{
+    if (length) [(__bridge BoxrigTerminalView *)context enqueueCommit:[NSData dataWithBytes:text length:length]];
+    return BOXRIG_STATUS_OK;
+}
 
 static boxrig_ui_status read_time(void *context, uint64_t *now)
 {
@@ -87,6 +113,9 @@ static boxrig_key special_key(unichar c)
     boxrig_composition *_composition;
     CGFloat _wheel;
     BOOL _selecting;
+    NSAttributedString *_marked;
+    NSRange _markedSelection;
+    NSMutableArray<BoxrigInput *> *_inputs;
 }
 
 - (instancetype)initWithFrame:(NSRect)frame model:(boxrig_ui_model *)model session:(boxrig_session *)session
@@ -96,6 +125,7 @@ static boxrig_key special_key(unichar c)
     _terminal = boxrig_ui_model_terminal(model);
     if (session && boxrig_session_terminal(session) != _terminal) return nil;
     _session = session;
+    _inputs = [NSMutableArray array];
     boxrig_ui_view_config config = boxrig_ui_view_config_default();
     boxrig_ui_animation_scheduler scheduler = {(__bridge void *)self, read_time, reserve_timer, cancel_timer};
     if (boxrig_ui_view_create(model, &config, &_terminalView) != BOXRIG_UI_OK ||
@@ -103,6 +133,7 @@ static boxrig_key special_key(unichar c)
         boxrig_ui_animation_runtime_create(&scheduler, &_animation) != BOXRIG_UI_OK ||
         boxrig_ui_animation_runtime_attach(_animation, _terminalView) != BOXRIG_UI_OK ||
         boxrig_composition_create(_terminal, boxrig_composition_limits_default(), &_composition) != BOXRIG_COMPOSITION_OK ||
+        boxrig_composition_set_commit_sink(_composition, commit_text, (__bridge void *)self) != BOXRIG_COMPOSITION_OK ||
         boxrig_ui_view_set_frame_request_callback(_terminalView, request_frame, (__bridge void *)self) != BOXRIG_UI_OK)
         return nil;
     (void)boxrig_ui_view_set_grid_alignment(_terminalView, BOXRIG_UI_GRID_TOP);
@@ -115,6 +146,9 @@ static boxrig_key special_key(unichar c)
     if (!_terminalView) return;
     self.outputReady = nil;
     self.prepareKey = nil;
+    self.activateLink = nil;
+    _inputs = nil;
+    _marked = nil;
     boxrig_ui_view_set_frame_request_callback(_terminalView, NULL, NULL);
     boxrig_ui_animation_runtime_detach(_terminalView);
     boxrig_ui_animation_runtime_destroy(_animation);
@@ -185,6 +219,7 @@ static boxrig_key special_key(unichar c)
 - (BOOL)refresh
 {
     if (!_terminalView || boxrig_ui_model_synchronize(boxrig_ui_view_model(_terminalView)) != BOXRIG_UI_OK) return NO;
+    [self drainInput];
     self.needsDisplay = YES;
     return YES;
 }
@@ -223,6 +258,7 @@ static boxrig_key special_key(unichar c)
 - (void)focusChanged:(BOOL)focused
 {
     if (!_terminalView) return;
+    if (!focused) [self unmarkText];
     boxrig_focus_event event = {focused};
     boxrig_ui_view_set_focused(_terminalView, focused);
     boxrig_composition_focus_changed(_composition, focused);
@@ -233,35 +269,289 @@ static boxrig_key special_key(unichar c)
 - (BOOL)becomeFirstResponder { [self focusChanged:YES]; return YES; }
 - (BOOL)resignFirstResponder { [self focusChanged:NO]; return YES; }
 
+- (void)enqueueCommit:(NSData *)data
+{
+    BoxrigInput *input = [BoxrigInput new];
+    input->commit = YES;
+    input->bytes = data;
+    [_inputs addObject:input];
+}
+
 - (void)sendKey:(boxrig_key_event)key
 {
     if (!_terminal) return;
-    if (_prepareKey) _prepareKey(&key);
-    if (boxrig_terminal_send_key(_terminal, &key) == BOXRIG_STATUS_OK) [self signalOutput];
+    BoxrigInput *input = [BoxrigInput new];
+    input->key = key;
+    if (key.text_length) input->bytes = [NSData dataWithBytes:key.text length:key.text_length];
+    [_inputs addObject:input];
+    [self drainInput];
+    [self signalOutput];
+}
+
+/* A commit is queued behind any unfinished bracketed paste. A blocked
+ * chunk keeps its exact UTF-8 offset until the transport frees space. */
+- (void)drainInput
+{
+    while (_inputs.count) {
+        BoxrigInput *item = _inputs.firstObject;
+        boxrig_status status;
+        if (item->paste) {
+            boxrig_paste_event paste = {.phase = item->phase};
+            if (item->phase == BOXRIG_PASTE_CHUNK) {
+                paste.text = (const char *)item->bytes.bytes + item->offset;
+                paste.text_length = boxrig_input_text_chunk_length(paste.text,
+                    item->bytes.length - item->offset, item->chunk);
+            }
+            status = boxrig_terminal_send_paste(_terminal, &paste);
+            if (status == BOXRIG_STATUS_LIMIT_EXCEEDED && paste.text_length > 4) {
+                item->chunk = paste.text_length / 2;
+                continue;
+            }
+            if (status == BOXRIG_STATUS_OK && item->phase != BOXRIG_PASTE_END) {
+                item->offset += paste.text_length;
+                item->phase = item->offset < item->bytes.length ? BOXRIG_PASTE_CHUNK : BOXRIG_PASTE_END;
+                continue;
+            }
+            if (status != BOXRIG_STATUS_OK && status != BOXRIG_STATUS_WOULD_BLOCK &&
+                item->phase == BOXRIG_PASTE_CHUNK) {
+                item->phase = BOXRIG_PASTE_END;
+                continue;
+            }
+        } else if (item->commit) {
+            status = boxrig_terminal_send_text(_terminal, item->bytes.bytes, item->bytes.length);
+        } else {
+            item->key.text = item->bytes.bytes;
+            if (_prepareKey) _prepareKey(&item->key);
+            status = boxrig_terminal_send_key(_terminal, &item->key);
+        }
+        if (status == BOXRIG_STATUS_WOULD_BLOCK) break;
+        [_inputs removeObjectAtIndex:0];
+    }
 }
 
 - (void)keyDown:(NSEvent *)event
 {
     if (!_terminal) return;
+    if (event.modifierFlags & NSEventModifierFlagCommand) {
+        if (![self performKeyEquivalent:event]) [super keyDown:event];
+        return;
+    }
     NSString *name = event.charactersIgnoringModifiers;
-    if (event.modifierFlags & NSEventModifierFlagCommand) { [super keyDown:event]; return; }
     unichar c = name.length == 1 ? [name characterAtIndex:0] : 0;
     boxrig_key_event key = {.key = special_key(c), .modifiers = modifiers(event),
         .action = event.isARepeat ? BOXRIG_KEY_REPEAT : BOXRIG_KEY_PRESS};
-    if (key.key != BOXRIG_KEY_NONE || ((key.modifiers & BOXRIG_MODIFIER_CONTROL) && c)) {
-        if (key.key == BOXRIG_KEY_NONE) key.codepoint = c;
+    if (!self.hasMarkedText && (key.key != BOXRIG_KEY_NONE ||
+        ((key.modifiers & (BOXRIG_MODIFIER_CONTROL | BOXRIG_MODIFIER_ALT)) && c))) {
+        NSData *text = [name dataUsingEncoding:NSUTF8StringEncoding];
+        if (key.key == BOXRIG_KEY_NONE) {
+            key.codepoint = c;
+            key.text = text.bytes;
+            key.text_length = text.length;
+        }
         [self sendKey:key];
     } else {
         [self interpretKeyEvents:@[event]];
     }
 }
 
+- (void)keyUp:(NSEvent *)event
+{
+    NSString *name = event.charactersIgnoringModifiers;
+    if (!_terminal || self.hasMarkedText || name.length != 1 || modifiers(event) & BOXRIG_MODIFIER_SUPER) return;
+    unichar c = [name characterAtIndex:0];
+    boxrig_key_event key = {.key = special_key(c), .modifiers = modifiers(event), .action = BOXRIG_KEY_RELEASE};
+    if (key.key == BOXRIG_KEY_NONE) key.codepoint = c;
+    [self sendKey:key];
+}
+
+- (BOOL)performKeyEquivalent:(NSEvent *)event
+{
+    if (_terminal && (modifiers(event) == BOXRIG_MODIFIER_SUPER)) {
+        NSString *letter = event.charactersIgnoringModifiers.lowercaseString;
+        if ([letter isEqualToString:@"c"]) { [self copy:nil]; return YES; }
+        if ([letter isEqualToString:@"v"]) { [self paste:nil]; return YES; }
+    }
+    return [super performKeyEquivalent:event];
+}
+
+- (NSString *)selectionString
+{
+    boxrig_text_snapshot *snapshot = NULL;
+    if (!_terminalView || boxrig_ui_view_create_selection_snapshot(_terminalView, &snapshot) != BOXRIG_UI_OK) return nil;
+    size_t length;
+    const uint8_t *bytes = boxrig_text_snapshot_data(snapshot, &length);
+    NSString *text = [[NSString alloc] initWithBytes:bytes length:length encoding:NSUTF8StringEncoding];
+    boxrig_text_snapshot_destroy(snapshot);
+    return text;
+}
+
+- (void)copy:(id)sender
+{
+    (void)sender;
+    NSString *text = [self selectionString];
+    if (!text.length) return;
+    NSPasteboard *board = NSPasteboard.generalPasteboard;
+    [board clearContents];
+    [board setString:text forType:NSPasteboardTypeString];
+}
+
+- (void)paste:(id)sender
+{
+    (void)sender;
+    if (!_terminal || self.hasMarkedText) return;
+    NSString *text = [NSPasteboard.generalPasteboard stringForType:NSPasteboardTypeString];
+    NSData *source = [text dataUsingEncoding:NSUTF8StringEncoding];
+    size_t length;
+    char *bytes;
+    if (!source.length || boxrig_input_text_normalize_utf8(source.bytes, source.length,
+        BOXRIG_UI_COPY_CAPACITY_DEFAULT, &bytes, &length)) return;
+    BoxrigInput *input = [BoxrigInput new];
+    input->paste = YES;
+    input->chunk = 4096;
+    input->bytes = [NSData dataWithBytesNoCopy:bytes length:length freeWhenDone:YES];
+    [_inputs addObject:input];
+    [self drainInput];
+    [self signalOutput];
+}
+
 - (void)insertText:(id)string
 {
+    [self insertText:string replacementRange:NSMakeRange(NSNotFound, 0)];
+}
+
+- (void)insertText:(id)string replacementRange:(NSRange)replacement
+{
+    /* A terminal has no editable backing document outside its marked range. */
+    if (!_composition || (replacement.location != NSNotFound && replacement.length && !self.hasMarkedText)) return;
     NSString *text = [string isKindOfClass:NSAttributedString.class] ? [string string] : string;
     NSData *bytes = [text dataUsingEncoding:NSUTF8StringEncoding];
-    if (_terminal && bytes.length && boxrig_terminal_send_text(_terminal, bytes.bytes, bytes.length) == BOXRIG_STATUS_OK)
-        [self signalOutput];
+    boxrig_composition_event event = {.type = BOXRIG_COMPOSITION_COMMIT,
+        .text = bytes.bytes, .text_length = bytes.length};
+    if (boxrig_composition_apply_event(_composition, &event) != BOXRIG_COMPOSITION_OK) return;
+    _marked = nil;
+    [self drainInput];
+    [self signalOutput];
+    [self refresh];
+}
+
+- (void)setMarkedText:(id)string selectedRange:(NSRange)selection replacementRange:(NSRange)replacement
+{
+    if (!_composition) return;
+    NSAttributedString *value = [string isKindOfClass:NSAttributedString.class] ?
+        string : [[NSAttributedString alloc] initWithString:string];
+    if (!value.length) { [self unmarkText]; return; }
+    if (replacement.location != NSNotFound) {
+        if (!validRange(replacement, _marked.length)) return;
+        if (_marked) {
+            NSMutableAttributedString *copy = [_marked mutableCopy];
+            [copy replaceCharactersInRange:replacement withAttributedString:value];
+            value = copy;
+            if (selection.location != NSNotFound) selection.location += replacement.location;
+        }
+    }
+    if (!validRange(selection, value.length)) selection = NSMakeRange(value.length, 0);
+    NSData *bytes = [value.string dataUsingEncoding:NSUTF8StringEncoding];
+    size_t start = [[value.string substringToIndex:selection.location] lengthOfBytesUsingEncoding:NSUTF8StringEncoding];
+    size_t end = [[value.string substringToIndex:NSMaxRange(selection)] lengthOfBytesUsingEncoding:NSUTF8StringEncoding];
+    if (!bytes || end < start) return;
+    boxrig_composition_event event = {.type = BOXRIG_COMPOSITION_PREEDIT_UPDATE,
+        .text = bytes.bytes, .text_length = bytes.length, .selection_offset = start,
+        .selection_length = end - start, .caret_offset = end, .caret_visible = true};
+    if (boxrig_composition_apply_event(_composition, &event) != BOXRIG_COMPOSITION_OK) return;
+    _marked = [value copy];
+    _markedSelection = selection;
+    [self refresh];
+    [self.inputContext invalidateCharacterCoordinates];
+}
+
+- (void)unmarkText
+{
+    if (!_marked) return;
+    _marked = nil;
+    boxrig_composition_event cancel = {.type = BOXRIG_COMPOSITION_CANCEL};
+    if (_composition) boxrig_composition_apply_event(_composition, &cancel);
+    [self refresh];
+}
+
+- (void)doCommandBySelector:(SEL)selector
+{
+    if (selector == @selector(cancelOperation:) && self.hasMarkedText) { [self unmarkText]; return; }
+    if (selector == @selector(insertNewline:)) [self sendKey:(boxrig_key_event){.key = BOXRIG_KEY_ENTER}];
+    else if (selector == @selector(insertTab:)) [self sendKey:(boxrig_key_event){.key = BOXRIG_KEY_TAB}];
+    else if (selector == @selector(deleteBackward:)) [self sendKey:(boxrig_key_event){.key = BOXRIG_KEY_BACKSPACE}];
+    else [super doCommandBySelector:selector];
+}
+- (BOOL)hasMarkedText { return _marked.length != 0; }
+- (NSRange)markedRange { return NSMakeRange(_marked ? 0 : NSNotFound, _marked.length); }
+- (NSRange)selectedRange { return _marked ? _markedSelection : NSMakeRange(0, 0); }
+- (NSArray<NSAttributedStringKey> *)validAttributesForMarkedText { return @[]; }
+- (NSAttributedString *)attributedSubstringForProposedRange:(NSRange)range actualRange:(NSRangePointer)actual
+{
+    if (!_marked || !validRange(range, _marked.length)) return nil;
+    if (actual) *actual = range;
+    return [_marked attributedSubstringFromRange:range];
+}
+
+- (NSRect)firstRectForCharacterRange:(NSRange)range actualRange:(NSRangePointer)actual
+{
+    if (!_terminal || !self.window) return NSZeroRect;
+    if (actual) *actual = validRange(range, _marked.length) ? range : self.selectedRange;
+    boxrig_cursor_view cursor;
+    boxrig_terminal_get_cursor(_terminal, &cursor);
+    size_t x = cursor.column * _metrics.cell_width, y = cursor.row * _metrics.cell_height;
+    if (self.hasMarkedText) {
+        boxrig_composition_view info;
+        if (boxrig_coregraphics_render(_renderer, _terminalView, _composition, false) == BOXRIG_RENDERER_OK &&
+            boxrig_composition_get_view(_composition, &info) == BOXRIG_COMPOSITION_OK && info.candidate.visible) {
+            x = info.candidate.exclude_x;
+            y = info.candidate.exclude_y;
+        }
+    }
+    boxrig_ui_layout_result layout = {0};
+    boxrig_ui_view_get_layout(_terminalView, &layout);
+    CGFloat scale = _metrics.output_scale;
+    NSSize cell = self.cellSize;
+    NSRect rect = NSMakeRect((x + layout.origin_x / BOXRIG_UI_FIXED_ONE) / scale,
+        NSMaxY(self.bounds) - (y + layout.origin_y / BOXRIG_UI_FIXED_ONE) / scale - cell.height, cell.width, cell.height);
+    return [self.window convertRectToScreen:[self convertRect:rect toView:nil]];
+}
+
+- (NSUInteger)characterIndexForPoint:(NSPoint)point
+{
+    if (!_marked || !self.window) return NSNotFound;
+    NSPoint p = [self convertPoint:[self.window convertPointFromScreen:point] fromView:nil];
+    boxrig_composition_view info;
+    if (boxrig_composition_get_view(_composition, &info) != BOXRIG_COMPOSITION_OK) return NSNotFound;
+    for (size_t i = 0; i < info.cluster_count; i++) {
+        boxrig_composition_cluster_view item;
+        if (boxrig_composition_get_cluster(_composition, i, &item) != BOXRIG_COMPOSITION_OK) break;
+        NSSize cell = self.cellSize;
+        if (!item.visible || !NSPointInRect(p, NSMakeRect(item.column * cell.width,
+            NSMaxY(self.bounds) - (item.row + 1) * cell.height, item.column_count * cell.width, cell.height))) continue;
+        return [[NSString alloc] initWithBytes:info.text length:item.text_offset encoding:NSUTF8StringEncoding].length;
+    }
+    return NSNotFound;
+}
+
+- (BOOL)isAccessibilityElement { return YES; }
+- (NSAccessibilityRole)accessibilityRole { return NSAccessibilityTextAreaRole; }
+- (NSString *)accessibilityLabel { return @"Terminal"; }
+- (NSString *)accessibilitySelectedText { return [self selectionString]; }
+- (id)accessibilityValue
+{
+    boxrig_ui_accessible_snapshot *snapshot;
+    if (!_terminalView || boxrig_ui_accessible_snapshot_create(_terminalView, BOXRIG_UI_ACCESSIBLE_MAXIMUM_BYTES,
+        &snapshot) != BOXRIG_UI_OK) return @"";
+    NSString *text = [[NSString alloc] initWithBytes:snapshot->text length:snapshot->byte_count
+        encoding:NSUTF8StringEncoding];
+    boxrig_ui_accessible_snapshot_destroy(snapshot);
+    return text;
+}
+- (NSInteger)accessibilityNumberOfCharacters { return [(NSString *)self.accessibilityValue length]; }
+- (NSString *)accessibilityStringForRange:(NSRange)range
+{
+    NSString *text = self.accessibilityValue;
+    return validRange(range, text.length) ? [text substringWithRange:range] : nil;
 }
 
 - (void)pointer:(NSEvent *)event action:(boxrig_mouse_action)action button:(boxrig_mouse_button)button
@@ -274,6 +564,13 @@ static boxrig_key special_key(unichar c)
     if (boxrig_ui_view_hit_test(_terminalView, x * BOXRIG_UI_FIXED_ONE, y * BOXRIG_UI_FIXED_ONE,
         &hit) != BOXRIG_UI_OK || !hit.inside_grid) return;
     uint32_t flags = modifiers(event);
+    if (action == BOXRIG_MOUSE_PRESS && button == BOXRIG_MOUSE_BUTTON_LEFT &&
+        (flags & BOXRIG_MODIFIER_SUPER) && _activateLink && hit.hyperlink_uri_length) {
+        NSString *uri = [[NSString alloc] initWithBytes:hit.hyperlink_uri length:hit.hyperlink_uri_length
+            encoding:NSUTF8StringEncoding];
+        if (uri) _activateLink(uri);
+        return;
+    }
     if (boxrig_terminal_mouse_reporting_enabled(_terminal) && !(flags & BOXRIG_MODIFIER_SHIFT)) {
         NSUInteger pressed = NSEvent.pressedMouseButtons;
         boxrig_mouse_event mouse = {.action = action, .button = button, .modifiers = flags,

@@ -9,7 +9,7 @@
 #import <AppKit/AppKit.h>
 
 /** AppKit terminal component. Use on the main thread, under ARC. */
-@interface BoxrigTerminalView : NSView
+@interface BoxrigTerminalView : NSView <NSTextInputClient>
 
 /**
  * Acquires layout authority and fits the grid to the frame in points.
@@ -30,6 +30,8 @@
 @property(nonatomic, readonly) NSSize cellSize;
 /** Synchronous signal to schedule a transport write, never to destroy the component. */
 @property(nonatomic, copy) void (^outputReady)(void);
+/** Receives a Command-clicked, untrusted OSC 8 URI. The host chooses the policy. */
+@property(nonatomic, copy) void (^activateLink)(NSString *uri);
 /** Optional callback to refresh channel-specific key state before encoding. */
 @property(nonatomic, copy) void (^prepareKey)(const boxrig_key_event *key);
 
@@ -43,6 +45,10 @@
  * @return An owned image or NULL. Release the image with CGImageRelease.
  */
 - (CGImageRef)copyTerminalImage CF_RETURNS_RETAINED;
+/** Copies the selection to the general pasteboard. @param sender AppKit action sender. */
+- (void)copy:(id)sender;
+/** Queues a normalized paste. @param sender AppKit action sender. */
+- (void)paste:(id)sender;
 /** Detaches callbacks and releases the view before the borrowed model is destroyed. */
 - (void)invalidate;
 @end
