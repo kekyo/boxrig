@@ -22,6 +22,39 @@ static void expect(boxrig_terminal *terminal, const char *text)
     }
 }
 
+static NSEvent *mouse(BoxrigTerminalView *view, NSEventType type, NSUInteger column)
+{
+    NSPoint point = NSMakePoint((column + 0.5) * view.cellSize.width, NSMaxY(view.bounds) - 2);
+    return [NSEvent mouseEventWithType:type location:[view convertPoint:point toView:nil]
+        modifierFlags:0 timestamp:0 windowNumber:view.window.windowNumber context:nil
+        eventNumber:1 clickCount:1 pressure:1];
+}
+
+/* Copy a mixed-direction logical line before and after it moves to history. */
+static void copy_bidi_line(BoxrigTerminalView *view, boxrig_terminal *terminal, NSPasteboard *board)
+{
+    size_t consumed;
+    const char text[] = "\033[2J\033[HAאב12גZ";
+    assert(boxrig_terminal_feed(terminal, (const uint8_t *)text, sizeof(text)-1, &consumed) == BOXRIG_STATUS_OK);
+    for (int pass = 0; pass < 2; ++pass) {
+        if (pass) {
+            const char scroll[] = "\033[8;1H\r\n";
+            assert(boxrig_terminal_feed(terminal, (const uint8_t *)scroll, sizeof(scroll)-1, &consumed) == BOXRIG_STATUS_OK);
+            assert(boxrig_terminal_set_viewport_offset(terminal, 1) == BOXRIG_STATUS_OK);
+        }
+        CGImageRef image = [view copyTerminalImage];
+        assert(image);
+        CGImageRelease(image);
+        [view mouseDown:mouse(view, NSEventTypeLeftMouseDown, 0)];
+        [view mouseDragged:mouse(view, NSEventTypeLeftMouseDragged, 6)];
+        [view mouseUp:mouse(view, NSEventTypeLeftMouseUp, 6)];
+        [board clearContents];
+        [view copy:nil];
+        assert([[board stringForType:NSPasteboardTypeString] isEqualToString:@"Aאב12גZ"]);
+    }
+    assert(boxrig_terminal_set_viewport_offset(terminal, 0) == BOXRIG_STATUS_OK);
+}
+
 int main(void)
 {
     @autoreleasepool {
@@ -37,6 +70,9 @@ int main(void)
         window.releasedWhenClosed = NO;
         BoxrigTerminalView *view = [[BoxrigTerminalView alloc] initWithFrame:frame model:model session:NULL];
         assert(view != nil);
+        NSPasteboard *board = [NSPasteboard pasteboardWithUniqueName];
+        assert(view.pasteboard == NSPasteboard.generalPasteboard);
+        view.pasteboard = board;
         [window.contentView addSubview:view];
         assert([window makeFirstResponder:view]);
         NSSize cell = view.cellSize;
@@ -104,7 +140,6 @@ int main(void)
         CGImageRelease(image);
         assert(boxrig_test_frontend_selection_fixture("macOS", view.terminalView));
         assert([view performKeyEquivalent:key(window, @"c", NSEventModifierFlagCommand)]);
-        NSPasteboard *board = NSPasteboard.generalPasteboard;
         assert([[board stringForType:NSPasteboardTypeString] isEqualToString:@"ixt\nict"]);
         expect(terminal, "");
         assert([view.accessibilityValue containsString:@"fixture"]);
@@ -145,6 +180,8 @@ int main(void)
             context:nil eventNumber:1 clickCount:1 pressure:1];
         [view mouseDown:click];
         assert([opened isEqualToString:@"https://example.com/"]);
+        copy_bidi_line(view, terminal, board);
+        [board releaseGlobally];
         const char focus[] = "\033[?1004h";
         assert(boxrig_terminal_feed(terminal, (const uint8_t *)focus, sizeof(focus)-1, &consumed) == BOXRIG_STATUS_OK);
         NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
