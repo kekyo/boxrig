@@ -17,6 +17,7 @@ include src/header-dependencies.mk
 include src/directories.mk
 include src/simd.mk
 include examples/boxrig_emitter/rules.mk
+include src/coregraphics/rules.mk
 include tests/macos/rules.mk
 
 .PHONY: all native core test

@@ -71,3 +71,11 @@ $(BUILD_DIR)/tests/test_posix_pty: tests/x11/test_posix_pty.c
 $(filter-out $(BUILD_DIR)/tests/test_posix_pty,$(MAC_POSIX_TESTS)): $(BUILD_DIR)/tests/%: tests/%.c
 $(MAC_POSIX_TESTS): $(MAC_POSIX_LIBS) tests/macos/rules.mk | $(BUILD_DIR)/tests
 	$(CC) $(MAC_POSIX_FLAGS) $(hooks) $(filter %.c %.o,$^) $(MAC_POSIX_LIBS) -o $@
+
+MAC_HEADERS += include/boxrig/coregraphics.h
+.PHONY: test-coregraphics
+test: test-coregraphics
+test-coregraphics: $(BUILD_DIR)/tests/test_coregraphics
+	$<
+$(BUILD_DIR)/tests/test_coregraphics: tests/macos/test_renderer.c $(CG_LIBRARY) $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
+	$(CC) $(MAC_TEST_FLAGS) $^ $(CG_FRAMEWORKS) -o $@

@@ -673,9 +673,39 @@ static bool test_logical_order_keeps_cells_and_native_glyphs(void)
     return true;
 }
 
+/* A native line can expose visual runs without exposing embedding levels.
+ * The LTR digits inside an RTL run must retain their relative order. */
+static bool test_native_visual_order(void)
+{
+    const boxrig_text_cluster_input clusters[] = {
+        {.logical_column = 0, .column_count = 1, .bidi_level = 1},
+        {.logical_column = 1, .column_count = 1},
+        {.logical_column = 2, .column_count = 1},
+        {.logical_column = 3, .column_count = 1, .bidi_level = 1},
+        {.logical_column = 4, .column_count = 2},
+    };
+    size_t order[] = {3, 1, 2, 0, 4};
+    boxrig_text_layout *layout = NULL;
+    CHECK(boxrig_ui_text_layout_create_ordered(clusters, 5, 6, order, &layout) == BOXRIG_TEXT_LAYOUT_OK);
+    for (size_t visual = 0; visual < 6; visual++) {
+        size_t logical, round_trip;
+        CHECK(boxrig_text_layout_visual_to_logical(layout, visual, &logical) == BOXRIG_TEXT_LAYOUT_OK);
+        CHECK(logical == (visual < 5 ? order[visual] : 5));
+        CHECK(boxrig_text_layout_logical_to_visual(layout, logical, &round_trip) == BOXRIG_TEXT_LAYOUT_OK);
+        CHECK(round_trip == visual);
+    }
+    boxrig_text_layout_destroy(layout);
+    order[1] = 3;
+    CHECK(boxrig_ui_text_layout_create_ordered(clusters, 5, 6, order, &layout) == BOXRIG_TEXT_LAYOUT_INVALID_ARGUMENT);
+    CHECK(layout == NULL);
+    order[1] = 5;
+    CHECK(boxrig_ui_text_layout_create_ordered(clusters, 5, 6, order, &layout) == BOXRIG_TEXT_LAYOUT_INVALID_ARGUMENT);
+    return true;
+}
+
 int main(void)
 {
-    if (!test_logical_order_keeps_cells_and_native_glyphs() ||
+    if (!test_native_visual_order() || !test_logical_order_keeps_cells_and_native_glyphs() ||
         !test_individual_natural_advances() || !test_bidi_cell_mapping_and_runs() ||
         !test_dirty_uses_shaping_context() ||
         !test_visual_ranges_follow_exact_bidi_cells() ||
