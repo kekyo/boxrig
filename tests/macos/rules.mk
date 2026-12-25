@@ -53,9 +53,9 @@ test-macos-posix: macos-posix
 	$(BUILD_DIR)/tests/test_posix_session $(MAC_POSIX_HELPER)
 	$(BUILD_DIR)/tests/test_posix_tty_erase
 	$(BUILD_DIR)/tests/test_posix_example_common
-	$(BUILD_DIR)/tests/test_posix_graphics_transport
 	$(BUILD_DIR)/tests/test_posix_spawn
 	$(BUILD_DIR)/tests/test_posix_pty $(MAC_POSIX_HELPER) $(POSIX_EMITTER_BINARY)
+	$(BUILD_DIR)/tests/test_posix_graphics_transport
 
 $(MAC_POSIX_HELPER): tests/x11/pty_helper.c tests/frontend_sample_scenario.c tests/frontend_sample_scenario.h | $(BUILD_DIR)/tests
 	$(CC) $(MAC_POSIX_FLAGS) $(filter %.c,$^) -o $@

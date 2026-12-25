@@ -72,7 +72,14 @@ int main(void)
         /* Darwin reports whole pages. Without S, the reported extent applies. */
         transport.data_capacity = explicit_size ? 4 : (size_t)state.st_size;
         assert(boxrig_posix_read_graphics_transport(&transport, false, &bytes, &length) == BOXRIG_HOST_REQUEST_DENIED);
-        assert(boxrig_posix_read_graphics_transport(&transport, true, &bytes, &length) == BOXRIG_HOST_REQUEST_SUCCESS);
+        errno = 0;
+        boxrig_host_request_result result = boxrig_posix_read_graphics_transport(&transport, true, &bytes, &length);
+        if (result != BOXRIG_HOST_REQUEST_SUCCESS) {
+            fprintf(stderr, "shm read failed: size=%llu extent=%lld errno=%d\n",
+                (unsigned long long)transport.size, (long long)state.st_size, errno);
+            (void)shm_unlink(shared);
+        }
+        assert(result == BOXRIG_HOST_REQUEST_SUCCESS);
         assert(length == transport.data_capacity);
         assert(memcmp(bytes, data + transport.offset, sizeof(data) - transport.offset) == 0);
         free(bytes);

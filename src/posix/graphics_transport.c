@@ -275,7 +275,8 @@ static boxrig_host_request_result read_shared_graphics_memory(
     uint8_t **bytes_out,
     size_t *length_out)
 {
-    int descriptor = shm_open(name, O_RDONLY | O_CLOEXEC, 0);
+    /* POSIX specifies FD_CLOEXEC for shm_open. Darwin accepts only shm flags. */
+    int descriptor = shm_open(name, O_RDONLY, 0);
     struct stat initial_state;
     struct stat final_state;
     off_t offset;
