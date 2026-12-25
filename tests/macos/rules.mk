@@ -125,3 +125,7 @@ test-macos-notification: $(BUILD_DIR)/tests/test_macos_notification
 	$<
 $(BUILD_DIR)/tests/test_macos_notification: tests/macos/test_notification.m $(BUILD_DIR)/macos/notifications.o $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(MAC_OBJC_FLAGS) -UNDEBUG -Iexamples/boxrig_term/macos $^ -framework Foundation -framework UserNotifications -o $@
+
+.PHONY: test-macos-ui
+test-macos-ui: macos-sdk
+	bash tests/macos/ui.sh $(MAC_XCFRAMEWORK)

@@ -28,6 +28,26 @@ static dispatch_source_t watch(int fd, dispatch_source_type_t type, dispatch_blo
     return source;
 }
 
+static NSMenu *submenu(NSMenu *bar, NSString *title)
+{
+    NSMenu *menu = [[NSMenu alloc] initWithTitle:title];
+    [bar addItemWithTitle:title action:NULL keyEquivalent:@""].submenu = menu;
+    return menu;
+}
+
+static void install_menu(void)
+{
+    NSMenu *bar = [[NSMenu alloc] initWithTitle:@""];
+    NSMenu *application = submenu(bar, @"boxrig_term");
+    [application addItemWithTitle:@"Quit boxrig_term" action:@selector(terminate:) keyEquivalent:@"q"];
+    NSMenu *file = submenu(bar, @"File");
+    [file addItemWithTitle:@"Close" action:@selector(performClose:) keyEquivalent:@"w"];
+    NSMenu *edit = submenu(bar, @"Edit");
+    [edit addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];
+    [edit addItemWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@"v"];
+    NSApp.mainMenu = bar;
+}
+
 @implementation TerminalHost {
     NSWindow *_window;
     BoxrigNotifications *_notifications;
@@ -246,7 +266,9 @@ static dispatch_source_t watch(int fd, dispatch_source_type_t type, dispatch_blo
 {
     NSApp.delegate = self;
     [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+    install_menu();
     if ([self start:config]) {
+        [NSApp activate];
         [NSApp run];
     } else {
         perror("boxrig_term: startup");

@@ -52,7 +52,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Exercise the window with XCTest and XCUIAutomation
-        if: matrix.os == 'macos-26'
         timeout-minutes: 8
         run: |
           command -v xcodegen || brew install xcodegen
