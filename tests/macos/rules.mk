@@ -129,3 +129,9 @@ $(BUILD_DIR)/tests/test_macos_notification: tests/macos/test_notification.m $(BU
 .PHONY: test-macos-ui
 test-macos-ui: macos-sdk
 	bash tests/macos/ui.sh $(MAC_XCFRAMEWORK)
+
+# Interactive input from a person at a Mac. Keep this out of unattended CI.
+MAC_INPUT_CASE ?= input-ime-commit
+.PHONY: test-p2-macos-input
+test-p2-macos-input: $(MAC_EXAMPLE) $(POSIX_EMITTER_BINARY)
+	$(MAC_EXAMPLE) -- $(abspath $(POSIX_EMITTER_BINARY)) -t "$(MAC_INPUT_CASE)"
