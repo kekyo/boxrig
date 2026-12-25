@@ -25,7 +25,7 @@
     [terminal typeText:@"boxrig"];
     [terminal typeKey:XCUIKeyboardKeyReturn modifierFlags:0];
     [self expectText:@"received-boxrig" inTerminal:terminal];
-    [app typeKey:@"w" modifierFlags:XCUIKeyModifierCommand];
+    [terminal typeKey:@"w" modifierFlags:XCUIKeyModifierCommand];
     XCTAssertTrue([app waitForState:XCUIApplicationStateNotRunning timeout:15]);
 }
 @end
