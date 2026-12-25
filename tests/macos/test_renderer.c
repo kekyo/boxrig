@@ -118,7 +118,7 @@ static void test_video(const char *path)
     assert(file && frame);
     fprintf(file, "YUV4MPEG2 W%u H%u F10:1 Ip A1:1 Cmono\n", width, height);
     long start = ftell(file);
-    feed(terminal, "\033[?25l\033[48;2;0;0;0m\033[2J\033[H\033[38;2;255;255;255;5mBlink\033[25m 日本語");
+    feed(terminal, "\033[?25l\033[2J\033[H\033[38;2;255;255;255;5mBlink\033[0m 日本語");
     for (unsigned n = 0; n < 44; n++) {
         unsigned columns = n < 32 ? 24 : 24 - (n % 6);
         if (n == 0 || n >= 32) {
@@ -132,11 +132,13 @@ static void test_video(const char *path)
             assert(boxrig_ui_view_accept_allocation(view, &input, &layout) == BOXRIG_UI_OK);
             assert(boxrig_terminal_resize(terminal, 6, columns) == BOXRIG_STATUS_OK);
         }
+        /* Restore default colors before LF. Styled erase cells at the end
+         * of the row are content and legitimately wrap on narrower grids. */
         if (n == 12) feed(terminal, "\033[6;1H");
         if (n >= 12) {
             unsigned gray = 40 + (n - 12) * 6;
             char line[128];
-            snprintf(line, sizeof(line), "\r\n\033[48;2;%u;%u;%um  \033[48;2;0;0;0m frame %02u",
+            snprintf(line, sizeof(line), "\r\n\033[48;2;%u;%u;%um  \033[0m frame %02u",
                 gray, gray, gray, n);
             feed(terminal, line);
         }
