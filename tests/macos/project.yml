@@ -1,0 +1,44 @@
+name: TerminalTests
+options:
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  CODE_SIGN_IDENTITY: "-"
+  CODE_SIGN_STYLE: Manual
+  GCC_C_LANGUAGE_STANDARD: c99
+  GCC_TREAT_WARNINGS_AS_ERRORS: YES
+  CLANG_ENABLE_OBJC_ARC: YES
+targets:
+  boxrig_term:
+    type: application
+    platform: macOS
+    sources: [app]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: net.kekyo.boxrig.term
+      INFOPLIST_FILE: app/Info.plist
+    dependencies:
+      - framework: Boxrig.xcframework
+        embed: false
+      - sdk: AppKit.framework
+      - sdk: CoreGraphics.framework
+      - sdk: CoreText.framework
+      - sdk: CoreFoundation.framework
+      - sdk: UserNotifications.framework
+  TerminalUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources: [TerminalUITests.m]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: net.kekyo.boxrig.tests
+      GENERATE_INFOPLIST_FILE: YES
+      TEST_TARGET_NAME: boxrig_term
+    dependencies:
+      - target: boxrig_term
+schemes:
+  Terminal:
+    build:
+      targets:
+        boxrig_term: all
+    test:
+      targets:
+        - TerminalUITests
