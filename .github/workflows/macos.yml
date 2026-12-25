@@ -32,3 +32,9 @@ jobs:
           gmake --version
       - name: Build and run the macOS suite
         run: gmake -j3 test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: frames-${{ matrix.os }}
+          path: build/tests/frames.y4m
+          retention-days: 14

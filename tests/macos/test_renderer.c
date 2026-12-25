@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 static void feed(boxrig_terminal *terminal, const char *text)
 {
@@ -91,8 +92,107 @@ static void test_grid(unsigned int scale)
     boxrig_terminal_destroy(terminal);
 }
 
-int main(void)
+/* Record the actual backing pixels at 10 fps using the view's logical
+ * clock. Padding preserves a fixed video size during live grid resize. */
+static void test_video(const char *path)
 {
+    boxrig_terminal_config config = boxrig_terminal_config_default();
+    config.rows = 6;
+    config.columns = 24;
+    boxrig_terminal *terminal;
+    boxrig_ui_model *model;
+    boxrig_ui_view *view;
+    boxrig_ui_view_config options = boxrig_ui_view_config_default();
+    assert(boxrig_terminal_create(&config, &terminal) == BOXRIG_STATUS_OK);
+    assert(boxrig_ui_model_create(terminal, &model) == BOXRIG_UI_OK);
+    assert(boxrig_ui_view_create(model, &options, &view) == BOXRIG_UI_OK);
+    assert(boxrig_ui_view_acquire_layout_authority(view) == BOXRIG_UI_OK);
+    assert(boxrig_ui_view_set_focused(view, true) == BOXRIG_UI_OK);
+    boxrig_coregraphics_renderer *renderer;
+    boxrig_font_effective_metrics metrics;
+    assert(boxrig_coregraphics_create(15, 1, &renderer, &metrics) == BOXRIG_RENDERER_OK);
+    assert(boxrig_ui_view_commit_cell_metrics(view, &metrics) == BOXRIG_UI_OK);
+    unsigned w = metrics.cell_width, h = metrics.cell_height, width = w * 24, height = h * 6;
+    uint8_t *frame = malloc(width * height);
+    FILE *file = fopen(path, "w+b");
+    assert(file && frame);
+    fprintf(file, "YUV4MPEG2 W%u H%u F10:1 Ip A1:1 Cmono\n", width, height);
+    long start = ftell(file);
+    feed(terminal, "\033[?25l\033[48;2;0;0;0m\033[2J\033[H\033[38;2;255;255;255;5mBlink\033[25m 日本語");
+    for (unsigned n = 0; n < 44; n++) {
+        unsigned columns = n < 32 ? 24 : 24 - (n % 6);
+        if (n == 0 || n >= 32) {
+            boxrig_ui_allocation_input input = {
+                .allocation_width = columns * w * BOXRIG_UI_FIXED_ONE,
+                .allocation_height = height * BOXRIG_UI_FIXED_ONE,
+                .cell_width = w * BOXRIG_UI_FIXED_ONE, .cell_height = h * BOXRIG_UI_FIXED_ONE,
+                .cell_metrics_revision = metrics.layout_revision
+            };
+            boxrig_ui_layout_result layout;
+            assert(boxrig_ui_view_accept_allocation(view, &input, &layout) == BOXRIG_UI_OK);
+            assert(boxrig_terminal_resize(terminal, 6, columns) == BOXRIG_STATUS_OK);
+        }
+        if (n == 12) feed(terminal, "\033[6;1H");
+        if (n >= 12) {
+            unsigned gray = 40 + (n - 12) * 6;
+            char line[128];
+            snprintf(line, sizeof(line), "\r\n\033[48;2;%u;%u;%um  \033[48;2;0;0;0m frame %02u",
+                gray, gray, gray, n);
+            feed(terminal, line);
+        }
+        assert(boxrig_ui_model_synchronize(model) == BOXRIG_UI_OK);
+        assert(boxrig_ui_view_update_monotonic_time(view, n * 100) == BOXRIG_UI_OK);
+        CFDataRef pixels = render(renderer, view, false);
+        CFDataRef full = render(renderer, view, true);
+        assert(CFEqual(pixels, full));
+        CFRelease(full);
+        assert(CFDataGetLength(pixels) == (CFIndex)(columns * w * height * 4));
+        const uint32_t *data = (const uint32_t *)CFDataGetBytePtr(pixels);
+        memset(frame, 16, width * height);
+        for (unsigned y = 0; y < height; y++) {
+            for (unsigned x = 0; x < columns * w; x++) {
+                uint32_t p = data[y * columns * w + x];
+                unsigned luma = 66 * ((p >> 16) & 255) + 129 * ((p >> 8) & 255) + 25 * (p & 255);
+                frame[y * width + x] = 16 + ((luma + 128) >> 8);
+            }
+        }
+        CFRelease(pixels);
+        fputs("FRAME\n", file);
+        assert(fwrite(frame, 1, width * height, file) == width * height);
+    }
+    /* Replay independently of the renderer. Each new row must advance
+     * the preceding markers up by exactly one line, even while resizing. */
+    assert(fseek(file, start, SEEK_SET) == 0);
+    for (unsigned n = 0; n < 44; n++) {
+        char tag[7];
+        assert(fgets(tag, sizeof(tag), file) && !strcmp(tag, "FRAME\n"));
+        assert(fread(frame, 1, width * height, file) == width * height);
+        if (n < 12) {
+            bool ink = false;
+            for (unsigned y = 0; y < h; y++)
+                for (unsigned x = 0; x < 5 * w; x++) ink |= frame[y * width + x] > 32;
+            assert(ink == (n < 5 || n >= 10));
+        } else {
+            for (unsigned i = 0; i < 6 && i <= n - 12; i++) {
+                unsigned gray = 40 + (n - 12 - i) * 6;
+                assert(frame[(5 - i) * h * width] == 16 + ((220 * gray + 128) >> 8));
+            }
+        }
+    }
+    assert(fgetc(file) == EOF && !ferror(file));
+    assert(fclose(file) == 0);
+    free(frame);
+    boxrig_coregraphics_destroy(renderer);
+    boxrig_ui_view_destroy(view);
+    boxrig_ui_model_destroy(model);
+    boxrig_terminal_destroy(terminal);
+    puts("PASS recorded blink, scroll, continuous output and resize frames");
+}
+
+int main(int argc, char **argv)
+{
+    assert(argc == 2);
+    test_video(argv[1]);
     test_grid(1);
     test_grid(2);
     puts("PASS Core Text UTF-16 clusters, bidi hits, colors, Kitty and incremental frames");
