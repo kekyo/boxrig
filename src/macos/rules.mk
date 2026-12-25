@@ -1,3 +1,5 @@
+MAC_PORTABLE_HEADERS = $(CORE_PUBLIC_HEADERS) $(UI_HEADERS) include/boxrig/session.h include/boxrig/posix.h
+MAC_HEADERS = $(MAC_PORTABLE_HEADERS) include/boxrig/coregraphics.h include/boxrig/macos.h
 MAC_LIBRARY := $(BUILD_DIR)/libboxrig-macos.a
 MAC_FRAMEWORKS := -framework AppKit -framework Foundation $(CG_FRAMEWORKS)
 MAC_OBJC_FLAGS = $(CPPFLAGS) $(PUBLIC_CPPFLAGS) -Isrc $(CFLAGS) -std=c99 -Wall -Wextra -Werror -fobjc-arc -fblocks

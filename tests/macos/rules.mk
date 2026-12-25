@@ -1,5 +1,4 @@
 # The portable suite links the same archives as an embedding application.
-MAC_HEADERS = $(CORE_PUBLIC_HEADERS) $(UI_HEADERS) include/boxrig/session.h
 MAC_COMMON_CASES := terminal parser graphics screen text_layout utf8 ui_lifecycle \
 	renderer_lifecycle session checkpoint checkpoint_screen checkpoint_graphics \
 	ui composition color image_compositor regex_captures ui_candidates editable_context \
@@ -12,8 +11,11 @@ macos-common: $(MAC_COMMON_LIBS) $(MAC_COMMON_TESTS)
 test-macos-common: macos-common test-macos-headers
 	@set -e; for t in $(MAC_COMMON_TESTS); do echo "Running $$t"; "$$t"; done
 
-test-macos-headers:
-	@set -e; for header in $(MAC_HEADERS:include/%=%); do \
+.PHONY: test-macos-portable-headers
+test-macos-portable-headers: headers = $(MAC_PORTABLE_HEADERS)
+test-macos-headers: headers = $(MAC_HEADERS)
+test-macos-headers test-macos-portable-headers:
+	@set -e; for header in $(headers:include/%=%); do \
 		echo "Checking $$header"; \
 		for lang in c objective-c c++; do \
 			case $$lang in c++) std=c++20;; *) std=c99;; esac; \
@@ -49,7 +51,6 @@ $(MAC_COMMON_TESTS): $(BUILD_DIR)/tests/test_%: tests/test_%.c $(MAC_COMMON_LIBS
 		-D__real_boxrig_ui_argb32_source_over=boxrig_ui_argb32_source_over \
 		$< $(filter %.o,$^) $(MAC_COMMON_LIBS) -o $@
 
-MAC_HEADERS += include/boxrig/posix.h
 MAC_POSIX_LIBS := $(POSIX_LIBRARY) $(MAC_COMMON_LIBS)
 MAC_POSIX_FLAGS = $(MAC_TEST_FLAGS) $(POSIX_CPPFLAGS) -Iexamples/boxrig_term/common
 MAC_POSIX_TESTS := $(addprefix $(BUILD_DIR)/tests/test_posix_,session tty_erase example_common graphics_transport spawn pty)
@@ -81,7 +82,6 @@ $(filter-out $(BUILD_DIR)/tests/test_posix_pty,$(MAC_POSIX_TESTS)): $(BUILD_DIR)
 $(MAC_POSIX_TESTS): $(MAC_POSIX_LIBS) tests/macos/rules.mk | $(BUILD_DIR)/tests
 	$(CC) $(MAC_POSIX_FLAGS) $(hooks) $(filter %.c %.o,$^) $(MAC_POSIX_LIBS) -o $@
 
-MAC_HEADERS += include/boxrig/coregraphics.h
 .PHONY: test-coregraphics
 test: test-coregraphics
 test-coregraphics: $(BUILD_DIR)/tests/test_coregraphics
@@ -89,7 +89,6 @@ test-coregraphics: $(BUILD_DIR)/tests/test_coregraphics
 $(BUILD_DIR)/tests/test_coregraphics: tests/macos/test_renderer.c $(CG_LIBRARY) $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(MAC_TEST_FLAGS) $^ $(CG_FRAMEWORKS) -o $@
 
-MAC_HEADERS += include/boxrig/macos.h
 .PHONY: test-macos-view
 test: test-macos-view
 test-macos-view: $(BUILD_DIR)/tests/test_macos_view

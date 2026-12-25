@@ -30,6 +30,7 @@ PROJECT_CFLAGS := -std=c99 $(WARNINGS)
 POSIX_CPPFLAGS := -D_POSIX_C_SOURCE=200809L -D_XOPEN_SOURCE=700 -D_DEFAULT_SOURCE
 BOXRIG_PLATFORM ?= $(shell uname -s)
 ifeq ($(BOXRIG_PLATFORM),Darwin)
+export MACOSX_DEPLOYMENT_TARGET ?= 14.0
 POSIX_CPPFLAGS += -D_DARWIN_C_SOURCE
 else
 X11_CPPFLAGS := $(shell pkg-config --cflags x11 xcomposite xrender xfixes 'pango >= 1.50' 'cairo >= 1.18' pangocairo pangoft2 fontconfig)
