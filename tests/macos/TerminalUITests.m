@@ -19,7 +19,7 @@
     app.launchArguments = @[@"--", @"/bin/zsh", @"-f", @"-c",
         @"stty -echo; echo READY; read -r word; echo received-$word; read -r more"];
     [app launch];
-    XCUIElement *terminal = app.textAreas.firstMatch;
+    XCUIElement *terminal = app.textViews.firstMatch;
     XCTAssertTrue([terminal waitForExistenceWithTimeout:15]);
     [self expectText:@"READY" inTerminal:terminal];
     [terminal typeText:@"boxrig"];
