@@ -112,7 +112,7 @@ static boxrig_key special_key(unichar c)
     boxrig_ui_animation_runtime *_animation;
     boxrig_composition *_composition;
     CGFloat _wheel;
-    BOOL _selecting;
+    BOOL _selecting, _focused;
     NSAttributedString *_marked;
     NSRange _markedSelection;
     NSMutableArray<BoxrigInput *> *_inputs;
@@ -144,6 +144,7 @@ static boxrig_key special_key(unichar c)
 - (void)invalidate
 {
     if (!_terminalView) return;
+    [self stopWatchingWindow];
     self.outputReady = nil;
     self.prepareKey = nil;
     self.activateLink = nil;
@@ -210,7 +211,50 @@ static boxrig_key special_key(unichar c)
 }
 
 - (void)setFrameSize:(NSSize)size { [super setFrameSize:size]; [self fitGrid]; }
-- (void)viewDidMoveToWindow { [super viewDidMoveToWindow]; [self fitGrid]; }
+- (void)stopWatchingWindow
+{
+    NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+    [center removeObserver:self name:NSWindowDidBecomeKeyNotification object:self.window];
+    [center removeObserver:self name:NSWindowDidResignKeyNotification object:self.window];
+}
+- (void)viewWillMoveToWindow:(NSWindow *)window
+{
+    if (_terminalView) {
+        [self stopWatchingWindow];
+        if (window) {
+            NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+            [center addObserver:self selector:@selector(windowKeyChanged:)
+                name:NSWindowDidBecomeKeyNotification object:window];
+            [center addObserver:self selector:@selector(windowKeyChanged:)
+                name:NSWindowDidResignKeyNotification object:window];
+        }
+        [self focusChanged:NO];
+    }
+    [super viewWillMoveToWindow:window];
+}
+- (void)windowKeyChanged:(NSNotification *)note
+{
+    [self focusChanged:[note.name isEqualToString:NSWindowDidBecomeKeyNotification] &&
+        self.window.firstResponder == self];
+}
+- (void)viewDidMoveToWindow
+{
+    [super viewDidMoveToWindow];
+    if (!_terminalView) return;
+    [self fitGrid];
+    boxrig_ui_view_set_visible(_terminalView, self.window && !self.isHiddenOrHasHiddenAncestor);
+    [self focusChanged:self.window.isKeyWindow && self.window.firstResponder == self];
+}
+- (void)viewDidHide
+{
+    [super viewDidHide];
+    if (_terminalView) boxrig_ui_view_set_visible(_terminalView, false);
+}
+- (void)viewDidUnhide
+{
+    [super viewDidUnhide];
+    if (_terminalView && self.window) boxrig_ui_view_set_visible(_terminalView, true);
+}
 - (void)viewDidChangeBackingProperties { [super viewDidChangeBackingProperties]; [self fitGrid]; }
 - (void)advanceAnimation:(uint64_t)generation
 {
@@ -257,7 +301,8 @@ static boxrig_key special_key(unichar c)
 }
 - (void)focusChanged:(BOOL)focused
 {
-    if (!_terminalView) return;
+    if (!_terminalView || _focused == focused) return;
+    _focused = focused;
     if (!focused) [self unmarkText];
     boxrig_focus_event event = {focused};
     boxrig_ui_view_set_focused(_terminalView, focused);
@@ -266,7 +311,7 @@ static boxrig_key special_key(unichar c)
     [self signalOutput];
     [self refresh];
 }
-- (BOOL)becomeFirstResponder { [self focusChanged:YES]; return YES; }
+- (BOOL)becomeFirstResponder { [self focusChanged:self.window.isKeyWindow]; return YES; }
 - (BOOL)resignFirstResponder { [self focusChanged:NO]; return YES; }
 
 - (void)enqueueCommit:(NSData *)data
@@ -492,27 +537,56 @@ static boxrig_key special_key(unichar c)
     return [_marked attributedSubstringFromRange:range];
 }
 
+/* The composing document starts at UTF-16 index zero. Its grid rectangle
+ * excludes any partial row above the terminal and the host's padding. */
+- (NSRect)cellRectAtRow:(size_t)row column:(size_t)column count:(size_t)count
+{
+    boxrig_ui_layout_result layout = {0};
+    boxrig_ui_view_get_layout(_terminalView, &layout);
+    CGFloat unit = _metrics.output_scale * BOXRIG_UI_FIXED_ONE;
+    NSSize cell = self.cellSize;
+    return NSMakeRect(layout.origin_x / unit + column * cell.width,
+        NSMaxY(self.bounds) - layout.origin_y / unit - (row + 1) * cell.height,
+        count * cell.width, cell.height);
+}
+
 - (NSRect)firstRectForCharacterRange:(NSRange)range actualRange:(NSRangePointer)actual
 {
     if (!_terminal || !self.window) return NSZeroRect;
-    if (actual) *actual = validRange(range, _marked.length) ? range : self.selectedRange;
+    if (!validRange(range, _marked.length)) range = self.selectedRange;
     boxrig_cursor_view cursor;
     boxrig_terminal_get_cursor(_terminal, &cursor);
-    size_t x = cursor.column * _metrics.cell_width, y = cursor.row * _metrics.cell_height;
-    if (self.hasMarkedText) {
-        boxrig_composition_view info;
-        if (boxrig_coregraphics_render(_renderer, _terminalView, _composition, false) == BOXRIG_RENDERER_OK &&
-            boxrig_composition_get_view(_composition, &info) == BOXRIG_COMPOSITION_OK && info.candidate.visible) {
-            x = info.candidate.exclude_x;
-            y = info.candidate.exclude_y;
+    NSRect rect = [self cellRectAtRow:cursor.row column:cursor.column count:1];
+    NSRange covered = NSMakeRange(0, 0);
+    boxrig_composition_view info;
+    if (self.hasMarkedText && boxrig_coregraphics_render(_renderer, _terminalView, _composition, false)
+        == BOXRIG_RENDERER_OK && boxrig_composition_get_view(_composition, &info) == BOXRIG_COMPOSITION_OK) {
+        if (info.candidate.visible) {
+            rect = [self cellRectAtRow:info.candidate.row column:info.candidate.column count:1];
+            covered.location = NSMaxRange(self.selectedRange);
+        }
+        NSUInteger index = 0;
+        for (size_t i = 0; i < info.cluster_count; i++) {
+            boxrig_composition_cluster_view item;
+            if (boxrig_composition_get_cluster(_composition, i, &item) != BOXRIG_COMPOSITION_OK) break;
+            NSUInteger length = [[NSString alloc] initWithBytes:item.text length:item.text_length
+                encoding:NSUTF8StringEncoding].length;
+            NSRange span = NSMakeRange(index, length);
+            index += length;
+            if (!item.visible || index <= range.location) continue;
+            if (range.length && span.location >= NSMaxRange(range)) break;
+            NSRect cell = [self cellRectAtRow:item.row column:item.column count:item.column_count];
+            if (!range.length) {
+                rect = cell;
+                covered = NSMakeRange(span.location, 0);
+                break;
+            }
+            if (covered.length && NSMinY(rect) != NSMinY(cell)) break;
+            rect = covered.length ? NSUnionRect(rect, cell) : cell;
+            covered = covered.length ? NSUnionRange(covered, span) : span;
         }
     }
-    boxrig_ui_layout_result layout = {0};
-    boxrig_ui_view_get_layout(_terminalView, &layout);
-    CGFloat scale = _metrics.output_scale;
-    NSSize cell = self.cellSize;
-    NSRect rect = NSMakeRect((x + layout.origin_x / BOXRIG_UI_FIXED_ONE) / scale,
-        NSMaxY(self.bounds) - (y + layout.origin_y / BOXRIG_UI_FIXED_ONE) / scale - cell.height, cell.width, cell.height);
+    if (actual) *actual = covered;
     return [self.window convertRectToScreen:[self convertRect:rect toView:nil]];
 }
 
@@ -521,13 +595,13 @@ static boxrig_key special_key(unichar c)
     if (!_marked || !self.window) return NSNotFound;
     NSPoint p = [self convertPoint:[self.window convertPointFromScreen:point] fromView:nil];
     boxrig_composition_view info;
-    if (boxrig_composition_get_view(_composition, &info) != BOXRIG_COMPOSITION_OK) return NSNotFound;
+    if (boxrig_coregraphics_render(_renderer, _terminalView, _composition, false) != BOXRIG_RENDERER_OK ||
+        boxrig_composition_get_view(_composition, &info) != BOXRIG_COMPOSITION_OK) return NSNotFound;
     for (size_t i = 0; i < info.cluster_count; i++) {
         boxrig_composition_cluster_view item;
         if (boxrig_composition_get_cluster(_composition, i, &item) != BOXRIG_COMPOSITION_OK) break;
-        NSSize cell = self.cellSize;
-        if (!item.visible || !NSPointInRect(p, NSMakeRect(item.column * cell.width,
-            NSMaxY(self.bounds) - (item.row + 1) * cell.height, item.column_count * cell.width, cell.height))) continue;
+        if (!item.visible || !NSPointInRect(p,
+            [self cellRectAtRow:item.row column:item.column count:item.column_count])) continue;
         return [[NSString alloc] initWithBytes:info.text length:item.text_offset encoding:NSUTF8StringEncoding].length;
     }
     return NSNotFound;
