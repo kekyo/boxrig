@@ -1,6 +1,7 @@
 /* boxrig - Under MIT. */
 #import <boxrig/macos.h>
 #include "posix_application.h"
+#import "notifications.h"
 #include <dispatch/dispatch.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -29,6 +30,7 @@ static dispatch_source_t watch(int fd, dispatch_source_type_t type, dispatch_blo
 
 @implementation TerminalHost {
     NSWindow *_window;
+    BoxrigNotifications *_notifications;
     BoxrigTerminalView *_view;
     boxrig_term_posix_runtime *_runtime;
     boxrig_session *_session;
@@ -47,7 +49,19 @@ static dispatch_source_t watch(int fd, dispatch_source_type_t type, dispatch_blo
         boxrig_host_request_result result = BOXRIG_HOST_REQUEST_DENIED;
         uint8_t *data = NULL;
         size_t length = 0;
-        if (item.type == BOXRIG_HOST_ITEM_TITLE && _policy.allow_title_change &&
+        if (item.type == BOXRIG_HOST_ITEM_NOTIFICATION) {
+            if (![_notifications processFocused:_window.isKeyWindow visible:_window.isVisible]) return NO;
+            continue;
+        } else if (item.type == BOXRIG_HOST_ITEM_CLIPBOARD_WRITE && _policy.allow_clipboard_write) {
+            NSString *text = [[NSString alloc] initWithBytes:item.payload length:item.payload_length
+                encoding:NSUTF8StringEncoding];
+            if (text) {
+                NSPasteboard *board = NSPasteboard.generalPasteboard;
+                [board clearContents];
+                result = [board setString:text forType:NSPasteboardTypeString] ?
+                    BOXRIG_HOST_REQUEST_SUCCESS : BOXRIG_HOST_REQUEST_UNAVAILABLE;
+            }
+        } else if (item.type == BOXRIG_HOST_ITEM_TITLE && _policy.allow_title_change &&
             (item.flags & BOXRIG_TITLE_WINDOW) && !(item.flags & (BOXRIG_TITLE_STACK_PUSH | BOXRIG_TITLE_STACK_POP))) {
             NSString *title = [[NSString alloc] initWithBytes:item.payload length:item.payload_length
                 encoding:NSUTF8StringEncoding];
@@ -181,6 +195,9 @@ static dispatch_source_t watch(int fd, dispatch_source_type_t type, dispatch_blo
         boxrig_term_posix_runtime_start(_runtime, config) < 0) return NO;
     _pty = boxrig_term_posix_runtime_pty(_runtime);
     _session = boxrig_term_posix_runtime_session(_runtime);
+    _notifications = [[BoxrigNotifications alloc] initWithConsumer:boxrig_term_posix_runtime_host_consumer(_runtime)
+        policy:&config->host.notification submit:nil];
+    if (!_notifications) return NO;
     __weak TerminalHost *weak = self;
     _child = dispatch_source_create(DISPATCH_SOURCE_TYPE_PROC, boxrig_posix_pty_child(_pty),
         DISPATCH_PROC_EXIT, dispatch_get_main_queue());
@@ -241,6 +258,7 @@ static dispatch_source_t watch(int fd, dispatch_source_type_t type, dispatch_blo
         [self finish:1];
     }
     _window.delegate = nil;
+    [_notifications invalidate];
     [_view invalidate];
     [_window orderOut:nil];
     boxrig_term_posix_runtime_destroy(_runtime, _exitCode);

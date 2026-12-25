@@ -104,6 +104,13 @@ $(BUILD_DIR)/tests/frontend_component_fixture.o: tests/frontend_component_fixtur
 .PHONY: test-macos-app
 test: test-macos-app
 test-macos-app: $(MAC_EXAMPLE) $(POSIX_EMITTER_BINARY) $(BUILD_DIR)/tests/graphics_child
-	bash tests/macos/app.sh $^
+	bash tests/macos/app.sh $(MAC_EXAMPLE) $(POSIX_EMITTER_BINARY) $(BUILD_DIR)/tests/graphics_child
 $(BUILD_DIR)/tests/graphics_child: tests/graphics_child.c | $(BUILD_DIR)/tests
 	$(CC) $(MAC_POSIX_FLAGS) $< -o $@
+
+test-macos-app: test-macos-notification
+.PHONY: test-macos-notification
+test-macos-notification: $(BUILD_DIR)/tests/test_macos_notification
+	$<
+$(BUILD_DIR)/tests/test_macos_notification: tests/macos/test_notification.m $(BUILD_DIR)/macos/notifications.o $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
+	$(CC) $(MAC_OBJC_FLAGS) -UNDEBUG -Iexamples/boxrig_term/macos $^ -framework Foundation -framework UserNotifications -o $@
