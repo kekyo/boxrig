@@ -59,7 +59,6 @@ int main(void)
         image = [view copyTerminalImage];
         assert(image != NULL);
         CGImageRelease(image);
-        assert(boxrig_test_frontend_selection_fixture("macOS", view.terminalView));
         id<NSTextInputClient> client = (id<NSTextInputClient>)view;
         assert([view conformsToProtocol:@protocol(NSTextInputClient)]);
         NSRange none = NSMakeRange(NSNotFound, 0);
@@ -98,6 +97,12 @@ int main(void)
         [view setFrameSize:NSMakeSize(cell.width * 40, cell.height * 8)];
         [view keyDown:key(window, @"x", NSEventModifierFlagOption)];
         expect(terminal, "\033x");
+        /* Grid allocation changes invalidate a rectangular selection. Start
+         * this interaction after restoring the original input geometry. */
+        image = [view copyTerminalImage];
+        assert(image != NULL);
+        CGImageRelease(image);
+        assert(boxrig_test_frontend_selection_fixture("macOS", view.terminalView));
         assert([view performKeyEquivalent:key(window, @"c", NSEventModifierFlagCommand)]);
         NSPasteboard *board = NSPasteboard.generalPasteboard;
         assert([[board stringForType:NSPasteboardTypeString] isEqualToString:@"ixt\nict"]);
