@@ -100,3 +100,10 @@ $(BUILD_DIR)/tests/test_macos_view: tests/macos/test_view.m $(BUILD_DIR)/tests/f
 $(BUILD_DIR)/tests/frontend_component_fixture.o: tests/frontend_component_fixture.c tests/frontend_component_fixture.h \
 		tests/frontend_conformance_cases.h tests/frontend_conformance_matrix.def | $(BUILD_DIR)/tests
 	$(CC) $(MAC_TEST_FLAGS) -c $< -o $@
+
+.PHONY: test-macos-app
+test: test-macos-app
+test-macos-app: $(MAC_EXAMPLE) $(POSIX_EMITTER_BINARY) $(BUILD_DIR)/tests/graphics_child
+	bash tests/macos/app.sh $^
+$(BUILD_DIR)/tests/graphics_child: tests/graphics_child.c | $(BUILD_DIR)/tests
+	$(CC) $(MAC_POSIX_FLAGS) $< -o $@

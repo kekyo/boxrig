@@ -176,7 +176,7 @@ static bool animation_scenario(FILE *report)
 
 int main(int argc, char **argv)
 {
-    assert(argc == 3);
+    assert(argc == 3 || (argc == 4 && strcmp(argv[3], "--once") == 0));
     bool allowed = strcmp(argv[2], "allow") == 0;
     FILE *report = fopen(argv[1], "w");
     assert(report != NULL);
@@ -250,7 +250,7 @@ int main(int argc, char **argv)
         fprintf(report, "PASS all\n");
         fflush(report);
         char command;
-        assert(read(STDIN_FILENO, &command, 1) == 1 && command == 'q');
+        if (argc == 3) assert(read(STDIN_FILENO, &command, 1) == 1 && command == 'q');
     }
     assert(tcsetattr(STDIN_FILENO, TCSANOW, &original) == 0);
     assert(fclose(report) == 0);

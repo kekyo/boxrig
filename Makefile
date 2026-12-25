@@ -19,6 +19,7 @@ include src/simd.mk
 include examples/boxrig_emitter/rules.mk
 include src/coregraphics/rules.mk
 include src/macos/rules.mk
+include examples/boxrig_term/macos/rules.mk
 include tests/macos/rules.mk
 
 .PHONY: all native core test
