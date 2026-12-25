@@ -6,9 +6,17 @@
 #include <stdlib.h>
 
 typedef struct mac_image {
-    boxrig_image_placement_view placement;
+    boxrig_image_handle handle;
+    uint64_t revision;
     boxrig_premultiplied_image pixels;
+    bool used;
+    struct mac_image *next;
 } mac_image;
+
+typedef struct mac_placement {
+    boxrig_image_placement_view placement;
+    mac_image *image;
+} mac_placement;
 
 struct boxrig_coregraphics_renderer {
     mac_fonts fonts;
@@ -16,7 +24,8 @@ struct boxrig_coregraphics_renderer {
     boxrig_renderer_target target;
     boxrig_renderer_lifecycle *lifecycle;
     boxrig_ui_fragment_layout_provider *provider;
-    size_t redrawn, image_count;
+    size_t redrawn, placement_count;
+    mac_placement *placements;
     mac_image *images;
     bool force, valid, preedit;
     uint64_t revision;
@@ -100,30 +109,65 @@ static int compare_placements(const void *left, const void *right)
         (a->placement_creation_serial < b->placement_creation_serial);
 }
 
-static void clear_images(boxrig_coregraphics_renderer *r)
+static void finish_images(boxrig_coregraphics_renderer *r, boxrig_renderer_frame_work *work)
 {
-    for (size_t i = 0; i < r->image_count; i++)
-        boxrig_premultiplied_image_destroy(&r->images[i].pixels);
-    free(r->images);
-    r->images = NULL;
-    r->image_count = 0;
+    free(r->placements);
+    r->placements = NULL;
+    r->placement_count = 0;
+    mac_image **link = &r->images;
+    while (*link) {
+        mac_image *entry = *link;
+        if (work && entry->used) {
+            entry->used = false;
+            work->cache_entry_count++;
+            link = &entry->next;
+        } else {
+            *link = entry->next;
+            boxrig_premultiplied_image_destroy(&entry->pixels);
+            free(entry);
+            if (work) work->eviction_count++;
+        }
+    }
 }
 
-static bool prepare_images(boxrig_coregraphics_renderer *r, const boxrig_terminal *terminal)
+/* Retain a single conversion per visible resource revision. Placement
+ * cropping and z-order are independent of the shared image pixels. */
+static bool prepare_images(boxrig_coregraphics_renderer *r, const boxrig_terminal *terminal,
+    boxrig_renderer_frame_work *work)
 {
     boxrig_image_placement_view *placements;
     size_t count;
     if (boxrig_ui_snapshot_image_placements(terminal, &placements, &count, compare_placements)) return false;
-    if (!count) return true;
-    r->images = calloc(count, sizeof(*r->images));
-    bool ok = r->images != NULL;
+    r->placements = count ? calloc(count, sizeof(*r->placements)) : NULL;
+    bool ok = !count || r->placements;
     for (size_t i = 0; ok && i < count; i++) {
+        if (!placements[i].clip_width || !placements[i].clip_height) continue;
         boxrig_image_view image;
-        mac_image *entry = &r->images[i];
-        entry->placement = placements[i];
-        ok = boxrig_terminal_get_image(terminal, placements[i].image_handle, &image) == BOXRIG_STATUS_OK &&
-            boxrig_premultiplied_image_create(&image, &entry->pixels);
-        if (ok) r->image_count++;
+        if (boxrig_terminal_get_image(terminal, placements[i].image_handle, &image) != BOXRIG_STATUS_OK) {
+            ok = false;
+            break;
+        }
+        mac_image *entry = r->images;
+        while (entry && (entry->handle != image.handle || entry->revision != image.revision))
+            entry = entry->next;
+        if (entry) {
+            work->cache_hit_count++;
+        } else {
+            entry = calloc(1, sizeof(*entry));
+            if (!entry || !boxrig_premultiplied_image_create(&image, &entry->pixels)) {
+                free(entry);
+                ok = false;
+                break;
+            }
+            entry->handle = image.handle;
+            entry->revision = image.revision;
+            entry->next = r->images;
+            r->images = entry;
+            work->upload_bytes += entry->pixels.stride * entry->pixels.height * sizeof(uint32_t);
+            work->rebuild_count++;
+        }
+        entry->used = true;
+        r->placements[r->placement_count++] = (mac_placement){placements[i], entry};
     }
     free(placements);
     return ok;
@@ -132,10 +176,10 @@ static bool prepare_images(boxrig_coregraphics_renderer *r, const boxrig_termina
 static bool paint_images(boxrig_coregraphics_renderer *r, size_t row, int layer)
 {
     const boxrig_font_effective_metrics *m = &r->fonts.metrics;
-    for (size_t i = 0; i < r->image_count; i++) {
-        const boxrig_image_placement_view *p = &r->images[i].placement;
+    for (size_t i = 0; i < r->placement_count; i++) {
+        const boxrig_image_placement_view *p = &r->placements[i].placement;
         int z = p->z_index < INT32_MIN / 2 ? -2 : p->z_index < 0 ? -1 : 0;
-        if (z != layer || !p->clip_width || !p->clip_height) continue;
+        if (z != layer) continue;
         size_t x = p->cell_x_offset, y = p->cell_y_offset;
         if (p->kind != BOXRIG_IMAGE_PLACEMENT_PLACEHOLDER) {
             x += p->clip_x;
@@ -152,11 +196,14 @@ static bool paint_images(boxrig_coregraphics_renderer *r, size_t row, int layer)
             .target_y = (int64_t)(p->visual_row * m->cell_height + y),
             .dirty = {0, row * m->cell_height, r->target.width, m->cell_height}
         };
+        size_t top = (size_t)op.target_y;
+        if (top >= op.dirty.y + op.dirty.height ||
+            (top < op.dirty.y && op.dirty.y - top >= op.destination_clip_height)) continue;
         CGContextFlush(r->context);
         size_t painted;
         if (!boxrig_composite_premultiplied_image(CGBitmapContextGetData(r->context),
             r->target.width, r->target.height, r->target.width,
-            &r->images[i].pixels, &op, &painted)) return false;
+            &r->placements[i].image->pixels, &op, &painted)) return false;
     }
     return true;
 }
@@ -357,7 +404,7 @@ static int prepare_frame(void *context, boxrig_ui_view *view, boxrig_composition
     r->preedit = info.active;
     r->redrawn = 0;
     if (!full && !work->dirty_rectangle_count) return 0;
-    if (!prepare_images(r, terminal)) return -1;
+    if (!prepare_images(r, terminal, work)) return -1;
     if (++r->revision == 0) r->revision = 1;
     for (size_t row = 0; row < rows; ++row) {
         bool dirty = full;
@@ -385,6 +432,7 @@ static int prepare_frame(void *context, boxrig_ui_view *view, boxrig_composition
         ++r->redrawn;
     }
     if (r->preedit && !paint_preedit(r, composition)) return -1;
+    finish_images(r, work);
     work->draw_count = r->redrawn;
     return 0;
 }
@@ -400,6 +448,7 @@ static int finish_frame(void *context, boxrig_renderer_frame_work *work)
 void boxrig_coregraphics_destroy(boxrig_coregraphics_renderer *r)
 {
     if (!r) return;
+    finish_images(r, NULL);
     boxrig_renderer_lifecycle_destroy(r->lifecycle);
     boxrig_ui_fragment_layout_provider_destroy(r->provider);
     if (r->context) CGContextRelease(r->context);
@@ -482,8 +531,10 @@ boxrig_renderer_status boxrig_coregraphics_render(boxrig_coregraphics_renderer *
     r->force = force;
     boxrig_renderer_frame_token token;
     status = boxrig_renderer_lifecycle_prepare_frame(r->lifecycle, view, composition, r->target.generation, &token);
-    clear_images(r);
-    if (status != BOXRIG_RENDERER_OK) return status;
+    if (status != BOXRIG_RENDERER_OK) {
+        finish_images(r, NULL);
+        return status;
+    }
     return boxrig_renderer_lifecycle_accept_frame(r->lifecycle, &token);
 }
 
@@ -495,4 +546,10 @@ CGImageRef boxrig_coregraphics_copy_image(const boxrig_coregraphics_renderer *r)
 size_t boxrig_coregraphics_redrawn_rows(const boxrig_coregraphics_renderer *r)
 {
     return r ? r->redrawn : 0;
+}
+
+boxrig_renderer_status boxrig_coregraphics_get_counters(const boxrig_coregraphics_renderer *r,
+    boxrig_renderer_counters *out)
+{
+    return boxrig_renderer_lifecycle_get_counters(r ? r->lifecycle : NULL, out);
 }

@@ -115,6 +115,23 @@ static void test_grid(unsigned int scale)
     CFDataRef restored = render(renderer, view, false);
     assert(((const uint32_t *)CFDataGetBytePtr(restored))[h * width + w * 5] == 0xff0f75d0);
     CFRelease(restored);
+    /* Two placements share the same image, including on a full repaint.
+     * Deleting the resource must also retire its converted pixels. */
+    feed(terminal, "\033[4;3H\033_Ga=p,i=10,p=21,q=2,c=1,r=1,C=1\033\\");
+    CFDataRef shared = render(renderer, view, true);
+    pixels = (const uint32_t *)CFDataGetBytePtr(shared);
+    assert(pixels[3 * h * width] == 0xffff0000 && pixels[3 * h * width + 2 * w] == 0xffff0000);
+    CFRelease(shared);
+    boxrig_renderer_counters stats;
+    assert(boxrig_coregraphics_get_counters(renderer, &stats) == BOXRIG_RENDERER_OK);
+    assert(stats.upload_bytes == 4 && stats.cache_hit_count >= 2);
+    feed(terminal, "\033_Ga=d,d=I,i=10,q=2\033\\");
+    CFDataRef deleted = render(renderer, view, false);
+    pixels = (const uint32_t *)CFDataGetBytePtr(deleted);
+    assert(pixels[3 * h * width] != 0xffff0000 && pixels[3 * h * width + 2 * w] != 0xffff0000);
+    CFRelease(deleted);
+    assert(boxrig_coregraphics_get_counters(renderer, &stats) == BOXRIG_RENDERER_OK);
+    assert(stats.eviction_count == 1);
     boxrig_coregraphics_destroy(renderer);
     boxrig_ui_view_destroy(view);
     boxrig_ui_model_destroy(model);

@@ -1683,4 +1683,4 @@ BOXRIG_PUBLIC_CONTRACT(
 BOXRIG_PUBLIC_CONTRACT(
     OPERATION, "include/boxrig/coregraphics.h", RENDERER_MEANING, 32u,
     "boxrig_coregraphics_create boxrig_coregraphics_render boxrig_coregraphics_copy_image "
-    "boxrig_coregraphics_redrawn_rows boxrig_coregraphics_destroy")
+    "boxrig_coregraphics_redrawn_rows boxrig_coregraphics_get_counters boxrig_coregraphics_destroy")

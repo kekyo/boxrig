@@ -51,6 +51,16 @@ CGImageRef boxrig_coregraphics_copy_image(const boxrig_coregraphics_renderer *re
 size_t boxrig_coregraphics_redrawn_rows(const boxrig_coregraphics_renderer *renderer);
 
 /**
+ * Copies cumulative frame statistics. One draw is a rasterized row.
+ * Upload bytes count the premultiplied Kitty image pixels built by the renderer.
+ * @param renderer Live renderer.
+ * @param counters_out Receives transaction, drawing and cache counters.
+ * @return OK, or INVALID_ARGUMENT for a NULL argument.
+ */
+boxrig_renderer_status boxrig_coregraphics_get_counters(const boxrig_coregraphics_renderer *renderer,
+    boxrig_renderer_counters *counters_out);
+
+/**
  * Closes the layout provider and releases the backing store and fonts.
  * @param renderer Owned renderer, consumed by the call. NULL is allowed.
  */
