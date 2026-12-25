@@ -79,3 +79,11 @@ test-coregraphics: $(BUILD_DIR)/tests/test_coregraphics
 	$<
 $(BUILD_DIR)/tests/test_coregraphics: tests/macos/test_renderer.c $(CG_LIBRARY) $(UI_LIBRARY) $(LIBRARY) | $(BUILD_DIR)/tests
 	$(CC) $(MAC_TEST_FLAGS) $^ $(CG_FRAMEWORKS) -o $@
+
+MAC_HEADERS += include/boxrig/macos.h
+.PHONY: test-macos-view
+test: test-macos-view
+test-macos-view: $(BUILD_DIR)/tests/test_macos_view
+	$<
+$(BUILD_DIR)/tests/test_macos_view: tests/macos/test_view.m $(MAC_LIBS) | $(BUILD_DIR)/tests
+	$(CC) $(MAC_OBJC_FLAGS) -UNDEBUG $^ $(MAC_FRAMEWORKS) -o $@
