@@ -28,6 +28,10 @@ PROJECT_CPPFLAGS := $(CORE_CPPFLAGS)
 PROJECT_CFLAGS := -std=c99 $(WARNINGS)
 
 POSIX_CPPFLAGS := -D_POSIX_C_SOURCE=200809L -D_XOPEN_SOURCE=700 -D_DEFAULT_SOURCE
+BOXRIG_PLATFORM ?= $(shell uname -s)
+ifeq ($(BOXRIG_PLATFORM),Darwin)
+POSIX_CPPFLAGS += -D_DARWIN_C_SOURCE
+else
 X11_CPPFLAGS := $(shell pkg-config --cflags x11 xcomposite xrender xfixes 'pango >= 1.50' 'cairo >= 1.18' pangocairo pangoft2 fontconfig)
 X11_LIBS := $(shell pkg-config --libs x11 xcomposite xrender xfixes 'pango >= 1.50' 'cairo >= 1.18' pangocairo pangoft2 fontconfig)
 OPENGL_CPPFLAGS := $(shell pkg-config --cflags gl egl x11)
@@ -111,6 +115,7 @@ XTEST_CPPFLAGS := $(shell pkg-config --cflags xtst)
 XTEST_LIBS := $(shell pkg-config --libs xtst)
 XDIRTY_CPPFLAGS := $(shell pkg-config --cflags xdamage)
 XDIRTY_LIBS := $(shell pkg-config --libs xdamage)
+endif
 MINGW_AMD64_CC ?= x86_64-w64-mingw32-gcc
 MINGW_AMD64_AR ?= x86_64-w64-mingw32-ar
 MINGW_AMD64_NM ?= x86_64-w64-mingw32-nm

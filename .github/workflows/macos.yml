@@ -1,0 +1,34 @@
+name: macOS
+
+on:
+  push:
+    branches: [main, develop, feature/plan44-apple-platforms]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare Apple toolchain and portable dependencies
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          xcrun --show-sdk-version
+          git submodule update --init --depth 1 deps/utf8proc deps/zlib deps/libpng
+          command -v gmake || brew install make
+          gmake --version
+      - name: Build and run the macOS suite
+        run: gmake -j3 test

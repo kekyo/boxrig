@@ -28,8 +28,12 @@ endif
 # A different target ISA can also change compiler-generated instructions
 # in ordinary code and bundled libraries. Compare the built-in macros of
 # each SDK compiler, independently of the project SIMD on/off switch.
-compiler_target_signature = $(shell $(1) $(CPPFLAGS) $(CFLAGS) -dM -E -x c /dev/null 2>/dev/null | awk '$$2 ~ /^__/ { print }' | LC_ALL=C sort | sha256sum | cut -d' ' -f1)
-SIMD_CPU_SETTINGS := $(call compiler_target_signature,$(CC)) $(call compiler_target_signature,$(MINGW_AMD64_CC)) $(call compiler_target_signature,$(MINGW_I686_CC))
+SIMD_HASH := $(if $(filter Darwin,$(BOXRIG_PLATFORM)),shasum -a 256,sha256sum)
+compiler_target_signature = $(shell $(1) $(CPPFLAGS) $(CFLAGS) -dM -E -x c /dev/null 2>/dev/null | awk '$$2 ~ /^__/ { print }' | LC_ALL=C sort | $(SIMD_HASH) | cut -d' ' -f1)
+SIMD_CPU_SETTINGS := $(call compiler_target_signature,$(CC))
+ifneq ($(BOXRIG_PLATFORM),Darwin)
+SIMD_CPU_SETTINGS += $(call compiler_target_signature,$(MINGW_AMD64_CC)) $(call compiler_target_signature,$(MINGW_I686_CC))
+endif
 SIMD_CPU_STAMP := $(BUILD_DIR)/target-cpu.config
 SIMD_STAMP := $(BUILD_DIR)/simd.config
 SIMD_SETTINGS := $(strip $(SIMD_DEFINES) $(SIMD_CAN_BUILD) $(SIMD_VECTOR_FLAGS))
