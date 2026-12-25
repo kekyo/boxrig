@@ -36,7 +36,11 @@ jobs:
           curl -fsSL --retry 3 -o make.tar.gz https://ftp.gnu.org/gnu/make/make-4.4.1.tar.gz
           echo "dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3  make.tar.gz" | shasum -a 256 -c -
           tar xzf make.tar.gz
-          (cd make-4.4.1 && ./configure --quiet --disable-nls && make -s -j3)
+          # In this release streq checks pointer identity before strcmp.
+          # The bundled getopt and fnmatch also use pre-C99 declarations.
+          # Scope the two Clang exceptions to the build tool itself.
+          (cd make-4.4.1 && ./configure --quiet --disable-nls &&
+            make -s -j3 CFLAGS="-O2 -Wno-string-compare -Wno-deprecated-non-prototype")
           mkdir -p gnu-bin
           ln -s "../make-4.4.1/make" gnu-bin/gmake
           curl -fsSL --retry 3 -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
