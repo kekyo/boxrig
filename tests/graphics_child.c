@@ -214,7 +214,15 @@ int main(int argc, char **argv)
         assert(descriptor != -1);
         uint8_t pixels[2 + 16 * 16 * 4] = {1, 2};
         for (size_t at = 2; at < sizeof(pixels); at += 4) memcpy(pixels + at, colors[index], 4);
-        assert(write_bytes(descriptor, pixels, sizeof(pixels)));
+        if (media[index] == 's') {
+            assert(ftruncate(descriptor, (off_t)sizeof(pixels)) == 0);
+            void *mapping = mmap(NULL, sizeof(pixels), PROT_READ | PROT_WRITE, MAP_SHARED, descriptor, 0);
+            assert(mapping != MAP_FAILED);
+            memcpy(mapping, pixels, sizeof(pixels));
+            assert(munmap(mapping, sizeof(pixels)) == 0);
+        } else {
+            assert(write_bytes(descriptor, pixels, sizeof(pixels)));
+        }
         assert(close(descriptor) == 0);
         encode_name(name, encoded);
         unsigned int image_id = 101 + (unsigned int)index;

@@ -116,10 +116,17 @@ static bool same_file_state(const struct stat *first, const struct stat *last)
 {
     return first->st_dev == last->st_dev && first->st_ino == last->st_ino &&
            first->st_size == last->st_size &&
+#ifdef __APPLE__
+           first->st_mtimespec.tv_sec == last->st_mtimespec.tv_sec &&
+           first->st_mtimespec.tv_nsec == last->st_mtimespec.tv_nsec &&
+           first->st_ctimespec.tv_sec == last->st_ctimespec.tv_sec &&
+           first->st_ctimespec.tv_nsec == last->st_ctimespec.tv_nsec;
+#else
            first->st_mtim.tv_sec == last->st_mtim.tv_sec &&
            first->st_mtim.tv_nsec == last->st_mtim.tv_nsec &&
            first->st_ctim.tv_sec == last->st_ctim.tv_sec &&
            first->st_ctim.tv_nsec == last->st_ctim.tv_nsec;
+#endif
 }
 
 static bool read_regular_descriptor(

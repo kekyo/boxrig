@@ -39,3 +39,35 @@ $(MAC_COMMON_TESTS): $(BUILD_DIR)/tests/test_%: tests/test_%.c $(MAC_COMMON_LIBS
 	$(CC) $(MAC_TEST_FLAGS) -D__real_malloc=malloc -D__real_calloc=calloc \
 		-D__real_boxrig_ui_argb32_source_over=boxrig_ui_argb32_source_over \
 		$< $(filter %.o,$^) $(MAC_COMMON_LIBS) -o $@
+
+MAC_HEADERS += include/boxrig/posix.h
+MAC_POSIX_LIBS := $(POSIX_LIBRARY) $(MAC_COMMON_LIBS)
+MAC_POSIX_FLAGS = $(MAC_TEST_FLAGS) $(POSIX_CPPFLAGS) -Iexamples/boxrig_term/common
+MAC_POSIX_TESTS := $(addprefix $(BUILD_DIR)/tests/test_posix_,session tty_erase example_common graphics_transport spawn pty)
+MAC_POSIX_HELPER := $(BUILD_DIR)/tests/pty_helper
+MAC_POSIX_APP := examples/boxrig_term/common/posix_application.c
+
+.PHONY: test-macos-posix macos-posix
+macos-posix: $(MAC_POSIX_TESTS) $(MAC_POSIX_HELPER) $(POSIX_EMITTER_BINARY)
+test-macos-posix: macos-posix
+	$(BUILD_DIR)/tests/test_posix_session $(MAC_POSIX_HELPER)
+	$(BUILD_DIR)/tests/test_posix_tty_erase
+	$(BUILD_DIR)/tests/test_posix_example_common
+	$(BUILD_DIR)/tests/test_posix_graphics_transport
+	$(BUILD_DIR)/tests/test_posix_spawn
+	$(BUILD_DIR)/tests/test_posix_pty $(MAC_POSIX_HELPER) $(POSIX_EMITTER_BINARY)
+
+$(MAC_POSIX_HELPER): tests/x11/pty_helper.c tests/frontend_sample_scenario.c tests/frontend_sample_scenario.h | $(BUILD_DIR)/tests
+	$(CC) $(MAC_POSIX_FLAGS) $(filter %.c,$^) -o $@
+
+MAC_SPAWN_HOOKS := malloc strdup calloc openpty pipe fork setenv execve setsid
+$(BUILD_DIR)/tests/spawn.o: src/posix/pty.c include/boxrig/posix.h tests/macos/rules.mk | $(BUILD_DIR)/tests
+	$(CC) $(MAC_POSIX_FLAGS) $(foreach call,$(MAC_SPAWN_HOOKS),-D$(call)=__wrap_$(call)) -c $< -o $@
+
+$(BUILD_DIR)/tests/test_posix_spawn: private hooks := $(foreach call,$(MAC_SPAWN_HOOKS),-D__real_$(call)=$(call))
+$(BUILD_DIR)/tests/test_posix_spawn: $(BUILD_DIR)/tests/spawn.o
+$(BUILD_DIR)/tests/test_posix_tty_erase $(BUILD_DIR)/tests/test_posix_example_common: $(MAC_POSIX_APP) $(MAC_POSIX_APP:.c=.h)
+$(BUILD_DIR)/tests/test_posix_pty: tests/x11/test_posix_pty.c
+$(filter-out $(BUILD_DIR)/tests/test_posix_pty,$(MAC_POSIX_TESTS)): $(BUILD_DIR)/tests/%: tests/%.c
+$(MAC_POSIX_TESTS): $(MAC_POSIX_LIBS) tests/macos/rules.mk | $(BUILD_DIR)/tests
+	$(CC) $(MAC_POSIX_FLAGS) $(hooks) $(filter %.c %.o,$^) $(MAC_POSIX_LIBS) -o $@

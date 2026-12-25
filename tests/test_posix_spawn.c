@@ -8,7 +8,11 @@
 #include <fcntl.h>
 #include <limits.h>
 #include <poll.h>
+#ifdef __APPLE__
+#include <util.h>
+#else
 #include <pty.h>
+#endif
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -53,19 +57,32 @@ void *__wrap_calloc(size_t count, size_t size)
     return __real_calloc(count, size);
 }
 
+#ifdef __APPLE__
+int __wrap_openpty(int *master, int *slave, char *name, struct termios *attributes, struct winsize *size)
+#else
 int __real_openpty(int *, int *, char *, const struct termios *, const struct winsize *);
 int __wrap_openpty(int *master, int *slave, char *name, const struct termios *attributes, const struct winsize *size)
+#endif
 {
     if (parent_failure == BOXRIG_POSIX_PTY_STAGE_OPEN_PTY) { errno = EACCES; return -1; }
     return __real_openpty(master, slave, name, attributes, size);
 }
 
+#ifdef __APPLE__
+int __wrap_pipe(int *descriptors)
+{
+    if (parent_failure == BOXRIG_POSIX_PTY_STAGE_PIPE) { errno = EMFILE; return -1; }
+    return __real_pipe(descriptors);
+}
+#else
 int __real_pipe2(int *, int);
 int __wrap_pipe2(int *descriptors, int flags)
 {
     if (parent_failure == BOXRIG_POSIX_PTY_STAGE_PIPE) { errno = EMFILE; return -1; }
     return __real_pipe2(descriptors, flags);
 }
+
+#endif
 
 pid_t __real_fork(void);
 pid_t __wrap_fork(void)
@@ -222,10 +239,17 @@ static void test_parent_failures(const char *self)
     for (size_t index = 0; index < sizeof(cases) / sizeof(cases[0]); index++) {
         size_t descriptor_counts[2] = {0, 0};
         for (unsigned int phase = 0; phase < 2; phase++) {
+#ifdef __APPLE__
+            long limit = sysconf(_SC_OPEN_MAX);
+            CHECK(limit > 0);
+            for (int descriptor = 0; descriptor < limit; ++descriptor)
+                if (fcntl(descriptor, F_GETFD) != -1) descriptor_counts[phase]++;
+#else
             DIR *directory = opendir("/proc/self/fd");
             CHECK(directory != NULL);
             while (readdir(directory) != NULL) descriptor_counts[phase]++;
             CHECK(closedir(directory) == 0);
+#endif
             if (phase != 0) break;
             char *arguments[] = {(char *)self, "--exit-0", NULL};
             boxrig_posix_pty *pty = (boxrig_posix_pty *)(uintptr_t)1;

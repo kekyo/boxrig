@@ -16,13 +16,14 @@ ifeq ($(BOXRIG_PLATFORM),Darwin)
 include src/header-dependencies.mk
 include src/directories.mk
 include src/simd.mk
+include examples/boxrig_emitter/rules.mk
 include tests/macos/rules.mk
 
 .PHONY: all native core test
 all: native
-native: $(LIBRARY) $(UI_LIBRARY) $(SESSION_LIBRARY)
+native: $(LIBRARY) $(UI_LIBRARY) $(SESSION_LIBRARY) $(POSIX_LIBRARY) $(POSIX_EMITTER_BINARY)
 core: $(LIBRARY)
-test: test-macos-common
+test: test-macos-common test-macos-posix
 else
 include src/notification/rules.mk
 include src/ime/rules.mk
