@@ -6,7 +6,7 @@
  * This file intentionally has no include guard. Define
  * BOXRIG_FRONTEND_CONFORMANCE_CASE before including it. Each row records the
  * current conformance verdict and observable test target for X11, Win32,
- * GTK 3, GTK 4, and native Wayland, in that order.
+ * GTK 3, GTK 4, native Wayland, and macOS, in that order.
  */
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
@@ -18,7 +18,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "test-core-ui-boundary",
     COMMON, "test-core-ui-boundary",
     COMMON, "test-core-ui-boundary",
-    COMMON, "test-core-ui-boundary")
+    COMMON, "test-core-ui-boundary",
+    COMMON, "test-macos-headers")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     ARTIFACT_FRONTEND_PACKAGE,
@@ -29,7 +30,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "win32-amd64+win32-i686",
     NATIVE, "test-gtk3-package",
     NATIVE, "test-gtk4-package",
-    NATIVE, "test-wayland-package")
+    NATIVE, "test-wayland-package",
+    NATIVE, "test-macos-sdk")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     VALUE_CORE_UI_SEMANTICS,
@@ -40,7 +42,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "test_terminal+test_parser+test_graphics+test_screen+test_session+test_ui+test_selection+test-selection-history+test-selection-layout-provider+test-rectangular-copy+test_text_layout+test_composition+test_notification_policy+test_scrollbar+test_input_shortcuts+test_ui_lifecycle+test_color+test_blink_phase+test_animation_clock+test_animation_runtime+test_animation_poll+test-annotation-eviction",
     COMMON, "test_terminal+test_parser+test_graphics+test_screen+test_session+test_ui+test_selection+test-selection-history+test-selection-layout-provider+test-rectangular-copy+test_text_layout+test_composition+test_notification_policy+test_scrollbar+test_input_shortcuts+test_ui_lifecycle+test_color+test_blink_phase+test_animation_clock+test_animation_runtime+test_animation_poll+test-annotation-eviction",
     COMMON, "test_terminal+test_parser+test_graphics+test_screen+test_session+test_ui+test_selection+test-selection-history+test-selection-layout-provider+test-rectangular-copy+test_text_layout+test_composition+test_notification_policy+test_scrollbar+test_input_shortcuts+test_ui_lifecycle+test_color+test_blink_phase+test_animation_clock+test_animation_runtime+test_animation_poll+test-annotation-eviction",
-    COMMON, "test_terminal+test_parser+test_graphics+test_screen+test_session+test_ui+test_selection+test-selection-history+test-selection-layout-provider+test-rectangular-copy+test_text_layout+test_composition+test_notification_policy+test_scrollbar+test_input_shortcuts+test_ui_lifecycle+test_color+test_blink_phase+test_animation_clock+test_animation_runtime+test_animation_poll+test-annotation-eviction")
+    COMMON, "test_terminal+test_parser+test_graphics+test_screen+test_session+test_ui+test_selection+test-selection-history+test-selection-layout-provider+test-rectangular-copy+test_text_layout+test_composition+test_notification_policy+test_scrollbar+test_input_shortcuts+test_ui_lifecycle+test_color+test_blink_phase+test_animation_clock+test_animation_runtime+test_animation_poll+test-annotation-eviction",
+    COMMON, "test-macos-common")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     VALUE_NOTIFICATION_DISPATCH,
@@ -51,7 +54,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "test-notification-dispatch+test-win32-notifications",
     COMMON, "test-notification-dispatch",
     COMMON, "test-notification-dispatch",
-    COMMON, "test-notification-dispatch")
+    COMMON, "test-notification-dispatch",
+    COMMON, "test-macos-common")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE_FREEDESKTOP_NOTIFICATIONS,
@@ -62,7 +66,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     UNSUPPORTED_BY_CONTRACT, "reason:Freedesktop provider requires POSIX poll and session D-Bus; Win32 uses its Shell provider",
     NATIVE, "test-freedesktop-notifications+test-notification-samples+test-notification-package",
     NATIVE, "test-freedesktop-notifications+test-notification-samples+test-notification-package",
-    NATIVE, "test-freedesktop-notifications+test-notification-samples+test-notification-package")
+    NATIVE, "test-freedesktop-notifications+test-notification-samples+test-notification-package",
+    UNSUPPORTED_BY_CONTRACT, "reason:AppKit-native-notification-host")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     VALUE_BACKGROUND_LAYERS,
@@ -73,7 +78,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "test-background-layers+test-d3d11-renderer+win32-d3d11-renderer.test.ts",
     COMMON, "test-background-layers",
     COMMON, "test-background-layers",
-    COMMON, "test-background-layers")
+    COMMON, "test-background-layers",
+    COMMON, "test-macos-common")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE_BACKGROUND_EFFECT,
@@ -84,7 +90,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test-win32-background-effect+win32-background-video.test.ts",
     NATIVE, "test-gtk-background-effect+test-gtk3-background-effect-x11+test-background-effect-packages+run_background_effect_video.mjs",
     NATIVE, "test-gtk-background-effect+test-background-effect-packages+run_wayland_background_effect_video.sh",
-    NATIVE, "test-wayland-background-effect+test-background-effect-packages+run_wayland_background_effect_video.sh")
+    NATIVE, "test-wayland-background-effect+test-background-effect-packages+run_wayland_background_effect_video.sh",
+    UNSUPPORTED_BY_CONTRACT, "reason:opaque-grid-only")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     VALUE_CANDIDATE_STATE,
@@ -95,7 +102,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "test-ui-candidates",
     COMMON, "test-ui-candidates",
     COMMON, "test-ui-candidates",
-    COMMON, "test-ui-candidates")
+    COMMON, "test-ui-candidates",
+    COMMON, "test-macos-common")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     RENDERER_CANDIDATES,
@@ -106,7 +114,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     UNSUPPORTED_BY_CONTRACT, "reason:Win32 keeps system candidates",
     NATIVE, "test-gtk3-candidates+test-opengl-candidates+test-gtk-ime-routing+test-fcitx5-panels+test-fcitx5-scale+test-fcitx5-display",
     NATIVE, "test-gtk4-candidates+test-opengl-candidates+test-gtk-ime-routing+test-fcitx5-panels+test-fcitx5-scale",
-    NATIVE, "test-wayland-input+test-opengl-candidates+test-wayland-candidates-startup+test-fcitx5-panels+test-fcitx5-display")
+    NATIVE, "test-wayland-input+test-opengl-candidates+test-wayland-candidates-startup+test-fcitx5-panels+test-fcitx5-display",
+    UNSUPPORTED_BY_CONTRACT, "reason:AppKit-owns-candidate-window")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     VALUE_EDITABLE_DOCUMENT,
@@ -117,7 +126,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "test-editable-context+test-editable-edits",
     COMMON, "test-editable-context+test-editable-edits",
     COMMON, "test-editable-context+test-editable-edits",
-    COMMON, "test-editable-context+test-editable-edits")
+    COMMON, "test-editable-context+test-editable-edits",
+    COMMON, "test-macos-common")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_LIFECYCLE,
@@ -128,7 +138,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_AUTHORITY,
@@ -139,7 +150,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_ALLOCATION,
@@ -150,7 +162,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_SIZE_COMMAND,
@@ -161,7 +174,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    UNSUPPORTED_BY_CONTRACT, "reason:AppKit-parent-owns-allocation")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_VISIBILITY_FOCUS,
@@ -172,7 +186,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_FRAME_DIRTY,
@@ -183,7 +198,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_FONT,
@@ -194,7 +210,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    UNSUPPORTED_BY_CONTRACT, "reason:system-font-fallback-only")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_KEY_INPUT,
@@ -205,7 +222,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_MOUSE_INPUT,
@@ -216,7 +234,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_SELECTION_COPY,
@@ -227,7 +246,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    COMMON, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_PASTE,
@@ -238,7 +258,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_EDITABLE_PROVIDER,
@@ -249,7 +270,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    UNSUPPORTED_BY_CONTRACT, "reason:no-host-editable-document")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_SCROLLBAR,
@@ -260,7 +282,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    UNSUPPORTED_BY_CONTRACT, "reason:scroll-wheel-only")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_ANNOTATION,
@@ -271,7 +294,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    NATIVE, "test-coregraphics")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_TRANSPARENCY,
@@ -282,7 +306,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    UNSUPPORTED_BY_CONTRACT, "reason:opaque-grid-only")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_DIAGNOSTIC,
@@ -293,7 +318,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    UNSUPPORTED_BY_CONTRACT, "reason:no-component-diagnostic-interface")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_PRESENTATION,
@@ -304,7 +330,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMPONENT_QUIESCE,
@@ -315,7 +342,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
     COMMON, "frontend-component-fixture-v7",
-    COMMON, "frontend-component-fixture-v7")
+    COMMON, "frontend-component-fixture-v7",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     RENDERER_MEANING,
@@ -326,7 +354,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "test_ui_platform_fixture:win32",
     COMMON, "test_ui_platform_fixture:pangocairo",
     COMMON, "test_ui_platform_fixture:pangocairo",
-    COMMON, "test_ui_platform_fixture:pangocairo")
+    COMMON, "test_ui_platform_fixture:pangocairo",
+    NATIVE, "test-coregraphics")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     FRONTEND_PRESENTATION,
@@ -337,7 +366,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test_win32_component",
     NATIVE, "test_gtk3_widget",
     NATIVE, "test_gtk4_widget",
-    NATIVE, "test_wayland_weston")
+    NATIVE, "test_wayland_weston",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     GTK_RENDER_SELECTION,
@@ -348,7 +378,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     UNSUPPORTED_BY_CONTRACT, "reason:GTK-specific-rendering-owner",
     NATIVE, "test-gtk3-rendering+test-gtk3-opengl+test-gtk-render-switch",
     NATIVE, "test-gtk4-rendering+test-gtk4-opengl+test-gtk-render-switch",
-    UNSUPPORTED_BY_CONTRACT, "reason:GTK-specific-rendering-owner")
+    UNSUPPORTED_BY_CONTRACT, "reason:GTK-specific-rendering-owner",
+    UNSUPPORTED_BY_CONTRACT, "reason:not-a-GTK-frontend")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE_INPUT_IME,
@@ -359,7 +390,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test_win32_input_adapter+test_win32_component",
     NATIVE, "test_gtk3_widget+test-gtk-fcitx5+test-fcitx5-auto",
     NATIVE, "test_gtk4_widget+test-gtk-fcitx5+test-fcitx5-auto",
-    NATIVE, "test_wayland_context+test-wayland-fcitx5+test-fcitx5-auto")
+    NATIVE, "test_wayland_context+test-wayland-fcitx5+test-fcitx5-auto",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE_EDITABLE_DOCUMENT,
@@ -370,7 +402,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test-editable-win32",
     NATIVE, "test-gtk-editable",
     NATIVE, "test-gtk-editable",
-    NATIVE, "test-wayland-editable")
+    NATIVE, "test-wayland-editable",
+    UNSUPPORTED_BY_CONTRACT, "reason:no-host-editable-document")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE_CLIPBOARD,
@@ -381,7 +414,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test_win32_input_adapter",
     NATIVE, "test_gtk3_widget",
     NATIVE, "test_gtk4_widget",
-    NATIVE, "test_wayland_context")
+    NATIVE, "test_wayland_context",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE_RUNTIME_HOST,
@@ -392,7 +426,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test_win32_session+test_win32_pty+test_win32_host_adapter+test_win32_event_loop+test_win32_transparency+test_win32_host_transparency+test_win32_opacity_native+test_win32_component",
     NATIVE, "test_posix_session+test_pty+test_gtk3_widget+test_gtk3_sample",
     NATIVE, "test_posix_session+test_pty+test_gtk4_widget+test_gtk4_sample",
-    NATIVE, "test_posix_session+test_pty+test_wayland_context+test_wayland_weston")
+    NATIVE, "test_posix_session+test_pty+test_wayland_context+test_wayland_weston",
+    NATIVE, "test-macos-app")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     SAMPLE_CONTROLLED_PTY,
@@ -403,7 +438,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test_win32_sample:shared-scenario-amd64+i686",
     NATIVE, "test_frontend_sample_x11:GTK3+run_frontend_sample_scenario:GTK3-wayland",
     NATIVE, "test_frontend_sample_x11:GTK4+run_frontend_sample_scenario:GTK4-wayland",
-    NATIVE, "run_frontend_sample_scenario:native-wayland")
+    NATIVE, "run_frontend_sample_scenario:native-wayland",
+    NATIVE, "test-macos-app")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     SAMPLE_PASTE_BACKPRESSURE,
@@ -414,7 +450,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test_win32_sample:shared-scenario-amd64+i686:paste-pressure",
     NATIVE, "test_frontend_sample_x11:GTK3+run_frontend_sample_scenario:GTK3-wayland:paste-pressure",
     NATIVE, "test_frontend_sample_x11:GTK4+run_frontend_sample_scenario:GTK4-wayland:paste-pressure",
-    NATIVE, "run_frontend_sample_scenario:native-wayland:paste-pressure")
+    NATIVE, "run_frontend_sample_scenario:native-wayland:paste-pressure",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     SAMPLE_OVERLAYS,
@@ -425,7 +462,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test_win32_sample:shared-scenario-amd64+i686:overlays",
     NATIVE, "test_frontend_sample_x11:GTK3+run_frontend_sample_scenario:GTK3-wayland:overlays",
     NATIVE, "test_frontend_sample_x11:GTK4+run_frontend_sample_scenario:GTK4-wayland:overlays",
-    NATIVE, "run_frontend_sample_scenario:native-wayland:overlays")
+    NATIVE, "run_frontend_sample_scenario:native-wayland:overlays",
+    UNSUPPORTED_BY_CONTRACT, "reason:sample-has-no-overlay-controls")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     SAMPLE_GEOMETRY,
@@ -436,7 +474,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test_win32_sample:shared-scenario-amd64+i686:geometry",
     NATIVE, "test_frontend_sample_x11:GTK3+run_frontend_sample_scenario:GTK3-wayland:geometry",
     NATIVE, "test_frontend_sample_x11:GTK4+run_frontend_sample_scenario:GTK4-wayland:geometry",
-    NATIVE, "run_frontend_sample_scenario:native-wayland:geometry")
+    NATIVE, "run_frontend_sample_scenario:native-wayland:geometry",
+    NATIVE, "test-macos-app")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     SAMPLE_PTY_RESIZE_QUERY,
@@ -447,7 +486,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     P2, "test-p2-win32:shared-scenario-amd64+i686:geometry",
     NATIVE, "test_frontend_sample_x11:GTK3+run_frontend_sample_scenario:GTK3-wayland:geometry",
     NATIVE, "test_frontend_sample_x11:GTK4+run_frontend_sample_scenario:GTK4-wayland:geometry",
-    NATIVE, "run_frontend_sample_scenario:native-wayland:geometry")
+    NATIVE, "run_frontend_sample_scenario:native-wayland:geometry",
+    NATIVE, "test-macos-app")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     SAMPLE_SHUTDOWN_OWNERSHIP,
@@ -458,7 +498,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test_win32_sample:shared-scenario-amd64+i686:sample-probe",
     NATIVE, "test_frontend_sample_x11:GTK3+run_frontend_sample_scenario:GTK3-wayland:sample-probe",
     NATIVE, "test_frontend_sample_x11:GTK4+run_frontend_sample_scenario:GTK4-wayland:sample-probe",
-    NATIVE, "run_frontend_sample_scenario:native-wayland:sample-probe")
+    NATIVE, "run_frontend_sample_scenario:native-wayland:sample-probe",
+    NATIVE, "test-macos-app")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     SAMPLE_PENDING_CLIPBOARD,
@@ -469,7 +510,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     UNSUPPORTED_BY_CONTRACT, "reason:Win32-clipboard-read-is-synchronous",
     NATIVE, "test_frontend_sample_x11:GTK3+run_frontend_sample_scenario:GTK3-wayland:pending-clipboard",
     NATIVE, "test_frontend_sample_x11:GTK4+run_frontend_sample_scenario:GTK4-wayland:pending-clipboard",
-    NATIVE, "run_frontend_sample_scenario:native-wayland:pending-clipboard")
+    NATIVE, "run_frontend_sample_scenario:native-wayland:pending-clipboard",
+    UNSUPPORTED_BY_CONTRACT, "reason:AppKit-clipboard-read-is-synchronous")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     P2_X11_IME,
@@ -480,7 +522,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     UNSUPPORTED_BY_CONTRACT, "reason:not-an-XIM-frontend",
     UNSUPPORTED_BY_CONTRACT, "reason:GtkIM-owned",
     UNSUPPORTED_BY_CONTRACT, "reason:GtkIM-owned",
-    UNSUPPORTED_BY_CONTRACT, "reason:text-input-v3-owned")
+    UNSUPPORTED_BY_CONTRACT, "reason:text-input-v3-owned",
+    UNSUPPORTED_BY_CONTRACT, "reason:X11-only")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     P2_WIN32_IME_DWM,
@@ -491,7 +534,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     P2, "test-p2-win32",
     UNSUPPORTED_BY_CONTRACT, "reason:not-a-Win32-frontend",
     UNSUPPORTED_BY_CONTRACT, "reason:not-a-Win32-frontend",
-    UNSUPPORTED_BY_CONTRACT, "reason:not-a-Win32-frontend")
+    UNSUPPORTED_BY_CONTRACT, "reason:not-a-Win32-frontend",
+    UNSUPPORTED_BY_CONTRACT, "reason:Win32-only")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE_SCROLLBAR_VISIBILITY,
@@ -502,7 +546,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test_win32_component+win32-scrollbar.test.ts",
     NATIVE, "test_gtk3_widget+test-scrollbar-gtk-scale+test-native-scrollbar",
     NATIVE, "test_gtk4_widget+test-scrollbar-gtk-scale+test-native-scrollbar",
-    NATIVE, "test_wayland_context+test_wayland_weston+test-native-scrollbar")
+    NATIVE, "test_wayland_context+test_wayland_weston+test-native-scrollbar",
+    UNSUPPORTED_BY_CONTRACT, "reason:scroll-wheel-only")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     RENDERER_CURSOR_FILL,
@@ -513,7 +558,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test_win32_blink+test_d3d11_renderer+win32-cursor-style.test.ts",
     NATIVE, "test_pangocairo_blink+test-native-cursor-style-videos",
     NATIVE, "test_pangocairo_blink+test-native-cursor-style-videos",
-    NATIVE, "test_pangocairo_blink+test_opengl_blink+test-native-cursor-style-videos")
+    NATIVE, "test_pangocairo_blink+test_opengl_blink+test-native-cursor-style-videos",
+    NATIVE, "test-coregraphics")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     VALUE_REGEX_CAPTURES,
@@ -524,7 +570,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "test-regex-win32",
     COMMON, "test-regex",
     COMMON, "test-regex",
-    COMMON, "test-regex")
+    COMMON, "test-regex",
+    COMMON, "test-macos-common")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     VALUE_INPUT_CONFIGURATION,
@@ -535,7 +582,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     COMMON, "test-input-config-win32",
     COMMON, "test-input-config",
     COMMON, "test-input-config",
-    COMMON, "test-input-config")
+    COMMON, "test-input-config",
+    COMMON, "test-macos-common")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE_ACCESSIBILITY_POLICY,
@@ -546,7 +594,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     UNSUPPORTED_BY_CONTRACT, "reason:GTK-specific-accessible-text-publication",
     NATIVE, "test-gtk3-accessible+test-gtk3-atspi+test-gtk3-orca",
     NATIVE, "test-gtk4-accessible+test-gtk4-atspi+test-gtk4-orca",
-    UNSUPPORTED_BY_CONTRACT, "reason:GTK-specific-accessible-text-publication")
+    UNSUPPORTED_BY_CONTRACT, "reason:GTK-specific-accessible-text-publication",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE_INPUT_POLICY,
@@ -557,7 +606,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test_win32_input_adapter+test_win32_component",
     NATIVE, "test_gtk3_widget+test-terminal-codec-frontends+test-gtk-ime-x11+test-gtk-ibus-direct",
     NATIVE, "test_gtk4_widget+test-terminal-codec-frontends+test-gtk-ime-x11+test-gtk-ibus-direct",
-    NATIVE, "test_wayland_context+test-wayland-input")
+    NATIVE, "test_wayland_context+test-wayland-input",
+    NATIVE, "test-macos-view")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE_TTY_ERASE,
@@ -568,7 +618,8 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     UNSUPPORTED_BY_CONTRACT, "reason:POSIX terminal descriptors are not a Win32 transport contract",
     NATIVE, "test-tty-erase",
     NATIVE, "test-tty-erase",
-    NATIVE, "test-tty-erase")
+    NATIVE, "test-tty-erase",
+    COMMON, "test-macos-posix")
 
 BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE_PTY_SPAWN_RESULT,
@@ -579,4 +630,17 @@ BOXRIG_FRONTEND_CONFORMANCE_CASE(
     NATIVE, "test-win32-pty-runtime+win32-pty-spawn.test.ts",
     NATIVE, "test-posix-spawn",
     NATIVE, "test-posix-spawn",
-    NATIVE, "test-posix-spawn")
+    NATIVE, "test-posix-spawn",
+    COMMON, "test-macos-posix")
+
+BOXRIG_FRONTEND_CONFORMANCE_CASE(
+    P2_MACOS_INPUT,
+    "p2.macos-input",
+    EXTERNAL_P2,
+    "Japanese IME, physical keyboard, trackpad, VoiceOver and display changes",
+    UNSUPPORTED_BY_CONTRACT, "reason:macOS-only",
+    UNSUPPORTED_BY_CONTRACT, "reason:macOS-only",
+    UNSUPPORTED_BY_CONTRACT, "reason:macOS-only",
+    UNSUPPORTED_BY_CONTRACT, "reason:macOS-only",
+    UNSUPPORTED_BY_CONTRACT, "reason:macOS-only",
+    P2, "test-p2-macos-input")

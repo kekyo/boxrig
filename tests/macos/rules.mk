@@ -2,7 +2,8 @@
 MAC_HEADERS = $(CORE_PUBLIC_HEADERS) $(UI_HEADERS) include/boxrig/session.h
 MAC_COMMON_CASES := terminal parser graphics screen text_layout utf8 ui_lifecycle \
 	renderer_lifecycle session checkpoint checkpoint_screen checkpoint_graphics \
-	ui composition color image_compositor
+	ui composition color image_compositor regex_captures ui_candidates editable_context \
+	terminal_input_config notification_dispatch notification_policy accessible_snapshot
 MAC_COMMON_TESTS := $(addprefix $(BUILD_DIR)/tests/test_,$(MAC_COMMON_CASES))
 MAC_COMMON_LIBS := $(SESSION_LIBRARY) $(UI_LIBRARY) $(LIBRARY)
 MAC_TEST_FLAGS = $(CPPFLAGS) $(PROJECT_CPPFLAGS) -Isrc -Isrc/ui $(CFLAGS) $(PROJECT_CFLAGS) -UNDEBUG
@@ -25,18 +26,26 @@ test-macos-headers:
 # Darwin's linker lacks --wrap. Override calls in just the objects under
 # test, and use the unmodified library for the remaining symbols.
 $(BUILD_DIR)/tests/view.o: private wrap := -Dmalloc=__wrap_malloc
-$(BUILD_DIR)/tests/composition.o: private wrap := -Dmalloc=__wrap_malloc -Dcalloc=__wrap_calloc
+$(BUILD_DIR)/tests/editable.o $(BUILD_DIR)/tests/composition.o: private wrap := -Dmalloc=__wrap_malloc -Dcalloc=__wrap_calloc
 $(BUILD_DIR)/tests/color.o: private wrap := -Dcalloc=__wrap_calloc
 $(BUILD_DIR)/tests/image.o $(BUILD_DIR)/tests/pixel_rows.o: private wrap := \
 	-Dmalloc=__wrap_malloc -Dboxrig_ui_argb32_source_over=__wrap_boxrig_ui_argb32_source_over
 $(BUILD_DIR)/tests/%.o: src/ui/%.c $(UI_HEADERS) tests/macos/rules.mk $(SIMD_CPU_STAMP) | $(BUILD_DIR)/tests
 	$(CC) $(MAC_TEST_FLAGS) $(wrap) -c $< -o $@
+$(BUILD_DIR)/tests/test_editable_context: $(BUILD_DIR)/tests/editable.o
+$(BUILD_DIR)/tests/test_terminal_input_config: $(BUILD_DIR)/tests/core_input.o
+$(BUILD_DIR)/tests/core_input.o: src/core/input.c $(CORE_HEADERS) tests/macos/rules.mk | $(BUILD_DIR)/tests
+	$(CC) $(MAC_TEST_FLAGS) -Dmalloc=__wrap_malloc -c $< -o $@
+$(BUILD_DIR)/tests/test_notification_dispatch: $(BUILD_DIR)/tests/notification_view.o
+$(BUILD_DIR)/tests/notification_view.o: src/ui/view.c $(UI_HEADERS) tests/macos/rules.mk | $(BUILD_DIR)/tests
+	$(CC) $(MAC_TEST_FLAGS) -Dboxrig_terminal_complete_host_request=__wrap_boxrig_terminal_complete_host_request -c $< -o $@
 $(BUILD_DIR)/tests/test_ui: $(BUILD_DIR)/tests/view.o
 $(BUILD_DIR)/tests/test_composition: $(BUILD_DIR)/tests/composition.o
 $(BUILD_DIR)/tests/test_color: $(BUILD_DIR)/tests/color.o
 $(BUILD_DIR)/tests/test_image_compositor: $(BUILD_DIR)/tests/image.o $(BUILD_DIR)/tests/pixel_rows.o
 $(MAC_COMMON_TESTS): $(BUILD_DIR)/tests/test_%: tests/test_%.c $(MAC_COMMON_LIBS) tests/macos/rules.mk | $(BUILD_DIR)/tests
 	$(CC) $(MAC_TEST_FLAGS) -D__real_malloc=malloc -D__real_calloc=calloc \
+		-D__real_boxrig_terminal_complete_host_request=boxrig_terminal_complete_host_request \
 		-D__real_boxrig_ui_argb32_source_over=boxrig_ui_argb32_source_over \
 		$< $(filter %.o,$^) $(MAC_COMMON_LIBS) -o $@
 
@@ -85,5 +94,9 @@ MAC_HEADERS += include/boxrig/macos.h
 test: test-macos-view
 test-macos-view: $(BUILD_DIR)/tests/test_macos_view
 	$<
-$(BUILD_DIR)/tests/test_macos_view: tests/macos/test_view.m $(MAC_LIBS) | $(BUILD_DIR)/tests
+$(BUILD_DIR)/tests/test_macos_view: tests/macos/test_view.m $(BUILD_DIR)/tests/frontend_component_fixture.o $(MAC_LIBS) | $(BUILD_DIR)/tests
 	$(CC) $(MAC_OBJC_FLAGS) -UNDEBUG $^ $(MAC_FRAMEWORKS) -o $@
+
+$(BUILD_DIR)/tests/frontend_component_fixture.o: tests/frontend_component_fixture.c tests/frontend_component_fixture.h \
+		tests/frontend_conformance_cases.h tests/frontend_conformance_matrix.def | $(BUILD_DIR)/tests
+	$(CC) $(MAC_TEST_FLAGS) -c $< -o $@

@@ -79,12 +79,14 @@ static const char *const frontend_fixture_case_ids[] = {
 #define BOXRIG_FIXTURE_REQUIRED_PORTABLE_COMPONENT(                            \
     token, id, description, x11_verdict, x11_target,                         \
     win32_verdict, win32_target, gtk3_verdict, gtk3_target,                   \
-    gtk4_verdict, gtk4_target, wayland_verdict, wayland_target)               \
+    gtk4_verdict, gtk4_target, wayland_verdict, wayland_target,             \
+    macos_verdict, macos_target)                                            \
     (BOXRIG_FIXTURE_REQUIRED_##x11_verdict |                                 \
      (BOXRIG_FIXTURE_REQUIRED_##win32_verdict << 1) |                        \
      (BOXRIG_FIXTURE_REQUIRED_##gtk3_verdict << 2) |                         \
      (BOXRIG_FIXTURE_REQUIRED_##gtk4_verdict << 3) |                         \
-     (BOXRIG_FIXTURE_REQUIRED_##wayland_verdict << 4)),
+     (BOXRIG_FIXTURE_REQUIRED_##wayland_verdict << 4) |                     \
+     (BOXRIG_FIXTURE_REQUIRED_##macos_verdict << 5)),
 #define BOXRIG_FRONTEND_CONFORMANCE_CASE(token, id, scope, ...)                 \
     BOXRIG_FIXTURE_REQUIRED_##scope(token, id, __VA_ARGS__)
 
@@ -385,6 +387,18 @@ static bool select_rectangle(
               &selected_hit) == BOXRIG_UI_OK);
     CHECK((selected_hit.overlay_roles & BOXRIG_UI_OVERLAY_SELECTION) != 0);
     return true;
+}
+
+bool boxrig_test_frontend_selection_fixture(const char *frontend_name, boxrig_ui_view *view)
+{
+    frontend_fixture_coverage coverage = {0};
+    boxrig_font_effective_metrics metrics;
+    bool set;
+    CHECK(boxrig_ui_model_get_canonical_cell_metrics(boxrig_ui_view_model(view),
+        &set, &metrics) == BOXRIG_UI_OK && set);
+    CHECK(select_rectangle(view, &metrics, (const uint8_t *)"ixt\nict", 7));
+    pass_frontend_case(&coverage, BOXRIG_FIXTURE_CASE_COMPONENT_SELECTION_COPY);
+    return audit_frontend_cases(&coverage, frontend_name);
 }
 
 bool boxrig_test_run_frontend_component_fixture(

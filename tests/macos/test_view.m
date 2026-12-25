@@ -1,5 +1,6 @@
 /* boxrig - Under MIT. */
 #import <boxrig/macos.h>
+#include "../frontend_component_fixture.h"
 #include <assert.h>
 #include <stdio.h>
 
@@ -53,6 +54,12 @@ int main(void)
         CGImageRef image = [view copyTerminalImage];
         assert(image && CGImageGetWidth(image) == 40 * cell.width * window.backingScaleFactor);
         CGImageRelease(image);
+        const char sample[] = "\033[Hfixture\r\npicture";
+        assert(boxrig_terminal_feed(terminal, (const uint8_t *)sample, sizeof(sample)-1, &consumed) == BOXRIG_STATUS_OK);
+        image = [view copyTerminalImage];
+        assert(image != NULL);
+        CGImageRelease(image);
+        assert(boxrig_test_frontend_selection_fixture("macOS", view.terminalView));
         [view invalidate];
         [view removeFromSuperview];
         [window close];

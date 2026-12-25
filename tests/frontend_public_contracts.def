@@ -7,11 +7,11 @@
  * additions require a reviewed case and every applicable frontend verdict.
  * Each symbol names its primary contract case; runtime assertions remain in
  * that case's suites and the shared component's per-frontend pass ledger.
- * Masks use X11=1, Win32=2, GTK3=4, GTK4=8, native Wayland=16.
+ * Masks use X11=1, Win32=2, GTK3=4, GTK4=8, native Wayland=16, macOS=32.
  */
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/notification_dispatch.h", VALUE_NOTIFICATION_DISPATCH, 31u,
+    OPERATION, "include/boxrig/ui/notification_dispatch.h", VALUE_NOTIFICATION_DISPATCH, 63u,
     "boxrig_notification_dispatcher_create "
     "boxrig_notification_dispatcher_process "
     "boxrig_notification_dispatcher_set_window_state "
@@ -32,7 +32,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_freedesktop_notifications_source_new")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/view.h", VALUE_BACKGROUND_LAYERS, 31u,
+    OPERATION, "include/boxrig/ui/view.h", VALUE_BACKGROUND_LAYERS, 63u,
     "boxrig_ui_view_set_background_color "
     "boxrig_ui_view_get_background_color "
     "boxrig_ui_view_set_cell_background_mode "
@@ -42,7 +42,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_ui_background_image_place")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/image.h", VALUE_BACKGROUND_LAYERS, 31u,
+    OPERATION, "include/boxrig/ui/image.h", VALUE_BACKGROUND_LAYERS, 63u,
     "boxrig_composite_premultiplied_image_behind")
 
 BOXRIG_PUBLIC_CONTRACT(
@@ -304,7 +304,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_gtk4_terminal_widget_presentation_generation")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/posix.h", NATIVE_RUNTIME_HOST, 29u,
+    OPERATION, "include/boxrig/posix.h", NATIVE_RUNTIME_HOST, 61u,
     "boxrig_posix_read_graphics_transport "
     "boxrig_posix_pty_input_batch_initialize "
     "boxrig_posix_pty_input_batch_pending "
@@ -318,7 +318,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_posix_pty_session_create")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/session.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/session.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_session_config_default "
     "boxrig_session_create "
     "boxrig_session_destroy "
@@ -331,7 +331,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_session_resize")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/terminal.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/terminal.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_terminal_config_default "
     "boxrig_encoding_reserve "
     "boxrig_terminal_set_encoding_hooks "
@@ -439,7 +439,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_terminal_output_consume")
 
 BOXRIG_PUBLIC_CONTRACT(
-    CAPABILITY, "include/boxrig/ui/component.h", COMPONENT_DIAGNOSTIC, 31u,
+    CAPABILITY, "include/boxrig/ui/component.h", COMPONENT_DIAGNOSTIC, 63u,
     "BOXRIG_UI_COMPONENT_CAPABILITY_OWNED_VISIBLE_CHILD "
     "BOXRIG_UI_COMPONENT_CAPABILITY_VIEW_DIRTY "
     "BOXRIG_UI_COMPONENT_CAPABILITY_FONT_RESOURCES "
@@ -453,7 +453,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "BOXRIG_UI_COMPONENT_CAPABILITY_EXTERNAL_PRESENTATION")
 
 BOXRIG_PUBLIC_CONTRACT(
-    FAILURE, "include/boxrig/ui/component.h", COMPONENT_DIAGNOSTIC, 31u,
+    FAILURE, "include/boxrig/ui/component.h", COMPONENT_DIAGNOSTIC, 63u,
     "BOXRIG_UI_COMPONENT_FAILURE_NONE "
     "BOXRIG_UI_COMPONENT_FAILURE_NATIVE_INPUT_OVERFLOW "
     "BOXRIG_UI_COMPONENT_FAILURE_INPUT "
@@ -463,7 +463,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "BOXRIG_UI_COMPONENT_FAILURE_ANIMATION")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/composition.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/composition.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_composition_limits_default "
     "boxrig_composition_create "
     "boxrig_composition_set_commit_sink "
@@ -478,7 +478,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_composition_get_cluster")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/editable.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/editable.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_ui_editable_limits_default "
     "boxrig_ui_view_editable_document "
     "boxrig_ui_editable_document_set_limits "
@@ -494,7 +494,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_ui_editable_document_reconversion_state")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/editable.h", VALUE_EDITABLE_DOCUMENT, 31u,
+    OPERATION, "include/boxrig/ui/editable.h", VALUE_EDITABLE_DOCUMENT, 63u,
     "boxrig_ui_editable_document_publish_context "
     "boxrig_ui_editable_document_get_context "
     "boxrig_ui_editable_document_invalidate_input "
@@ -504,21 +504,21 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_ui_editable_document_apply_edit")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/image.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/image.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_premultiplied_image_create "
     "boxrig_premultiplied_image_destroy "
     "boxrig_composite_premultiplied_image")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/input.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/input.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_ui_view_action_supported")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/input_text.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/input_text.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_input_text_normalize_utf8 boxrig_input_text_chunk_length")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/lifecycle.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/lifecycle.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_ui_lifecycle_initialize "
     "boxrig_ui_lifecycle_get_state "
     "boxrig_ui_lifecycle_accepts_events "
@@ -527,7 +527,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_ui_lifecycle_mark_stopped")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/notification.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/notification.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_notification_policy_config_default "
     "boxrig_notification_policy_create "
     "boxrig_notification_policy_evaluate "
@@ -535,33 +535,33 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_notification_policy_destroy")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/color.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/color.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_ui_color_filter_result_default "
     "boxrig_ui_color_resolve_rgb")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/pixel.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/pixel.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_ui_background_opacity_from_percent "
     "boxrig_ui_argb32_premultiply "
     "boxrig_ui_argb32_source_over "
     "boxrig_ui_argb32_for_role")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/scrollbar.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/scrollbar.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_scrollbar_model_read "
     "boxrig_scrollbar_apply_action "
     "boxrig_scrollbar_calculate_thumb "
     "boxrig_scrollbar_position_from_thumb")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/shortcut.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/shortcut.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_ui_zoom_shortcut_match "
     "boxrig_ui_background_opacity_shortcut_match "
     "boxrig_ui_clipboard_shortcut_match "
     "boxrig_ui_background_opacity_shortcut_next")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/text_layout.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/text_layout.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_text_layout_create "
     "boxrig_text_layout_retain "
     "boxrig_text_layout_destroy "
@@ -597,7 +597,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_font_visual_step_sequence_reset")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/view.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/view.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_ui_annotation_underline_style "
     "boxrig_ui_color_resolve_cell "
     "boxrig_ui_view_set_color_filter "
@@ -708,22 +708,22 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_ui_view_get_render_target")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/view.h", VALUE_CANDIDATE_STATE, 31u,
+    OPERATION, "include/boxrig/ui/view.h", VALUE_CANDIDATE_STATE, 63u,
     "boxrig_ui_view_set_candidates "
     "boxrig_ui_view_get_candidates "
     "boxrig_ui_view_clear_candidates")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OVERLAY, "include/boxrig/ui/view.h", RENDERER_CANDIDATES, 31u,
+    OVERLAY, "include/boxrig/ui/view.h", RENDERER_CANDIDATES, 63u,
     "BOXRIG_UI_OVERLAY_CANDIDATES")
 
 BOXRIG_PUBLIC_CONTRACT(
-    CAPABILITY, "include/boxrig/ui/view.h", COMPONENT_SIZE_COMMAND, 31u,
+    CAPABILITY, "include/boxrig/ui/view.h", COMPONENT_SIZE_COMMAND, 63u,
     "BOXRIG_UI_GEOMETRY_SIZE_COMMAND "
     "BOXRIG_UI_GEOMETRY_RESIZE_INCREMENTS")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OVERLAY, "include/boxrig/ui/view.h", RENDERER_MEANING, 31u,
+    OVERLAY, "include/boxrig/ui/view.h", RENDERER_MEANING, 63u,
     "BOXRIG_UI_OVERLAY_SEARCH_MATCH "
     "BOXRIG_UI_OVERLAY_SELECTION "
     "BOXRIG_UI_OVERLAY_HYPERLINK_HOVER "
@@ -1403,7 +1403,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "BOXRIG_OGL_FAILURE_FENCE")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/renderer_lifecycle.h", RENDERER_MEANING, 31u,
+    OPERATION, "include/boxrig/ui/renderer_lifecycle.h", RENDERER_MEANING, 63u,
     "boxrig_renderer_lifecycle_config_default "
     "boxrig_renderer_lifecycle_create "
     "boxrig_renderer_lifecycle_destroy "
@@ -1418,7 +1418,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_renderer_lifecycle_get_counters")
 
 BOXRIG_PUBLIC_CONTRACT(
-    FAILURE, "include/boxrig/ui/renderer_lifecycle.h", RENDERER_MEANING, 31u,
+    FAILURE, "include/boxrig/ui/renderer_lifecycle.h", RENDERER_MEANING, 63u,
     "BOXRIG_RENDERER_FAILURE_NONE "
     "BOXRIG_RENDERER_FAILURE_PREPARE_FRAME "
     "BOXRIG_RENDERER_FAILURE_FINISH_FRAME "
@@ -1483,11 +1483,11 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_win32_opacity_native_destroy")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/blink.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/blink.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_ui_blink_config_default")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/animation.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/animation.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_ui_animation_runtime_create "
     "boxrig_ui_animation_runtime_destroy "
     "boxrig_ui_animation_runtime_attach "
@@ -1496,7 +1496,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_ui_animation_runtime_status")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/animation_poll.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/animation_poll.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_ui_animation_poll_create "
     "boxrig_ui_animation_poll_destroy "
     "boxrig_ui_animation_poll_runtime "
@@ -1508,7 +1508,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_wayland_animation_poll_create")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/decoration.h", VALUE_CORE_UI_SEMANTICS, 31u,
+    OPERATION, "include/boxrig/ui/decoration.h", VALUE_CORE_UI_SEMANTICS, 63u,
     "boxrig_ui_cursor_style_default "
     "boxrig_ui_selection_style_default")
 
@@ -1562,7 +1562,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_wayland_terminal_component_get_scrollbar_visibility")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/ui/view.h", COMPONENT_SCROLLBAR, 31u,
+    OPERATION, "include/boxrig/ui/view.h", COMPONENT_SCROLLBAR, 63u,
     "boxrig_ui_view_get_scrollbar_state "
     "boxrig_ui_view_apply_scrollbar_action")
 
@@ -1587,7 +1587,7 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_win32_transparency_context_set_scrollbar_visible")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/regex.h", VALUE_REGEX_CAPTURES, 31u,
+    OPERATION, "include/boxrig/regex.h", VALUE_REGEX_CAPTURES, 63u,
     "boxrig_regex_limits_default "
     "boxrig_regex_compile "
     "boxrig_regex_program_retain "
@@ -1606,12 +1606,12 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_regex_result_destroy")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/terminal.h", VALUE_REGEX_CAPTURES, 31u,
+    OPERATION, "include/boxrig/terminal.h", VALUE_REGEX_CAPTURES, 63u,
     "boxrig_terminal_register_compiled_text_recognizer "
     "boxrig_terminal_text_recognizer_result")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/terminal.h", VALUE_INPUT_CONFIGURATION, 31u,
+    OPERATION, "include/boxrig/terminal.h", VALUE_INPUT_CONFIGURATION, 63u,
     "boxrig_input_config_default "
     "boxrig_terminal_set_input_config "
     "boxrig_terminal_get_input_config "
@@ -1619,11 +1619,11 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_terminal_get_tty_erase")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/posix.h", NATIVE_TTY_ERASE, 29u,
+    OPERATION, "include/boxrig/posix.h", NATIVE_TTY_ERASE, 61u,
     "boxrig_posix_get_tty_erase")
 
 BOXRIG_PUBLIC_CONTRACT(
-    OPERATION, "include/boxrig/posix.h", NATIVE_PTY_SPAWN_RESULT, 29u,
+    OPERATION, "include/boxrig/posix.h", NATIVE_PTY_SPAWN_RESULT, 61u,
     "boxrig_posix_pty_spawn_with_diagnostic "
     "boxrig_posix_pty_spawn_descriptor "
     "boxrig_posix_pty_get_spawn_result")
@@ -1679,3 +1679,8 @@ BOXRIG_PUBLIC_CONTRACT(
     "boxrig_x11_input_adapter_set_input_enabled "
     "boxrig_x11_input_adapter_get_input_state "
     "boxrig_x11_input_adapter_set_input_config")
+
+BOXRIG_PUBLIC_CONTRACT(
+    OPERATION, "include/boxrig/coregraphics.h", RENDERER_MEANING, 32u,
+    "boxrig_coregraphics_create boxrig_coregraphics_render boxrig_coregraphics_copy_image "
+    "boxrig_coregraphics_redrawn_rows boxrig_coregraphics_destroy")
