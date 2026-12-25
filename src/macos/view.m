@@ -125,6 +125,7 @@ static boxrig_key special_key(unichar c)
     _terminal = boxrig_ui_model_terminal(model);
     if (session && boxrig_session_terminal(session) != _terminal) return nil;
     _session = session;
+    _pasteboard = NSPasteboard.generalPasteboard;
     _inputs = [NSMutableArray array];
     boxrig_ui_view_config config = boxrig_ui_view_config_default();
     boxrig_ui_animation_scheduler scheduler = {(__bridge void *)self, read_time, reserve_timer, cancel_timer};
@@ -435,7 +436,7 @@ static boxrig_key special_key(unichar c)
     (void)sender;
     NSString *text = [self selectionString];
     if (!text.length) return;
-    NSPasteboard *board = NSPasteboard.generalPasteboard;
+    NSPasteboard *board = _pasteboard;
     [board clearContents];
     [board setString:text forType:NSPasteboardTypeString];
 }
@@ -444,7 +445,7 @@ static boxrig_key special_key(unichar c)
 {
     (void)sender;
     if (!_terminal || self.hasMarkedText) return;
-    NSString *text = [NSPasteboard.generalPasteboard stringForType:NSPasteboardTypeString];
+    NSString *text = [_pasteboard stringForType:NSPasteboardTypeString];
     NSData *source = [text dataUsingEncoding:NSUTF8StringEncoding];
     size_t length;
     char *bytes;

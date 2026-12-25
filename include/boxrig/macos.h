@@ -28,6 +28,8 @@
 @property(nonatomic, readonly) boxrig_ui_view *terminalView;
 /** Current size of a grid cell in AppKit points. */
 @property(nonatomic, readonly) NSSize cellSize;
+/** Pasteboard used by copy and paste actions. Defaults to the general pasteboard. */
+@property(nonatomic, strong) NSPasteboard *pasteboard;
 /** Synchronous signal to schedule a transport write, never to destroy the component. */
 @property(nonatomic, copy) void (^outputReady)(void);
 /** Receives a Command-clicked, untrusted OSC 8 URI. The host chooses the policy. */
@@ -45,7 +47,7 @@
  * @return An owned image or NULL. Release the image with CGImageRelease.
  */
 - (CGImageRef)copyTerminalImage CF_RETURNS_RETAINED;
-/** Copies the selection to the general pasteboard. @param sender AppKit action sender. */
+/** Copies the selection to the configured pasteboard. @param sender AppKit action sender. */
 - (void)copy:(id)sender;
 /** Queues a normalized paste. @param sender AppKit action sender. */
 - (void)paste:(id)sender;
