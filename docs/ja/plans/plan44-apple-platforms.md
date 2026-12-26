@@ -10,9 +10,9 @@
 
 iOSへの対応は任意です。macOS向けに作る描画処理をそのまま利用でき、既存の公開APIやmacOS版に大きな変更を加えずに済む範囲で検討します。最初の試作範囲は、端末の表示とアプリが用意した通信路への接続です。ソフトウェアキーボードやタッチによる選択まで提供するかは、試作後に判断します。
 
-調査の基準は`develop`の[5cd85743](https://github.com/kekyo/boxrig/tree/5cd85743c0e1c09aa2f453f6efeb2d03aab803d9)です。作業ブランチは`feature/plan44-apple-platforms`です。今回は移植性を調べました。ライブラリーと実装例の変更にはまだ着手していません。
+調査の基準は`develop`の[5cd85743](https://github.com/kekyo/boxrig/tree/5cd85743c0e1c09aa2f453f6efeb2d03aab803d9)です。作業ブランチは`feature/plan44-apple-platforms`です。ここで移植性を調べた後、macOS版を実装しました。末尾の「macOS版の実装と検証の記録」に実機での確認手順と進捗をまとめました。iOSの作業は保留しています。
 
-## Ubuntuで確認したこと
+## 実装前にUbuntuで確認したこと
 
 Ubuntu 24.04のx86_64環境で、現行のソースから別のOSやCPU向けにクロスコンパイルしました。macOS向けにはZig 0.15.2に付属するClangとDarwin用のCヘッダーを使いました。DarwinはmacOSの基盤となるOSです。
 
@@ -42,7 +42,7 @@ macOSの両CPU向けに、`libboxrig.a`、`libboxrig-ui.a`、`libboxrig-session.
 
 公開ヘッダーの試験には[単独で読み込む既存のプログラム](../../../tests/headers/standalone.c)を使いました。共通の28本は`config.h`、`regex.h`、`session.h`、`status.h`、`terminal.h`、`ui.h`と`include/boxrig/ui/`以下の22本です。Zigがクロスビルド用に提供するC標準ライブラリーの範囲は[macOS arm64](https://ziglang.org/learn/platform-support/aarch64-macos/)、[macOS x86_64](https://ziglang.org/learn/platform-support/x86_64-macos/)、[iOS arm64](https://ziglang.org/learn/platform-support/aarch64-ios/)で異なります。
 
-今回のiOS向け環境では`stdlib.h`が見つからず、本体のビルドには至っていません。Apple SDKでのビルド、GitHub Actionsでの実行、MacとiPhone・iPadでの動作はすべて未確認です。既存の全体試験は[同じソースでの前回の記録](plan43-annotations-and-osc8.md#全体試験と完了条件の確認)を照合し、今回の調査では再実行していません。
+調査時のiOS向け環境では`stdlib.h`が見つからず、本体のビルドには至っていません。この時点では、Apple SDKでのビルド、GitHub Actionsでの実行、MacとiPhone・iPadでの動作は未確認でした。既存の全体試験は[同じソースでの前回の記録](plan43-annotations-and-osc8.md#全体試験と完了条件の確認)を照合し、今回の調査では再実行していません。
 
 ## 既存のライブラリーをどこまで使えるか
 
@@ -67,7 +67,7 @@ GTK版の流用も検討しました。[GTKの入力処理](../../../src/gtk4/in
 
 ## Ubuntu、GitHub Actions、実機での検証範囲
 
-現在の[GitHub Actionsの実行環境](../../../.github/workflows/)はすべてUbuntuです。Apple向けの自動試験は独立したワークフローにまとめます。以下は調査時点で利用できる環境と、移植後に各環境で検証する内容です。
+調査時の[GitHub Actionsの実行環境](../../../.github/workflows/)はすべてUbuntuでした。macOS向けの自動試験は独立したワークフローにまとめました。以下は調査時点で利用できる環境と、移植後に各環境で検証する内容です。
 
 | 実行環境 | 用途 |
 | --- | --- |
@@ -117,11 +117,11 @@ macOS版の対象は手順1から6です。iOS向けの手順7と8は、それ�
 
 [全体試験](../../../tests/suite.mk)にはX11、Wayland、GTK、Wineを使う項目があります。macOSでは共通試験を取り出して実行します。[描画試験](../../../tests/rendering.mk)などのGNUリンカーの`--wrap`指定は、今回のクロスリンクで受け付けられませんでした。関数を差し替えてメモリ確保の失敗などを起こす試験では、Darwinでも同じ失敗を再現する手段を用意します。
 
-完了条件は、両CPUのmacOSランナーでcore、共通UI、セッションをビルドし、調査時の共通12本を実行して合格することです。C99、Objective-C、C++20の利用側から公開ヘッダーも確認します。iOS向けの共通部分もこの段階から端末用とSimulator用に分けてビルドを試す予定です。
+完了条件は、両CPUのmacOSランナーでcore、共通UI、セッションをビルドし、調査時の共通12本を実行して合格することです。C99、Objective-C、C++20の利用側から公開ヘッダーも確認します。iOS用のビルドは、手順7に着手する場合の課題です。端末用とSimulator用に分けて試します。
 
 ### 2　Mac上のシェルと通信する
 
-[PTYの実装](../../../src/posix/pty.c)には、Linux以外で`pipe()`を使う分岐が既にあります。[セッションの読み取り処理](../../../src/posix/session.c)は、読み取り結果が0の場合と`EIO`の場合をどちらも切断として扱います。維持するのは、読み書きでアプリを待たせない非ブロッキング通信と、子プロセスの起動に失敗した段階を取得する仕組みです。
+[PTYの実装](../../../src/posix/pty.c)には、Linux以外で`pipe()`を使う分岐が既にあります。[セッションの読み取り処理](../../../src/posix/session.c)が切断と判断するのは、読み取り結果が0か`EIO`のときです。維持するのは、読み書きでアプリを待たせない非ブロッキング通信と、子プロセスの起動に失敗した段階を取得する仕組みです。
 
 | 調査で見つかった差 | 一時的な調整と移植時の確認事項 |
 | --- | --- |
@@ -195,3 +195,99 @@ iOS向けの入力機能をどこまで提供するかは、手順7の結果次�
 日本語入力には[UIKitのUITextInput](https://developer.apple.com/documentation/uikit/uitextinput)を使います。UIKitとやり取りする情報は、文字位置と選択範囲、未確定文字、タッチした場所にある文字、カーソルの矩形です。キーボードの表示で端末の表示領域が変わったときは、入力位置を見失わずに操作できるかを確かめます。
 
 完了条件は、採用した入力機能についてSimulatorでの自動試験に合格し、対象とするiPhone・iPadの実機で同じ操作ができることです。日本語の変換、指での選択、外付けキーボードの操作に加え、端末のメモリが不足したときの動作、描画性能、消費電力も実機で確認します。結果と提供範囲を記録し、変更後の全体試験を実行します。
+
+## macOS版の実装と検証の記録
+
+### 実機で確認する前に使えるもの
+
+[macOS用のワークフロー](../../../.github/workflows/macos.yml)の実行環境はApple SiliconとIntelの2種類です。各試験の成果物は14日間保存します。
+
+| 成果物 | 内容 |
+| --- | --- |
+| `boxrig-macos-26` | Apple Silicon用の`boxrig_term.app`と`boxrig_emitter`、両CPU用のSDK、ライセンス |
+| `boxrig-macos-26-intel` | Intel用の同じアプリと送信例、両CPU用のSDK、ライセンス |
+| `frames-macos-26`、`frames-macos-26-intel` | 各環境で描画した44フレームを収めた動画`frames.y4m`。10フレーム毎秒で明るさの変化を記録 |
+
+アプリは試験用のアドホック署名で、配布用の署名と公証は行っていません。ビルド時に指定した最小OSはmacOS 14です。動作はmacOS 26.7.3で確認しました。
+
+[AppKit用の公開ヘッダー](../../../include/boxrig/macos.h)で提供する端末部品は、`NSView`の一種である`BoxrigTerminalView`です。端末の状態を持つモデルを渡し、シェルに接続する場合はセッションも渡します。モデルとセッションはアプリが管理し、解放する前にビューの`invalidate`を呼びます。最小の利用例は[SDKの試験用アプリ](../../../tests/macos/sdk_client.m)です。
+
+[描画器](../../../include/boxrig/coregraphics.h)はCore TextとCore Graphicsを使います。基準のフォントは15ポイントのMenloです。足りない字形はシステムの代替フォントで補います。文字の表示順はCore Textが返す字形の並びで決まり、表示位置は端末の論理列に対応します。画像、背景、選択範囲、注釈、カーソル、変換中の文字も同じ座標系です。
+
+サンプルアプリではCommand+CとCommand+Vで選択内容のコピーと貼り付けを行います。Ctrl+Cはシェルに送ります。Optionの役割はキー入力時がAlt、ドラッグ時が矩形選択です。Commandを押しながらリンクをクリックすると、アプリはHTTPとHTTPSのURLだけを開きます。端末からのクリップボード読み取りは拒否します。
+
+端末からの通知と外部の画像転送は初期設定で無効です。通知を許可する場合は`BOXRIG_ALLOW_NOTIFICATIONS=1`、ファイルや共有メモリを使う画像転送を許可する場合は`BOXRIG_ALLOW_GRAPHICS_EXTERNAL=1`を指定します。試験では通知先を差し替えて、許可と拒否の判断や通知の内容を確認します。
+
+### Macでのビルドと起動
+
+必要なツールはXcodeとGNU Makeです。リポジトリのルートで次のコマンドを実行します。
+
+```sh
+git submodule update --init deps/utf8proc deps/zlib deps/libpng
+gmake -j3 native
+build/boxrig_term.app/Contents/MacOS/boxrig_term -- /bin/zsh -f
+```
+
+アプリ内のシェルで`stty size`を実行したときに表示されるのは、現在の行数と列数です。`exit`で閉じます。送信例と組み合わせる手順は次のとおりです。
+
+```sh
+build/boxrig_emitter/posix/boxrig_emitter --list
+gmake test-p2-macos-input
+gmake test-p2-macos-input MAC_INPUT_CASE=input-mouse
+```
+
+最初のコマンドが試験名の一覧を表示し、続く2行が試験を起動します。指定を省いたときの試験は`input-ime-commit`です。「日本」と変換して確定し、Enterを押して、文字のUTF-8バイト列と改行がそれぞれ一度だけ届くか確認します。`frontend-ime-preedit`では変換中の表示、`input-paste`では貼り付けた内容、`input-focus`ではウィンドウを切り替えたときの通知を確認します。
+
+SDKの設定ファイルを生成するために必要なツールはNode.jsとnpmです。画面操作の試験では[XcodeGen](https://github.com/yonaskolb/XcodeGen)で試験用のXcodeプロジェクトを生成します。
+
+```sh
+gmake -j3 test
+npm ci --ignore-scripts --prefix tools/codegen
+gmake -j3 test-macos-sdk macos-package test-macos-ui
+```
+
+`build/boxrig-macos.zip`に入る`Boxrig.xcframework`は、arm64とx86_64を含む静的ライブラリーと、ビルド時の機能設定を反映した公開ヘッダーをまとめたものです。組み込み先のXcodeプロジェクトでは[試験用の設定](../../../tests/macos/project.yml)と同様にリンクします。
+
+### 実装後の自動試験と完了条件の照合
+
+[作業ブランチの727d63b](https://github.com/kekyo/boxrig/tree/727d63b)で[macOSの試験](https://github.com/kekyo/boxrig/actions/runs/51872173799)を実行しました。2026年12月26日、両CPUともmacOS 26.7.3、Xcode 26.6、macOS SDK 26.5です。両ジョブが合格し、コンパイル警告はありませんでした。
+
+| 手順 | 確認した結果 |
+| --- | --- |
+| 1　共通ライブラリー | [macOS用の試験](../../../tests/macos/rules.mk)で共通37本が合格。公開ヘッダー31本をそれぞれC99、Objective-C、C++20で単独コンパイル |
+| 2　PTY | POSIX試験6本が合格。zshの起動、サイズ変更、起動失敗、切断、子プロセスの終了を確認。Kitty画像の直接転送と外部転送、許可・拒否、ファイルと共有メモリの後始末も合格 |
+| 3　描画 | [1倍と2倍の描画試験](../../../tests/macos/test_renderer.c)で日本語、結合文字、カラー絵文字、双方向テキスト、注釈、カーソル、画像の位置と色を確認。差分描画は全体描画と一致。同じ画像を複数箇所で共有し、削除後に描画用の画素を解放することも確認 |
+| 4　アプリ | [XCTest](../../../tests/macos/TerminalUITests.m)で実際のウィンドウに入力し、zshの応答をアクセシビリティ経由で読み取り、Command+Wで終了。終了コードの引き渡しも[別の試験](../../../tests/macos/app.sh)で確認 |
+| 5　入力とOS連携 | [画面部品の試験](../../../tests/macos/test_view.m)で未確定文字の座標と選択、取消時の送信ゼロ、確定と大きな貼り付けの重複なしを確認。Command+C、履歴に移った双方向テキストのコピー、リンク、フォーカスの切り替えも合格。通知は[試験用の送信先](../../../tests/macos/test_notification.m)で確認 |
+| 6　SDK | [別ディレクトリの利用例](../../../tests/macos/sdk.sh)を両CPUでビルドし、シェルの応答、9行41列へのサイズ変更、Ctrl+Cによる割り込みと子プロセスの回収を確認。実機の操作と性能は未確認 |
+
+Ubuntuでは、macOSの両CPU向けに共通37本とPOSIX試験6本をZig 0.15.2でリンクしました。Zigに含まれない`util.h`は[Appleが公開するヘッダー](https://github.com/apple-oss-distributions/Libc/blob/main/include/util.h)を作業用ディレクトリに置きました。3言語で単独コンパイルできたのは、Appleのフレームワークを使う2本を除く29本です。UbuntuのGCCで共通37本を実行して合格しています。
+
+動画は描画先から直接記録し、点滅の切り替わり、スクロールと連続出力の行順、幅を変えた後の残像を調べました。両CPUの動画ファイルはバイト単位で一致しました。最初の試験で幅を狭めると空行が入ったのは、行末まで背景色を指定した空白が折り返されたためです。[端末の折り返し規則](../../../src/core/screen.c)を確認し、行順の目印に使うセルだけに背景色を付けて検査しました。
+
+Intelのランナーでは、[HomebrewでのXcodeGenの準備](https://github.com/kekyo/boxrig/actions/runs/51864631889)に約8分かかりました。ワークフローでは[公式の配布物](https://github.com/yonaskolb/XcodeGen/releases/tag/2.49.1)をチェックサムで照合して使います。また、[アプリ全体の情報取得で一度タイムアウト](https://github.com/kekyo/boxrig/actions/runs/51865963535)したため、閉じる操作の送信先を入力に使った端末ビューに統一しました。Intelではイベント送信前のXCTestの確認に1回約60秒かかっています。試験全体の時間から端末の応答速度は判断できません。
+
+### Ubuntuの全体試験
+
+2026年12月26日9時39分48秒から10時48分44秒まで、`make -j1 -k test`を実行しました。`CPPCHECK`に指定したのは、作業ディレクトリに展開したCppcheck 2.13.0です。[終了コードは0、所要時間は68分56秒](../../../artifacts/plan44/full.status)でした。コンパイル警告とサニタイザーの検出はありません。公開APIの監査は75ヘッダーの1,110項目、[フロントエンドの対応表](../../../tests/frontend_conformance_matrix.def)は6環境の53項目で合格しました。
+
+初回は試験中にビルド設定を更新したため、OpenGLの試験用ファイルが再ビルドを要する状態になりました。再実行時には[LinuxとWindowsのヘッダー検査](../../../tests/headers/check.sh)がApple SDK用のヘッダーまで読み込み、コンパイルできませんでした。`coregraphics.h`と`macos.h`はApple SDKで単独検査するように分類し、両環境のヘッダー検査に合格してから全体を再実行しました。
+
+[全体ログ](../../../artifacts/plan44/full.log)の`FAIL sample probe`は、[解放順序を誤った場合の試験](../../../tests/test_frontend_sample_probe.c#L202)で子プロセスが出力した7行です。いずれも親プロセスが想定した終了コード97を確認しました。[plan43の記録](plan43-annotations-and-osc8.md#全体試験と完了条件の確認)と比べ、実行環境に依存する`SKIP`は35件すべて同じ内容でした。仮想画面のEGL、キーボード定義、Westonでのキーボード取得、デスクトップポータルのマウントに関する診断件数も同じです。
+
+SDKの設定を生成するツールでは、[Viteの開発サーバーに対する勧告](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)に該当した8.3.6を8.3.7に更新しました。生成処理の試験4件に合格し、`npm audit`の指摘は0件です。
+
+手順1から5の自動試験と、手順6のうち両CPUでのSDKの組み込み試験とUbuntuの全体試験が完了しました。次の実機確認を終えるまでは、macOS版の操作と性能の評価を保留します。
+
+### 実機で確認する項目
+
+| 操作 | 記録する結果 |
+| --- | --- |
+| 日本語IMEで変換、文節の変更、候補の選択、確定と取消 | 未確定文字と候補の位置、送信された文字、重複や欠落。端末の履歴は編集文書として再変換できないため、未確定範囲と区別する |
+| JIS・US配列で修飾キーを組み合わせ、選択してコピーする | 送信キー、コピーした文字列、ショートカットとの競合 |
+| マウスとトラックパッドで履歴をスクロールする | 方向、移動量、慣性、マウス入力を要求するアプリでの動作 |
+| 倍率の異なるディスプレイを移動してウィンドウの大きさを変える | 文字の鮮明さ、セルの隙間、カーソル、候補の位置、シェルの行列数 |
+| 通知の許可と拒否、リンクの起動、VoiceOver、スリープと復帰を試す | OSの表示と読み上げ、復帰後の入力、シェルとの通信、点滅の再開 |
+| 連続出力中にスクロール、キー入力、サイズ変更を行う | Macの機種、OS、倍率、行列数、動画、入力から画面更新までの遅れ、描画時間。描画行数と画像転送量は`boxrig_coregraphics_get_counters`で取得できる |
+
+Metalを使うかどうかは測定結果を基に判断します。iOSに関する手順7と8には着手していません。
