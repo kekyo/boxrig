@@ -315,16 +315,21 @@ static int platform_graphics_fixture_begin(
         io->graphics_shared_name,
         O_CREAT | O_EXCL | O_RDWR,
         S_IRUSR | S_IWUSR);
-    if (descriptor == -1 ||
-        ftruncate(descriptor, (off_t)sizeof(blue)) == -1 ||
-        write_all(descriptor, blue, sizeof(blue)) == -1) {
+    /* A POSIX shared memory descriptor need not support write() on Darwin. */
+    void *mapping = MAP_FAILED;
+    if (descriptor != -1 && ftruncate(descriptor, (off_t)sizeof(blue)) == 0) {
+        mapping = mmap(NULL, sizeof(blue), PROT_READ | PROT_WRITE, MAP_SHARED, descriptor, 0);
+    }
+    if (mapping == MAP_FAILED) {
         if (descriptor != -1) {
             (void)close(descriptor);
         }
         (void)cleanup_graphics_fixture(io, false);
         return -1;
     }
-    if (close(descriptor) == -1) {
+    memcpy(mapping, blue, sizeof(blue));
+    int unmap_result = munmap(mapping, sizeof(blue));
+    if (close(descriptor) == -1 || unmap_result == -1) {
         (void)cleanup_graphics_fixture(io, false);
         return -1;
     }

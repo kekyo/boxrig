@@ -20,10 +20,10 @@
 static inline bool boxrig_test_frontend_case_satisfied(
     const char *frontend_name, unsigned int required_frontends, bool passed)
 {
-    static const char *const names[] = {"X11", "Win32", "GTK 3", "GTK 4", "native Wayland"};
+    static const char *const names[] = {"X11", "Win32", "GTK 3", "GTK 4", "native Wayland", "macOS"};
     size_t index;
     if (frontend_name != NULL) {
-        for (index = 0; index < 5u; index++) {
+        for (index = 0; index < sizeof(names) / sizeof(names[0]); index++) {
             if (strcmp(frontend_name, names[index]) == 0) {
                 return (required_frontends & (1u << index)) == 0u || passed;
             }

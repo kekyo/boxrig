@@ -201,6 +201,10 @@ typedef struct boxrig_test_frontend_component_operations {
     boxrig_test_frontend_presentation_operations presentation;
 } boxrig_test_frontend_component_operations;
 
+/* For adapters with native allocation and event handling. Uses the same
+ * two-row selection assertions and per-frontend coverage ledger. */
+bool boxrig_test_frontend_selection_fixture(const char *frontend_name, boxrig_ui_view *view);
+
 bool boxrig_test_run_frontend_component_fixture(
     const boxrig_test_frontend_component_operations *operations);
 

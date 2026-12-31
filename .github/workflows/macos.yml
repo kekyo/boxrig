@@ -1,0 +1,77 @@
+name: macOS
+
+on:
+  push:
+    branches: [main, develop, feature/plan44-apple-platforms]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare Apple toolchain and portable dependencies
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          xcrun --show-sdk-version
+          git submodule update --init --depth 1 deps/utf8proc deps/zlib deps/libpng
+      # Homebrew may build the entire Swift dependency chain on Intel.
+      # Use the same GNU Make and universal XcodeGen release on both CPUs.
+      - name: Prepare GNU Make and XcodeGen
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o make.tar.gz https://ftp.gnu.org/gnu/make/make-4.4.1.tar.gz
+          echo "dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3  make.tar.gz" | shasum -a 256 -c -
+          tar xzf make.tar.gz
+          # In this release streq checks pointer identity before strcmp.
+          # The bundled getopt and fnmatch also use pre-C99 declarations.
+          # Scope the two Clang exceptions to the build tool itself.
+          (cd make-4.4.1 && ./configure --quiet --disable-nls &&
+            make -s -j3 CFLAGS="-O2 -Wno-string-compare -Wno-deprecated-non-prototype")
+          mkdir -p gnu-bin
+          ln -s "../make-4.4.1/make" gnu-bin/gmake
+          curl -fsSL --retry 3 -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  xcodegen.zip" | shasum -a 256 -c -
+          unzip -q xcodegen.zip
+          echo "$RUNNER_TEMP/gnu-bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: Build and run the macOS suite
+        run: |
+          gmake --version
+          xcodegen --version
+          gmake -j3 test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: frames-${{ matrix.os }}
+          path: build/tests/frames.y4m
+          retention-days: 14
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Build both SDK slices and run the standalone AppKit client
+        run: |
+          npm ci --ignore-scripts --prefix tools/codegen
+          gmake -j3 test-macos-sdk macos-package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: boxrig-${{ matrix.os }}
+          path: build/boxrig-macos.zip
+          if-no-files-found: error
+          retention-days: 14
+      - name: Exercise the window with XCTest and XCUIAutomation
+        timeout-minutes: 8
+        run: bash tests/macos/ui.sh build/macos-sdk/Boxrig.xcframework

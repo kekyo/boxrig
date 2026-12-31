@@ -51,7 +51,7 @@ typedef struct conformance_case {
     const char *id;
     conformance_scope scope;
     const char *description;
-    conformance_cell cells[5];
+    conformance_cell cells[6];
 } conformance_case;
 
 #define BOXRIG_FRONTEND_CONFORMANCE_CASE(                                  \
@@ -60,7 +60,7 @@ typedef struct conformance_case {
     win32_verdict, win32_target,                                            \
     gtk3_verdict, gtk3_target,                                              \
     gtk4_verdict, gtk4_target,                                              \
-    wayland_verdict, wayland_target)                                        \
+    wayland_verdict, wayland_target, macos_verdict, macos_target)           \
     {                                                                        \
         #token, id, SCOPE_##scope, description,                              \
         {                                                                    \
@@ -68,7 +68,8 @@ typedef struct conformance_case {
             {VERDICT_##win32_verdict, win32_target},                         \
             {VERDICT_##gtk3_verdict, gtk3_target},                           \
             {VERDICT_##gtk4_verdict, gtk4_target},                           \
-            {VERDICT_##wayland_verdict, wayland_target}                      \
+            {VERDICT_##wayland_verdict, wayland_target},                    \
+            {VERDICT_##macos_verdict, macos_target}                         \
         }                                                                    \
     },
 
@@ -364,15 +365,20 @@ static bool read_contract_declarations(
 
 static unsigned int contract_frontends(const char *path)
 {
-    static const char *const platforms[] = {"x11", "win32", "gtk3", "gtk4", "wayland"};
+    static const char *const platforms[] = {"x11", "win32", "gtk3", "gtk4", "wayland", "macos"};
     size_t index;
     if (strcmp(path, "include/boxrig/posix.h") == 0) {
-        return 29u;
+        return 61u;
+    }
+    if (strcmp(path, "include/boxrig/coregraphics.h") == 0) return 32u;
+    if (starts_with(path, "include/boxrig/notification/") || starts_with(path, "include/boxrig/render/opengl") ||
+        strcmp(path, "include/boxrig/render/runtime.h") == 0) {
+        return 31u;
     }
     if (strcmp(path, "include/boxrig/render/d3d11.h") == 0) {
         return 2u;
     }
-    for (index = 0; index < 5u; index++) {
+    for (index = 0; index < 6u; index++) {
         const char *relative = path + strlen("include/boxrig/");
         size_t length = strlen(platforms[index]);
         if (strncmp(relative, platforms[index], length) == 0 &&
@@ -380,7 +386,7 @@ static unsigned int contract_frontends(const char *path)
             return 1u << index;
         }
     }
-    return 31u;
+    return 63u;
 }
 
 static bool valid_contract_cell(const conformance_cell *cell)
@@ -444,7 +450,7 @@ static public_contract_audit_result audit_public_contracts(
         if (test_case == NULL) {
             goto done;
         }
-        for (index = 0; index < 5u; index++) {
+        for (index = 0; index < 6u; index++) {
             if ((binding->frontends & (1u << index)) != 0u &&
                 !valid_contract_cell(&test_case->cells[index])) {
                 goto done;
@@ -524,10 +530,10 @@ static bool test_public_contract_auditor(void)
     };
     static const char *const kinds[] = {"operation", "capability", "overlay", "failure"};
     static const public_contract_binding classified[] = {
-        {"include/boxrig/ui/probe.h", CONTRACT_OPERATION, "COMPONENT_DIAGNOSTIC", 31u, "boxrig_probe"},
-        {"include/boxrig/ui/probe.h", CONTRACT_CAPABILITY, "COMPONENT_DIAGNOSTIC", 31u, "BOXRIG_PROBE_CAPABILITY_READ"},
-        {"include/boxrig/ui/probe.h", CONTRACT_OVERLAY, "COMPONENT_DIAGNOSTIC", 31u, "BOXRIG_PROBE_OVERLAY_MARK"},
-        {"include/boxrig/ui/probe.h", CONTRACT_FAILURE, "COMPONENT_DIAGNOSTIC", 31u, "BOXRIG_PROBE_FAILURE_NATIVE"}
+        {"include/boxrig/ui/probe.h", CONTRACT_OPERATION, "COMPONENT_DIAGNOSTIC", 63u, "boxrig_probe"},
+        {"include/boxrig/ui/probe.h", CONTRACT_CAPABILITY, "COMPONENT_DIAGNOSTIC", 63u, "BOXRIG_PROBE_CAPABILITY_READ"},
+        {"include/boxrig/ui/probe.h", CONTRACT_OVERLAY, "COMPONENT_DIAGNOSTIC", 63u, "BOXRIG_PROBE_OVERLAY_MARK"},
+        {"include/boxrig/ui/probe.h", CONTRACT_FAILURE, "COMPONENT_DIAGNOSTIC", 63u, "BOXRIG_PROBE_FAILURE_NATIVE"}
     };
     const public_contract_source ignored = {"include/boxrig/ui/probe.h",
         "/* int boxrig_comment(void); */ // int boxrig_line_comment(void);\n"
@@ -641,11 +647,11 @@ static bool test_public_contract_auditor(void)
 
 static bool test_frontend_specific_common_coverage(void)
 {
-    static const char *const names[] = {"X11", "Win32", "GTK 3", "GTK 4", "native Wayland"};
+    static const char *const names[] = {"X11", "Win32", "GTK 3", "GTK 4", "native Wayland", "macOS"};
     size_t index;
     bool passed = true;
 
-    for (index = 0; index < 5u; index++) {
+    for (index = 0; index < 6u; index++) {
         unsigned int required = 1u << index;
         if (boxrig_test_frontend_case_satisfied(names[index], required, false) ||
             !boxrig_test_frontend_case_satisfied(names[index], required, true) ||
@@ -683,9 +689,9 @@ static bool test_shutdown_contract_classification(void)
         fprintf(stderr, "FAIL shutdown ownership and pending read require versioned matrix cases\n");
         return false;
     }
-    for (index = 0; index < 5u; index++) {
+    for (index = 0; index < 6u; index++) {
         if (ownership->cells[index].verdict != VERDICT_NATIVE ||
-            pending->cells[index].verdict != (index == 1u
+            pending->cells[index].verdict != (index == 1u || index == 5u
                 ? VERDICT_UNSUPPORTED_BY_CONTRACT : VERDICT_NATIVE)) {
             fprintf(stderr, "FAIL shutdown classification for frontend %zu\n", index);
             return false;
@@ -736,7 +742,7 @@ static bool audit_matrix(void)
             }
         }
         scope_counts[current->scope]++;
-        for (frontend_index = 0; frontend_index < 5; frontend_index++) {
+        for (frontend_index = 0; frontend_index < 6; frontend_index++) {
             const conformance_cell *cell = &current->cells[frontend_index];
 
             if (!valid_contract_cell(cell)) {
