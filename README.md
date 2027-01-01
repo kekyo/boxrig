@@ -235,6 +235,11 @@ See the [third-party license guide](./packaging/licenses/README.md).
 
 ## History
 
+- 1.2.0
+  - Added experimental macOS support with [`BoxrigTerminalView`](./include/boxrig/macos.h), an AppKit view for embedding a terminal. It uses Core Text and Core Graphics to display bidirectional text, emoji, and Kitty graphics.
+  - The [macOS `boxrig_term` example](./examples/boxrig_term/macos/) runs a local shell and supports IME input and mouse selection. Use `Command+C` and `Command+V` to copy and paste, and `Ctrl+C` to interrupt a running command.
+  - The `macos-sdk` build target creates a universal `Boxrig.xcframework` for Apple silicon and Intel Macs.
+  - iOS support is experimental. The portable public headers passed compile checks for arm64 iOS devices and the iOS Simulator. This release includes no iOS library or UIKit view.
 - 1.1.0
   - Added `boxrig_terminal_query_hyperlink_ranges()` to retrieve all OSC 8 hyperlinks on a visible row, including rows in scrollback. Each range includes the link's handle, URI, and optional ID.
   - Sped up UI model synchronization and queries for visible text annotations such as link underlines.
