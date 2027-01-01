@@ -272,6 +272,7 @@ static void initialize_runs(boxrig_text_layout *layout)
             size_t cluster_visual = layout->cluster_visual_columns[end];
             size_t cluster_end =
                 cluster_visual + layout->clusters[end].column_count;
+            if (cluster_visual != visual_end && cluster_end != visual_begin) break;
 
             if (cluster_visual < visual_begin) {
                 visual_begin = cluster_visual;
@@ -303,12 +304,12 @@ static void initialize_runs(boxrig_text_layout *layout)
     }
 }
 
-boxrig_text_layout_status boxrig_ui_text_layout_create(
+static boxrig_text_layout_status create_layout(
     const boxrig_text_cluster_input *clusters,
     size_t cluster_count,
     size_t column_count,
     boxrig_text_direction base_direction,
-    bool logical_order,
+    bool logical_order, const size_t *visual_order,
     boxrig_text_layout **layout_out)
 {
     boxrig_text_layout *layout;
@@ -370,7 +371,20 @@ boxrig_text_layout_status boxrig_ui_text_layout_create(
             clusters,
             cluster_count * sizeof(*layout->clusters));
     }
-    if (logical_order) {
+    if (visual_order != NULL && cluster_count != 0) {
+        /* Use the not-yet-populated mapping as a visited set. */
+        memset(layout->cluster_visual_columns, 0, cluster_count * sizeof(size_t));
+        for (size_t index = 0; index < cluster_count; index++) {
+            size_t logical = visual_order[index];
+            if (logical >= cluster_count || layout->cluster_visual_columns[logical] != 0) {
+                free(order);
+                boxrig_text_layout_destroy(layout);
+                return BOXRIG_TEXT_LAYOUT_INVALID_ARGUMENT;
+            }
+            layout->cluster_visual_columns[logical] = 1;
+            order[index] = logical;
+        }
+    } else if (logical_order) {
         for (size_t index = 0; index < cluster_count; index++) order[index] = index;
     } else {
         resolve_visual_cluster_order(clusters, cluster_count, order);
@@ -397,6 +411,27 @@ boxrig_text_layout_status boxrig_ui_text_layout_create(
     initialize_runs(layout);
     *layout_out = layout;
     return BOXRIG_TEXT_LAYOUT_OK;
+}
+
+boxrig_text_layout_status boxrig_ui_text_layout_create_ordered(
+    const boxrig_text_cluster_input *clusters, size_t cluster_count,
+    size_t column_count, const size_t *visual_order, boxrig_text_layout **layout_out)
+{
+    if (visual_order == NULL && cluster_count != 0) {
+        if (layout_out != NULL) *layout_out = NULL;
+        return BOXRIG_TEXT_LAYOUT_INVALID_ARGUMENT;
+    }
+    return create_layout(clusters, cluster_count, column_count,
+        BOXRIG_TEXT_DIRECTION_LTR, false, visual_order, layout_out);
+}
+
+boxrig_text_layout_status boxrig_ui_text_layout_create(
+    const boxrig_text_cluster_input *clusters, size_t cluster_count,
+    size_t column_count, boxrig_text_direction base_direction,
+    bool logical_order, boxrig_text_layout **layout_out)
+{
+    return create_layout(clusters, cluster_count, column_count,
+        base_direction, logical_order, NULL, layout_out);
 }
 
 boxrig_text_layout_status boxrig_text_layout_create(

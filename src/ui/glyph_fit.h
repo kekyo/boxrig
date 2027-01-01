@@ -10,6 +10,12 @@ boxrig_text_layout_status boxrig_ui_text_layout_create(
     size_t column_count, boxrig_text_direction base_direction,
     bool logical_order, boxrig_text_layout **layout_out);
 
+/* Native shaping engines may return the exact visual order of clusters
+ * without the embedding levels. Input direction bits still apply within cells. */
+boxrig_text_layout_status boxrig_ui_text_layout_create_ordered(
+    const boxrig_text_cluster_input *clusters, size_t cluster_count,
+    size_t column_count, const size_t *visual_order, boxrig_text_layout **layout_out);
+
 typedef struct boxrig_ui_glyph_span {
     /* Offsets use the text engine's units, matching the portable layout. */
     size_t text_offset;

@@ -7,6 +7,8 @@ platform=$3
 for header in include/boxrig/*.h include/boxrig/*/*.h; do
     flags=''
     case "$platform:$header" in
+        # test-macos-headers checks these against the Apple SDK in all three languages.
+        native:*/coregraphics.h|native:*/macos.h|win32:*/coregraphics.h|win32:*/macos.h) continue ;;
         native:*win32*|native:*/render/d3d11.h) continue ;;
         win32:*posix*|win32:*x11*|win32:*wayland*|win32:*gtk*|win32:*notification/*) continue ;;
         native:*gtk4*) flags=$(pkg-config --cflags gtk4) ;;

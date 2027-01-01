@@ -9,6 +9,7 @@
 
 #include <errno.h>
 #include <poll.h>
+#include <signal.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -538,6 +539,29 @@ static bool test_spawn_io_and_resize(
     return true;
 }
 
+static bool test_shell(void)
+{
+#ifdef __APPLE__
+    char *arguments[] = {"/bin/zsh", "-f", "-c",
+#else
+    char *arguments[] = {"/bin/sh", "-c",
+#endif
+        "stty -echo; stty size; read -r input; echo got-$input; stty size", NULL};
+    boxrig_posix_pty *pty = NULL;
+    CHECK(boxrig_posix_pty_spawn(arguments, "xterm-256color", 8, 30, &pty) == 0);
+    int descriptor = boxrig_posix_pty_descriptor(pty);
+    char line[64];
+    CHECK(read_line(descriptor, line, sizeof(line)) && strcmp(line, "8 30") == 0);
+    CHECK(boxrig_posix_pty_resize(pty, 24, 80) == 0);
+    CHECK(write_byte(descriptor, 'a') && write_byte(descriptor, '\n'));
+    CHECK(read_line(descriptor, line, sizeof(line)) && strcmp(line, "got-a") == 0);
+    CHECK(read_line(descriptor, line, sizeof(line)) && strcmp(line, "24 80") == 0);
+    int status;
+    CHECK(boxrig_posix_pty_wait(pty, &status) == 0 && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+    boxrig_posix_pty_destroy(pty);
+    return true;
+}
+
 static bool test_empty_term_is_rejected(const char *helper_path)
 {
     boxrig_posix_pty *pty = NULL;
@@ -561,7 +585,8 @@ int main(int argument_count, char **arguments)
             arguments[0]);
         return 2;
     }
-    if (!test_spawn_io_and_resize(arguments[1], "xterm-256color") ||
+    if (!test_shell() ||
+        !test_spawn_io_and_resize(arguments[1], "xterm-256color") ||
         !test_spawn_io_and_resize(arguments[1], "xterm") ||
         !test_empty_term_is_rejected(arguments[1]) ||
         !test_emitter_transport(arguments[2]) ||

@@ -12,7 +12,12 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#ifdef __APPLE__
+#include <crt_externs.h>
+#include <util.h>
+#else
 #include <pty.h>
+#endif
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -131,7 +136,12 @@ static int prepare_spawn(char *const arguments[], const char *terminal_type,
     spawn_preparation *preparation)
 {
     size_t count = 0;
-    while (environ != NULL && environ[count] != NULL) count++;
+#ifdef __APPLE__
+    char **parent_environment = *_NSGetEnviron();
+#else
+    char **parent_environment = environ;
+#endif
+    while (parent_environment != NULL && parent_environment[count] != NULL) count++;
     if (count > SIZE_MAX / sizeof(char *) - 2) { errno = ENOMEM; return -1; }
     preparation->environment = calloc(count + 2, sizeof(char *));
     if (preparation->environment == NULL) return -1;
@@ -144,8 +154,8 @@ static int prepare_spawn(char *const arguments[], const char *terminal_type,
     size_t copied = 1;
     const char *path = NULL;
     for (size_t index = 0; index < count; index++) {
-        if (strncmp(environ[index], "TERM=", 5) == 0) continue;
-        char *entry = strdup(environ[index]);
+        if (strncmp(parent_environment[index], "TERM=", 5) == 0) continue;
+        char *entry = strdup(parent_environment[index]);
         if (entry == NULL) return -1;
         preparation->environment[copied++] = entry;
         if (path == NULL && strncmp(entry, "PATH=", 5) == 0) path = entry + 5;

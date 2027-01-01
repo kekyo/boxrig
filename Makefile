@@ -12,6 +12,24 @@ include src/core/rules.mk
 include src/ui/rules.mk
 include src/session/rules.mk
 include src/posix/rules.mk
+ifeq ($(BOXRIG_PLATFORM),Darwin)
+include src/header-dependencies.mk
+include src/directories.mk
+include src/simd.mk
+include examples/boxrig_emitter/rules.mk
+include src/coregraphics/rules.mk
+include src/macos/rules.mk
+include packaging/licenses/licenses.mk
+include examples/boxrig_term/macos/rules.mk
+include packaging/macos/rules.mk
+include tests/macos/rules.mk
+
+.PHONY: all native core test
+all: native
+native: $(LIBRARY) $(UI_LIBRARY) $(SESSION_LIBRARY) $(POSIX_LIBRARY) $(POSIX_EMITTER_BINARY)
+core: $(LIBRARY)
+test: test-macos-common test-macos-posix
+else
 include src/notification/rules.mk
 include src/ime/rules.mk
 include src/pangocairo/rules.mk
@@ -71,6 +89,9 @@ win32-i686: $(MINGW_I686_LIBRARY) $(MINGW_I686_UI_LIBRARY) \
 	$(MINGW_I686_SESSION_LIBRARY) $(MINGW_I686_WIN32_LIBRARY) \
 	$(MINGW_I686_EXAMPLE) $(MINGW_I686_LAUNCHER) $(MINGW_I686_EMITTER)
 
+endif # platform
+
+.PHONY: clean
 clean:
 	rm -rf $(BUILD_DIR)
 

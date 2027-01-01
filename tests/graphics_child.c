@@ -176,7 +176,7 @@ static bool animation_scenario(FILE *report)
 
 int main(int argc, char **argv)
 {
-    assert(argc == 3);
+    assert(argc == 3 || (argc == 4 && strcmp(argv[3], "--once") == 0));
     bool allowed = strcmp(argv[2], "allow") == 0;
     FILE *report = fopen(argv[1], "w");
     assert(report != NULL);
@@ -214,7 +214,15 @@ int main(int argc, char **argv)
         assert(descriptor != -1);
         uint8_t pixels[2 + 16 * 16 * 4] = {1, 2};
         for (size_t at = 2; at < sizeof(pixels); at += 4) memcpy(pixels + at, colors[index], 4);
-        assert(write_bytes(descriptor, pixels, sizeof(pixels)));
+        if (media[index] == 's') {
+            assert(ftruncate(descriptor, (off_t)sizeof(pixels)) == 0);
+            void *mapping = mmap(NULL, sizeof(pixels), PROT_READ | PROT_WRITE, MAP_SHARED, descriptor, 0);
+            assert(mapping != MAP_FAILED);
+            memcpy(mapping, pixels, sizeof(pixels));
+            assert(munmap(mapping, sizeof(pixels)) == 0);
+        } else {
+            assert(write_bytes(descriptor, pixels, sizeof(pixels)));
+        }
         assert(close(descriptor) == 0);
         encode_name(name, encoded);
         unsigned int image_id = 101 + (unsigned int)index;
@@ -242,7 +250,7 @@ int main(int argc, char **argv)
         fprintf(report, "PASS all\n");
         fflush(report);
         char command;
-        assert(read(STDIN_FILENO, &command, 1) == 1 && command == 'q');
+        if (argc == 3) assert(read(STDIN_FILENO, &command, 1) == 1 && command == 'q');
     }
     assert(tcsetattr(STDIN_FILENO, TCSANOW, &original) == 0);
     assert(fclose(report) == 0);
